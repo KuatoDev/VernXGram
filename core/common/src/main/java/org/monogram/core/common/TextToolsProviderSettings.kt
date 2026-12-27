@@ -24,7 +24,23 @@ data class TextToolsProviderConfig(
 ) {
     val isCustom: Boolean get() = provider == "openai-compatible"
 
-    val isConfigured: Boolean get() = !isCustom || (apiKey.isNotBlank() && model.isNotBlank())
+    /** Translation-only services; AI writing tools keep using Telegram with these selected. */
+    val isTranslationService: Boolean get() = provider in translationServices
+
+    /** Translation runs outside Telegram, so Premium and peer translation limits do not apply. */
+    val isExternalTranslation: Boolean get() = isCustom || isTranslationService
+
+    val isConfigured: Boolean
+        get() = when {
+            provider == "telegram" || provider == "google" -> true
+            provider == "deepl" || provider == "yandex" -> apiKey.isNotBlank()
+            isCustom -> apiKey.isNotBlank() && model.isNotBlank()
+            else -> false
+        }
+
+    companion object {
+        val translationServices = setOf("google", "deepl", "yandex")
+    }
 
     override fun toString(): String =
         "TextToolsProviderConfig(provider=$provider, baseUrl=$baseUrl, model=$model, apiKey=[REDACTED])"

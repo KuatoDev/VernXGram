@@ -128,14 +128,14 @@ internal fun DialogTranslationMenu(
     val visible = state.hasChatTranslationRequestContext &&
         (availability?.chatTranslation == true || state.availabilityError != null)
     val peerDisabled = availability?.peerTranslationsDisabled == true
-    if (!state.customProvider && (!state.chatAllowed || availability?.peerLookupError != null) &&
+    if (!state.externalTranslationProvider && (!state.chatAllowed || availability?.peerLookupError != null) &&
         state.availabilityError == null && state.peerError == null
     ) return
     val canTranslate = state.showChatTranslation && state.chatAllowed && !state.peerSaving
     var choosingLanguage by rememberSaveable { mutableStateOf(false) }
 
     AnimatedVisibility(
-        visible = visible && !(peerDisabled && state.customProvider && state.availabilityError == null),
+        visible = visible && !(peerDisabled && state.externalTranslationProvider && state.availabilityError == null),
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut(),
     ) {
@@ -228,7 +228,7 @@ private fun TranslationBarActions(
                             },
                         )
                     }
-                    if (availability?.chatTranslation == true && !state.customProvider) {
+                    if (availability?.chatTranslation == true && !state.externalTranslationProvider) {
                         DropdownMenuItem(
                             text = {
                                 Text(stringResource(if (peerDisabled) R.string.dialog_tools_peer_enable else R.string.dialog_tools_peer_disabled))

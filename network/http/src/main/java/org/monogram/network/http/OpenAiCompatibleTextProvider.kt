@@ -30,7 +30,7 @@ import org.monogram.core.models.TextEntity
 import org.monogram.core.models.TextToolText
 import java.net.URI
 
-private fun createProviderClient(): HttpClient =
+internal fun createProviderClient(): HttpClient =
     HttpClient(OkHttp) {
         expectSuccess = false
         install(ContentNegotiation) {

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -61,7 +60,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
@@ -92,17 +90,17 @@ internal fun TextToolsSettings(
     var saved by remember(accountId) { mutableStateOf(TextToolsProviderConfig()) }
     var loaded by remember(accountId) { mutableStateOf(false) }
     var saving by remember(accountId) { mutableStateOf(false) }
-    var custom by rememberSaveable(accountId) { mutableStateOf(saved.isCustom) }
+    var provider by rememberSaveable(accountId) { mutableStateOf(saved.provider) }
     var baseUrl by rememberSaveable(accountId) { mutableStateOf(saved.baseUrl) }
     var model by rememberSaveable(accountId) { mutableStateOf(saved.model) }
     var apiKey by remember(accountId) { mutableStateOf(saved.apiKey) }
-    var apiKeyVisible by remember(accountId, custom) { mutableStateOf(false) }
+    var apiKeyVisible by remember(accountId, provider) { mutableStateOf(false) }
     LaunchedEffect(accountId) {
         val loadedConfig = withContext(Dispatchers.IO) {
             TextToolsProviderSettings.load(accountId ?: 0)
         }
         saved = loadedConfig
-        custom = loadedConfig.isCustom
+        provider = loadedConfig.provider
         baseUrl = loadedConfig.baseUrl
         model = loadedConfig.model
         apiKey = loadedConfig.apiKey
@@ -130,19 +128,20 @@ internal fun TextToolsSettings(
     val validUrl =
         endpoint.length <= 200 && endpoint.none { it.isWhitespace() || it.isISOControl() } &&
                 uri?.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null && uri.fragment == null && uri.query == null
-    val config = if (custom) {
-        TextToolsProviderConfig(
-            provider = "openai-compatible",
-            baseUrl = endpoint,
-            model = model.trim(),
-            apiKey = apiKey.trim(),
-        )
-    } else {
-        saved.copy(provider = "telegram")
-    }
+    val custom = provider == "openai-compatible"
+    val needsKey = custom || provider == "deepl" || provider == "yandex"
+    val config = saved.copy(
+        provider = provider,
+        baseUrl = if (custom) endpoint else saved.baseUrl,
+        model = if (custom) model.trim() else saved.model,
+        apiKey = if (needsKey) apiKey.trim() else saved.apiKey,
+    )
     val changed = config != saved
-    val canSave =
-        loaded && !saving && accountId != null && changed && (!custom || (validUrl && model.isNotBlank() && apiKey.isNotBlank()))
+    val canSave = loaded && !saving && accountId != null && changed && when {
+        custom -> validUrl && model.isNotBlank() && apiKey.isNotBlank()
+        needsKey -> apiKey.isNotBlank()
+        else -> true
+    }
 
     SettingsPageList(innerPadding = PaddingValues(0.dp), modifier = modifier) {
         item {
@@ -232,29 +231,41 @@ internal fun TextToolsSettings(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )
-                            ProviderPicker(custom, enabled = loaded && !saving) {
-                                custom = it
+                            ProviderPicker(provider, enabled = loaded && !saving) { selected ->
+                                // A key saved for another service must not be sent to DeepL/Yandex.
+                                if (selected == "deepl" || selected == "yandex") {
+                                    apiKey = if (saved.provider == selected) saved.apiKey else ""
+                                }
+                                provider = selected
                                 clearSaveFeedback()
                             }
                             AnimatedContent(
-                                targetState = custom,
+                                targetState = provider,
                                 transitionSpec = { (fadeIn() togetherWith fadeOut()).using(null) },
                                 label = "Provider form",
-                            ) { showCustom ->
+                            ) { selectedProvider ->
+                                val showCustom = selectedProvider == "openai-compatible"
+                                val showKey = showCustom || selectedProvider == "deepl" ||
+                                    selectedProvider == "yandex"
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text(
                                         stringResource(
-                                            if (showCustom) R.string.settings_text_tools_hint
-                                            else R.string.settings_text_tools_telegram_hint
+                                            when (selectedProvider) {
+                                                "google" -> R.string.settings_text_tools_google_hint
+                                                "deepl" -> R.string.settings_text_tools_deepl_hint
+                                                "yandex" -> R.string.settings_text_tools_yandex_hint
+                                                "openai-compatible" -> R.string.settings_text_tools_hint
+                                                else -> R.string.settings_text_tools_telegram_hint
+                                            }
                                         ),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = colors.onSurfaceVariant,
                                     )
-                                    if (showCustom) {
+                                    if (showKey) {
                                         val fieldShape = RoundedCornerShape(16.dp)
-                                        val editable = custom && loaded && !saving
+                                        val editable = provider == selectedProvider && loaded && !saving
                                         val showUrlError = loaded && baseUrl.isNotEmpty() && !validUrl
-                                        OutlinedTextField(
+                                        if (showCustom) OutlinedTextField(
                                             value = baseUrl,
                                             onValueChange = {
                                                 baseUrl = it
@@ -271,7 +282,7 @@ internal fun TextToolsSettings(
                                             singleLine = true,
                                             modifier = Modifier.fillMaxWidth(),
                                         )
-                                        OutlinedTextField(
+                                        if (showCustom) OutlinedTextField(
                                             value = model,
                                             onValueChange = {
                                                 model = it
@@ -316,7 +327,7 @@ internal fun TextToolsSettings(
                                     }
                                 }
                             }
-                            if (custom || changed) {
+                            if (needsKey || changed) {
                                 Button(
                                     onClick = {
                                         val id = accountId ?: return@Button
@@ -390,40 +401,58 @@ private fun CheckedThumbSwitch(checked: Boolean) {
 }
 
 @Composable
-private fun ProviderPicker(custom: Boolean, enabled: Boolean, onSelect: (Boolean) -> Unit) {
+private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val inner = CornerSize(8.dp)
-    Row(
+    val options = listOf(
+        "telegram" to R.string.settings_text_tools_telegram,
+        "google" to R.string.settings_text_tools_google,
+        "deepl" to R.string.settings_text_tools_deepl,
+        "yandex" to R.string.settings_text_tools_yandex,
+        "openai-compatible" to R.string.settings_text_tools_openai,
+    )
+    Column(
         Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        for (option in listOf(false, true)) {
-            val selected = custom == option
-            val shape = if (option) CircleShape.copy(topStart = inner, bottomStart = inner)
-            else CircleShape.copy(topEnd = inner, bottomEnd = inner)
+        options.forEachIndexed { index, (value, label) ->
+            val selected = provider == value
+            val shape = RoundedCornerShape(
+                topStart = if (index == 0) 20.dp else 4.dp,
+                topEnd = if (index == 0) 20.dp else 4.dp,
+                bottomStart = if (index == options.lastIndex) 20.dp else 4.dp,
+                bottomEnd = if (index == options.lastIndex) 20.dp else 4.dp,
+            )
             val containerColor by animateColorAsState(
                 if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
-                label = "Provider segment color",
+                label = "Provider row color",
             )
-            Box(
+            Row(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .clip(shape)
                     .background(containerColor)
-                    .selectable(selected, enabled = enabled, role = Role.RadioButton) { onSelect(option) }
-                    .heightIn(min = 44.dp)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
+                    .selectable(selected, enabled = enabled, role = Role.RadioButton) {
+                        onSelect(value)
+                    }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = stringResource(
-                        if (option) R.string.settings_text_tools_openai else R.string.settings_text_tools_telegram
-                    ),
+                    text = stringResource(label),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.Bold else null,
                     color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
                 )
+                if (selected) {
+                    Icon(
+                        Icons.Outlined.Check,
+                        contentDescription = null,
+                        tint = colors.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }

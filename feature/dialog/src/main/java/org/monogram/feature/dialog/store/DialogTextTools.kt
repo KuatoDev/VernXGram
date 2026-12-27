@@ -91,7 +91,7 @@ internal class DialogTextTools(
                 update {
                     it.copy(
                         premiumLookupError = null,
-                        chatAllowed = it.customProvider || action.premium || it.availability?.channelAutoTranslation == true,
+                        chatAllowed = it.externalTranslationProvider || action.premium || it.availability?.channelAutoTranslation == true,
                     )
                 }
                 translateVisible()
@@ -434,7 +434,7 @@ internal class DialogTextTools(
         }
         if (initialized && !force) {
             state.availability?.let { availability ->
-                val allowed = state.customProvider || (accountPremium
+                val allowed = state.externalTranslationProvider || (accountPremium
                     ?: executor.isPremium()) || availability.channelAutoTranslation
                 if (allowed != state.chatAllowed) {
                     update { it.copy(chatAllowed = allowed) }
@@ -466,6 +466,7 @@ internal class DialogTextTools(
             update {
                 it.copy(
                     customProvider = providerConfig?.isCustom == true,
+                    translationServiceProvider = providerConfig?.isTranslationService == true,
                     providerConfigured = providerConfig?.isConfigured != false,
                     availabilityLoading = true,
                     availabilityRetrying = false,
@@ -519,7 +520,7 @@ internal class DialogTextTools(
                     var premiumError: TelegramError? = null
                     if (peerError == null && current(
                             token,
-                        ) && availability.chatTranslation && !state.customProvider && !availability.channelAutoTranslation && !executor.isPremium() && accountPremium == null
+                        ) && availability.chatTranslation && !state.externalTranslationProvider && !availability.channelAutoTranslation && !executor.isPremium() && accountPremium == null
                     ) {
                         val cached =
                             executor.sessionStore?.readMeta(org.monogram.core.database.SessionMetadataStore.KEY_PREMIUM)
@@ -564,7 +565,7 @@ internal class DialogTextTools(
                                 peerLookupDiagnostic = peerError,
                                 premiumLookupError = premiumError.takeIf { accountPremium == null && !executor.isPremium() },
                                 availabilityLoading = false,
-                                chatAllowed = it.customProvider || (accountPremium
+                                chatAllowed = it.externalTranslationProvider || (accountPremium
                                     ?: executor.isPremium()) || availability.channelAutoTranslation,
                             )
                         }
@@ -720,7 +721,7 @@ internal class DialogTextTools(
                     )
                 }
             } else {
-                if (customProvider) {
+                if (state.externalTranslationProvider) {
                     executor.client.translateTexts(listOf(sourceText), language).let { translated ->
                         when (translated) {
                             is Outcome.Ok -> {
@@ -866,7 +867,7 @@ internal class DialogTextTools(
                     ) break
                     continue
                 }
-                val customProvider = state.customProvider
+                val customProvider = state.externalTranslationProvider
                 val result = if (customProvider) {
                     executor.client.translateTexts(
                         batch.map {
@@ -917,7 +918,7 @@ internal class DialogTextTools(
     }
 
     private suspend fun <T> retryChatTranslation(token: Long, request: suspend () -> Outcome<T>): Outcome<T> {
-        if (state.customProvider) return request()
+        if (state.externalTranslationProvider) return request()
         return retryDialogRead(
             onRetrying = { retrying -> if (current(token)) update { it.copy(chatRetrying = retrying) } },
             request = request,
@@ -987,7 +988,7 @@ internal class DialogTextTools(
     }
 
     private fun normalizeTranslations(source: List<TextToolText>, translated: List<TextToolText>): List<TextToolText> =
-        if (state.customProvider || source.size != translated.size) translated
+        if (state.externalTranslationProvider || source.size != translated.size) translated
         else source.zip(translated) { original, result -> result.withSourceEnding(original.text) }
 
     private suspend fun translateVisibleQuotes(messages: List<Message>, token: Long, language: String): Boolean {

@@ -60,8 +60,8 @@ internal fun chatTranslationFailures(
     val chatTranslationRelevant = chatBarVisible && state.hasChatTranslationRequestContext
     if (selectedError != null || chatTranslationRelevant) {
         val availabilityError = selectedError ?: state.availabilityError
-            ?: state.peerLookupDiagnostic?.takeUnless { state.customProvider }
-            ?: state.availability?.peerLookupError?.takeUnless { state.customProvider }?.let { TelegramError.parse(it) }
+            ?: state.peerLookupDiagnostic?.takeUnless { state.externalTranslationProvider }
+            ?: state.availability?.peerLookupError?.takeUnless { state.externalTranslationProvider }?.let { TelegramError.parse(it) }
             ?: state.premiumLookupError?.takeUnless { state.chatAllowed }
         availabilityError?.let {
             add(DialogRequestFailure("translation-availability", it) { onAction(TextToolsAction.RetryAvailability) })

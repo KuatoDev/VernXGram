@@ -180,6 +180,7 @@ data class AiComposerUndo(
 
 data class DialogTextToolsState(
     val customProvider: Boolean = false,
+    val translationServiceProvider: Boolean = false,
     val providerConfigured: Boolean = true,
     val availability: TextToolsAvailability? = null,
     val availabilityLoading: Boolean = false,
@@ -212,6 +213,9 @@ data class DialogTextToolsState(
     val resolvedTone: AiTextTone? = null,
     val toneExample: TextToolText? = null,
 ) {
+    /** Translation leaves Telegram (custom AI provider or Google/DeepL/Yandex). */
+    val externalTranslationProvider get() = customProvider || translationServiceProvider
+
     val canTranslateManually get() = providerConfigured && manualEnabled && availability?.manualTranslation == true
     val showChatTranslation
         get() = chatEnabledPreference && availability?.chatTranslation == true && availability.peerLookupError == null && availability.peerTranslationsDisabled.not()
