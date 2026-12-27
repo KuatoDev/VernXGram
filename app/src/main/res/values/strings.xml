@@ -61,4 +61,5 @@
     <string name="update_prompt_installing_body">%1$s is being installed</string>
     <string name="update_prompt_error">Couldn\'t download the update</string>
     <string name="update_prompt_retry">Retry</string>
+    <string name="shortcut_unavailable">This shortcut is no longer available</string>
 </resources>

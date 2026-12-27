@@ -63,4 +63,5 @@
     <string name="update_prompt_installing_body">Устанавливается %1$s</string>
     <string name="update_prompt_error">Не удалось скачать обновление</string>
     <string name="update_prompt_retry">Повторить</string>
+    <string name="shortcut_unavailable">Этот ярлык больше недоступен</string>
 </resources>

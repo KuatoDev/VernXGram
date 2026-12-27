@@ -103,6 +103,9 @@ fun SettingsContent(
 ) {
     val state by component.state.collectAsStateWithLifecycle()
     val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    // Collected here so notification exception lists and counts re-run the
+    // moment the vault relocks, instead of keeping locked names on screen.
+    val hiddenLockedIds = if (chatLock.sessionUnlocked) emptySet() else chatLock.lockedIds
     // Locked chats stay unnamed in the storage list while the vault is closed.
     val visibleCacheChats = remember(state.cacheChats, chatLock.lockedIds, chatLock.sessionUnlocked) {
         if (chatLock.sessionUnlocked) {
@@ -604,6 +607,7 @@ fun SettingsContent(
                                 notificationsItems(
                                     component,
                                     notifications,
+                                    hiddenLockedIds,
                                     debug = component.debugNotifications,
                                     onOpenDebug = { component.openPage(SettingsPage.NotificationDebug) },
                                     onOpenCategory = { kind ->
@@ -620,6 +624,7 @@ fun SettingsContent(
                                 notificationCategoryItems(
                                     component,
                                     notifications,
+                                    hiddenLockedIds,
                                     visiblePage.kind,
                                     onOpenExceptions = { component.openPage(SettingsPage.NotificationExceptions) },
                                 )
@@ -633,10 +638,11 @@ fun SettingsContent(
                                 notificationExceptionItems(
                                     component,
                                     notifications,
+                                    hiddenLockedIds,
                                     onEditChat = { editingChatId = it },
                                 )
                             }
-                            editingChatId?.let { chatId ->
+                            editingChatId?.takeUnless { it in hiddenLockedIds }?.let { chatId ->
                                 NotificationChatModeDialog(
                                     component = component,
                                     state = notifications,

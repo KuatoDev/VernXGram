@@ -98,6 +98,15 @@ object ChatLock {
     fun blocksOpen(chatId: Long): Boolean =
         isLocked(chatId) && !mutable.value.sessionUnlocked
 
+    /**
+     * True while the open vault puts locked chats on screen, so the window
+     * must stay FLAG_SECURE. Surfaces that toggle that flag for their own
+     * content (the media viewer) must not clear it while this holds, even
+     * if the flag was absent when they appeared.
+     */
+    fun requiresSecureWindow(): Boolean =
+        mutable.value.sessionUnlocked && mutable.value.lockedIds.isNotEmpty()
+
     fun requestUnlock(chatId: Long) {
         mutable.update { it.copy(pending = Pending.Chat(chatId)) }
     }

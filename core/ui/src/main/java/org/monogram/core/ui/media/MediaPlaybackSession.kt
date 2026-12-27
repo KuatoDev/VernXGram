@@ -34,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugStats
 import org.monogram.core.common.PerfLog
@@ -354,6 +355,12 @@ class MediaPlaybackSession(
         startMuted: Boolean,
         preserveUserMute: Boolean = false,
     ) = onMain {
+        // Media from a locked chat never loads while the vault is closed,
+        // whoever asks: viewer, mini player or a restored surface.
+        if (items.any { it.sourceChatId?.let(ChatLock::blocksOpen) == true }) {
+            stop()
+            return@onMain
+        }
         val target = startIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
         val sameMedia = current?.id != null && current?.id == items.getOrNull(target)?.id
         val keepPlaying = player.playWhenReady
@@ -376,6 +383,12 @@ class MediaPlaybackSession(
     }
 
     fun play() = onMain {
+        // Media keys and the notification must not resume locked-chat media
+        // after the vault relocked around a loaded queue.
+        if (current?.sourceChatId?.let(ChatLock::blocksOpen) == true) {
+            stop()
+            return@onMain
+        }
         if (current?.isPlayable != true) return@onMain
         if (player.playbackState == Player.STATE_ENDED || (durationMs > 0L && player.currentPosition >= durationMs)) {
             player.seekTo(0L)
@@ -421,6 +434,10 @@ class MediaPlaybackSession(
     }
 
     fun selectNextVideo(): Boolean = onMainChecked {
+        if (queue.any { it.sourceChatId?.let(ChatLock::blocksOpen) == true }) {
+            stop()
+            return@onMainChecked false
+        }
         val target = videoIndices.firstOrNull { it > index } ?: return@onMainChecked false
         holdPosition()
         index = target
@@ -431,6 +448,10 @@ class MediaPlaybackSession(
     }
 
     fun selectPreviousVideo(): Boolean = onMainChecked {
+        if (queue.any { it.sourceChatId?.let(ChatLock::blocksOpen) == true }) {
+            stop()
+            return@onMainChecked false
+        }
         val target = videoIndices.lastOrNull { it < index } ?: return@onMainChecked false
         holdPosition()
         index = target
@@ -509,6 +530,16 @@ class MediaPlaybackSession(
         } else {
             rememberPosition(id, positionMs)
         }
+    }
+
+    /**
+     * Stops playback sourced from a chat the closed vault hides. Called when
+     * the vault relocks, so the mini player, the media notification and the
+     * lock screen drop the sender, caption and audio with it. Playback from
+     * ordinary chats is untouched.
+     */
+    fun stopLockedPlayback() = onMain {
+        if (queue.any { it.sourceChatId?.let(ChatLock::blocksOpen) == true }) stop()
     }
 
     /** Stops the session completely: the mini player disappears and no media stays loaded. */
@@ -683,8 +714,12 @@ class MediaPlaybackSession(
             is MediaSource.Local -> android.net.Uri.fromFile(source.file)
             is MediaSource.Stream -> source.uri
         }
-        val metadata = MediaMetadata.Builder().setTitle(item.fileName ?: item.caption)
-            .setArtist(item.senderName)
+        // The media session publishes this to the notification and lock
+        // screen; locked-chat media publishes nothing identifying.
+        val lockedSource = item.sourceChatId?.let(ChatLock::blocksOpen) == true
+        val metadata = MediaMetadata.Builder()
+            .setTitle(if (lockedSource) null else item.fileName ?: item.caption)
+            .setArtist(if (lockedSource) null else item.senderName)
             .apply {
                 if (item.forceLoop && item.kind == MediaViewerKind.VIDEO) {
                     setExtras(android.os.Bundle().apply { putBoolean("monogram.gif", true) })

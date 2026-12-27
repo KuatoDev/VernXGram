@@ -61,4 +61,5 @@
     <string name="update_prompt_ready">Listo para instalar</string>
     <string name="update_prompt_installing">Instalando actualización</string>
     <string name="update_prompt_installing_body">Se está instalando %1$s</string>
+    <string name="shortcut_unavailable">Este acceso directo ya no está disponible</string>
 </resources>

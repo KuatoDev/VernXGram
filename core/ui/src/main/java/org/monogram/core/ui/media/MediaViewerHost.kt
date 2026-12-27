@@ -36,6 +36,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.monogram.core.common.ChatLock
 import org.monogram.core.ui.components.MediaPreviewWindow
 
 /**
@@ -253,14 +254,24 @@ private class ViewerWindowState(private val window: Window) {
                 android.util.Log.d("MediaViewerHDR", "window colorMode=$requestedMode")
             }
         }
-        if (secure || wasSecure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (secure || wasSecure || ChatLock.requiresSecureWindow()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     fun restore() {
         if (Build.VERSION.SDK_INT >= 26) window.colorMode = sdrColorMode()
-        if (wasSecure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // wasSecure is a snapshot from before the viewer opened. The vault
+        // may have opened since and now needs the flag for the locked chats
+        // behind the viewer; clearing it here would expose them to
+        // screenshots and the recents thumbnail.
+        if (wasSecure || ChatLock.requiresSecureWindow()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     private fun sdrColorMode(): Int = if (colorMode == android.content.pm.ActivityInfo.COLOR_MODE_HDR) {

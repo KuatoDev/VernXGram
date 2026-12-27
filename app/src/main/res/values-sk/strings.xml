@@ -63,4 +63,5 @@
     <string name="update_prompt_ready">Pripravené na inštaláciu</string>
     <string name="update_prompt_installing">Inštaluje sa aktualizácia</string>
     <string name="update_prompt_installing_body">Inštaluje sa %1$s</string>
+    <string name="shortcut_unavailable">Táto skratka už nie je dostupná</string>
 </resources>

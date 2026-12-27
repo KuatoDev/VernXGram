@@ -61,4 +61,5 @@
     <string name="update_prompt_ready">Pronto para instalar</string>
     <string name="update_prompt_installing">Instalando atualização</string>
     <string name="update_prompt_installing_body">%1$s está sendo instalado</string>
+    <string name="shortcut_unavailable">Este atalho não está mais disponível</string>
 </resources>

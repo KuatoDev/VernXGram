@@ -41,4 +41,18 @@ class ScheduledQueueNavigationTest {
             withoutLockedConfigs(listOf(RootComponent.Config.Dialog(7))) { it == 7L },
         )
     }
+
+    @Test
+    fun forwardPickerFromLockedChatLeavesTheStackButIncomingShareStays() {
+        val forward = RootComponent.Config.Recipients(
+            RecipientRequest(fromChatId = 7L, messageIds = listOf(11)),
+        )
+        val share = RootComponent.Config.Recipients(RecipientRequest())
+        assertEquals(
+            listOf(RootComponent.Config.Home, share),
+            withoutLockedConfigs(
+                listOf(RootComponent.Config.Home, forward, share),
+            ) { it == 7L },
+        )
+    }
 }

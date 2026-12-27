@@ -63,4 +63,5 @@
     <string name="update_prompt_ready">Готово до встановлення</string>
     <string name="update_prompt_installing">Встановлення оновлення</string>
     <string name="update_prompt_installing_body">Встановлюється %1$s</string>
+    <string name="shortcut_unavailable">Цей ярлик більше недоступний</string>
 </resources>

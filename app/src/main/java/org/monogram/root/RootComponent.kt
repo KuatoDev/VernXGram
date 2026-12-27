@@ -1064,6 +1064,9 @@ internal fun RootComponent.Config.lockedChatId(): Long? = when (this) {
     is RootComponent.Config.Dialog -> chatId
     is RootComponent.Config.Profile -> peerId
     is RootComponent.Config.ScheduledQueue -> chatId
+    // A forward picker carries messages out of its source chat; relocking
+    // must prune it like the chat itself. An incoming share has no source.
+    is RootComponent.Config.Recipients -> request.fromChatId
     else -> null
 }
 

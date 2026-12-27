@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.monogram.core.common.ChatLock
 import org.monogram.core.common.push.PeerNotificationMode
 import org.monogram.core.common.push.PushProviderMode
 import org.monogram.core.common.push.showsUnifiedPushSettings
@@ -223,6 +222,7 @@ private fun LazyListScope.noMutedRow(
 internal fun LazyListScope.notificationsItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     debug: Boolean,
     onOpenDebug: () -> Unit,
     onOpenCategory: (String) -> Unit,
@@ -253,7 +253,10 @@ internal fun LazyListScope.notificationsItems(
     item {
         SettingsTile(
             icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.settings_notifications_exceptions_count, state.exceptions.size),
+            title = stringResource(
+                R.string.settings_notifications_exceptions_count,
+                state.exceptions.count { it.chatId.value !in hiddenLockedIds },
+            ),
             subtitle = stringResource(R.string.settings_notifications_exceptions_sub),
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.STANDALONE,
@@ -464,6 +467,7 @@ internal fun LazyListScope.notificationDebugItems(component: SettingsComponent, 
 internal fun LazyListScope.notificationCategoryItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     kind: String,
     onOpenExceptions: () -> Unit,
 ) {
@@ -562,7 +566,10 @@ internal fun LazyListScope.notificationCategoryItems(
     item {
         SettingsTile(
             icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.settings_notifications_exceptions_count, state.exceptions.size),
+            title = stringResource(
+                R.string.settings_notifications_exceptions_count,
+                state.exceptions.count { it.chatId.value !in hiddenLockedIds },
+            ),
             subtitle = stringResource(R.string.settings_notifications_exceptions_sub),
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.STANDALONE,
@@ -574,12 +581,13 @@ internal fun LazyListScope.notificationCategoryItems(
 internal fun LazyListScope.notificationExceptionItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     onEditChat: (Long) -> Unit = {},
 ) {
     val now = (System.currentTimeMillis() / 1000L).toInt()
-    // Locked chats stay unnamed in notification settings while the vault is locked.
-    val lockState = ChatLock.state.value
-    val hiddenLockedIds = if (lockState.sessionUnlocked) emptySet() else lockState.lockedIds
+    // Locked chats stay unnamed in notification settings while the vault is
+    // locked. The caller collects the vault state, so relocking re-runs
+    // this list instead of leaving the names on screen.
     val exceptions = state.exceptions.filter { it.chatId.value !in hiddenLockedIds }
     val addableChats = state.addableChats.filter { it.id.value !in hiddenLockedIds }
     item { SectionHeader(stringResource(R.string.settings_notifications_exceptions)) }

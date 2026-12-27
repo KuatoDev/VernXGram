@@ -61,4 +61,5 @@
     <string name="update_prompt_ready">Yüklemeye hazır</string>
     <string name="update_prompt_installing">Güncelleme yükleniyor</string>
     <string name="update_prompt_installing_body">%1$s yükleniyor</string>
+    <string name="shortcut_unavailable">Bu kısayol artık kullanılamıyor</string>
 </resources>

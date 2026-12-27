@@ -417,6 +417,9 @@ open class MainActivity : ComponentActivity() {
         // The device-credential prompt also stops us; relock keeps the
         // pending unlock alive for that stop only.
         ChatLock.relock()
+        // Locked-chat audio must not keep playing into the background, and
+        // its sender/caption must leave the media notification with it.
+        MediaPlaybackHolder.peek()?.stopLockedPlayback()
         val app = application as MonogramApp
         startJob?.cancel()
         app.activityStopped(this)

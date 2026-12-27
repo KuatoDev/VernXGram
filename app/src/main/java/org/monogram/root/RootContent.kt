@@ -139,6 +139,11 @@ fun RootContent(
     }
     LaunchedEffect(chatLock.sessionUnlocked, chatLock.lockedIds, stack) {
         component.closeLockedChats()
+        // Manual relock and locking the playing chat happen in the
+        // foreground; background relock is handled in MainActivity.onStop.
+        if (!chatLock.sessionUnlocked) {
+            MediaPlaybackHolder.peek()?.stopLockedPlayback()
+        }
     }
     // While the vault is open, locked chats are on screen in the list or in
     // their own screens; keep that content out of screenshots and the

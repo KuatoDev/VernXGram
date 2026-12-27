@@ -1742,10 +1742,22 @@ object NotificationPresenter {
         context: Context,
         chatIds: List<Long>,
         accountUserId: Long? = null,
+        disablePinned: Boolean = false,
     ) {
         val ids = chatIds.filter { it != 0L }.map { shortcutId(it, accountUserId) }
         if (ids.isEmpty()) return
         runCatching {
+            if (disablePinned) {
+                // Removing dynamic/long-lived shortcuts leaves a shortcut
+                // the user pinned to the launcher still naming the chat.
+                // Disabling is the only way to retire a pinned shortcut;
+                // the message stays generic and names no chat.
+                ShortcutManagerCompat.disableShortcuts(
+                    context,
+                    ids,
+                    context.getString(R.string.shortcut_unavailable),
+                )
+            }
             ShortcutManagerCompat.removeDynamicShortcuts(context, ids)
             if (Build.VERSION.SDK_INT >= 30) {
                 ShortcutManagerCompat.removeLongLivedShortcuts(
@@ -1832,7 +1844,7 @@ object NotificationPresenter {
         // Conversation and Direct Share shortcuts carry the chat name and
         // avatar outside the app; drop them and forget the share targets.
         accounts.forEach { account ->
-            removeShareShortcuts(context, chatIds.toList(), account)
+            removeShareShortcuts(context, chatIds.toList(), account, disablePinned = true)
             val local = NotificationLocalStore(context, account)
             synchronized(shortcutLock) {
                 val kept = local.shareChatIds.filterNot { it in chatIds }
