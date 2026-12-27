@@ -110,7 +110,7 @@ fun AppearanceSecondaryButton(
         )
     } else {
         val container = tokens.floatingColor(MaterialTheme.colorScheme.surfaceContainerHigh)
-        val content = contentColor ?: MaterialTheme.colorScheme.onSurface
+        val resolvedContentColor = contentColor ?: MaterialTheme.colorScheme.onSurface
         Button(
             onClick = onClick,
             modifier = sized,
@@ -118,9 +118,9 @@ fun AppearanceSecondaryButton(
             shape = RoundedCornerShape(percent = 50),
             colors = ButtonDefaults.buttonColors(
                 containerColor = container,
-                contentColor = content,
+                contentColor = resolvedContentColor,
                 disabledContainerColor = container.copy(alpha = container.alpha * 0.38f),
-                disabledContentColor = content.copy(alpha = 0.38f),
+                disabledContentColor = resolvedContentColor.copy(alpha = 0.38f),
             ),
             border = if (tokens.borderWidth > 0.dp) {
                 BorderStroke(
