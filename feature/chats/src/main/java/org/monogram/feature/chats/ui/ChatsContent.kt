@@ -1451,7 +1451,12 @@ private fun FloatingFolderBar(
                 // screen itself, and its capped width keeps its end edge at
                 // least 12.dp clear of the FAB.
                 .padding(
-                    horizontal = if (reserveFabSpace) {
+                    start = if (reserveFabSpace) {
+                        16.dp + FolderFloatingTabBarHeight + 12.dp
+                    } else {
+                        12.dp
+                    },
+                    end = if (reserveFabSpace) {
                         16.dp + FolderFloatingTabBarHeight + 12.dp
                     } else {
                         12.dp
