@@ -64,8 +64,15 @@ class ChatWidgetConfigActivity : ComponentActivity() {
             return
         }
         val provider = AppWidgetManager.getInstance(this)
-            .getAppWidgetInfo(widgetId)?.provider?.className
-        single = provider == SingleChatWidgetProvider::class.java.name
+            .getAppWidgetInfo(widgetId)?.provider
+        if (provider == null || provider.packageName != packageName ||
+            (provider.className != SingleChatWidgetProvider::class.java.name &&
+                provider.className != ChatListWidgetProvider::class.java.name)
+        ) {
+            finish()
+            return
+        }
+        single = provider.className == SingleChatWidgetProvider::class.java.name
         enableEdgeToEdge()
         setContent {
             MonogramTheme {

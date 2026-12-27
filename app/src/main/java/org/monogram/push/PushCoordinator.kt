@@ -91,6 +91,7 @@ import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.http.MediaRepository
+import org.monogram.widget.clearChatHomeEntries
 import org.unifiedpush.android.connector.UnifiedPush
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -629,7 +630,10 @@ class PushCoordinator(
         broadcasts = NotifySettings()
         store.notifyDefaults = null
         store.notifyExceptions = null
-        NotificationPresenter.enqueue { NotificationPresenter.clear(context, loggedOutAccount) }
+        NotificationPresenter.enqueue {
+            NotificationPresenter.clear(context, loggedOutAccount)
+            clearChatHomeEntries(context, loggedOutAccount)
+        }
         store.lastShownChatId = 0L
         store.shareChatIds = emptyList()
         store.clearPushIdentity(clearSecret = true)

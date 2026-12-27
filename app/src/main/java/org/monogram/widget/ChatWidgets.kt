@@ -69,7 +69,35 @@ object ChatWidgetStore {
         editor.apply()
     }
 
+    /** Drops every selection of one account; a null account drops all selections. */
+    fun clearAccount(
+        context: Context,
+        accountUserId: Long?,
+    ) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) {
+            val widgetId = key.removePrefix("widget_").toIntOrNull() ?: continue
+            if (accountUserId == null || read(context, widgetId)?.accountUserId == accountUserId) {
+                editor.remove(key)
+            }
+        }
+        editor.apply()
+    }
+
     private fun key(widgetId: Int): String = "widget_$widgetId"
+}
+
+/**
+ * Logout/account-removal cleanup for home-screen entries: the widget selection goes first,
+ * then pinned shortcuts are disabled and widgets refresh onto the placeholder.
+ */
+fun clearChatHomeEntries(
+    context: Context,
+    accountUserId: Long?,
+) {
+    ChatWidgetStore.clearAccount(context, accountUserId)
+    ChatHomeShortcut.clearAccount(context, accountUserId)
 }
 
 /** 1x1 single-chat widget: the fallback where pinned shortcuts are unsupported. */

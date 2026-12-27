@@ -95,6 +95,7 @@ import org.monogram.root.sendRetainedMessage
 import org.monogram.sponsor.SponsorSyncManager
 import org.monogram.update.AndroidAppUpdateInstaller
 import org.monogram.update.AppUpdateManager
+import org.monogram.widget.clearChatHomeEntries
 import java.io.File
 import java.util.Locale
 import java.util.UUID
@@ -554,6 +555,7 @@ class MonogramApp : Application() {
             NotificationPresenter.ordered {
                 NotificationPresenter.clear(this, userId)
                 NotificationLocalStore.clearAccount(this, userId)
+                clearChatHomeEntries(this, userId)
             }
             accountPushes.remove(userId)
             pushRouterCoordinatorIds.remove(userId)

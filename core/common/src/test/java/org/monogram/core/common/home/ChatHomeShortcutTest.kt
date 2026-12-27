@@ -1,7 +1,9 @@
 package org.monogram.core.common.home
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatHomeShortcutTest {
@@ -25,6 +27,17 @@ class ChatHomeShortcutTest {
         // must survive that, so its id has to stay in its own namespace.
         assertNotEquals("account:7:chat:42", ChatHomeShortcut.shortcutId(7L, 42L))
         assertNotEquals("chat:42", ChatHomeShortcut.shortcutId(7L, 42L))
+    }
+
+    @Test
+    fun accountCleanupMatchesOnlyThatAccountsShortcuts() {
+        assertTrue(ChatHomeShortcut.belongsToAccount("home-chat:7:42", 7L))
+        assertTrue(ChatHomeShortcut.belongsToAccount("home-chat:7:-100123", 7L))
+        assertFalse(ChatHomeShortcut.belongsToAccount("home-chat:70:42", 7L))
+        assertFalse(ChatHomeShortcut.belongsToAccount("home-chat:8:42", 7L))
+        assertFalse(ChatHomeShortcut.belongsToAccount("account:7:chat:42", 7L))
+        assertTrue(ChatHomeShortcut.belongsToAccount("home-chat:8:42", null))
+        assertFalse(ChatHomeShortcut.belongsToAccount("chat:42", null))
     }
 
     @Test

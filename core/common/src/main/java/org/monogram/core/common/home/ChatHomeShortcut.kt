@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Build
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -129,6 +130,47 @@ object ChatHomeShortcut {
                 }
             }
         }
+    }
+
+    internal fun belongsToAccount(
+        shortcutId: String,
+        accountUserId: Long?,
+    ): Boolean = if (accountUserId == null) {
+        shortcutId.startsWith("home-chat:")
+    } else {
+        shortcutId.startsWith("home-chat:$accountUserId:")
+    }
+
+    /**
+     * Disables this account's pinned chat shortcuts on logout/account removal and forces a
+     * widget refresh, so home-screen entries stop opening that account's chats.
+     * A null account clears every home-chat shortcut, mirroring NotificationPresenter.clear.
+     * Callers clear the widget selection first; the refresh then renders the placeholder.
+     */
+    fun clearAccount(
+        context: Context,
+        accountUserId: Long?,
+    ) {
+        val ids = runCatching {
+            ShortcutManagerCompat.getShortcuts(
+                context,
+                ShortcutManagerCompat.FLAG_MATCH_PINNED or
+                    ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or
+                    ShortcutManagerCompat.FLAG_MATCH_CACHED,
+            ).map { it.id }
+                .filter { belongsToAccount(it, accountUserId) }
+                .distinct()
+        }.getOrDefault(emptyList())
+        if (ids.isNotEmpty()) {
+            runCatching { ShortcutManagerCompat.disableShortcuts(context, ids, null) }
+            if (Build.VERSION.SDK_INT >= 30) {
+                runCatching { ShortcutManagerCompat.removeLongLivedShortcuts(context, ids) }
+            }
+        }
+        synchronized(pushedSignatures) {
+            pushedSignatures.keys.removeAll { belongsToAccount(it, accountUserId) }
+        }
+        requestWidgetRefresh(context)
     }
 
     /** Asks both widget providers to re-read the cached chats; no-op without widgets. */
