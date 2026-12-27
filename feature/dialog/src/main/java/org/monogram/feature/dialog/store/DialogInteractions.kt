@@ -244,7 +244,10 @@ private fun DialogExecutor.mutatePoll(messageId: Int, options: List<ByteArray>?)
 internal fun DialogExecutor.appendChecklistItems(
     messageId: Int, firstId: Int, titles: List<String>
 ) {
-    val cleaned = titles.map { it.trim() }.filter { it.isNotEmpty() }
+    val removeLinkTracking = AppearanceSettings.state.value.removeLinkTracking
+    val cleaned = titles
+        .map { LinkTrackingCleaner.cleanTextIfEnabled(it.trim(), removeLinkTracking) }
+        .filter { it.isNotEmpty() }
     if (cleaned.isEmpty() || firstId < 0 || firstId.toLong() + cleaned.lastIndex > Int.MAX_VALUE) return
     mutateChecklist(
         messageId,

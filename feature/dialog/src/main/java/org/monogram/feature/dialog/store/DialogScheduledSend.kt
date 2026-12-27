@@ -24,26 +24,14 @@ internal fun validSendSchedule(date: Int?, now: Long): Boolean =
         now + 365L * 24 * 60 * 60, Int.MAX_VALUE.toLong() - 2
     )
 
-internal fun ChecklistSendSpec.withoutLinkTracking(enabled: Boolean): ChecklistSendSpec =
-    if (!enabled) this else copy(
-        title = LinkTrackingCleaner.cleanText(title),
-        items = items.map { LinkTrackingCleaner.cleanText(it) },
-    )
-
-internal fun PollSendSpec.withoutLinkTracking(enabled: Boolean): PollSendSpec =
-    if (!enabled) this else copy(
-        question = LinkTrackingCleaner.cleanText(question),
-        answers = answers.map { LinkTrackingCleaner.cleanText(it) },
-        solution = solution?.let { LinkTrackingCleaner.cleanText(it) },
-    )
-
 internal fun DialogExecutor.queueChecklistSend(
     spec: ChecklistSendSpec, options: MessageSendOptions
 ) {
     val cache = warmup ?: return
     val current = snapshot()
     if (!validSendSchedule(options.scheduleDate, System.currentTimeMillis() / 1000)) return
-    val cleaned = spec.withoutLinkTracking(
+    val cleaned = LinkTrackingCleaner.cleanChecklistIfEnabled(
+        spec,
         AppearanceSettings.state.value.removeLinkTracking
     )
     try {
@@ -156,7 +144,8 @@ internal fun DialogExecutor.queuePollSend(
     val current = snapshot()
     if (current.sending || !current.canCreatePoll || !current.canSendComposerContent || current.editing != null || current.pendingAttach.isNotEmpty() || current.forwardMessage != null || options.noWebpage) return
     if (!validSendSchedule(options.scheduleDate, System.currentTimeMillis() / 1000)) return
-    val cleaned = spec.withoutLinkTracking(
+    val cleaned = LinkTrackingCleaner.cleanPollIfEnabled(
+        spec,
         AppearanceSettings.state.value.removeLinkTracking
     )
     try {

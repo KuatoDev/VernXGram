@@ -2483,6 +2483,69 @@ class DialogForumStoreTest {
         }
 
     @Test
+    fun checklistAppendCleansTrackingOnlyWhenEnabled() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+            val cleaned = "see https://example.com/a?id=5 end"
+            try {
+                for (enabled in listOf(true, false)) {
+                    AppearanceSettings.setRemoveLinkTracking(enabled)
+                    val list =
+                        org.monogram.core.models.Checklist(
+                            "Fixture",
+                            othersCanAppend = true,
+                            items =
+                                listOf(
+                                    org.monogram.core.models.ChecklistItem(1, "Item"),
+                                ),
+                        )
+                    val client =
+                        FakeClient().apply {
+                            history =
+                                listOf(
+                                    topicMessage(8).copy(mediaKind = "todo", checklist = list),
+                                )
+                        }
+                    val store =
+                        DialogStoreFactory(
+                            DefaultStoreFactory(),
+                            client,
+                            null,
+                            null,
+                            PeerId(5),
+                            seedIsForum = false,
+                            mainContext = dispatcher,
+                            markupContext = dispatcher,
+                        ).create()
+                    try {
+                        advanceUntilIdle()
+                        store.accept(
+                            DialogStore.Intent.AppendChecklistItems(
+                                8,
+                                2,
+                                listOf(" $tracked ", "plain"),
+                            ),
+                        )
+                        advanceUntilIdle()
+                        assertEquals(
+                            Triple(
+                                8,
+                                2,
+                                listOf(if (enabled) cleaned else tracked, "plain"),
+                            ),
+                            client.lastTodoAppend,
+                        )
+                    } finally {
+                        store.dispose()
+                    }
+                }
+            } finally {
+                AppearanceSettings.setRemoveLinkTracking(true)
+            }
+        }
+
+    @Test
     fun pollAndChecklistSendsCleanTrackingOnlyWhenEnabled() =
         runTest {
             val dispatcher = UnconfinedTestDispatcher(testScheduler)

@@ -79,6 +79,19 @@ object LinkTrackingCleaner {
     fun cleanTextIfEnabled(text: String, enabled: Boolean): String =
         if (enabled) cleanText(text) else text
 
+    fun cleanChecklistIfEnabled(spec: ChecklistSendSpec, enabled: Boolean): ChecklistSendSpec =
+        if (!enabled) spec else spec.copy(
+            title = cleanText(spec.title),
+            items = spec.items.map { cleanText(it) },
+        )
+
+    fun cleanPollIfEnabled(spec: PollSendSpec, enabled: Boolean): PollSendSpec =
+        if (!enabled) spec else spec.copy(
+            question = cleanText(spec.question),
+            answers = spec.answers.map { cleanText(it) },
+            solution = spec.solution?.let { cleanText(it) },
+        )
+
     // Kept pieces of the original URL with their offsets in the cleaned text,
     // so entity positions inside a rewritten link map exactly instead of
     // widening to the whole link; positions in removed pieces collapse.

@@ -134,6 +134,43 @@ class LinkTrackingCleanerTest {
     }
 
     @Test
+    fun checklistAndPollSpecsAreCleanedOnlyWhenEnabled() {
+        val checklist = ChecklistSendSpec(
+            title = "see https://e.co/?utm_source=x",
+            items = listOf("see https://example.com/a?utm_source=x&id=5 end"),
+        )
+        assertEquals(
+            ChecklistSendSpec(
+                title = "see https://e.co/",
+                items = listOf("see https://example.com/a?id=5 end"),
+            ),
+            LinkTrackingCleaner.cleanChecklistIfEnabled(checklist, enabled = true),
+        )
+        assertEquals(
+            checklist,
+            LinkTrackingCleaner.cleanChecklistIfEnabled(checklist, enabled = false),
+        )
+        val poll = PollSendSpec(
+            question = "see https://example.com/a?utm_source=x&id=5 end",
+            answers = listOf("yes https://example.com/b?utm_medium=y&id=6", "no"),
+            quiz = true,
+            correctAnswer = 0,
+            solution = "why https://example.com/c?utm_campaign=z&id=7",
+        )
+        assertEquals(
+            PollSendSpec(
+                question = "see https://example.com/a?id=5 end",
+                answers = listOf("yes https://example.com/b?id=6", "no"),
+                quiz = true,
+                correctAnswer = 0,
+                solution = "why https://example.com/c?id=7",
+            ),
+            LinkTrackingCleaner.cleanPollIfEnabled(poll, enabled = true),
+        )
+        assertEquals(poll, LinkTrackingCleaner.cleanPollIfEnabled(poll, enabled = false))
+    }
+
+    @Test
     fun amazonRulesNeedWholeDomainLabels() {
         assertEquals(
             "https://notamazon.com/dp/B0123?tag=keep&pd_rd_w=keep",
