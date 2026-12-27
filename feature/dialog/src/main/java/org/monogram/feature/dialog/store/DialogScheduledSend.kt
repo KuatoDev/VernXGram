@@ -12,14 +12,29 @@ import org.monogram.core.database.toEntity
 import org.monogram.core.models.ChecklistSendSpec
 import org.monogram.core.models.ContactSendSpec
 import org.monogram.core.models.ForumIo
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
 import org.monogram.core.models.MessageSendOptions
 import org.monogram.core.models.PollSendSpec
+import org.monogram.core.ui.AppearanceSettings
 
 internal fun validSendSchedule(date: Int?, now: Long): Boolean =
     date == null || date.toLong() in (now + 60)..minOf(
         now + 365L * 24 * 60 * 60, Int.MAX_VALUE.toLong() - 2
+    )
+
+internal fun ChecklistSendSpec.withoutLinkTracking(enabled: Boolean): ChecklistSendSpec =
+    if (!enabled) this else copy(
+        title = LinkTrackingCleaner.cleanText(title),
+        items = items.map { LinkTrackingCleaner.cleanText(it) },
+    )
+
+internal fun PollSendSpec.withoutLinkTracking(enabled: Boolean): PollSendSpec =
+    if (!enabled) this else copy(
+        question = LinkTrackingCleaner.cleanText(question),
+        answers = answers.map { LinkTrackingCleaner.cleanText(it) },
+        solution = solution?.let { LinkTrackingCleaner.cleanText(it) },
     )
 
 internal fun DialogExecutor.queueChecklistSend(
@@ -28,8 +43,11 @@ internal fun DialogExecutor.queueChecklistSend(
     val cache = warmup ?: return
     val current = snapshot()
     if (!validSendSchedule(options.scheduleDate, System.currentTimeMillis() / 1000)) return
+    val cleaned = spec.withoutLinkTracking(
+        AppearanceSettings.state.value.removeLinkTracking
+    )
     try {
-        spec.requireValid()
+        cleaned.requireValid()
     } catch (_: IllegalArgumentException) {
         return
     }
@@ -42,13 +60,13 @@ internal fun DialogExecutor.queueChecklistSend(
             val pending = Message(
                 id = MessageId(chatId, pendingMessageId()),
                 senderId = null,
-                text = spec.title,
+                text = cleaned.title,
                 date = System.currentTimeMillis() / 1000,
                 outgoing = true,
                 pending = true,
                 randomId = randomId,
                 mediaKind = "todo",
-                checklist = spec.pendingChecklist(),
+                checklist = cleaned.pendingChecklist(),
                 replyToMsgId = replyId.takeIf { it > 0 },
                 replyToTopId = topId.takeIf { it > 0 },
                 forumTopic = ForumIo.historyThreadId(threadTopMsgId) > 0
@@ -138,8 +156,11 @@ internal fun DialogExecutor.queuePollSend(
     val current = snapshot()
     if (current.sending || !current.canCreatePoll || !current.canSendComposerContent || current.editing != null || current.pendingAttach.isNotEmpty() || current.forwardMessage != null || options.noWebpage) return
     if (!validSendSchedule(options.scheduleDate, System.currentTimeMillis() / 1000)) return
+    val cleaned = spec.withoutLinkTracking(
+        AppearanceSettings.state.value.removeLinkTracking
+    )
     try {
-        spec.requireValid()
+        cleaned.requireValid()
     } catch (_: IllegalArgumentException) {
         return
     }
@@ -152,13 +173,13 @@ internal fun DialogExecutor.queuePollSend(
             val pending = Message(
                 id = MessageId(chatId, pendingMessageId()),
                 senderId = null,
-                text = spec.question,
+                text = cleaned.question,
                 date = System.currentTimeMillis() / 1000,
                 outgoing = true,
                 pending = true,
                 randomId = randomId,
                 mediaKind = "poll",
-                fileName = org.monogram.core.database.encodePollSend(spec),
+                fileName = org.monogram.core.database.encodePollSend(cleaned),
                 replyToMsgId = replyId.takeIf { it > 0 },
                 replyToTopId = topId.takeIf { it > 0 },
                 forumTopic = ForumIo.historyThreadId(threadTopMsgId) > 0

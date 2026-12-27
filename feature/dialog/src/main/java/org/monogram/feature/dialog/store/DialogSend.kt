@@ -804,6 +804,7 @@ internal fun DialogExecutor.delete(messageId: Int, revoke: Boolean) {
 
 internal fun DialogExecutor.retryFailed() {
     val failed = snapshot().messages.firstOrNull { it.failed && it.outgoing } ?: return
+    val removeLinkTracking = AppearanceSettings.state.value.removeLinkTracking
     val localPath = localMediaPath(failed.mediaCacheKey)
     if (localPath != null && !failed.mediaKind.isNullOrBlank()) {
         val group = failed.groupedId
@@ -819,12 +820,16 @@ internal fun DialogExecutor.retryFailed() {
             sendAlbum(
                 batch.mapNotNull { message ->
                     val path = localMediaPath(message.mediaCacheKey) ?: return@mapNotNull null
+                    val caption = LinkTrackingCleaner.cleanIfEnabled(
+                        StyledText(message.text.orEmpty(), message.entities),
+                        removeLinkTracking,
+                    )
                     UploadItem(
                         path = path,
                         kind = message.mediaKind.orEmpty(),
                         fileName = message.fileName.orEmpty(),
-                        caption = message.text.orEmpty(),
-                        captionEntities = message.entities,
+                        caption = caption.text,
+                        captionEntities = caption.entities,
                         duration = message.mediaDuration ?: 0,
                         width = message.mediaWidth ?: 0,
                         height = message.mediaHeight ?: 0,
@@ -833,6 +838,10 @@ internal fun DialogExecutor.retryFailed() {
                 useDraft = false,
             )
         } else {
+            val caption = LinkTrackingCleaner.cleanIfEnabled(
+                StyledText(failed.text.orEmpty(), failed.entities),
+                removeLinkTracking,
+            )
             sendUpload(
                 path = localPath,
                 kind = failed.mediaKind.orEmpty(),
@@ -840,17 +849,22 @@ internal fun DialogExecutor.retryFailed() {
                 duration = failed.mediaDuration ?: 0,
                 width = failed.mediaWidth ?: 0,
                 height = failed.mediaHeight ?: 0,
-                caption = failed.text.orEmpty(),
-                captionEntities = failed.entities,
+                caption = caption.text,
+                captionEntities = caption.entities,
             )
         }
         return
     }
     val text = nextRetryText(snapshot().messages) ?: return
+    // The prepared payload skips draft cleaning in send(), so clean it here.
+    val prepared = LinkTrackingCleaner.cleanIfEnabled(
+        StyledText(text, failed.entities),
+        removeLinkTracking,
+    )
     emit(Msg.Drop(failed.id.id))
     send(
-        text,
-        StyledText(text, failed.entities),
+        prepared.text,
+        prepared,
         snapshot().copy(editing = null, pendingAttach = emptyList()),
         consumeDraft = false
     )

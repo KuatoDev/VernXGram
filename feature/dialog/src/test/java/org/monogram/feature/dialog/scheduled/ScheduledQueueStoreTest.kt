@@ -11,6 +11,7 @@ import org.junit.Test
 import org.monogram.core.common.Outcome
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.models.*
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.message.MessageOps
 import java.lang.reflect.Proxy
 
@@ -291,6 +292,64 @@ class ScheduledQueueStoreTest {
             advanceUntilIdle(); assertEquals(1, edits)
         } finally {
             store.dispose()
+        }
+    }
+
+    @Test
+    fun textEditCleansTrackingAndRemapsEntitiesOnlyWhenEnabled() = runTest {
+        val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+        val cleaned = "see https://example.com/a?id=5 end"
+        try {
+            for (enabled in listOf(true, false)) {
+                AppearanceSettings.setRemoveLinkTracking(enabled)
+                val original = message(8, 1900)
+                val cache = Cache().apply { rows.value = listOf(original) }
+                var server = listOf(original)
+                var edits = 0
+                val api = client(edit = { id, date, text, json, noWebpage ->
+                    assertEquals(8, id); assertEquals(1900, date)
+                    assertEquals(if (enabled) cleaned else tracked, text)
+                    assertEquals(
+                        listOf(TextEntity("bold", if (enabled) 31 else 44, 3)),
+                        TextEntities.parse(json)
+                    )
+                    assertTrue(noWebpage)
+                    edits++
+                    server = listOf(
+                        original.copy(
+                            message = original.message.copy(
+                                text = text,
+                                entities = TextEntities.parse(json)
+                            )
+                        )
+                    )
+                    Outcome.Ok(Unit)
+                }) { Outcome.Ok(server) }
+                val store = ScheduledQueueStoreFactory(
+                    DefaultStoreFactory(), api, cache, peer,
+                    UnconfinedTestDispatcher(testScheduler)
+                ).create()
+                try {
+                    store.accept(ScheduledQueueStore.Intent.Resume); advanceUntilIdle()
+                    store.accept(
+                        ScheduledQueueStore.Intent.Edit(
+                            original,
+                            tracked,
+                            listOf(TextEntity("bold", 44, 3))
+                        )
+                    )
+                    advanceUntilIdle()
+                    assertEquals(1, edits)
+                    assertEquals(
+                        if (enabled) cleaned else tracked,
+                        store.state.messages.single().message.text
+                    )
+                } finally {
+                    store.dispose()
+                }
+            }
+        } finally {
+            AppearanceSettings.setRemoveLinkTracking(true)
         }
     }
 

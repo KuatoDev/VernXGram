@@ -16,9 +16,12 @@ import kotlinx.coroutines.launch
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.database.OfflineWarmup
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.ScheduledMessage
+import org.monogram.core.models.StyledText
 import org.monogram.core.models.TextEntity
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.message.MessageOps
 import kotlin.coroutines.CoroutineContext
 
@@ -152,13 +155,17 @@ internal class ScheduledQueueStoreFactory(
 
                 is ScheduledQueueStore.Intent.Edit -> {
                     val original = intent.original
+                    val cleaned = LinkTrackingCleaner.cleanIfEnabled(
+                        StyledText(intent.text, intent.entities),
+                        AppearanceSettings.state.value.removeLinkTracking,
+                    )
                     if (original.canEditText && original.message.date in 1..Int.MAX_VALUE.toLong() && state().messages.contains(
                             original
-                        ) && (original.message.mediaKind != null || intent.text.isNotBlank()) && intent.entities.all { it.offset >= 0 && it.length > 0 && it.offset <= intent.text.length - it.length }
+                        ) && (original.message.mediaKind != null || cleaned.text.isNotBlank()) && cleaned.entities.all { it.offset >= 0 && it.length > 0 && it.offset <= cleaned.text.length - it.length }
                     ) {
                         mutate(
                             original.message.id.id,
-                            QueueMutation.Edit(original, intent.text, intent.entities.toList())
+                            QueueMutation.Edit(original, cleaned.text, cleaned.entities.toList())
                         )
                     }
                 }

@@ -10,6 +10,7 @@ import org.monogram.core.database.toEntity
 import org.monogram.core.models.ChecklistTextEdit
 import org.monogram.core.models.ForumIo
 import org.monogram.core.models.GeoPlace
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
 import org.monogram.core.models.ReplyButton
@@ -17,6 +18,7 @@ import org.monogram.core.models.ReplyButtonType
 import org.monogram.core.models.ReplyMarkups
 import org.monogram.core.models.StyledText
 import org.monogram.core.models.poll
+import org.monogram.core.ui.AppearanceSettings
 
 internal fun DialogExecutor.toggleChecklist(messageId: Int, itemId: Int) = mutateChecklist(
     messageId,
@@ -51,14 +53,20 @@ internal fun DialogExecutor.editChecklistText(
     editing: Message, styled: StyledText, itemId: Int?, revision: Long
 ) {
     val current = snapshot()
-    if (styled.text.isBlank() || current.sending || !current.canCreateChecklist || current.editing?.id != editing.id || current.editingChecklistItemId != itemId || current.composerRevision != revision) return
+    // The unformatted path reaches here with raw draft text; the formatted
+    // path is already cleaned and cleaning again changes nothing.
+    val cleaned = LinkTrackingCleaner.cleanIfEnabled(
+        styled,
+        AppearanceSettings.state.value.removeLinkTracking,
+    )
+    if (cleaned.text.isBlank() || current.sending || !current.canCreateChecklist || current.editing?.id != editing.id || current.editingChecklistItemId != itemId || current.composerRevision != revision) return
     val original = editing.checklist ?: return
     val originalItem = itemId?.let { id -> original.items.singleOrNull { it.id == id } }
     if (itemId != null && originalItem == null) return
     val expectedText = originalItem?.text ?: original.title
     val expectedEntities = originalItem?.entities ?: original.entities
     val spec = ChecklistTextEdit(
-        itemId, styled.text, styled.entities, expectedText, expectedEntities
+        itemId, cleaned.text, cleaned.entities, expectedText, expectedEntities
     )
     mutateChecklist(
         editing.id.id,
@@ -75,8 +83,8 @@ internal fun DialogExecutor.editChecklistText(
             val item = itemId?.let { id -> list?.items?.singleOrNull { it.id == id } }
             val latest = snapshot()
             if (list != null && (itemId == null || item != null) && (item?.text
-                    ?: list.title) == styled.text && (item?.entities
-                    ?: list.entities) == styled.entities && latest.editing?.id == editing.id && latest.editingChecklistItemId == itemId
+                    ?: list.title) == cleaned.text && (item?.entities
+                    ?: list.entities) == cleaned.entities && latest.editing?.id == editing.id && latest.editingChecklistItemId == itemId
             ) {
                 if (latest.composerRevision == revision) finishComposerEdit()
                 else if (row != null) emit(Msg.Editing(row, itemId))
