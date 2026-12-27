@@ -189,7 +189,7 @@ fun ChatLockAuthDialog(
                     label = { Text(stringResource(R.string.chats_lock_password)) },
                     singleLine = true,
                     isError = error != null,
-                    supportingText = if (error == null) null else @Composable { Text(error.orEmpty()) },
+                    supportingText = error?.let { message -> { Text(message) } },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions =
                         KeyboardOptions(
@@ -304,7 +304,7 @@ internal fun ChatLockSetupDialog(
                     label = { Text(stringResource(R.string.chats_lock_confirm_password)) },
                     singleLine = true,
                     isError = error != null,
-                    supportingText = if (error == null) null else @Composable { Text(error.orEmpty()) },
+                    supportingText = error?.let { message -> { Text(message) } },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions =
                         KeyboardOptions(
