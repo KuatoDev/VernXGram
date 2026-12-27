@@ -1294,6 +1294,7 @@ class MonogramApp : Application() {
                         currentVersionCode = { BuildConfig.VERSION_CODE },
                         currentCommit = { BuildConfig.GIT_COMMIT },
                         buildType = BuildConfig.BUILD_TYPE,
+                        inAppUpdatesEnabled = !BuildConfig.FOSS_BUILD,
                         supportedAbis = { Build.SUPPORTED_ABIS.toList() },
                         installer = AndroidAppUpdateInstaller(this),
                         updateDir = File(cacheDir, "updates"),
