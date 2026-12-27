@@ -63,4 +63,23 @@
     <string name="update_prompt_ready">Pripravené na inštaláciu</string>
     <string name="update_prompt_installing">Inštaluje sa aktualizácia</string>
     <string name="update_prompt_installing_body">Inštaluje sa %1$s</string>
+    <string name="onboarding_welcome_title">Vitajte v Monograme</string>
+    <string name="onboarding_welcome_body">Monogram je neoficiálny klient Telegramu. Prihláste sa telefónnym číslom alebo QR kódom a uvidíte svoje chaty.</string>
+    <string name="onboarding_welcome_sign_in_title">Ďalej prihlásenie</string>
+    <string name="onboarding_welcome_sign_in_body">Váš existujúci účet Telegramu tu funguje. Netreba nič nové registrovať.</string>
+    <string name="onboarding_welcome_optional_title">Povolenia sú voliteľné</string>
+    <string name="onboarding_welcome_optional_body">Povoľte len to, čo chcete. Každú voľbu môžete neskôr zmeniť v nastaveniach Androidu.</string>
+    <string name="onboarding_continue">Pokračovať</string>
+    <string name="onboarding_skip">Preskočiť</string>
+    <string name="onboarding_get_started">Začať</string>
+    <string name="onboarding_permissions_title">Pred začiatkom</string>
+    <string name="onboarding_permissions_body">Tieto povolenia pomáhajú Monogramu dobre fungovať. Žiadne z nich nie je potrebné na prihlásenie.</string>
+    <string name="onboarding_notifications_title">Upozornenia</string>
+    <string name="onboarding_notifications_body">Dostávajte upozornenia na nové správy. Chaty môžete stlmiť a toto nastavenie neskôr zmeniť.</string>
+    <string name="onboarding_media_title">Fotky a videá</string>
+    <string name="onboarding_media_body">Zobrazí vašu galériu, keď k správe pripojíte fotku alebo video.</string>
+    <string name="onboarding_allow">Povoliť</string>
+    <string name="onboarding_allowed">Povolené</string>
+    <string name="onboarding_permissions_note">Poloha a fotoaparát sa vyžadujú len vtedy, keď zdieľate svoju polohu alebo skenujete QR kód.</string>
+    <string name="onboarding_cd_back">Späť</string>
 </resources>

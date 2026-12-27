@@ -61,4 +61,23 @@
     <string name="update_prompt_ready">Պատրաստ է տեղադրման</string>
     <string name="update_prompt_installing">Թարմացումը տեղադրվում է</string>
     <string name="update_prompt_installing_body">%1$s-ը տեղադրվում է</string>
+    <string name="onboarding_welcome_title">Բարի գալուստ Monogram</string>
+    <string name="onboarding_welcome_body">Monogram-ը Telegram-ի ոչ պաշտոնական հաճախորդ է։ Մուտք գործեք ձեր հեռախոսահամարով կամ QR կոդով՝ ձեր զրույցները տեսնելու համար։</string>
+    <string name="onboarding_welcome_sign_in_title">Հաջորդը՝ մուտք</string>
+    <string name="onboarding_welcome_sign_in_body">Ձեր գոյություն ունեցող Telegram հաշիվն աշխատում է այստեղ։ Նոր բան գրանցելու կարիք չկա։</string>
+    <string name="onboarding_welcome_optional_title">Թույլտվությունները պարտադիր չեն</string>
+    <string name="onboarding_welcome_optional_body">Թույլ տվեք միայն այն, ինչ ուզում եք։ Յուրաքանչյուր ընտրություն կարող է փոխվել ավելի ուշ Android-ի կարգավորումներում։</string>
+    <string name="onboarding_continue">Շարունակել</string>
+    <string name="onboarding_skip">Բաց թողնել</string>
+    <string name="onboarding_get_started">Սկսել</string>
+    <string name="onboarding_permissions_title">Նախքան սկսելը</string>
+    <string name="onboarding_permissions_body">Սրանք օգնում են Monogram-ին լավ աշխատել։ Դրանցից ոչ մեկը պարտադիր չէ մուտք գործելու համար։</string>
+    <string name="onboarding_notifications_title">Ծանուցումներ</string>
+    <string name="onboarding_notifications_body">Ստացեք ծանուցումներ նոր հաղորդագրությունների մասին։ Կարող եք լռեցնել զրույցները և փոխել սա ավելի ուշ։</string>
+    <string name="onboarding_media_title">Լուսանկարներ և տեսանյութեր</string>
+    <string name="onboarding_media_body">Ցույց տվեք ձեր պատկերասրահը, երբ հաղորդագրությանը լուսանկար կամ տեսանյութ եք կցում։</string>
+    <string name="onboarding_allow">Թույլ տալ</string>
+    <string name="onboarding_allowed">Թույլատրված է</string>
+    <string name="onboarding_permissions_note">Գտնվելու վայրը և տեսախցիկը պահանջվում են միայն այն ժամանակ, երբ կիսում եք ձեր գտնվելու վայրը կամ սկանավորում եք QR կոդ։</string>
+    <string name="onboarding_cd_back">Հետ</string>
 </resources>
