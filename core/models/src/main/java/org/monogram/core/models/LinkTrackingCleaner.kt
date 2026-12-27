@@ -74,6 +74,9 @@ object LinkTrackingCleaner {
     fun cleanIfEnabled(styled: StyledText, enabled: Boolean): StyledText =
         if (enabled) clean(styled) else styled
 
+    fun cleanTextIfEnabled(text: String, enabled: Boolean): String =
+        if (enabled) clean(StyledText(text)).text else text
+
     // Kept pieces of the original URL with their offsets in the cleaned text,
     // so entity positions inside a rewritten link map exactly instead of
     // widening to the whole link; positions in removed pieces collapse.

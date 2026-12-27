@@ -78,6 +78,7 @@ import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.models.ARCHIVE_FOLDER_ID
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.NotifyDefaults
 import org.monogram.core.models.NotifyException
@@ -88,6 +89,7 @@ import org.monogram.core.models.PushTokenType
 import org.monogram.core.models.chatListPreviewSource
 import org.monogram.core.models.contains
 import org.monogram.core.models.peerAvatarCacheKey
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.http.MediaRepository
@@ -1342,13 +1344,15 @@ class PushCoordinator(
                     if (chatId == 0L) return@launch
                     when (intent.action) {
                         NotificationPresenter.ACTION_REPLY -> {
-                            val text =
+                            val text = LinkTrackingCleaner.cleanTextIfEnabled(
                                 RemoteInput
                                     .getResultsFromIntent(intent)
                                     ?.getCharSequence(NotificationPresenter.KEY_TEXT_REPLY)
                                     ?.toString()
                                     ?.trim()
-                                    .orEmpty()
+                                    .orEmpty(),
+                                AppearanceSettings.state.value.removeLinkTracking,
+                            )
                             if (text.isEmpty()) return@launch
                             val replyTo = messageId.takeIf { it > 0 } ?: 0
                             val sent =

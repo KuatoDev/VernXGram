@@ -122,6 +122,18 @@ class LinkTrackingCleanerTest {
     }
 
     @Test
+    fun plainTextIsCleanedOnlyWhenEnabled() {
+        // Share-sheet notes, captions, and notification quick replies are
+        // plain strings with no entities.
+        val text = "see https://example.com/a?utm_source=share&id=5"
+        assertEquals(
+            "see https://example.com/a?id=5",
+            LinkTrackingCleaner.cleanTextIfEnabled(text, enabled = true),
+        )
+        assertEquals(text, LinkTrackingCleaner.cleanTextIfEnabled(text, enabled = false))
+    }
+
+    @Test
     fun amazonRulesNeedWholeDomainLabels() {
         assertEquals(
             "https://notamazon.com/dp/B0123?tag=keep&pd_rd_w=keep",

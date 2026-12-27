@@ -14,10 +14,12 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.monogram.core.common.Outcome
 import org.monogram.core.database.OfflineWarmup
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.UploadItem
 import org.monogram.core.models.userFacingShareText
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.MtprotoClient
 
 @Serializable
@@ -167,7 +169,12 @@ private class RecipientSender(
         peer: PeerId,
         snapshot: RecipientPickerState
     ): List<suspend () -> Outcome<List<Message>>> =
-        recipientSendSteps(request, snapshot.comment, snapshot.dropAuthor).map { step ->
+        recipientSendSteps(
+            request,
+            snapshot.comment,
+            snapshot.dropAuthor,
+            AppearanceSettings.state.value.removeLinkTracking,
+        ).map { step ->
             when (step) {
                 is RecipientSendStep.Forward -> {
                     {
@@ -209,8 +216,14 @@ internal fun recipientSendSteps(
     request: RecipientRequest,
     comment: String,
     dropAuthor: Boolean,
+    removeLinkTracking: Boolean,
 ): List<RecipientSendStep> {
-    val note = userFacingShareText(comment)
+    // The note is the user's own text (share text or comment), sent as a
+    // message or caption; forwarded messages themselves stay untouched.
+    val note = LinkTrackingCleaner.cleanTextIfEnabled(
+        userFacingShareText(comment),
+        removeLinkTracking,
+    )
     return buildList {
         if (request.forwarding) {
             request.messageIds.distinct().sorted().chunked(100).forEach { ids ->

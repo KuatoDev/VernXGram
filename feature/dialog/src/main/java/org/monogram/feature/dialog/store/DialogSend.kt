@@ -594,15 +594,15 @@ internal fun DialogExecutor.send(
             var releaseSending = true
             try {
                 val wire = current.draftPreview
-                    ?.takeIf { raw == current.draft && (!current.draftFormatting || isPremium()) }
-                    ?.let { preview ->
-                        // The preview is the wire text; never send it uncleaned
-                        // even if the toggle changed after it was computed.
-                        LinkTrackingCleaner.cleanIfEnabled(
-                            preview,
-                            AppearanceSettings.state.value.removeLinkTracking,
-                        )
+                    ?.takeIf {
+                        // A preview computed with tracking removal on is already
+                        // stripped, so with the toggle off the payload is
+                        // rebuilt from the raw draft instead of reusing it.
+                        AppearanceSettings.state.value.removeLinkTracking &&
+                            raw == current.draft && (!current.draftFormatting || isPremium())
                     }
+                    // The preview may predate the toggle being turned on.
+                    ?.let { preview -> LinkTrackingCleaner.clean(preview) }
                     ?: prepareDraftPayload(raw, current)
                 if (current.editing != null) {
                     releaseSending = false
