@@ -22,6 +22,9 @@
     <string name="chats_folder_all">Tüm sohbetler</string>
     <string name="chats_folder_archive">Arşiv</string>
     <string name="chats_folder_manage">Klasörleri yönet</string>
+    <string name="chats_folder_picker_title">Sohbet klasörleri</string>
+    <string name="chats_folder_icon_change">Klasör simgesini değiştir</string>
+    <string name="chats_folder_icon_title">Klasör simgesi</string>
     <string name="chats_mark_read">Okundu olarak işaretle</string>
     <string name="chats_mark_all_read">Tümünü okundu işaretle</string>
     <string name="chats_mark_unread">Okunmadı olarak işaretle</string>

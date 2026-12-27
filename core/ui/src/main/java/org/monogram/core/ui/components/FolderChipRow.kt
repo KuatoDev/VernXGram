@@ -1,5 +1,6 @@
 package org.monogram.core.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -72,13 +74,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.perf.RecompositionProbe
 
 /**
  * A dialog filter: an id (`null` is "All chats"), a label and unread counters.
  *
  * [unread] and [mutedUnread] count unread *chats*, never total chats, and are hidden for the
- * all-chats and unread-only filters whose label already carries that meaning.
+ * all-chats and unread-only filters whose label already carries that meaning. [icon] is the
+ * folder's locally chosen icon; All chats always carries the default.
  */
 data class FolderChipItem(
     val id: Int?,
@@ -87,6 +91,7 @@ data class FolderChipItem(
     val mutedUnread: Int = 0,
     val isUnreadFilter: Boolean = false,
     val isAll: Boolean = false,
+    val icon: FolderIcon = FolderIcon.Forum,
 ) {
     val showsBadge: Boolean get() = !isAll && !isUnreadFilter
 }
@@ -183,11 +188,11 @@ fun FolderChipRow(
 private data class FolderTabBounds(val x: Int, val y: Int, val width: Int, val height: Int)
 
 /**
- * The folders-at-bottom placement: one floating tab bar, not a row of chips. All folder tabs
- * live inside a single pill-shaped surface and the selected tab is marked by a pill indicator
- * that slides between tabs inside that surface. Tabs carry no border or container of their own.
- * Tap selects, long press opens the folder menu, and the bar scrolls horizontally when the
- * folders outgrow the available width.
+ * The folders-at-bottom placement for up to four folders: one floating tab bar, not a row of
+ * chips. All folder tabs live inside a single pill-shaped surface; the selected tab expands to
+ * icon plus label over a pill indicator that slides between tabs, and every other tab is icon
+ * only. Tabs carry no border or container of their own. Tap selects, long press opens the
+ * folder menu, and the bar scrolls horizontally when the folders outgrow the available width.
  */
 @Composable
 fun FolderFloatingTabBar(
@@ -311,13 +316,15 @@ fun FolderFloatingTabBar(
                         Brush.horizontalGradient(listOf(Color.Transparent, barColor))
                     }
                 }
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight()
-                        .width(24.dp)
-                        .background(edgeFadeBrush),
-                )
+                Box(modifier = Modifier.matchParentSize()) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .fillMaxHeight()
+                            .width(24.dp)
+                            .background(edgeFadeBrush),
+                    )
+                }
             }
         }
     }
@@ -342,9 +349,20 @@ private fun FolderTab(
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Row(
         modifier = Modifier
             .height(44.dp)
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = 0.85f,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
             .onGloballyPositioned { coordinates ->
                 val position = coordinates.positionInParent()
                 onBounds(
@@ -365,28 +383,40 @@ private fun FolderTab(
                 role = Role.Tab,
                 onClick = { onSelect(folder.id) },
             )
-            .padding(horizontal = 16.dp),
+            .then(
+                if (selected) {
+                    Modifier
+                } else {
+                    Modifier.semantics { contentDescription = folder.label }
+                },
+            )
+            .padding(horizontal = if (selected) 16.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            text = folder.label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = if (selected) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Icon(
+            folder.icon.imageVector,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = contentColor,
         )
-        if (folder.showsBadge && (folder.unread > 0 || folder.mutedUnread > 0)) {
-            UnreadCountRow(
-                unmuted = folder.unread,
-                muted = folder.mutedUnread,
-                compact = true,
+        if (selected) {
+            Text(
+                text = folder.label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
             )
+            if (folder.showsBadge && (folder.unread > 0 || folder.mutedUnread > 0)) {
+                UnreadCountRow(
+                    unmuted = folder.unread,
+                    muted = folder.mutedUnread,
+                    compact = true,
+                )
+            }
         }
     }
 }

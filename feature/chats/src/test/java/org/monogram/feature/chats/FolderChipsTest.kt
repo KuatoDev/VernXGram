@@ -8,6 +8,7 @@ import org.junit.Test
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.PeerId
+import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.components.FolderChipItem
 import org.monogram.core.ui.components.FolderChips
 
@@ -234,6 +235,29 @@ class FolderChipsTest {
 
         assertEquals(build(secondChatUnread = true), build(secondChatUnread = true))
         assertNotEquals(build(secondChatUnread = true), build(secondChatUnread = false))
+    }
+
+    @Test
+    fun compactPillStartsAboveFourFolderTabs() {
+        fun tabs(count: Int) = List(count) { FolderChipItem(id = it, label = "Folder $it") }
+        assertFalse(usesCompactFolderPill(tabs(1)))
+        assertFalse(usesCompactFolderPill(tabs(4)))
+        assertTrue(usesCompactFolderPill(tabs(5)))
+    }
+
+    @Test
+    fun chosenFolderIconReachesItsChipAndAllChatsKeepsTheDefault() {
+        val chips =
+            folderChipItems(
+                chats = emptyList(),
+                folders = listOf(Folder(id = 7, title = "Work"), Folder(id = 8, title = "Fun")),
+                allChatsLabel = "All chats",
+                showMutedCounter = false,
+                folderIcons = mapOf(7 to FolderIcon.Groups),
+            )
+        assertEquals(FolderIcon.Forum, chips.first { it.isAll }.icon)
+        assertEquals(FolderIcon.Groups, chips.first { it.id == 7 }.icon)
+        assertEquals(FolderIcon.Forum, chips.first { it.id == 8 }.icon)
     }
 
     @Test

@@ -16,30 +16,46 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
@@ -55,6 +71,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -73,14 +90,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -109,7 +133,10 @@ import org.monogram.core.models.isHiddenInternalChat
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.ExpressiveDefaults
+import org.monogram.core.ui.FolderIcon
+import org.monogram.core.ui.FolderIconSettings
 import org.monogram.core.ui.collectWhenActive
+import org.monogram.core.ui.components.AppModalSheet
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.ChatListSkeleton
@@ -118,6 +145,7 @@ import org.monogram.core.ui.components.FolderChipRow
 import org.monogram.core.ui.components.FolderChips
 import org.monogram.core.ui.components.FolderFloatingTabBar
 import org.monogram.core.ui.components.SearchField
+import org.monogram.core.ui.components.UnreadCountRow
 import org.monogram.core.ui.components.isPeerOnline
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.core.ui.media.showsMiniPlayer
@@ -143,6 +171,7 @@ import org.monogram.feature.chats.folderUnreadBadge
 import org.monogram.feature.chats.matchesSearchQuery
 import org.monogram.feature.chats.onFolderChipClick
 import org.monogram.feature.chats.showsFolderChipRow
+import org.monogram.feature.chats.usesCompactFolderPill
 import org.monogram.feature.chats.unreadChatIds
 import org.monogram.feature.chats.visibleChats
 import org.monogram.network.bridge.ConnectionStatus
@@ -231,8 +260,11 @@ fun ChatsContent(
     var contactsOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var folderMenu by remember { mutableStateOf<FolderChipItem?>(null) }
+    var folderIconPicker by remember { mutableStateOf<FolderChipItem?>(null) }
     var rowMenu by remember { mutableStateOf<Chat?>(null) }
     remember(applicationContext) { ChatLock.install(applicationContext) }
+    remember(applicationContext) { FolderIconSettings.install(applicationContext) }
+    val folderIconRevision by FolderIconSettings.revision.collectAsStateWithLifecycle()
     val chatLock by ChatLock.state.collectAsStateWithLifecycle()
     val hiddenLockedIds = if (chatLock.sessionUnlocked) emptySet() else chatLock.lockedIds
     var lockAuthOpen by remember { mutableStateOf(false) }
@@ -421,6 +453,13 @@ fun ChatsContent(
             openFoldersState.value()
         }
     val stableEditFolders: () -> Unit = remember { { editFoldersState.value() } }
+    val changeFolderIconState =
+        rememberUpdatedState<(FolderChipItem) -> Unit> { item ->
+            folderMenu = null
+            folderIconPicker = item
+        }
+    val stableChangeFolderIcon: (FolderChipItem) -> Unit =
+        remember { { item -> changeFolderIconState.value(item) } }
     val activeFolder = folders.firstOrNull { !viewingArchive && it.id == homeFolderId }
     LaunchedEffect(homeFolderId, viewingArchive, activeFolder) {
         if (!viewingArchive && homeFolderId != null && activeFolder == null) return@LaunchedEffect
@@ -509,6 +548,7 @@ fun ChatsContent(
     val lockChatLabel = stringResource(R.string.chats_lock_chat)
     val removeLockLabel = stringResource(R.string.chats_remove_lock)
     val manageFoldersLabel = stringResource(R.string.chats_folder_manage)
+    val changeFolderIconLabel = stringResource(R.string.chats_folder_icon_change)
     val searchPeopleLabel = stringResource(R.string.chats_search_people)
     val searchGlobalChatsLabel = stringResource(R.string.chats_search_global_chats)
     val searchMessagesLabel = stringResource(R.string.chats_search_messages)
@@ -567,9 +607,18 @@ fun ChatsContent(
                 badges
             }
         }
+    // Folder icons are a local per-account choice; until the account is known every
+    // folder shows the default and the change-icon entry stays hidden.
+    val accountUserId = state.self?.id?.value
+    val folderIcons =
+        remember(folderIconRevision, accountUserId) {
+            accountUserId?.let { FolderIconSettings.iconsFor(it) } ?: emptyMap()
+        }
     val chipItems =
-        remember(badges, folderSnapshot, showMutedCounter, allChatsLabel, showAllChats) {
-            FolderChips(folderChipItems(badges, folderSnapshot, allChatsLabel, showMutedCounter, showAllChats))
+        remember(badges, folderSnapshot, showMutedCounter, allChatsLabel, showAllChats, folderIcons) {
+            FolderChips(
+                folderChipItems(badges, folderSnapshot, allChatsLabel, showMutedCounter, showAllChats, folderIcons),
+            )
         }
     val showFolderChips = remember(chipItems) { showsFolderChipRow(chipItems.items) }
     val chipFolderIds = remember(chipItems) { chipItems.items.map { it.id } }
@@ -887,8 +936,10 @@ fun ChatsContent(
                                         archiveLabel = archiveLabel,
                                         markReadLabel = markReadLabel,
                                         editLabel = manageFoldersLabel,
+                                        changeIconLabel = changeFolderIconLabel,
                                         onMarkRead = stableMarkFolderRead,
                                         onEditFolders = stableEditFolders,
+                                        onChangeIcon = if (accountUserId != null) stableChangeFolderIcon else null,
                                         onSelectFolder = { id ->
                                             folderMenu = null
                                             stableSelectFolder(id)
@@ -1145,7 +1196,11 @@ fun ChatsContent(
                                 folderMenu = folderMenu,
                                 markReadLabel = markReadLabel,
                                 manageFoldersLabel = manageFoldersLabel,
+                                changeFolderIconLabel = changeFolderIconLabel,
+                                onChangeFolderIcon = if (accountUserId != null) stableChangeFolderIcon else null,
                                 archiveLabel = archiveLabel,
+                                archivedUnread = archivedPreview.unmuted,
+                                archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
                                 onOpenArchive = stableOpenArchive,
                                 onSelectFolder = stableSelectFolder,
                                 onManageFolders = stableOpenFolders,
@@ -1183,6 +1238,20 @@ fun ChatsContent(
                     }
                 }
             }
+        }
+    }
+    folderIconPicker?.let { folder ->
+        val folderId = folder.id
+        if (accountUserId != null && folderId != null && folderId > 0) {
+            FolderIconPickerSheet(
+                folderLabel = folder.label,
+                selected = folderIcons[folderId] ?: FolderIcon.Forum,
+                onDismiss = { folderIconPicker = null },
+                onPick = { icon ->
+                    FolderIconSettings.setIcon(accountUserId, folderId, icon)
+                    folderIconPicker = null
+                },
+            )
         }
     }
     if (contactsOpen) {
@@ -1323,7 +1392,11 @@ private fun FloatingFolderBar(
     folderMenu: FolderChipItem?,
     markReadLabel: String,
     manageFoldersLabel: String,
+    changeFolderIconLabel: String,
+    onChangeFolderIcon: ((FolderChipItem) -> Unit)?,
     archiveLabel: String,
+    archivedUnread: Int,
+    archivedMuted: Int,
     onOpenArchive: () -> Unit,
     onSelectFolder: (Int?) -> Unit,
     onManageFolders: () -> Unit,
@@ -1336,6 +1409,14 @@ private fun FloatingFolderBar(
 ) {
     val context = LocalContext.current
     val miniPlayerPad = if (MediaPlaybackHolder.session(context).showsMiniPlayer()) 72.dp else 0.dp
+    // More than four folder tabs collapse into one compact pill opening the picker panel;
+    // four or fewer keep the floating tab bar. The pill is the same height as the tab bar,
+    // so the contacts FAB clearance above it does not change between the two modes.
+    val compact = usesCompactFolderPill(chips.items)
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(compact) {
+        if (!compact) pickerOpen = false
+    }
     Box(
         modifier =
             modifier
@@ -1345,14 +1426,28 @@ private fun FloatingFolderBar(
                 .padding(start = 12.dp, end = 12.dp, bottom = 12.dp + miniPlayerPad),
     ) {
         Box(modifier = Modifier.align(Alignment.Center)) {
-            FolderFloatingTabBar(
-                chips = chips,
-                selectedId = selectedId,
-                onSelect = onSelectFolder,
-                onManage = if (folderManagementEnabled) onManageFolders else null,
-                manageContentDescription = if (folderManagementEnabled) manageFoldersLabel else null,
-                onLongPress = if (folderManagementEnabled) onFolderLongPress else null,
-            )
+            if (compact) {
+                val selected = chips.items.firstOrNull { it.id == selectedId } ?: chips.items.first()
+                CompactFolderPill(
+                    folder = selected,
+                    pickerTitle = stringResource(R.string.chats_folder_picker_title),
+                    onClick = { pickerOpen = true },
+                    onLongClick = if (folderManagementEnabled) {
+                        { onFolderLongPress(selected) }
+                    } else {
+                        null
+                    },
+                )
+            } else {
+                FolderFloatingTabBar(
+                    chips = chips,
+                    selectedId = selectedId,
+                    onSelect = onSelectFolder,
+                    onManage = if (folderManagementEnabled) onManageFolders else null,
+                    manageContentDescription = if (folderManagementEnabled) manageFoldersLabel else null,
+                    onLongPress = if (folderManagementEnabled) onFolderLongPress else null,
+                )
+            }
             if (folderManagementEnabled) {
                 AppMenuPopup(
                     expanded = folderMenu != null,
@@ -1367,8 +1462,10 @@ private fun FloatingFolderBar(
                         archiveLabel = archiveLabel,
                         markReadLabel = markReadLabel,
                         editLabel = manageFoldersLabel,
+                        changeIconLabel = changeFolderIconLabel,
                         onMarkRead = onMarkFolderRead,
                         onEditFolders = onEditFolders,
+                        onChangeIcon = onChangeFolderIcon,
                         onSelectFolder = { id ->
                             onDismissFolderMenu()
                             onSelectFolder(id)
@@ -1379,6 +1476,278 @@ private fun FloatingFolderBar(
                         },
                     )
                 }
+            }
+        }
+    }
+    if (compact && pickerOpen) {
+        FolderPickerSheet(
+            chips = chips,
+            selectedId = selectedId,
+            archiveLabel = archiveLabel,
+            archivedUnread = archivedUnread,
+            archivedMuted = archivedMuted,
+            manageFoldersLabel = manageFoldersLabel,
+            folderManagementEnabled = folderManagementEnabled,
+            onDismiss = { pickerOpen = false },
+            onSelectFolder = { id ->
+                pickerOpen = false
+                onSelectFolder(id)
+            },
+            onOpenArchive = {
+                pickerOpen = false
+                onOpenArchive()
+            },
+            onManageFolders = {
+                pickerOpen = false
+                onManageFolders()
+            },
+        )
+    }
+}
+
+/**
+ * The collapsed bottom bar for more than four folders: the active folder as one compact pill.
+ * Tap opens the picker panel; long press keeps the folder menu with Archived Chats.
+ */
+@Composable
+private fun CompactFolderPill(
+    folder: FolderChipItem,
+    pickerTitle: String,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .height(56.dp)
+                .clip(CircleShape)
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(),
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                )
+                .semantics { contentDescription = "$pickerTitle: ${folder.label}" }
+                .padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                folder.icon.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = folder.label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 180.dp),
+            )
+            if (folder.showsBadge && (folder.unread > 0 || folder.mutedUnread > 0)) {
+                UnreadCountRow(
+                    unmuted = folder.unread,
+                    muted = folder.mutedUnread,
+                    compact = true,
+                )
+            }
+            Icon(
+                Icons.Outlined.GridView,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private data class FolderPickerTile(
+    val key: String,
+    val label: String,
+    val icon: ImageVector,
+    val unread: Int,
+    val mutedUnread: Int,
+    val onClick: () -> Unit,
+)
+
+/**
+ * Folder picker rising from the bottom: the active folder full width on top, the remaining
+ * folders in a two-column grid, with Archived Chats and Manage folders among them so neither
+ * path disappears when the tab bar collapses. Picking anything closes the panel.
+ */
+@Composable
+private fun FolderPickerSheet(
+    chips: FolderChips,
+    selectedId: Int?,
+    archiveLabel: String,
+    archivedUnread: Int,
+    archivedMuted: Int,
+    manageFoldersLabel: String,
+    folderManagementEnabled: Boolean,
+    onDismiss: () -> Unit,
+    onSelectFolder: (Int?) -> Unit,
+    onOpenArchive: () -> Unit,
+    onManageFolders: () -> Unit,
+) {
+    val selected = chips.items.firstOrNull { it.id == selectedId } ?: chips.items.first()
+    val tiles = buildList {
+        chips.items.filter { it !== selected }.forEach { folder ->
+            add(
+                FolderPickerTile(
+                    key = "folder-${folder.id}",
+                    label = folder.label,
+                    icon = folder.icon.imageVector,
+                    unread = if (folder.showsBadge) folder.unread else 0,
+                    mutedUnread = if (folder.showsBadge) folder.mutedUnread else 0,
+                    onClick = { onSelectFolder(folder.id) },
+                ),
+            )
+        }
+        if (folderManagementEnabled) {
+            add(
+                FolderPickerTile(
+                    key = "archive",
+                    label = archiveLabel,
+                    icon = Icons.Outlined.Inventory2,
+                    unread = archivedUnread,
+                    mutedUnread = archivedMuted,
+                    onClick = onOpenArchive,
+                ),
+            )
+            add(
+                FolderPickerTile(
+                    key = "manage",
+                    label = manageFoldersLabel,
+                    icon = Icons.Outlined.Edit,
+                    unread = 0,
+                    mutedUnread = 0,
+                    onClick = onManageFolders,
+                ),
+            )
+        }
+    }
+    AppModalSheet(onDismissRequest = onDismiss) {
+        Text(
+            text = stringResource(R.string.chats_folder_picker_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
+        )
+        FolderPickerTileRow(
+            label = selected.label,
+            icon = selected.icon.imageVector,
+            unread = if (selected.showsBadge) selected.unread else 0,
+            mutedUnread = if (selected.showsBadge) selected.mutedUnread else 0,
+            selected = true,
+            onClick = { onSelectFolder(selected.id) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 360.dp)
+                .padding(top = 10.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(tiles, key = { it.key }) { tile ->
+                FolderPickerTileRow(
+                    label = tile.label,
+                    icon = tile.icon,
+                    unread = tile.unread,
+                    mutedUnread = tile.mutedUnread,
+                    selected = false,
+                    onClick = tile.onClick,
+                )
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun FolderPickerTileRow(
+    label: String,
+    icon: ImageVector,
+    unread: Int,
+    mutedUnread: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        shape = RoundedCornerShape(20.dp),
+        color = containerColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = contentColor,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (unread > 0 || mutedUnread > 0) {
+                UnreadCountRow(
+                    unmuted = unread,
+                    muted = mutedUnread,
+                    compact = true,
+                )
+            }
+            if (selected) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = contentColor,
+                )
             }
         }
     }
@@ -1398,8 +1767,10 @@ internal fun FolderChipMenu(
     archiveLabel: String,
     markReadLabel: String,
     editLabel: String,
+    changeIconLabel: String,
     onMarkRead: (List<PeerId>) -> Unit,
     onEditFolders: () -> Unit,
+    onChangeIcon: ((FolderChipItem) -> Unit)? = null,
     onSelectFolder: (Int?) -> Unit,
     onOpenArchive: () -> Unit,
 ) {
@@ -1416,7 +1787,7 @@ internal fun FolderChipMenu(
             chips.items.forEach { chip ->
                 AppMenuItem(
                     text = chip.label,
-                    icon = Icons.Outlined.Forum,
+                    icon = chip.icon.imageVector,
                     selected = chip.id == selectedId,
                     onClick = { onSelectFolder(chip.id) },
                 )
@@ -1434,12 +1805,109 @@ internal fun FolderChipMenu(
                 enabled = unread.isNotEmpty(),
                 onClick = { onMarkRead(unread) },
             )
+            // Only a custom folder can carry a chosen icon: All chats (no id) and the
+            // archive keep their fixed icons, so the entry appears for neither.
+            val pressedFolder = chips.items.firstOrNull { it.id == folderId && (it.id ?: 0) > 0 }
+            if (onChangeIcon != null && pressedFolder != null) {
+                AppMenuItem(
+                    text = changeIconLabel,
+                    icon = Icons.Outlined.Palette,
+                    onClick = { onChangeIcon(pressedFolder) },
+                )
+            }
             AppMenuItem(
                 text = editLabel,
                 icon = Icons.Outlined.Edit,
                 onClick = onEditFolders,
             )
         }
+    }
+}
+
+/**
+ * Icon picker for one folder: every locally available folder icon in a grid, the current
+ * one ringed. Picking applies at once and closes; the choice is stored on this device
+ * only and never sent to the server.
+ */
+@Composable
+private fun FolderIconPickerSheet(
+    folderLabel: String,
+    selected: FolderIcon,
+    onDismiss: () -> Unit,
+    onPick: (FolderIcon) -> Unit,
+) {
+    AppModalSheet(onDismissRequest = onDismiss) {
+        Text(
+            text = stringResource(R.string.chats_folder_icon_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+        )
+        Text(
+            text = folderLabel,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(5),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 360.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(FolderIcon.entries, key = { it.name }) { icon ->
+                val isSelected = icon == selected
+                val interactionSource = remember { MutableInteractionSource() }
+                Box(
+                    modifier = Modifier
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (isSelected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                        )
+                        .then(
+                            if (isSelected) {
+                                Modifier.border(
+                                    2.dp,
+                                    MaterialTheme.colorScheme.primary,
+                                    RoundedCornerShape(16.dp),
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .selectable(
+                            selected = isSelected,
+                            interactionSource = interactionSource,
+                            indication = ripple(),
+                            role = Role.RadioButton,
+                            onClick = { onPick(icon) },
+                        )
+                        .semantics { contentDescription = "$folderLabel: ${icon.name}" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
     }
 }
 

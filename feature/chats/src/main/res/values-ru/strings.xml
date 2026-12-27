@@ -22,6 +22,9 @@
     <string name="chats_folder_all">Все чаты</string>
     <string name="chats_folder_archive">Архив</string>
     <string name="chats_folder_manage">Управление папками</string>
+    <string name="chats_folder_picker_title">Папки чатов</string>
+    <string name="chats_folder_icon_change">Изменить значок папки</string>
+    <string name="chats_folder_icon_title">Значок папки</string>
     <string name="chats_mark_read">Прочитать</string>
     <string name="chats_mark_all_read">Прочитать все</string>
     <string name="chats_mark_unread">Пометить непрочитанным</string>

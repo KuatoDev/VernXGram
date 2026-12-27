@@ -22,6 +22,9 @@
     <string name="chats_folder_all">Բոլոր զրույցները</string>
     <string name="chats_folder_archive">Արխիվ</string>
     <string name="chats_folder_manage">Կառավարել թղթապանակները</string>
+    <string name="chats_folder_picker_title">Զրույցների թղթապանակներ</string>
+    <string name="chats_folder_icon_change">Փոխել թղթապանակի պատկերակը</string>
+    <string name="chats_folder_icon_title">Թղթապանակի պատկերակ</string>
     <string name="chats_mark_read">Նշել որպես կարդացված</string>
     <string name="chats_mark_all_read">Նշել բոլորը որպես կարդացված</string>
     <string name="chats_mark_unread">Նշել որպես չկարդացված</string>

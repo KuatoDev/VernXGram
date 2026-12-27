@@ -22,6 +22,9 @@
     <string name="chats_folder_all">Todas as conversas</string>
     <string name="chats_folder_archive">Arquivadas</string>
     <string name="chats_folder_manage">Gerenciar pastas</string>
+    <string name="chats_folder_picker_title">Pastas de conversas</string>
+    <string name="chats_folder_icon_change">Alterar ícone da pasta</string>
+    <string name="chats_folder_icon_title">Ícone da pasta</string>
     <string name="chats_mark_read">Marcar como lida</string>
     <string name="chats_mark_all_read">Marcar tudo como lido</string>
     <string name="chats_mark_unread">Marcar como não lida</string>

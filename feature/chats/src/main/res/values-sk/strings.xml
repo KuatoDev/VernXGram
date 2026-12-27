@@ -22,6 +22,9 @@
     <string name="chats_folder_all">Všetky chaty</string>
     <string name="chats_folder_archive">Archív</string>
     <string name="chats_folder_manage">Spravovať priečinky</string>
+    <string name="chats_folder_picker_title">Priečinky chatov</string>
+    <string name="chats_folder_icon_change">Zmeniť ikonu priečinka</string>
+    <string name="chats_folder_icon_title">Ikona priečinka</string>
     <string name="chats_mark_read">Označiť ako prečítané</string>
     <string name="chats_mark_all_read">Označiť všetko ako prečítané</string>
     <string name="chats_mark_unread">Označiť ako neprečítané</string>

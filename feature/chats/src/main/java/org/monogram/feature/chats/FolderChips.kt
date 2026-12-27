@@ -6,13 +6,15 @@ import org.monogram.core.models.Folder
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.contains
 import org.monogram.core.models.isMigratedServicePlaceholder
+import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.components.FolderChipItem
 
 /**
  * Folder filter chips follow [folders] order. `id == 0` (`dialogFilterDefault`) is All chats;
  * if that placeholder is missing, All chats stays first. Badges count unread chats (never totals)
  * and stay off for the all-chats chip and for unread-only filters, whose label already says what
- * they are.
+ * they are. [folderIcons] carries each custom folder's locally chosen icon by folder id;
+ * folders without one keep the default.
  */
 fun folderChipItems(
     chats: List<Chat>,
@@ -20,8 +22,16 @@ fun folderChipItems(
     allChatsLabel: String,
     showMutedCounter: Boolean,
     showAllChats: Boolean = true,
+    folderIcons: Map<Int, FolderIcon> = emptyMap(),
 ): List<FolderChipItem> =
-    folderChipItems(FolderBadgeCounter().update(chats, folders), folders, allChatsLabel, showMutedCounter, showAllChats)
+    folderChipItems(
+        FolderBadgeCounter().update(chats, folders),
+        folders,
+        allChatsLabel,
+        showMutedCounter,
+        showAllChats,
+        folderIcons,
+    )
 
 internal fun folderChipItems(
     badges: Map<Int, FolderUnreadBadge>,
@@ -29,6 +39,7 @@ internal fun folderChipItems(
     allChatsLabel: String,
     showMutedCounter: Boolean,
     showAllChats: Boolean,
+    folderIcons: Map<Int, FolderIcon> = emptyMap(),
 ): List<FolderChipItem> {
     val all = FolderChipItem(id = null, label = allChatsLabel, isAll = true)
 
@@ -40,6 +51,7 @@ internal fun folderChipItems(
             unread = badge?.unmuted ?: 0,
             mutedUnread = if (showMutedCounter) badge?.muted ?: 0 else 0,
             isUnreadFilter = folder.excludeRead,
+            icon = folderIcons[folder.id] ?: FolderIcon.Forum,
         )
     }
 
@@ -133,3 +145,10 @@ internal class FolderBadgeCounter {
  * no custom folders and with the archive row hidden.
  */
 fun showsFolderChipRow(items: List<FolderChipItem>): Boolean = items.isNotEmpty()
+
+/**
+ * More than four folder tabs (every chip shown as a tab, All chats included) collapse the
+ * bottom bar into one compact pill that opens a folder picker panel; four or fewer keep the
+ * floating tab bar.
+ */
+fun usesCompactFolderPill(items: List<FolderChipItem>): Boolean = items.size > 4
