@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
@@ -225,6 +226,17 @@ internal fun LazyListScope.homeItems(
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.MIDDLE,
             onClick = { onOpen(SettingsPage.Devices) },
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-contacts") {
+        SettingsTile(
+            icon = Icons.Outlined.Contacts,
+            title = stringResource(R.string.settings_contacts),
+            subtitle = stringResource(R.string.settings_contacts_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.MIDDLE,
+            onClick = { onOpen(SettingsPage.Contacts) },
             trailingContent = { Chevron() },
         )
     }

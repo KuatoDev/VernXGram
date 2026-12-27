@@ -191,6 +191,25 @@ object CountryManager {
         "+${country.code} ${national.replace(Regex("\\d"), "0")}"
     }.getOrNull()
 
+    /**
+     * E.164 form of a device contact number, or null when it cannot be a phone
+     * number. National-format numbers are read in [defaultIso]; numbers already
+     * carrying a country code keep it. Possible-but-unlisted numbers pass, since
+     * Telegram accepts ranges libphonenumber has not catalogued yet.
+     */
+    fun normalizeToE164(raw: String, defaultIso: String?): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        val parsed = runCatching {
+            phoneUtil.parse(trimmed, defaultIso?.takeIf { countryForIso(it) != null })
+        }.getOrNull()
+        if (parsed != null && phoneUtil.isPossibleNumber(parsed)) {
+            return phoneUtil.format(parsed, PhoneNumberUtil.PhoneNumberFormat.E164)
+        }
+        val digits = trimmed.filter { it.isDigit() }
+        return if (trimmed.startsWith("+") && digits.length in 7..15) "+$digits" else null
+    }
+
     fun simIso(context: Context): String? {
         val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
         return telephony?.simCountryIso?.uppercase()?.takeIf { it.isNotEmpty() }

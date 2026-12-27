@@ -455,6 +455,22 @@
     <string name="settings_devices_other_title">アクティブなデバイス</string>
     <string name="settings_passkeys_important">重要</string>
     <string name="settings_passkeys_provider_install">Google PlayでKeePassDXを入手</string>
+    <string name="settings_contacts">連絡先</string>
+    <string name="settings_contacts_sub">端末の連絡先をTelegramと同期</string>
+    <string name="settings_contacts_sync">連絡先を同期</string>
+    <string name="settings_contacts_sync_sub">電話の連絡先をTelegramにインポート</string>
+    <string name="settings_contacts_explanation">この端末の名前と電話番号がTelegramのサーバーに送信され、知り合いを探します。一致した人はTelegramの連絡先に追加されます。オフの間は何も読み取られず、送信もされません。オフにすると今後の同期は止まりますが、すでにインポートされた連絡先はTelegramアカウントに残ります。</string>
+    <string name="settings_contacts_continue">続行</string>
+    <string name="settings_contacts_permission_denied">連絡先の権限がオフのため、Monogramは端末の連絡先を読み取ったり同期したりできません。同期するにはアプリの設定で許可してください。</string>
+    <string name="settings_contacts_sync_now">今すぐ同期</string>
+    <string name="settings_contacts_syncing">連絡先を同期中…</string>
+    <string name="settings_contacts_never">まだ同期されていません</string>
+    <string name="settings_contacts_last_sync">最終同期: %1$s</string>
+    <string name="settings_contacts_sent">Telegramに送信: %1$d</string>
+    <string name="settings_contacts_matched">Telegramで一致: %1$d</string>
+    <string name="settings_contacts_retry">後で再試行: %1$d</string>
+    <string name="settings_contacts_none">この端末に電話番号のある連絡先が見つかりませんでした</string>
+    <string name="settings_contacts_read_failed">この端末から連絡先を読み取れませんでした</string>
     <plurals name="settings_devices_active_count">
         <item quantity="other">%1$d 台のアクティブなデバイス</item>
     </plurals>

@@ -1,0 +1,390 @@
+package org.monogram.feature.settings.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.ContactsContract
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.monogram.core.common.CountryManager
+import org.monogram.core.ui.components.AppStatusBanner
+import org.monogram.core.ui.components.AppSyncStatus
+import org.monogram.core.ui.components.ItemPosition
+import org.monogram.core.ui.components.SettingsTile
+import org.monogram.core.ui.loading.MonogramLinearProgress
+import org.monogram.feature.settings.ContactSyncPreferences
+import org.monogram.feature.settings.ContactSyncStore
+import org.monogram.feature.settings.DeviceContact
+import org.monogram.feature.settings.R
+import org.monogram.feature.settings.SettingsComponent
+import org.monogram.feature.settings.contactImportSpecs
+
+private fun hasContactsPermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
+        PackageManager.PERMISSION_GRANTED
+
+private suspend fun readDeviceContacts(context: Context): List<DeviceContact> =
+    withContext(Dispatchers.IO) {
+        val phone = ContactsContract.CommonDataKinds.Phone
+        val contacts = mutableListOf<DeviceContact>()
+        context.contentResolver.query(
+            phone.CONTENT_URI,
+            arrayOf(phone.DISPLAY_NAME, phone.NUMBER, phone.NORMALIZED_NUMBER),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow(phone.DISPLAY_NAME)
+            val numberIndex = cursor.getColumnIndexOrThrow(phone.NUMBER)
+            val normalizedIndex = cursor.getColumnIndexOrThrow(phone.NORMALIZED_NUMBER)
+            while (cursor.moveToNext()) {
+                val number = cursor.getString(normalizedIndex)?.takeIf { it.isNotBlank() }
+                    ?: cursor.getString(numberIndex)?.takeIf { it.isNotBlank() }
+                    ?: continue
+                contacts += DeviceContact(
+                    displayName = cursor.getString(nameIndex).orEmpty(),
+                    phone = number,
+                )
+            }
+        }
+        contacts
+    }
+
+@Composable
+internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifier) {
+    val state by component.contactSync.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var enabled by remember { mutableStateOf(ContactSyncPreferences.isEnabled(context)) }
+    var granted by remember { mutableStateOf(hasContactsPermission(context)) }
+    var showExplanation by rememberSaveable { mutableStateOf(false) }
+    var permissionDenied by rememberSaveable { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
+    var readFailed by rememberSaveable { mutableStateOf(false) }
+    var lastSync by remember { mutableStateOf(ContactSyncPreferences.lastSync(context)) }
+
+    fun runSync() {
+        if (reading || state.syncing || !hasContactsPermission(context)) return
+        reading = true
+        readFailed = false
+        scope.launch {
+            try {
+                val iso = CountryManager.resolveIso(
+                    CountryManager.simIso(context),
+                    Locale.getDefault().country,
+                )
+                val specs = contactImportSpecs(readDeviceContacts(context)) { number ->
+                    CountryManager.normalizeToE164(number, iso)
+                }
+                component.onContactSync(ContactSyncStore.Intent.Sync(specs))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                readFailed = true
+            } finally {
+                reading = false
+            }
+        }
+    }
+
+    fun enableAndSync() {
+        ContactSyncPreferences.setEnabled(context, true)
+        enabled = true
+        permissionDenied = false
+        runSync()
+    }
+
+    val permission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { result ->
+        granted = result
+        if (result) enableAndSync() else permissionDenied = true
+    }
+
+    LaunchedEffect(Unit) {
+        if (enabled && granted) runSync()
+    }
+    LaunchedEffect(state.completedAtMillis) {
+        if (state.completedAtMillis > 0L) {
+            val completed = ContactSyncPreferences.LastSync(
+                atMillis = state.completedAtMillis,
+                sent = state.sent,
+                matched = state.matched,
+                retry = state.retry,
+            )
+            ContactSyncPreferences.saveLastSync(context, completed)
+            lastSync = completed
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val nowGranted = hasContactsPermission(context)
+        if (enabled && nowGranted && !granted) runSync()
+        granted = nowGranted
+    }
+
+    if (showExplanation) {
+        AlertDialog(
+            onDismissRequest = { showExplanation = false },
+            title = { Text(stringResource(R.string.settings_contacts_sync)) },
+            text = { Text(stringResource(R.string.settings_contacts_explanation)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showExplanation = false
+                        if (granted) {
+                            enableAndSync()
+                        } else {
+                            permission.launch(Manifest.permission.READ_CONTACTS)
+                        }
+                    },
+                ) { Text(stringResource(R.string.settings_contacts_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExplanation = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
+    }
+
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item(key = "introduction") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.size(80.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Outlined.Contacts,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.settings_contacts_explanation),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        item(key = "switch") {
+            SettingsTile(
+                icon = Icons.Outlined.Sync,
+                title = stringResource(R.string.settings_contacts_sync),
+                subtitle = stringResource(R.string.settings_contacts_sync_sub),
+                iconColor = MaterialTheme.colorScheme.primary,
+                position = ItemPosition.STANDALONE,
+                onClick = {
+                    if (enabled) {
+                        ContactSyncPreferences.setEnabled(context, false)
+                        enabled = false
+                    } else {
+                        showExplanation = true
+                    }
+                },
+                trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
+            )
+        }
+        if (reading || state.syncing) item(key = "progress") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
+                Text(
+                    stringResource(R.string.settings_contacts_syncing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        state.error?.let { error ->
+            item(key = "error") {
+                Box(Modifier.clip(MaterialTheme.shapes.large)) {
+                    AppStatusBanner(
+                        sync = AppSyncStatus.Hidden,
+                        error = error,
+                        onRetry = { runSync() },
+                    )
+                }
+            }
+        }
+        if (permissionDenied || (enabled && !granted)) item(key = "permission") {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_contacts_permission_denied),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", context.packageName, null),
+                                ),
+                            )
+                        },
+                    ) { Text(stringResource(R.string.settings_devices_open_settings)) }
+                }
+            }
+        }
+        if (readFailed) item(key = "read-failed") {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    stringResource(R.string.settings_contacts_read_failed),
+                    modifier = Modifier.padding(20.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        item(key = "last-sync") {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val last = lastSync
+                    if (last == null) {
+                        Text(
+                            stringResource(R.string.settings_contacts_never),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            stringResource(
+                                R.string.settings_contacts_last_sync,
+                                DateFormat.getDateTimeInstance(
+                                    DateFormat.MEDIUM,
+                                    DateFormat.SHORT,
+                                ).format(Date(last.atMillis)),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (last.sent == 0) {
+                            Text(
+                                stringResource(R.string.settings_contacts_none),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Text(
+                                stringResource(R.string.settings_contacts_sent, last.sent),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                stringResource(R.string.settings_contacts_matched, last.matched),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (last.retry > 0) {
+                                Text(
+                                    stringResource(R.string.settings_contacts_retry, last.retry),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (enabled) item(key = "sync-now") {
+            Button(
+                onClick = { if (granted) runSync() else showExplanation = true },
+                enabled = !reading && !state.syncing,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Icon(Icons.Outlined.Sync, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_contacts_sync_now))
+            }
+        }
+    }
+}

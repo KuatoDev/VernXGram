@@ -117,6 +117,15 @@ class SettingsComponent(
     }
     val devices: StateFlow<DevicesStore.State> by lazy { devicesStore.stateFlow }
     fun onDevices(intent: DevicesStore.Intent) = devicesStore.accept(intent)
+
+    private val contactSyncStore by lazy {
+        instanceKeeper.getStore("contact-sync") {
+            ContactSyncStoreFactory(storeFactory, client).create()
+        }
+    }
+    val contactSync: StateFlow<ContactSyncStore.State> by lazy { contactSyncStore.stateFlow }
+    fun onContactSync(intent: ContactSyncStore.Intent) = contactSyncStore.accept(intent)
+
     fun onDeviceScanned(link: String) {
         if (pages.value.active.configuration != SettingsPage.DeviceScanner) return
         pageNavigation.pop()

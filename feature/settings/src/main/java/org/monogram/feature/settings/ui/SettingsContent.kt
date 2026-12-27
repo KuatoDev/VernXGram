@@ -161,6 +161,10 @@ fun SettingsContent(
             stringResource(R.string.settings_devices)
         }
 
+        SettingsPage.Contacts -> {
+            stringResource(R.string.settings_contacts)
+        }
+
         SettingsPage.DeviceScanner -> {
             stringResource(R.string.settings_devices_link)
         }
@@ -367,6 +371,13 @@ fun SettingsContent(
 
                         SettingsPage.Devices -> {
                             DevicesSettings(
+                                component,
+                                Modifier.padding(innerPadding),
+                            )
+                        }
+
+                        SettingsPage.Contacts -> {
+                            ContactSyncSettings(
                                 component,
                                 Modifier.padding(innerPadding),
                             )
@@ -824,6 +835,7 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Home -> "home"
     SettingsPage.Passkeys -> "passkeys"
     SettingsPage.Devices -> "devices"
+    SettingsPage.Contacts -> "contacts"
     SettingsPage.DeviceScanner -> "device-scanner"
     SettingsPage.Folders -> "folders"
     SettingsPage.Data -> "data"

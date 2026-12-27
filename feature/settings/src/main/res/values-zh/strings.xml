@@ -455,6 +455,22 @@
     <string name="settings_devices_other_title">活动设备</string>
     <string name="settings_passkeys_important">重要</string>
     <string name="settings_passkeys_provider_install">在 Google Play 获取 KeePassDX</string>
+    <string name="settings_contacts">联系人</string>
+    <string name="settings_contacts_sub">将设备联系人与 Telegram 同步</string>
+    <string name="settings_contacts_sync">同步联系人</string>
+    <string name="settings_contacts_sync_sub">将电话联系人导入 Telegram</string>
+    <string name="settings_contacts_explanation">此设备上的姓名和电话号码会发送到 Telegram 服务器，以查找您认识的人。匹配的人会添加到您的 Telegram 联系人中。关闭时不会读取或发送任何内容。关闭会停止今后的同步，但已导入的联系人仍保留在您的 Telegram 账户中。</string>
+    <string name="settings_contacts_continue">继续</string>
+    <string name="settings_contacts_permission_denied">联系人权限已关闭，因此 Monogram 无法读取或同步您的设备联系人。请在应用设置中允许该权限以进行同步。</string>
+    <string name="settings_contacts_sync_now">立即同步</string>
+    <string name="settings_contacts_syncing">正在同步联系人…</string>
+    <string name="settings_contacts_never">尚未同步</string>
+    <string name="settings_contacts_last_sync">上次同步：%1$s</string>
+    <string name="settings_contacts_sent">已发送到 Telegram：%1$d</string>
+    <string name="settings_contacts_matched">在 Telegram 上匹配：%1$d</string>
+    <string name="settings_contacts_retry">稍后重试：%1$d</string>
+    <string name="settings_contacts_none">此设备上未找到带电话号码的联系人</string>
+    <string name="settings_contacts_read_failed">无法从此设备读取联系人</string>
     <plurals name="settings_devices_active_count">
         <item quantity="other">%1$d 台活动设备</item>
     </plurals>
