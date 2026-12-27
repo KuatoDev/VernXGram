@@ -82,6 +82,12 @@ class SettingsSearchIndexTest {
         val archive = filterSettingsSearch(resolved(), "archive")
         assertEquals(R.string.settings_archive, archive.first().entry.titleRes)
         assertEquals(SettingsPage.Archive, archive.first().entry.page)
+        val keepFolders = filterSettingsSearch(resolved(), "keep archived folders")
+        assertEquals(
+            R.string.settings_archive_keep_folders,
+            keepFolders.first().entry.titleRes,
+        )
+        assertEquals(SettingsPage.Archive, keepFolders.first().entry.page)
         val unarchive = filterSettingsSearch(resolved(), "unarchive swipe")
         assertEquals(
             R.string.settings_archive_no_unarchive_swipe,

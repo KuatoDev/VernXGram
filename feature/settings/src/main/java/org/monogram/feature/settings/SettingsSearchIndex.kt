@@ -366,6 +366,14 @@ internal fun settingsSearchIndex(
         )
         add(
             SettingsSearchEntry(
+                R.string.settings_archive_keep_folders,
+                R.string.settings_archive_keep_folders_sub,
+                archive, SettingsPage.Archive,
+                "archive keep archived chats from folders new messages",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
                 R.string.settings_archive_autoarchive, null,
                 archive, SettingsPage.Archive,
                 "archive mute new non-contacts premium autoarchive",
