@@ -818,6 +818,7 @@ private data class HistoryRenderSlice(
         DialogStore.State(
             chatId = chatId,
             isBot = isBot,
+            canForward = canForward,
             textTools = textTools,
         ).canSummarizeMessage(message)
 

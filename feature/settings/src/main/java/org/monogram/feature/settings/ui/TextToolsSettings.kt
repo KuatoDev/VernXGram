@@ -232,8 +232,10 @@ internal fun TextToolsSettings(
                                 color = colors.onSurfaceVariant,
                             )
                             ProviderPicker(provider, enabled = loaded && !saving) { selected ->
-                                // A key saved for another service must not be sent to DeepL/Yandex.
-                                if (selected == "deepl" || selected == "yandex") {
+                                // A key entered for another service must not be sent to the selected one.
+                                if (selected == "deepl" || selected == "yandex" ||
+                                    selected == "openai-compatible"
+                                ) {
                                     apiKey = if (saved.provider == selected) saved.apiKey else ""
                                 }
                                 provider = selected

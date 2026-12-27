@@ -63,12 +63,6 @@ internal class DialogTextTools(
     private fun current(token: Long) =
         token == generation && (executor.warmup?.outgoingAccountIsCurrent(epoch) != false)
 
-    private fun source(id: Int): Message? = executor.snapshot().let { dialog ->
-        dialog.messages.firstOrNull { it.id.id == id }
-            ?: dialog.pinnedMessages.firstOrNull { it.id.id == id }
-            ?: dialog.replyTo?.takeIf { it.id.id == id }
-    }
-
     private fun visibleMessages(): List<Message> {
         val dialog = executor.snapshot()
         val ids = visible + visiblePreviews + visiblePins + dialog.messages.mapNotNull {
@@ -80,9 +74,19 @@ internal class DialogTextTools(
             .filter { it.id.id in ids }.distinctBy { it.id }
     }
 
-    private fun unchanged(message: Message) = source(message.id.id)?.let {
-        it.text == message.text && it.entities == message.entities && it.fileName == message.fileName && it.editDate == message.editDate && it.canUseTextTools()
-    } == true
+    private fun unchanged(message: Message): Boolean {
+        val dialog = executor.snapshot()
+        val current = dialog.messages.firstOrNull { it.id.id == message.id.id }
+            ?: dialog.pinnedMessages.firstOrNull { it.id.id == message.id.id }
+            ?: dialog.replyTo?.takeIf { it.id.id == message.id.id }
+        return current?.let {
+            it.text == message.text && it.entities == message.entities && it.fileName == message.fileName &&
+                it.editDate == message.editDate && it.canUseTextTools(
+                    chatCanForward = dialog.canForward,
+                    externalProvider = dialog.textTools.externalTranslationProvider,
+                )
+        } == true
+    }
 
     fun accept(action: TextToolsAction) {
         when (action) {
@@ -624,7 +628,10 @@ internal class DialogTextTools(
         val eligible = if (summary) {
             dialog.canSummarizeMessage(message)
         } else {
-            dialog.textTools.canTranslateManually && message.canUseTextTools()
+            dialog.textTools.canTranslateManually && message.canUseTextTools(
+                chatCanForward = dialog.canForward,
+                externalProvider = dialog.textTools.externalTranslationProvider,
+            )
         }
         if (!eligible) return
         dismissedTranslations.remove(id)
@@ -831,9 +838,14 @@ internal class DialogTextTools(
         if (!state.hasChatTranslationContent && !state.chatEnabled && state.chatEnabledPreference && state.providerConfigured) {
             val excluded = state.excludedLanguages
             val messages = visibleMessages()
+            val chatCanForward = executor.snapshot().canForward
+            val externalProvider = state.externalTranslationProvider
             eligibilityJob = executor.work.launch {
                 val eligible = messages.any {
-                    it.canUseTextTools() && !DialogTextLanguage.isExcluded(
+                    it.canUseTextTools(
+                        chatCanForward = chatCanForward,
+                        externalProvider = externalProvider,
+                    ) && !DialogTextLanguage.isExcluded(
                         it.textToolsText(), excluded
                     )
                 }
@@ -852,8 +864,12 @@ internal class DialogTextTools(
             update { it.copy(chatLoading = true, chatError = null) }
             while (current(token)) {
                 val messages = visibleMessages()
+                val chatCanForward = executor.snapshot().canForward
                 val pending = messages.filter {
-                    it.poll == null && it.id.id !in dismissedTranslations && it.canUseTextTools() && state.translations[it.id.id]?.source?.let { old ->
+                    it.poll == null && it.id.id !in dismissedTranslations && it.canUseTextTools(
+                        chatCanForward = chatCanForward,
+                        externalProvider = state.externalTranslationProvider,
+                    ) && state.translations[it.id.id]?.source?.let { old ->
                         old.text == it.text && old.entities == it.entities
                     } != true && !DialogTextLanguage.isExcluded(
                         it.text.orEmpty(),
@@ -931,8 +947,12 @@ internal class DialogTextTools(
         token: Long,
         language: String,
     ): Boolean {
+        val chatCanForward = executor.snapshot().canForward
         val pending = messages.firstOrNull {
-            it.poll != null && it.id.id !in dismissedTranslations && it.canUseTextTools() && state.translations[it.id.id]?.poll == null && !DialogTextLanguage.isExcluded(
+            it.poll != null && it.id.id !in dismissedTranslations && it.canUseTextTools(
+                chatCanForward = chatCanForward,
+                externalProvider = state.externalTranslationProvider,
+            ) && state.translations[it.id.id]?.poll == null && !DialogTextLanguage.isExcluded(
                 it.textToolsText(),
                 state.excludedLanguages,
             )
@@ -993,6 +1013,7 @@ internal class DialogTextTools(
 
     private suspend fun translateVisibleQuotes(messages: List<Message>, token: Long, language: String): Boolean {
         val dialog = executor.snapshot()
+        if (!dialog.canForward && state.externalTranslationProvider) return false
         val protectedIds = (dialog.messages + dialog.pinnedMessages).filter { it.noforwards }.mapTo(hashSetOf()) { it.id.id }
         val quotes = linkedSetOf<TextToolText>()
         var length = 0

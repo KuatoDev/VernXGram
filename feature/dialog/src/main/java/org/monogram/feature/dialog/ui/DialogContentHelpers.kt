@@ -67,11 +67,19 @@ internal fun messageMenuActions(
     return MessageMenuActions(
         canReply = canSend && !message.pending && message.id.id > 0,
         canCopy = !message.text.isNullOrBlank(),
-        translationError = state.textTools.manualTranslationError(message),
-        providerRequired = !state.textTools.providerConfigured && ((state.textTools.manualEnabled && message.canUseTextTools()) || (!state.isBot && message.canUseTextTools(
-            summary = true, customProvider = state.textTools.customProvider
+        translationError = state.textTools.manualTranslationError(message, state.canForward),
+        providerRequired = !state.textTools.providerConfigured && ((state.textTools.manualEnabled && message.canUseTextTools(
+            chatCanForward = state.canForward,
+            externalProvider = state.textTools.externalTranslationProvider,
+        )) || (!state.isBot && message.canUseTextTools(
+            summary = true,
+            customProvider = state.textTools.customProvider,
+            chatCanForward = state.canForward,
         ))),
-        canTranslate = state.textTools.canTranslateManually && message.canUseTextTools(),
+        canTranslate = state.textTools.canTranslateManually && message.canUseTextTools(
+            chatCanForward = state.canForward,
+            externalProvider = state.textTools.externalTranslationProvider,
+        ),
         canSummarize = state.canSummarizeMessage(message),
         canEdit = message.outgoing && message.id.id > 0 && message.id.id !in state.checklistMutations && !message.pending && (!message.text.isNullOrBlank() || message.checklist != null) && (if (message.checklist != null) state.canCreateChecklist else state.canSendPlain),
         canDelete = canDeleteMessage(state, message),

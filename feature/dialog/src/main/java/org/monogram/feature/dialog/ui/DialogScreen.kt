@@ -454,7 +454,10 @@ internal fun DialogScreen(
                 selectedMessageCount = selectedCount,
                 onTranslateSelected = selectedMessageIds.value.singleOrNull()?.takeIf { id ->
                     state.textTools.canTranslateManually && state.messages.firstOrNull { it.id.id == id }
-                        ?.canUseTextTools() == true
+                        ?.canUseTextTools(
+                            chatCanForward = state.canForward,
+                            externalProvider = state.textTools.externalTranslationProvider,
+                        ) == true
                 }?.let { id ->
                     {
                         selectedMessageIds.value = emptyList()
