@@ -126,6 +126,52 @@ class ChatListPreviewTest {
     }
 
     @Test
+    fun displayPreviewHidePhotoLabelKeepsOnlyCaption() {
+        val channel = Chat(
+            id = PeerId(1),
+            title = "News",
+            isChannel = true,
+            lastMessagePreview = "Photo, Li Auto presented",
+            lastMessageMediaKind = "photo",
+        )
+        assertEquals("Li Auto presented", channel.displayPreview(hidePhotoLabel = true))
+        val group = Chat(
+            id = PeerId(2),
+            title = "Group",
+            isGroup = true,
+            lastMessagePreview = "Mike: Photo, hi",
+            lastMessageSenderName = "Mike",
+            lastMessageMediaKind = "photo",
+        )
+        assertEquals("Mike: hi", group.displayPreview(hidePhotoLabel = true))
+        val rawCaption = group.copy(lastMessagePreview = "hi")
+        assertEquals("Mike: hi", rawCaption.displayPreview(hidePhotoLabel = true))
+    }
+
+    @Test
+    fun displayPreviewHidePhotoLabelWithoutCaption() {
+        val direct = Chat(
+            id = PeerId(1),
+            title = "Ada",
+            lastMessagePreview = "Photo",
+            lastMessageMediaKind = "photo",
+        )
+        assertEquals("", direct.displayPreview(hidePhotoLabel = true))
+        assertEquals("Photo", direct.displayPreview())
+        val group = Chat(
+            id = PeerId(2),
+            title = "Group",
+            isGroup = true,
+            lastMessagePreview = "Mike: Photo",
+            lastMessageSenderName = "Mike",
+            lastMessageMediaKind = "photo",
+        )
+        assertEquals("Mike:", group.displayPreview(hidePhotoLabel = true))
+        val video = direct.copy(lastMessagePreview = "Video", lastMessageMediaKind = "video")
+        assertEquals("Video", video.displayPreview(hidePhotoLabel = true))
+    }
+
+    @Test
     fun displayPreviewShowsGroupSender() {
         val chat = Chat(
             id = PeerId(1),

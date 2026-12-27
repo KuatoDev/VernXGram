@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">头像</string>
     <string name="settings_show_avatars_sub">聊天列表中的头像</string>
+    <string name="settings_hide_photo_previews">隐藏照片预览</string>
+    <string name="settings_hide_photo_previews_sub">在聊天列表中用相机图标代替照片缩略图</string>
     <string name="settings_avatar_profile_tap">点头像打开资料</string>
     <string name="settings_avatar_profile_tap_sub">点按头像可打开资料或聊天信息</string>
     <string name="settings_avatar_profile_tap_unavailable">需要开启头像</string>

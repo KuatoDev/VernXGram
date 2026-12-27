@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.monogram.core.models.Chat
 import org.monogram.core.models.PeerId
+import org.monogram.feature.chats.ui.supportsPreviewThumbnail
 
 class ChatListPreviewTextTest {
     private fun chat(
@@ -76,6 +77,28 @@ class ChatListPreviewTextTest {
     fun plainMessagesKeepTheirText() {
         assertEquals("привет", preview(chat(preview = "привет")))
         assertEquals("You: hi", preview(chat(preview = "hi", outgoing = true, isGroup = true)))
+    }
+
+    @Test
+    fun hidePhotoPreviewsDropsPhotoLabelAndThumbnail() {
+        val photo = chat(preview = "Photo, sunset", mediaKind = "photo")
+        val text = chatListPreviewText(
+            chat = photo,
+            youLabel = "You",
+            someoneLabel = "Someone",
+            mediaLabel = { kind -> if (kind == "photo") "Photo" else null },
+            serviceTemplate = null,
+            hidePhotoLabel = true,
+        )
+        assertEquals("sunset", text)
+        val withMessage = photo.copy(lastMessageId = 7)
+        assertTrue(supportsPreviewThumbnail(withMessage, ChatPreviewMedia.Photo))
+        assertFalse(
+            supportsPreviewThumbnail(withMessage, ChatPreviewMedia.Photo, hidePhotoPreviews = true),
+        )
+        assertTrue(
+            supportsPreviewThumbnail(withMessage, ChatPreviewMedia.Video, hidePhotoPreviews = true),
+        )
     }
 
     @Test

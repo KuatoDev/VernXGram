@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">Profile photos</string>
     <string name="settings_show_avatars_sub">Avatars in the chat list</string>
+    <string name="settings_hide_photo_previews">Hide photo previews</string>
+    <string name="settings_hide_photo_previews_sub">Camera icon instead of photo thumbnails in the chat list</string>
     <string name="settings_avatar_profile_tap">Open profile from avatar</string>
     <string name="settings_avatar_profile_tap_sub">Tapping an avatar opens the profile or chat info</string>
     <string name="settings_avatar_profile_tap_unavailable">Requires profile photos</string>

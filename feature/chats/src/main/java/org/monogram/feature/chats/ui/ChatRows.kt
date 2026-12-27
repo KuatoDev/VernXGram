@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Checkbox
@@ -314,6 +315,7 @@ internal fun ChatRow(
     mediaRepository: MediaRepository?,
     showAvatar: Boolean,
     showReadStatus: Boolean,
+    hidePhotoPreviews: Boolean = false,
     texts: ChatListTexts,
     onClick: () -> Unit,
     onAvatarClick: (() -> Unit)?,
@@ -483,6 +485,7 @@ internal fun ChatRow(
                 texts = texts,
                 mediaRepository = mediaRepository,
                 loud = loud,
+                hidePhotoPreviews = hidePhotoPreviews,
             )
         }
         Spacer(Modifier.width(ChatRowMetrics.RightGap))
@@ -721,6 +724,7 @@ private fun ChatPreviewLine(
     texts: ChatListTexts,
     mediaRepository: MediaRepository?,
     loud: Boolean,
+    hidePhotoPreviews: Boolean,
 ) {
     val bodyColor =
         if (loud) {
@@ -746,6 +750,7 @@ private fun ChatPreviewLine(
                 mediaRepository = mediaRepository,
                 texts = texts,
                 serviceTemplate = serviceTemplate,
+                hidePhotoPreviews = hidePhotoPreviews,
             )
         }
         return
@@ -787,6 +792,7 @@ private fun ChatPreviewLine(
                 mediaRepository = mediaRepository,
                 texts = texts,
                 serviceTemplate = serviceTemplate,
+                hidePhotoPreviews = hidePhotoPreviews,
             )
         }
     }
@@ -799,6 +805,7 @@ private fun StaticChatPreviewRow(
     mediaRepository: MediaRepository?,
     texts: ChatListTexts,
     serviceTemplate: (String) -> String,
+    hidePhotoPreviews: Boolean,
 ) {
     val media = chatPreviewMedia(row.lastMessageMediaKind)
     val (sender, body) =
@@ -811,6 +818,7 @@ private fun StaticChatPreviewRow(
             row.isChannel,
             texts,
             serviceTemplate,
+            hidePhotoPreviews,
         ) {
             val preview =
                 formatPreviewText(
@@ -819,6 +827,7 @@ private fun StaticChatPreviewRow(
                     someoneLabel = texts.someone,
                     mediaLabel = texts::mediaLabel,
                     serviceTemplate = serviceTemplate,
+                    hidePhotoLabel = hidePhotoPreviews,
                 )
             splitPreviewSender(preview, texts.you)
         }
@@ -827,10 +836,17 @@ private fun StaticChatPreviewRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (mediaRepository != null && media != null && supportsPreviewThumbnail(row, media)) {
+        if (mediaRepository != null && media != null &&
+            supportsPreviewThumbnail(row, media, hidePhotoPreviews)
+        ) {
             LastMessageThumb(row, mediaRepository, media, bodyColor)
         } else if (media != null) {
-            ChatPreviewIcon(media, bodyColor)
+            ChatPreviewIcon(
+                media = media,
+                tint = bodyColor,
+                hidePhotoPreviews = hidePhotoPreviews,
+                photoDescription = texts.photo,
+            )
         }
         if (sender != null) {
             Text(
@@ -1015,15 +1031,28 @@ private fun LastMessageThumb(
 }
 
 @Composable
-private fun ChatPreviewIcon(media: ChatPreviewMedia, tint: Color) {
-    Icon(media.icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
+private fun ChatPreviewIcon(
+    media: ChatPreviewMedia,
+    tint: Color,
+    hidePhotoPreviews: Boolean = false,
+    photoDescription: String? = null,
+) {
+    val hiddenPhoto = hidePhotoPreviews && media == ChatPreviewMedia.Photo
+    Icon(
+        imageVector = if (hiddenPhoto) Icons.Outlined.PhotoCamera else media.icon,
+        contentDescription = if (hiddenPhoto) photoDescription else null,
+        modifier = Modifier.size(16.dp),
+        tint = tint,
+    )
 }
 
-private fun supportsPreviewThumbnail(
+internal fun supportsPreviewThumbnail(
     chat: Chat,
     media: ChatPreviewMedia?,
+    hidePhotoPreviews: Boolean = false,
 ): Boolean =
-    (media == ChatPreviewMedia.Photo || media == ChatPreviewMedia.Video || media == ChatPreviewMedia.Gif) &&
+    ((media == ChatPreviewMedia.Photo && !hidePhotoPreviews) ||
+        media == ChatPreviewMedia.Video || media == ChatPreviewMedia.Gif) &&
         chat.lastMessageId != 0
 
 private val ChatPreviewMedia.icon: ImageVector

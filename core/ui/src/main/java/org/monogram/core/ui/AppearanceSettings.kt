@@ -67,6 +67,7 @@ data class AppearanceState(
     val showChatAvatars: Boolean = true,
     val openProfileOnAvatarTap: Boolean = true,
     val showReadStatus: Boolean = true,
+    val hidePhotoPreviews: Boolean = false,
     val wallpaperPath: String? = null,
     val wallpaperDim: Float = 0.15f,
     val wallpaperMode: WallpaperMode = WallpaperMode.Monogram,
@@ -120,6 +121,7 @@ object AppearanceSettings {
     private const val KEY_CHAT_AVATARS = "show_chat_avatars"
     private const val KEY_PROFILE_ON_AVATAR_TAP = "open_profile_on_avatar_tap"
     private const val KEY_READ_STATUS = "show_read_status"
+    private const val KEY_HIDE_PHOTO_PREVIEWS = "hide_photo_previews"
     private const val KEY_COMPOSER_STYLE = "composer_style"
     private const val KEY_SHOW_EMOJI_BUTTON = "show_emoji_button"
     private const val KEY_LEFT_SLOT = "composer_left_action"
@@ -158,6 +160,7 @@ object AppearanceSettings {
             showChatAvatars = prefs.getBoolean(KEY_CHAT_AVATARS, true),
             openProfileOnAvatarTap = prefs.getBoolean(KEY_PROFILE_ON_AVATAR_TAP, true),
             showReadStatus = prefs.getBoolean(KEY_READ_STATUS, true),
+            hidePhotoPreviews = prefs.getBoolean(KEY_HIDE_PHOTO_PREVIEWS, false),
             wallpaperPath = wallpaperPath,
             wallpaperMode = restoreWallpaperMode(
                 prefs.getString("wallpaper_mode", null),
@@ -257,6 +260,11 @@ object AppearanceSettings {
         persist()
     }
 
+    fun setHidePhotoPreviews(enabled: Boolean) {
+        mutable.update { it.copy(hidePhotoPreviews = enabled) }
+        persist()
+    }
+
     fun setComposerStyle(style: ComposerStyle) {
         mutable.update { it.copy(composerStyle = style) }
         persist()
@@ -326,6 +334,7 @@ object AppearanceSettings {
                 .putBoolean(KEY_CHAT_AVATARS, current.showChatAvatars)
                 .putBoolean(KEY_PROFILE_ON_AVATAR_TAP, current.openProfileOnAvatarTap)
                 .putBoolean(KEY_READ_STATUS, current.showReadStatus)
+                .putBoolean(KEY_HIDE_PHOTO_PREVIEWS, current.hidePhotoPreviews)
                 .putString("wallpaper_path", current.wallpaperPath)
                 .putFloat("wallpaper_dim", current.wallpaperDim)
                 .putString("wallpaper_mode", current.wallpaperMode.name)
