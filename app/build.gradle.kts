@@ -80,8 +80,13 @@ android {
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
         buildConfigField("boolean", "STARTUP_PREWARM", startupPrewarm.toString())
 
-        ndk {
-            abiFilters += selectedAbis
+        // AGP rejects ndk abiFilters duplicating the splits ABI set. Splits
+        // restrict default builds; abiFilters only pin a -PtargetAbi build,
+        // where splits are disabled below.
+        if (!targetAbiProp.isNullOrBlank()) {
+            ndk {
+                abiFilters += selectedAbis
+            }
         }
     }
 
