@@ -298,7 +298,7 @@ interface MtprotoNative {
         userInitiative: Boolean,
         rating: Int,
         comment: String,
-    ): Boolean = error("Call signaling unavailable")
+    ): uniffi.monogram_mtproto.PhoneCallDto? = error("Call signaling unavailable")
 
     fun saveCallDebug(
         handle: Long,

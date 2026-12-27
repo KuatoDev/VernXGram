@@ -59,6 +59,9 @@ fn protocol(dto: &CallProtocolDto) -> Result<Box<PhoneCallProtocol>, MtprotoErro
     if dto.udp_reflector {
         flags |= 1 << 1;
     }
+    let version_count = u32::try_from(dto.library_versions.len()).map_err(|_| {
+        MtprotoError::Message("call protocol library_versions is too long".into())
+    })?;
     Ok(Box::new(PhoneCallProtocol::PhoneCallProtocol(
         PhoneCallProtocolConstructor {
             flags,
@@ -67,7 +70,7 @@ fn protocol(dto: &CallProtocolDto) -> Result<Box<PhoneCallProtocol>, MtprotoErro
             min_layer: dto.min_layer,
             max_layer: dto.max_layer,
             library_versions: Box::new(Vector::Vector(VectorConstructor {
-                field_0: 0,
+                field_0: version_count,
                 field_1: dto.library_versions.clone(),
             })),
         },
@@ -255,6 +258,18 @@ fn bool_result(value: Bool) -> bool {
     matches!(value, Bool::BoolTrue(_))
 }
 
+fn phone_call_from_updates(response: &Updates) -> Option<PhoneCallDto> {
+    let updates = match response {
+        Updates::Updates(body) => vector_boxed_items(&body.updates).collect::<Vec<_>>(),
+        Updates::UpdatesCombined(body) => vector_boxed_items(&body.updates).collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    updates.iter().find_map(|update| match update {
+        Update::UpdatePhoneCall(body) => Some(phone_call_dto(&body.phone_call)),
+        _ => None,
+    })
+}
+
 pub fn get_call_config(handle: u64) -> Result<String, MtprotoError> {
     with_client_mut(handle, |state| {
         ensure_ready(state)?;
@@ -407,17 +422,7 @@ pub fn discard_call(
                 },
             )
         })?;
-        let updates = match &response {
-            Updates::Updates(body) => vector_boxed_items(&body.updates).collect::<Vec<_>>(),
-            Updates::UpdatesCombined(body) => {
-                vector_boxed_items(&body.updates).collect::<Vec<_>>()
-            }
-            _ => Vec::new(),
-        };
-        Ok(updates.iter().find_map(|update| match update {
-            Update::UpdatePhoneCall(body) => Some(phone_call_dto(&body.phone_call)),
-            _ => None,
-        }))
+        Ok(phone_call_from_updates(&response))
     })
 }
 
@@ -455,7 +460,7 @@ pub fn set_call_rating(
     user_initiative: bool,
     rating: i32,
     comment: String,
-) -> Result<bool, MtprotoError> {
+) -> Result<Option<PhoneCallDto>, MtprotoError> {
     if !(1..=5).contains(&rating) {
         return Err(MtprotoError::Message(format!(
             "call rating must be 1..=5, got {rating}"
@@ -463,7 +468,7 @@ pub fn set_call_rating(
     }
     with_client_mut(handle, |state| {
         ensure_ready(state)?;
-        let response: Bool = call_with_migrate(state, |state| {
+        let response: Updates = call_with_migrate(state, |state| {
             invoke_api(
                 &mut state.snapshot,
                 state.api_id,
@@ -476,7 +481,7 @@ pub fn set_call_rating(
                 },
             )
         })?;
-        Ok(bool_result(response))
+        Ok(phone_call_from_updates(&response))
     })
 }
 

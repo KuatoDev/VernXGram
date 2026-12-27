@@ -139,7 +139,7 @@ internal class CallApi(
         userInitiative: Boolean,
         rating: Int,
         comment: String,
-    ): Outcome<Boolean> {
+    ): Outcome<PhoneCall?> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
@@ -152,7 +152,7 @@ internal class CallApi(
                 userInitiative,
                 rating,
                 comment,
-            )
+            )?.toModel()
         }
     }
 

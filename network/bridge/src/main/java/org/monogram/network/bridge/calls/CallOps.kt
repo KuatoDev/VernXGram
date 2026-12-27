@@ -59,7 +59,7 @@ interface CallOps {
         userInitiative: Boolean,
         rating: Int,
         comment: String,
-    ): Outcome<Boolean> = Outcome.Err("Call signaling unavailable")
+    ): Outcome<PhoneCall?> = Outcome.Err("Call signaling unavailable")
 
     suspend fun saveCallDebug(
         callId: Long,

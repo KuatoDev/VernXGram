@@ -1130,6 +1130,8 @@ internal object UniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_monogram_mtproto_fn_init_callback_vtable_downloadprogresslistener(`vtable`: UniffiVTableCallbackInterfaceDownloadProgressListener,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_accept_call(`handle`: Long,`callId`: Long,`accessHash`: Long,`gB`: RustBuffer.ByValue,`protocol`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_accept_login_token(`handle`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_acknowledge_update_batch(`handle`: Long,`accountGeneration`: Long,`batchId`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1160,6 +1162,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_close_poll(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_confirm_call(`handle`: Long,`callId`: Long,`accessHash`: Long,`gA`: RustBuffer.ByValue,`keyFingerprint`: Long,`protocol`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_connect(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_contacts_search(`handle`: Long,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1206,6 +1210,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_destroy_waveform(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_discard_call(`handle`: Long,`callId`: Long,`accessHash`: Long,`video`: Byte,`duration`: Int,`reason`: RustBuffer.ByValue,`connectionId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_download_chunk_kib(uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun uniffi_monogram_mtproto_fn_func_download_concurrency(uniffi_out_err: UniffiRustCallStatus,
@@ -1251,6 +1257,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_get_all_stickers(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_callback_answer(`handle`: Long,`chatId`: Long,`messageId`: Int,`dataHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_call_config(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_chats(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1398,6 +1406,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_read_reactions(`handle`: Long,`chatId`: Long,`topMsgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_received_call(`handle`: Long,`callId`: Long,`accessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_register_device(`handle`: Long,`tokenType`: Int,`token`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,`noMuted`: Byte,`appSandbox`: Byte,`otherUids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_register_passkey(`handle`: Long,`credential`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1412,6 +1422,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_request_background_update_difference(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_request_call(`handle`: Long,`userId`: Long,`video`: Byte,`randomId`: Int,`gAHash`: RustBuffer.ByValue,`protocol`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_resend_auth_code(`handle`: Long,`phone`: RustBuffer.ByValue,`phoneCodeHash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_reset_notify_settings(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1420,6 +1432,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_revoke_device_session(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_save_call_debug(`handle`: Long,`callId`: Long,`accessHash`: Long,`debugJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_save_cloud_draft(`handle`: Long,`draft`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_search_global(`handle`: Long,`query`: RustBuffer.ByValue,`offsetRate`: Int,`offsetPeerId`: Long,`offsetId`: Int,`limit`: Int,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1432,6 +1446,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_auth_code(`handle`: Long,`phone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_call_signaling_data(`handle`: Long,`callId`: Long,`accessHash`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_send_checklist_with_options(`handle`: Long,`chatId`: Long,`spec`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`clientRandomId`: Long,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_contact_with_options(`handle`: Long,`chatId`: Long,`spec`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`clientRandomId`: Long,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1469,6 +1485,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media_with_options(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_call_rating(`handle`: Long,`callId`: Long,`accessHash`: Long,`userInitiative`: Byte,`rating`: Int,`comment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_client_test_dc(`handle`: Long,`test`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -2923,6 +2941,137 @@ public object FfiConverterTypeBotCallbackAnswerDto: FfiConverterRustBuffer<BotCa
             FfiConverterOptionalString.write(value.`message`, buf)
             FfiConverterOptionalString.write(value.`url`, buf)
             FfiConverterInt.write(value.`cacheTime`, buf)
+    }
+}
+
+
+
+data class CallConnectionDto (
+    var `id`: kotlin.Long
+    ,
+    var `ip`: kotlin.String
+    ,
+    var `ipv6`: kotlin.String
+    ,
+    var `port`: kotlin.Int
+    ,
+    var `tcp`: kotlin.Boolean
+    ,
+    var `turn`: kotlin.Boolean
+    ,
+    var `stun`: kotlin.Boolean
+    ,
+    var `peerTag`: kotlin.ByteArray
+    ,
+    var `username`: kotlin.String
+    ,
+    var `password`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallConnectionDto: FfiConverterRustBuffer<CallConnectionDto> {
+    override fun read(buf: ByteBuffer): CallConnectionDto {
+        return CallConnectionDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallConnectionDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`ip`) +
+            FfiConverterString.allocationSize(value.`ipv6`) +
+            FfiConverterInt.allocationSize(value.`port`) +
+            FfiConverterBoolean.allocationSize(value.`tcp`) +
+            FfiConverterBoolean.allocationSize(value.`turn`) +
+            FfiConverterBoolean.allocationSize(value.`stun`) +
+            FfiConverterByteArray.allocationSize(value.`peerTag`) +
+            FfiConverterString.allocationSize(value.`username`) +
+            FfiConverterString.allocationSize(value.`password`)
+    )
+
+    override fun write(value: CallConnectionDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterString.write(value.`ip`, buf)
+            FfiConverterString.write(value.`ipv6`, buf)
+            FfiConverterInt.write(value.`port`, buf)
+            FfiConverterBoolean.write(value.`tcp`, buf)
+            FfiConverterBoolean.write(value.`turn`, buf)
+            FfiConverterBoolean.write(value.`stun`, buf)
+            FfiConverterByteArray.write(value.`peerTag`, buf)
+            FfiConverterString.write(value.`username`, buf)
+            FfiConverterString.write(value.`password`, buf)
+    }
+}
+
+
+
+data class CallProtocolDto (
+    var `udpP2p`: kotlin.Boolean
+    ,
+    var `udpReflector`: kotlin.Boolean
+    ,
+    var `minLayer`: kotlin.Int
+    ,
+    var `maxLayer`: kotlin.Int
+    ,
+    var `libraryVersions`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallProtocolDto: FfiConverterRustBuffer<CallProtocolDto> {
+    override fun read(buf: ByteBuffer): CallProtocolDto {
+        return CallProtocolDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallProtocolDto) = (
+            FfiConverterBoolean.allocationSize(value.`udpP2p`) +
+            FfiConverterBoolean.allocationSize(value.`udpReflector`) +
+            FfiConverterInt.allocationSize(value.`minLayer`) +
+            FfiConverterInt.allocationSize(value.`maxLayer`) +
+            FfiConverterSequenceString.allocationSize(value.`libraryVersions`)
+    )
+
+    override fun write(value: CallProtocolDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`udpP2p`, buf)
+            FfiConverterBoolean.write(value.`udpReflector`, buf)
+            FfiConverterInt.write(value.`minLayer`, buf)
+            FfiConverterInt.write(value.`maxLayer`, buf)
+            FfiConverterSequenceString.write(value.`libraryVersions`, buf)
     }
 }
 
@@ -5443,6 +5592,139 @@ public object FfiConverterTypePasskeyLoginOptionsDto: FfiConverterRustBuffer<Pas
             FfiConverterString.write(value.`options`, buf)
             FfiConverterInt.write(value.`dcId`, buf)
             FfiConverterLong.write(value.`authKeyId`, buf)
+    }
+}
+
+
+
+data class PhoneCallDto (
+    var `state`: kotlin.String
+    ,
+    var `id`: kotlin.Long
+    ,
+    var `accessHash`: kotlin.Long
+    ,
+    var `video`: kotlin.Boolean
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `adminId`: kotlin.Long
+    ,
+    var `participantId`: kotlin.Long
+    ,
+    var `gAHash`: kotlin.ByteArray
+    ,
+    var `gB`: kotlin.ByteArray
+    ,
+    var `gAOrB`: kotlin.ByteArray
+    ,
+    var `keyFingerprint`: kotlin.Long
+    ,
+    var `protocol`: CallProtocolDto?
+    ,
+    var `connections`: List<CallConnectionDto>
+    ,
+    var `p2pAllowed`: kotlin.Boolean
+    ,
+    var `startDate`: kotlin.Int
+    ,
+    var `receiveDate`: kotlin.Int?
+    ,
+    var `discardReason`: kotlin.String
+    ,
+    var `duration`: kotlin.Int?
+    ,
+    var `needRating`: kotlin.Boolean
+    ,
+    var `needDebug`: kotlin.Boolean
+    ,
+    var `customParametersJson`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto> {
+    override fun read(buf: ByteBuffer): PhoneCallDto {
+        return PhoneCallDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalTypeCallProtocolDto.read(buf),
+            FfiConverterSequenceTypeCallConnectionDto.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PhoneCallDto) = (
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`accessHash`) +
+            FfiConverterBoolean.allocationSize(value.`video`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterLong.allocationSize(value.`adminId`) +
+            FfiConverterLong.allocationSize(value.`participantId`) +
+            FfiConverterByteArray.allocationSize(value.`gAHash`) +
+            FfiConverterByteArray.allocationSize(value.`gB`) +
+            FfiConverterByteArray.allocationSize(value.`gAOrB`) +
+            FfiConverterLong.allocationSize(value.`keyFingerprint`) +
+            FfiConverterOptionalTypeCallProtocolDto.allocationSize(value.`protocol`) +
+            FfiConverterSequenceTypeCallConnectionDto.allocationSize(value.`connections`) +
+            FfiConverterBoolean.allocationSize(value.`p2pAllowed`) +
+            FfiConverterInt.allocationSize(value.`startDate`) +
+            FfiConverterOptionalInt.allocationSize(value.`receiveDate`) +
+            FfiConverterString.allocationSize(value.`discardReason`) +
+            FfiConverterOptionalInt.allocationSize(value.`duration`) +
+            FfiConverterBoolean.allocationSize(value.`needRating`) +
+            FfiConverterBoolean.allocationSize(value.`needDebug`) +
+            FfiConverterOptionalString.allocationSize(value.`customParametersJson`)
+    )
+
+    override fun write(value: PhoneCallDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterLong.write(value.`accessHash`, buf)
+            FfiConverterBoolean.write(value.`video`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterLong.write(value.`adminId`, buf)
+            FfiConverterLong.write(value.`participantId`, buf)
+            FfiConverterByteArray.write(value.`gAHash`, buf)
+            FfiConverterByteArray.write(value.`gB`, buf)
+            FfiConverterByteArray.write(value.`gAOrB`, buf)
+            FfiConverterLong.write(value.`keyFingerprint`, buf)
+            FfiConverterOptionalTypeCallProtocolDto.write(value.`protocol`, buf)
+            FfiConverterSequenceTypeCallConnectionDto.write(value.`connections`, buf)
+            FfiConverterBoolean.write(value.`p2pAllowed`, buf)
+            FfiConverterInt.write(value.`startDate`, buf)
+            FfiConverterOptionalInt.write(value.`receiveDate`, buf)
+            FfiConverterString.write(value.`discardReason`, buf)
+            FfiConverterOptionalInt.write(value.`duration`, buf)
+            FfiConverterBoolean.write(value.`needRating`, buf)
+            FfiConverterBoolean.write(value.`needDebug`, buf)
+            FfiConverterOptionalString.write(value.`customParametersJson`, buf)
     }
 }
 
@@ -8591,6 +8873,38 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
 /**
  * @suppress
  */
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCallProtocolDto: FfiConverterRustBuffer<CallProtocolDto?> {
+    override fun read(buf: ByteBuffer): CallProtocolDto? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCallProtocolDto.read(buf)
+    }
+
+    override fun allocationSize(value: CallProtocolDto?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCallProtocolDto.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CallProtocolDto?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCallProtocolDto.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterOptionalTypeCloudDraft: FfiConverterRustBuffer<CloudDraft?> {
     override fun read(buf: ByteBuffer): CloudDraft? {
         if (buf.get().toInt() == 0) {
@@ -8815,6 +9129,38 @@ public object FfiConverterOptionalTypeMessageDto: FfiConverterRustBuffer<Message
 /**
  * @suppress
  */
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto?> {
+    override fun read(buf: ByteBuffer): PhoneCallDto? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePhoneCallDto.read(buf)
+    }
+
+    override fun allocationSize(value: PhoneCallDto?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePhoneCallDto.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PhoneCallDto?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePhoneCallDto.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterOptionalTypeReplyTargetDto: FfiConverterRustBuffer<ReplyTargetDto?> {
     override fun read(buf: ByteBuffer): ReplyTargetDto? {
         if (buf.get().toInt() == 0) {
@@ -9299,6 +9645,34 @@ public object FfiConverterSequenceTypeAiTextToneDto: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCallConnectionDto: FfiConverterRustBuffer<List<CallConnectionDto>> {
+    override fun read(buf: ByteBuffer): List<CallConnectionDto> {
+        val len = buf.getInt()
+        return List<CallConnectionDto>(len) {
+            FfiConverterTypeCallConnectionDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CallConnectionDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCallConnectionDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CallConnectionDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCallConnectionDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceTypeChannelCursorDto: FfiConverterRustBuffer<List<ChannelCursorDto>> {
     override fun read(buf: ByteBuffer): List<ChannelCursorDto> {
         val len = buf.getInt()
@@ -10048,6 +10422,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         }
     }
 }
+
+
+    @Throws(MtprotoException::class) fun `acceptCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `gB`: kotlin.ByteArray, `protocol`: CallProtocolDto): PhoneCallDto {
+            return FfiConverterTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_accept_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterByteArray.lower(`gB`),
+        FfiConverterTypeCallProtocolDto.lower(`protocol`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `acceptLoginToken`(`handle`: kotlin.ULong, `token`: kotlin.ByteArray): DeviceSessionDto {
             return FfiConverterTypeDeviceSessionDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -10225,6 +10617,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterInt.lower(`messageId`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `confirmCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `gA`: kotlin.ByteArray, `keyFingerprint`: kotlin.Long, `protocol`: CallProtocolDto): PhoneCallDto {
+            return FfiConverterTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_confirm_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterByteArray.lower(`gA`),
+        FfiConverterLong.lower(`keyFingerprint`),
+        FfiConverterTypeCallProtocolDto.lower(`protocol`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `connect`(`handle`: kotlin.ULong)
@@ -10526,6 +10935,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     UniffiLib.uniffi_monogram_mtproto_fn_func_download_concurrency(
 
         _status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `discardCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `video`: kotlin.Boolean, `duration`: kotlin.Int, `reason`: kotlin.String, `connectionId`: kotlin.Long): PhoneCallDto? {
+            return FfiConverterOptionalTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`video`),
+        FfiConverterInt.lower(`duration`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterLong.lower(`connectionId`),_status)
 }
     )
     }
@@ -10834,6 +11261,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`chatId`),
         FfiConverterInt.lower(`messageId`),
         FfiConverterString.lower(`dataHex`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getCallConfig`(`handle`: kotlin.ULong): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_call_config(
+
+
+        FfiConverterULong.lower(`handle`),_status)
 }
     )
     }
@@ -11854,6 +12293,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `receivedCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_received_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `registerDevice`(`handle`: kotlin.ULong, `tokenType`: kotlin.Int, `token`: kotlin.String, `secret`: kotlin.ByteArray, `noMuted`: kotlin.Boolean, `appSandbox`: kotlin.Boolean, `otherUids`: List<kotlin.Long>)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11950,6 +12403,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `requestCall`(`handle`: kotlin.ULong, `userId`: kotlin.Long, `video`: kotlin.Boolean, `randomId`: kotlin.Int, `gAHash`: kotlin.ByteArray, `protocol`: CallProtocolDto): PhoneCallDto {
+            return FfiConverterTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_request_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterBoolean.lower(`video`),
+        FfiConverterInt.lower(`randomId`),
+        FfiConverterByteArray.lower(`gAHash`),
+        FfiConverterTypeCallProtocolDto.lower(`protocol`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `resendAuthCode`(`handle`: kotlin.ULong, `phone`: kotlin.String, `phoneCodeHash`: kotlin.String): AuthCodeSent {
             return FfiConverterTypeAuthCodeSent.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11998,6 +12468,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`hash`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `saveCallDebug`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `debugJson`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_call_debug(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterString.lower(`debugJson`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `saveCloudDraft`(`handle`: kotlin.ULong, `draft`: CloudDraft)
@@ -12089,6 +12574,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterString.lower(`phone`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `sendCallSignalingData`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `data`: kotlin.ByteArray): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_call_signaling_data(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterByteArray.lower(`data`),_status)
 }
     )
     }
@@ -12415,6 +12915,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterInt.lower(`topMsgId`),
         FfiConverterOptionalString.lower(`entitiesJson`),
         FfiConverterTypeSendOptions.lower(`options`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `setCallRating`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `userInitiative`: kotlin.Boolean, `rating`: kotlin.Int, `comment`: kotlin.String): PhoneCallDto? {
+            return FfiConverterOptionalTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_call_rating(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`userInitiative`),
+        FfiConverterInt.lower(`rating`),
+        FfiConverterString.lower(`comment`),_status)
 }
     )
     }

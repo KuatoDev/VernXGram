@@ -2002,7 +2002,7 @@ pub fn set_call_rating(
     user_initiative: bool,
     rating: i32,
     comment: String,
-) -> Result<bool, MtprotoError> {
+) -> Result<Option<crate::PhoneCallDto>, MtprotoError> {
     crate::calls::set_call_rating(
         handle,
         call_id,
