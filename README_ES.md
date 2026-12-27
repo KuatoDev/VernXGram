@@ -1,6 +1,6 @@
 <h1 align="center">
-  <a href="https://github.com/monogram-android/monogram"><img width="130" height="130" alt="Monogram" src="./documents/monogram.png" /></a>
-  <br />Monogram
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/monogram.png" /></a>
+  <br />VernXGram
 </h1>
 
 <p align="center">
@@ -13,12 +13,14 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_KOR.md">한국어</a> · <a href="README_UR.md">اُردو</a> · <a href="README_ES.md">Español</a></p>
 
-<p align="center"><strong>Monogram</strong> es un cliente de Telegram rapidísimo y completamente nativo para Android 7.0 y versiones posteriores. Desarrollado con <strong>Kotlin</strong>, <strong>Jetpack Compose</strong> y <strong>Material 3</strong>, combina una interfaz Android moderna con la biblioteca independiente <a href="https://github.com/monogram-android/mono-rs">mono-rs para MTProto</a>.</p>
+> **VernXGram** es un fork personal de Vern de [Monogram](https://github.com/monogram-android/monogram), de monogram-android. Todo el crédito por el proyecto original corresponde a Monogram y a sus colaboradores. VernXGram no es una versión oficial de Monogram; Vern mantiene este fork para uso personal. Se distribuye bajo la misma licencia GPLv3 y se conserva la atribución al proyecto original (upstream).
+
+<p align="center"><strong>VernXGram</strong> es un cliente de Telegram rapidísimo y completamente nativo para Android 7.0 y versiones posteriores. Desarrollado con <strong>Kotlin</strong>, <strong>Jetpack Compose</strong> y <strong>Material 3</strong>, combina una interfaz Android moderna con la biblioteca independiente <a href="https://github.com/monogram-android/mono-rs">mono-rs para MTProto</a>.</p>
 
 > [!IMPORTANT]
-> Monogram está en **desarrollo activo**. Las funciones y la arquitectura siguen evolucionando; puede haber errores y funciones incompletas.
+> VernXGram está en **desarrollo activo**. Las funciones y la arquitectura siguen evolucionando; puede haber errores y funciones incompletas.
 
-Apoya el proyecto en [Boosty](https://boosty.to/monogram)
+Apoya el proyecto original Monogram (upstream) en [Boosty](https://boosty.to/monogram)
 
 ## Capturas de pantalla
 
@@ -26,7 +28,7 @@ Apoya el proyecto en [Boosty](https://boosty.to/monogram)
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="./documents/1.png" width="180" alt="Monogram 1" /> | <img src="./documents/2.png" width="180" alt="Monogram 2" /> | <img src="./documents/3.png" width="180" alt="Monogram 3" /> | <img src="./documents/4.png" width="180" alt="Monogram 4" /> |
+| <img src="./documents/1.png" width="180" alt="VernXGram 1" /> | <img src="./documents/2.png" width="180" alt="VernXGram 2" /> | <img src="./documents/3.png" width="180" alt="VernXGram 3" /> | <img src="./documents/4.png" width="180" alt="VernXGram 4" /> |
 
 </div>
 
@@ -36,7 +38,7 @@ Apoya el proyecto en [Boosty](https://boosty.to/monogram)
 - **A tu medida** — Diseños Material 3 que se adaptan a teléfonos, tabletas y pantallas grandes
 - **Multimedia en tus chats** — Fotos, vídeos y stickers animados en tus conversaciones
 - **Rapidísimo gracias a Rust** — Nuestra propia implementación nativa del protocolo MTProto de Telegram 🚀
-- **Sin NFT ni criptomonedas** — Monogram no incluirá promociones de NFT, regalos ni otras funciones de Telegram que consideremos ajenas a una aplicación de mensajería
+- **Sin NFT ni criptomonedas** — VernXGram no incluirá promociones de NFT, regalos ni otras funciones de Telegram que consideremos ajenas a una aplicación de mensajería
 
 ## Compilar desde el código fuente
 
@@ -55,7 +57,7 @@ cargo install cargo-ndk --locked
 ### 2. Clonar los repositorios
 
 ```console
-git clone --recurse-submodules https://github.com/monogram-android/monogram.git
+git clone --recurse-submodules -b develop https://github.com/KuatoDev/monogram.git
 cd monogram
 git submodule update --init --recursive
 ```
@@ -182,4 +184,4 @@ Los textos de la interfaz están en `core/ui/src/main/res/values/strings.xml` y 
 
 ## Licencia
 
-Monogram se distribuye bajo la [GNU General Public License v3.0](LICENSE). Los componentes de terceros y los crates nativos conservan las licencias declaradas en sus respectivos directorios de código fuente.
+VernXGram, como fork de Monogram, se distribuye bajo la [GNU General Public License v3.0](LICENSE), conservando la atribución al proyecto original (upstream). Los componentes de terceros y los crates nativos conservan las licencias declaradas en sus respectivos directorios de código fuente.

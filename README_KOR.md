@@ -1,6 +1,6 @@
 <h1 align="center">
-  <a href="https://github.com/monogram-android/monogram"><img width="130" height="130" alt="Monogram" src="./documents/monogram.png" /></a>
-  <br />Monogram
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/monogram.png" /></a>
+  <br />VernXGram
 </h1>
 
 <p align="center">
@@ -13,12 +13,14 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_KOR.md">한국어</a> · <a href="README_UR.md">اُردو</a> · <a href="README_ES.md">Español</a></p>
 
-<p align="center"><strong>Monogram</strong>은 Android 7.0 이상을 위한 매우 빠른 완전 네이티브 Telegram 클라이언트입니다. <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>, <strong>Material 3</strong>로 만든 현대적인 Android 인터페이스에서 독립 <a href="https://github.com/monogram-android/mono-rs">mono-rs MTProto 라이브러리</a>를 사용합니다.</p>
+> **VernXGram**은 monogram-android의 [Monogram](https://github.com/monogram-android/monogram)을 Vern이 개인적으로 포크한 프로젝트입니다. 원본 프로젝트에 대한 모든 공로는 Monogram과 그 기여자들에게 있습니다. VernXGram은 Monogram의 공식 릴리스가 아니며, Vern이 개인 사용을 위해 유지 관리합니다. 동일한 GPLv3 라이선스가 적용되며, upstream 출처 표기는 그대로 유지됩니다.
+
+<p align="center"><strong>VernXGram</strong>은 Android 7.0 이상을 위한 매우 빠른 완전 네이티브 Telegram 클라이언트입니다. <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>, <strong>Material 3</strong>로 만든 현대적인 Android 인터페이스에서 독립 <a href="https://github.com/monogram-android/mono-rs">mono-rs MTProto 라이브러리</a>를 사용합니다.</p>
 
 > [!IMPORTANT]
-> Monogram은 **활발히 개발 중**입니다. 기능과 아키텍처가 계속 바뀌고 있으며, 버그나 미완성 기능이 있을 수 있습니다.
+> VernXGram은 **활발히 개발 중**입니다. 기능과 아키텍처가 계속 바뀌고 있으며, 버그나 미완성 기능이 있을 수 있습니다.
 
-[Boosty](https://boosty.to/monogram)에서 프로젝트를 후원할 수 있습니다.
+[Boosty](https://boosty.to/monogram)에서 upstream Monogram 프로젝트를 후원할 수 있습니다.
 
 ## 스크린샷
 
@@ -26,7 +28,7 @@
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="./documents/1.png" width="180" alt="Monogram 1" /> | <img src="./documents/2.png" width="180" alt="Monogram 2" /> | <img src="./documents/3.png" width="180" alt="Monogram 3" /> | <img src="./documents/4.png" width="180" alt="Monogram 4" /> |
+| <img src="./documents/1.png" width="180" alt="VernXGram 1" /> | <img src="./documents/2.png" width="180" alt="VernXGram 2" /> | <img src="./documents/3.png" width="180" alt="VernXGram 3" /> | <img src="./documents/4.png" width="180" alt="VernXGram 4" /> |
 
 </div>
 
@@ -36,7 +38,7 @@
 - **화면에 맞는 디자인** — 휴대전화, 태블릿, 큰 화면에 맞춰 조정되는 Material 3 레이아웃
 - **채팅 속 미디어** — 대화에서 즐기는 사진, 동영상, 움직이는 스티커
 - **Rust로 구현한 놀라운 속도** — Telegram의 MTProto 프로토콜을 자체 네이티브 코드로 구현 🚀
-- **NFT 및 암호화폐 제외** — Monogram에는 NFT 홍보, 선물 및 메시징 앱의 범위를 벗어난다고 판단하는 Telegram 기능을 포함하지 않습니다
+- **NFT 및 암호화폐 제외** — VernXGram에는 NFT 홍보, 선물 및 메시징 앱의 범위를 벗어난다고 판단하는 Telegram 기능을 포함하지 않습니다
 
 ## 소스에서 빌드하기
 
@@ -55,7 +57,7 @@ cargo install cargo-ndk --locked
 ### 2. 저장소 복제
 
 ```console
-git clone --recurse-submodules https://github.com/monogram-android/monogram.git
+git clone --recurse-submodules -b develop https://github.com/KuatoDev/monogram.git
 cd monogram
 git submodule update --init --recursive
 ```
@@ -182,4 +184,4 @@ UI 문자열은 `core/ui/src/main/res/values/strings.xml` 및 `feature/*/src/mai
 
 ## 라이선스
 
-Monogram은 [GNU General Public License v3.0](LICENSE)으로 배포됩니다. 외부 구성 요소와 네이티브 크레이트에는 각 소스 디렉터리에 명시된 라이선스가 적용됩니다.
+VernXGram은 Monogram의 fork로서 upstream 출처 표기를 유지한 채 [GNU General Public License v3.0](LICENSE)으로 배포됩니다. 외부 구성 요소와 네이티브 크레이트에는 각 소스 디렉터리에 명시된 라이선스가 적용됩니다.
