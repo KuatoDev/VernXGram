@@ -28,12 +28,18 @@ import org.monogram.core.database.entity.OutgoingTextSendEntity
 import org.monogram.core.models.ChecklistSendSpec
 import org.monogram.core.models.Checklists
 import org.monogram.core.models.Dice
+import org.monogram.core.models.FixedLinkPreviewRules
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.OutgoingMessageResult
 import org.monogram.core.models.ServiceMedia
+import org.monogram.core.models.StyledText
+import org.monogram.core.models.TextEntities
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.message.MessageOps
 
 internal suspend fun sendRetainedMessage(
     client: MessageOps, row: OutgoingTextSendEntity,
+    removeLinkTracking: Boolean = AppearanceSettings.state.value.removeLinkTracking,
 ): Outcome<OutgoingMessageResult> {
     val message = row.message
     val options = org.monogram.core.models.MessageSendOptions(
@@ -68,12 +74,16 @@ internal suspend fun sendRetainedMessage(
             topMsgId = message.replyToTopId ?: 0
         )
     } else if (message.mediaKind == "todo") {
+        // Cleaning follows the toggle at dispatch, not at enqueue; the
+        // stored title invariant is checked before cleaning.
         val spec = prepareOutgoing {
-            ChecklistSendSpec.fromPending(
+            val stored = ChecklistSendSpec.fromPending(
                 Checklists.parse(message.checklistJson) ?: throw StoredPayloadException()
             ).also {
                 if (message.text != it.title || row.webpageUrl != null || row.noWebpage) throw StoredPayloadException()
             }
+            LinkTrackingCleaner.cleanChecklistIfEnabled(stored, removeLinkTracking)
+                .also { it.requireValid() }
         }
         client.sendChecklistWithOptions(
             org.monogram.core.models.PeerId(message.chatId),
@@ -85,9 +95,11 @@ internal suspend fun sendRetainedMessage(
         )
     } else if (message.mediaKind == "poll") {
         val spec = prepareOutgoing {
-            org.monogram.core.database.decodePollSend(message.fileName).also {
+            val stored = org.monogram.core.database.decodePollSend(message.fileName).also {
                 if (message.text != it.question || row.webpageUrl != null || row.noWebpage) throw StoredPayloadException()
             }
+            LinkTrackingCleaner.cleanPollIfEnabled(stored, removeLinkTracking)
+                .also { it.requireValid() }
         }
         client.sendPollWithOptions(
             org.monogram.core.models.PeerId(message.chatId),
@@ -111,16 +123,59 @@ internal suspend fun sendRetainedMessage(
             replyToMsgId = message.replyToMsgId ?: 0,
             topMsgId = message.replyToTopId ?: 0
         )
-    } else client.sendTextWithOptions(
-        org.monogram.core.models.PeerId(message.chatId),
-        message.text.orEmpty(),
-        options,
-        row.randomId,
-        replyToMsgId = message.replyToMsgId ?: 0,
-        entitiesJson = message.entitiesJson,
-        topMsgId = message.replyToTopId ?: 0,
-        webpageUrl = row.webpageUrl
-    )
+    } else {
+        val cleaned = prepareOutgoing {
+            cleanRetainedText(row, removeLinkTracking)
+        }
+        client.sendTextWithOptions(
+            org.monogram.core.models.PeerId(message.chatId),
+            cleaned.text,
+            options,
+            row.randomId,
+            replyToMsgId = message.replyToMsgId ?: 0,
+            entitiesJson = cleaned.entitiesJson,
+            topMsgId = message.replyToTopId ?: 0,
+            webpageUrl = cleaned.webpageUrl
+        )
+    }
+}
+
+private data class CleanedRetainedText(
+    val text: String, val entitiesJson: String?, val webpageUrl: String?,
+)
+
+private fun cleanRetainedText(
+    row: OutgoingTextSendEntity, removeLinkTracking: Boolean,
+): CleanedRetainedText {
+    val message = row.message
+    val text = message.text.orEmpty()
+    // Forwarded content is never rewritten; outbox rows carry no forward
+    // marker, so this only guards a malformed stored row.
+    if (!removeLinkTracking || message.fwdFrom != null || message.fwdFromId != null) {
+        return CleanedRetainedText(text, message.entitiesJson, row.webpageUrl)
+    }
+    val entities = TextEntities.parse(message.entitiesJson)
+    if (!message.entitiesJson.isNullOrBlank() && message.entitiesJson != "[]" &&
+        TextEntities.serialize(entities) != message.entitiesJson
+    ) throw StoredPayloadException()
+    if (entities.any {
+            it.offset < 0 || it.length < 0 ||
+                    it.offset.toLong() + it.length > text.length
+        }) throw StoredPayloadException()
+    val cleaned = LinkTrackingCleaner.clean(StyledText(text, entities))
+    val entitiesJson = if (cleaned.text == text && cleaned.entities == entities) {
+        message.entitiesJson
+    } else {
+        TextEntities.serialize(cleaned.entities)
+    }
+    val webpageUrl = row.webpageUrl?.let { stored ->
+        val page = LinkTrackingCleaner.cleanUrl(stored)
+        val urls = FixedLinkPreviewRules.urls(cleaned.text)
+        // Mirror the enqueue rule: no forced preview when the cleaned page
+        // is the only link left in the cleaned text.
+        page.takeIf { urls.size > 1 || page != urls.firstOrNull() }
+    }
+    return CleanedRetainedText(cleaned.text, entitiesJson, webpageUrl)
 }
 
 internal class OutgoingTextSync(

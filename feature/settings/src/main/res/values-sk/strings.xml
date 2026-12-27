@@ -288,6 +288,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter odošle správu; Shift+Enter pridá nový riadok</string>
     <string name="settings_input_bar_fix_previews">Oprava náhľadov odkazov</string>
     <string name="settings_input_bar_fix_previews_sub">Opravovať náhľady odkazov pre X, Bluesky, TikTok, Reddit a Pixiv</string>
+    <string name="settings_input_bar_remove_tracking">Odstraňovať sledovanie z odkazov</string>
+    <string name="settings_input_bar_remove_tracking_sub">Pri odosielaní odstraňovať z odkazov utm, fbclid, gclid a podobné sledovacie parametre</string>
     <string name="settings_input_bar_ai_button">Zobraziť tlačidlo Písať pomocou AI</string>
     <string name="settings_input_bar_ai_button_sub">Zobraziť tlačidlo AI, keď koncept obsahuje text</string>
     <string name="settings_about">Monogram</string>

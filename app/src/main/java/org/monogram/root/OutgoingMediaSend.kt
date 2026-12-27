@@ -5,10 +5,13 @@ import org.monogram.core.database.StoredPayloadException
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.entity.OutgoingMediaSend
 import org.monogram.core.database.entity.OutgoingSendPhase
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.MessageSendOptions
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.StyledText
 import org.monogram.core.models.TextEntities
 import org.monogram.core.models.UploadItem
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.message.MessageOps
 
 private val supportedCaptionEntities = setOf(
@@ -35,10 +38,11 @@ private val supportedCaptionEntities = setOf(
 )
 
 internal suspend fun sendRetainedMedia(
-    cache: OfflineWarmup, client: MessageOps, row: OutgoingMediaSend
+    cache: OfflineWarmup, client: MessageOps, row: OutgoingMediaSend,
+    removeLinkTracking: Boolean = AppearanceSettings.state.value.removeLinkTracking,
 ): Outcome<Unit> {
     val epoch = cache.outgoingAccountEpoch()
-    val items = prepareOutgoing {
+    val prepared = prepareOutgoing {
         row.copy(batch = row.batch.copy(phase = OutgoingSendPhase.READY)).requireValid()
         check(cache.outgoingAccountIsCurrent(epoch))
         val files = checkNotNull(cache.outgoingMediaFiles)
@@ -52,20 +56,33 @@ internal suspend fun sendRetainedMedia(
                     it.kind !in supportedCaptionEntities || it.offset < 0 || it.length <= 0 ||
                             it.offset.toLong() + it.length > message.text.orEmpty().length
                 }) throw StoredPayloadException()
+            // Cleaning follows the toggle at dispatch, not at enqueue, so a
+            // caption stored with it off is cleaned on retry once it is on.
+            val caption = LinkTrackingCleaner.cleanIfEnabled(
+                StyledText(message.text.orEmpty(), entities), removeLinkTracking
+            )
+            val entitiesJson = if (caption.text == message.text.orEmpty() &&
+                caption.entities == entities
+            ) {
+                message.entitiesJson
+            } else {
+                TextEntities.serialize(caption.entities)
+            }
             UploadItem(
                 path = files.verifiedFile(item.source).absolutePath,
                 kind = message.mediaKind ?: throw StoredPayloadException(),
                 mimeType = item.mimeType,
                 fileName = message.fileName.orEmpty(),
-                caption = message.text.orEmpty(),
+                caption = caption.text,
                 duration = message.mediaDuration ?: 0,
                 width = message.mediaWidth ?: 0,
                 height = message.mediaHeight ?: 0,
                 randomId = item.randomId,
-                captionEntities = entities
-            )
+                captionEntities = caption.entities
+            ) to entitiesJson
         }
     }
+    val items = prepared.map { it.first }
     prepareOutgoing { check(cache.outgoingAccountIsCurrent(epoch)) }
     val first = row.items.minBy { it.position }.message
     val options =
@@ -88,7 +105,7 @@ internal suspend fun sendRetainedMedia(
             options,
             replyToMsgId = first.replyToMsgId ?: 0,
             topMsgId = first.replyToTopId ?: 0,
-            entitiesJson = first.entitiesJson
+            entitiesJson = prepared.single().second
         )) {
             is Outcome.Ok -> Outcome.Ok(Unit)
             is Outcome.Err -> result

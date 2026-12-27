@@ -11,6 +11,7 @@ import org.monogram.core.markup.forSend
 import org.monogram.core.models.Dice
 import org.monogram.core.models.FixedLinkPreviewRules
 import org.monogram.core.models.ForumIo
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
 import org.monogram.core.models.MessageSendOptions
@@ -520,8 +521,16 @@ internal suspend fun filterComposerPayload(
 internal fun webpageUrlForSend(text: String, current: DialogStore.State): String? {
     if (current.linkPreviewHidden) return null
     val urls = FixedLinkPreviewRules.urls(text)
-    val selected =
-        current.linkPreviewChoice?.takeIf { it in urls } ?: urls.firstOrNull() ?: return null
+    // The stored choice is the link as typed; the wire text may already have
+    // tracking parameters stripped, so compare after the same cleaning.
+    val choice = current.linkPreviewChoice?.let { typed ->
+        if (AppearanceSettings.state.value.removeLinkTracking) {
+            LinkTrackingCleaner.cleanUrl(typed)
+        } else {
+            typed
+        }
+    }
+    val selected = choice?.takeIf { it in urls } ?: urls.firstOrNull() ?: return null
     val fixed = if (AppearanceSettings.state.value.fixLinkPreviews) {
         FixedLinkPreviewRules.previewUrlFor(
             selected,
@@ -547,7 +556,10 @@ internal suspend fun DialogExecutor.prepareDraftPayload(
             remapTextEntities(current.draft, raw, current.draftEntities + mentions)
         )
     }
-    return styleForSend(parsed)
+    return LinkTrackingCleaner.cleanIfEnabled(
+        styleForSend(parsed),
+        AppearanceSettings.state.value.removeLinkTracking,
+    )
 }
 
 internal fun DialogExecutor.send(
@@ -581,9 +593,17 @@ internal fun DialogExecutor.send(
         work.launch {
             var releaseSending = true
             try {
-                val wire =
-                    current.draftPreview?.takeIf { raw == current.draft && (!current.draftFormatting || isPremium()) }
-                        ?: prepareDraftPayload(raw, current)
+                val wire = current.draftPreview
+                    ?.takeIf {
+                        // A preview computed with tracking removal on is already
+                        // stripped, so with the toggle off the payload is
+                        // rebuilt from the raw draft instead of reusing it.
+                        AppearanceSettings.state.value.removeLinkTracking &&
+                            raw == current.draft && (!current.draftFormatting || isPremium())
+                    }
+                    // The preview may predate the toggle being turned on.
+                    ?.let { preview -> LinkTrackingCleaner.clean(preview) }
+                    ?: prepareDraftPayload(raw, current)
                 if (current.editing != null) {
                     releaseSending = false
                     emit(Msg.Sending(false))
@@ -823,6 +843,7 @@ internal fun DialogExecutor.clearHistory(revoke: Boolean) {
 
 internal fun DialogExecutor.retryFailed() {
     val failed = snapshot().messages.firstOrNull { it.failed && it.outgoing } ?: return
+    val removeLinkTracking = AppearanceSettings.state.value.removeLinkTracking
     val localPath = localMediaPath(failed.mediaCacheKey)
     if (localPath != null && !failed.mediaKind.isNullOrBlank()) {
         val group = failed.groupedId
@@ -838,12 +859,16 @@ internal fun DialogExecutor.retryFailed() {
             sendAlbum(
                 batch.mapNotNull { message ->
                     val path = localMediaPath(message.mediaCacheKey) ?: return@mapNotNull null
+                    val caption = LinkTrackingCleaner.cleanIfEnabled(
+                        StyledText(message.text.orEmpty(), message.entities),
+                        removeLinkTracking,
+                    )
                     UploadItem(
                         path = path,
                         kind = message.mediaKind.orEmpty(),
                         fileName = message.fileName.orEmpty(),
-                        caption = message.text.orEmpty(),
-                        captionEntities = message.entities,
+                        caption = caption.text,
+                        captionEntities = caption.entities,
                         duration = message.mediaDuration ?: 0,
                         width = message.mediaWidth ?: 0,
                         height = message.mediaHeight ?: 0,
@@ -852,6 +877,10 @@ internal fun DialogExecutor.retryFailed() {
                 useDraft = false,
             )
         } else {
+            val caption = LinkTrackingCleaner.cleanIfEnabled(
+                StyledText(failed.text.orEmpty(), failed.entities),
+                removeLinkTracking,
+            )
             sendUpload(
                 path = localPath,
                 kind = failed.mediaKind.orEmpty(),
@@ -859,17 +888,22 @@ internal fun DialogExecutor.retryFailed() {
                 duration = failed.mediaDuration ?: 0,
                 width = failed.mediaWidth ?: 0,
                 height = failed.mediaHeight ?: 0,
-                caption = failed.text.orEmpty(),
-                captionEntities = failed.entities,
+                caption = caption.text,
+                captionEntities = caption.entities,
             )
         }
         return
     }
     val text = nextRetryText(snapshot().messages) ?: return
+    // The prepared payload skips draft cleaning in send(), so clean it here.
+    val prepared = LinkTrackingCleaner.cleanIfEnabled(
+        StyledText(text, failed.entities),
+        removeLinkTracking,
+    )
     emit(Msg.Drop(failed.id.id))
     send(
-        text,
-        StyledText(text, failed.entities),
+        prepared.text,
+        prepared,
         snapshot().copy(editing = null, pendingAttach = emptyList()),
         consumeDraft = false
     )

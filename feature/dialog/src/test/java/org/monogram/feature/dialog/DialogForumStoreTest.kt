@@ -57,6 +57,7 @@ import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.TextEntity
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.feature.dialog.store.contactTypingNeeded
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.MtprotoUpdate
@@ -2478,6 +2479,231 @@ class DialogForumStoreTest {
                 assertEquals(1, client.todoCalls)
             } finally {
                 store.dispose()
+            }
+        }
+
+    @Test
+    fun checklistAppendCleansTrackingOnlyWhenEnabled() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+            val cleaned = "see https://example.com/a?id=5 end"
+            try {
+                for (enabled in listOf(true, false)) {
+                    AppearanceSettings.setRemoveLinkTracking(enabled)
+                    val list =
+                        org.monogram.core.models.Checklist(
+                            "Fixture",
+                            othersCanAppend = true,
+                            items =
+                                listOf(
+                                    org.monogram.core.models.ChecklistItem(1, "Item"),
+                                ),
+                        )
+                    val client =
+                        FakeClient().apply {
+                            history =
+                                listOf(
+                                    topicMessage(8).copy(mediaKind = "todo", checklist = list),
+                                )
+                        }
+                    val store =
+                        DialogStoreFactory(
+                            DefaultStoreFactory(),
+                            client,
+                            null,
+                            null,
+                            PeerId(5),
+                            seedIsForum = false,
+                            mainContext = dispatcher,
+                            markupContext = dispatcher,
+                        ).create()
+                    try {
+                        advanceUntilIdle()
+                        store.accept(
+                            DialogStore.Intent.AppendChecklistItems(
+                                8,
+                                2,
+                                listOf(" $tracked ", "plain"),
+                            ),
+                        )
+                        advanceUntilIdle()
+                        assertEquals(
+                            Triple(
+                                8,
+                                2,
+                                listOf(if (enabled) cleaned else tracked, "plain"),
+                            ),
+                            client.lastTodoAppend,
+                        )
+                    } finally {
+                        store.dispose()
+                    }
+                }
+            } finally {
+                AppearanceSettings.setRemoveLinkTracking(true)
+            }
+        }
+
+    @Test
+    fun pollAndChecklistSendsCleanTrackingOnlyWhenEnabled() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+            val cleaned = "see https://example.com/a?id=5 end"
+            try {
+                for (enabled in listOf(true, false)) {
+                    AppearanceSettings.setRemoveLinkTracking(enabled)
+                    val cache = FakeWarmup()
+                    val client =
+                        FakeClient().apply {
+                            profileAccess = profileAccess?.copy(canSendPolls = true)
+                        }
+                    val store =
+                        DialogStoreFactory(
+                            DefaultStoreFactory(),
+                            client,
+                            warmup = cache,
+                            sessionStore = null,
+                            chatId = PeerId(5),
+                            seedIsForum = false,
+                            mainContext = dispatcher,
+                            markupContext = dispatcher,
+                        ).create()
+                    try {
+                        advanceUntilIdle()
+                        store.accept(
+                            DialogStore.Intent.SendPoll(
+                                org.monogram.core.models.PollSendSpec(
+                                    question = tracked,
+                                    answers =
+                                        listOf(
+                                            "yes https://example.com/b?utm_medium=y&id=6",
+                                            "no",
+                                        ),
+                                    quiz = true,
+                                    correctAnswer = 0,
+                                    solution =
+                                        "why https://example.com/c?utm_campaign=z&id=7",
+                                ),
+                            ),
+                        )
+                        advanceUntilIdle()
+                        val pollRow = cache.queuedText.value.single()
+                        assertEquals(if (enabled) cleaned else tracked, pollRow.message.text)
+                        assertEquals(
+                            org.monogram.core.models.PollSendSpec(
+                                question = if (enabled) cleaned else tracked,
+                                answers =
+                                    listOf(
+                                        if (enabled) {
+                                            "yes https://example.com/b?id=6"
+                                        } else {
+                                            "yes https://example.com/b?utm_medium=y&id=6"
+                                        },
+                                        "no",
+                                    ),
+                                quiz = true,
+                                correctAnswer = 0,
+                                solution =
+                                    if (enabled) {
+                                        "why https://example.com/c?id=7"
+                                    } else {
+                                        "why https://example.com/c?utm_campaign=z&id=7"
+                                    },
+                            ),
+                            org.monogram.core.database.decodePollSend(pollRow.message.fileName),
+                        )
+                        store.accept(
+                            DialogStore.Intent.SendChecklist(
+                                org.monogram.core.models.ChecklistSendSpec(
+                                    title = "see https://e.co/?utm_source=x",
+                                    items = listOf(tracked),
+                                ),
+                            ),
+                        )
+                        advanceUntilIdle()
+                        val checklistRow = cache.queuedText.value.last()
+                        val checklist =
+                            org.monogram.core.models.Checklists
+                                .parse(checklistRow.message.checklistJson)!!
+                        assertEquals(
+                            if (enabled) "see https://e.co/" else "see https://e.co/?utm_source=x",
+                            checklist.title,
+                        )
+                        assertEquals(
+                            listOf(if (enabled) cleaned else tracked),
+                            checklist.items.map { it.text },
+                        )
+                    } finally {
+                        store.dispose()
+                    }
+                }
+            } finally {
+                AppearanceSettings.setRemoveLinkTracking(true)
+            }
+        }
+
+    @Test
+    fun checklistTextEditCleansTrackingOnlyWhenEnabled() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+            val cleaned = "see https://example.com/a?id=5 end"
+            try {
+                for (enabled in listOf(true, false)) {
+                    AppearanceSettings.setRemoveLinkTracking(enabled)
+                    val list =
+                        org.monogram.core.models.Checklist(
+                            "Fixture",
+                            items =
+                                listOf(
+                                    org.monogram.core.models.ChecklistItem(1, "Item"),
+                                ),
+                        )
+                    val message =
+                        Message(
+                            id = MessageId(PeerId(5), 8),
+                            senderId = null,
+                            text = "Fixture",
+                            date = 1L,
+                            outgoing = true,
+                            mediaKind = "todo",
+                            checklist = list,
+                        )
+                    val client =
+                        FakeClient().apply {
+                            history = listOf(message)
+                            profileAccess = profileAccess?.copy(canSendPolls = true)
+                        }
+                    val store =
+                        DialogStoreFactory(
+                            DefaultStoreFactory(),
+                            client,
+                            null,
+                            null,
+                            PeerId(5),
+                            seedIsForum = false,
+                            mainContext = dispatcher,
+                            markupContext = dispatcher,
+                        ).create()
+                    try {
+                        advanceUntilIdle()
+                        store.accept(DialogStore.Intent.Edit(message, itemId = 1))
+                        store.accept(DialogStore.Intent.DraftChanged(tracked))
+                        store.accept(DialogStore.Intent.Send())
+                        advanceUntilIdle()
+                        assertEquals(1, client.todoCalls)
+                        assertEquals(
+                            if (enabled) cleaned else tracked,
+                            client.history.single().checklist!!.items.single().text,
+                        )
+                    } finally {
+                        store.dispose()
+                    }
+                }
+            } finally {
+                AppearanceSettings.setRemoveLinkTracking(true)
             }
         }
 
@@ -8309,6 +8535,98 @@ class DialogForumStoreTest {
                 assertTrue(store.state.draftFormatting)
             } finally {
                 store.dispose()
+            }
+        }
+
+    @Test
+    fun retryFailedCleansTextAndCaptionOnlyWhenEnabled() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val tracked = "see https://example.com/a?utm_source=x&id=5 end"
+            val cleaned = "see https://example.com/a?id=5 end"
+            val entities = listOf(TextEntity("bold", 44, 3))
+            val file =
+                kotlin.io.path.createTempFile(suffix = ".jpg").toFile().apply {
+                    writeBytes(byteArrayOf(1, 2, 3, 4))
+                }
+            try {
+                for (enabled in listOf(true, false)) {
+                    AppearanceSettings.setRemoveLinkTracking(enabled)
+                    val saved =
+                        Message(
+                            MessageId(PeerId(5), -9),
+                            null,
+                            tracked,
+                            1L,
+                            outgoing = true,
+                            failed = true,
+                            entities = entities,
+                        )
+                    val warmup = FakeWarmup().apply { storedMessages[5L] = listOf(saved) }
+                    val client = FakeClient()
+                    val store =
+                        DialogStoreFactory(
+                            DefaultStoreFactory(),
+                            client,
+                            warmup,
+                            sessionStore = null,
+                            chatId = PeerId(5),
+                            mainContext = dispatcher,
+                            markupContext = dispatcher,
+                        ).create()
+                    try {
+                        store.accept(DialogStore.Intent.RetryFailed)
+                        advanceUntilIdle()
+                        assertEquals(if (enabled) cleaned else tracked, client.lastSendText)
+                        assertEquals(
+                            if (enabled) listOf(TextEntity("bold", 31, 3)) else entities,
+                            org.monogram.core.models.TextEntities
+                                .parse(client.lastSendEntities),
+                        )
+                    } finally {
+                        store.dispose()
+                    }
+                }
+                AppearanceSettings.setRemoveLinkTracking(true)
+                val savedPhoto =
+                    Message(
+                        MessageId(PeerId(5), -9),
+                        null,
+                        tracked,
+                        1L,
+                        outgoing = true,
+                        failed = true,
+                        entities = entities,
+                        mediaKind = "photo",
+                        mediaCacheKey = "local:" + file.absolutePath,
+                        fileName = "a.jpg",
+                    )
+                val warmup = FakeWarmup().apply { storedMessages[5L] = listOf(savedPhoto) }
+                val client = FakeClient()
+                val store =
+                    DialogStoreFactory(
+                        DefaultStoreFactory(),
+                        client,
+                        warmup,
+                        sessionStore = null,
+                        chatId = PeerId(5),
+                        mainContext = dispatcher,
+                        markupContext = dispatcher,
+                    ).create()
+                try {
+                    store.accept(DialogStore.Intent.RetryFailed)
+                    advanceUntilIdle()
+                    assertEquals(cleaned, client.lastUpload!!.caption)
+                    assertEquals(
+                        listOf(TextEntity("bold", 31, 3)),
+                        client.lastUpload!!.captionEntities,
+                    )
+                } finally {
+                    store.dispose()
+                }
+            } finally {
+                AppearanceSettings.setRemoveLinkTracking(true)
+                file.delete()
             }
         }
 

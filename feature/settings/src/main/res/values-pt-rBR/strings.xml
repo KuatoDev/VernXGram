@@ -288,6 +288,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter envia a mensagem; Shift+Enter insere uma linha</string>
     <string name="settings_input_bar_fix_previews">Corrigir prévias de links</string>
     <string name="settings_input_bar_fix_previews_sub">Corrigir prévias de links para X, Bluesky, TikTok, Reddit e Pixiv</string>
+    <string name="settings_input_bar_remove_tracking">Remover rastreamento dos links</string>
+    <string name="settings_input_bar_remove_tracking_sub">Remover utm, fbclid, gclid e parâmetros de rastreamento semelhantes dos links ao enviar</string>
     <string name="settings_input_bar_ai_button">Mostrar botão Escrever com IA</string>
     <string name="settings_input_bar_ai_button_sub">Mostrar o botão de escrita com IA quando o rascunho tiver texto</string>
     <string name="settings_about">Monogram</string>

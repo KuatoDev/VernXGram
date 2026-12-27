@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RestartAlt
@@ -319,6 +320,14 @@ internal fun LazyListScope.appearanceItems(
                 subtitle = stringResource(R.string.settings_input_bar_fix_previews_sub),
                 checked = appearance.fixLinkPreviews,
                 onCheckedChange = AppearanceSettings::setFixLinkPreviews,
+            )
+            SwitchRow(
+                icon = Icons.Outlined.LinkOff,
+                iconColor = MaterialTheme.colorScheme.tertiary,
+                title = stringResource(R.string.settings_input_bar_remove_tracking),
+                subtitle = stringResource(R.string.settings_input_bar_remove_tracking_sub),
+                checked = appearance.removeLinkTracking,
+                onCheckedChange = AppearanceSettings::setRemoveLinkTracking,
             )
         }
     }
