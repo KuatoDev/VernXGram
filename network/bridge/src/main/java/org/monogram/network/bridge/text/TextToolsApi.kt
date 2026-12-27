@@ -13,6 +13,7 @@ import org.monogram.core.models.TextToolText
 import org.monogram.core.models.TextToolsAvailability
 import org.monogram.network.bridge.session.SessionCore
 import org.monogram.network.http.OpenAiCompatibleTextProvider
+import org.monogram.network.http.TranslationServiceProvider
 import uniffi.monogram_mtproto.AiTextToneDto
 import uniffi.monogram_mtproto.TextToolTextDto
 import java.util.Locale
@@ -20,6 +21,7 @@ import java.util.Locale
 internal class TextToolsApi(
     private val core: SessionCore,
     private val customProvider: OpenAiCompatibleTextProvider = OpenAiCompatibleTextProvider(),
+    private val translationService: TranslationServiceProvider = TranslationServiceProvider(),
 ) : TextToolsOps {
     private data class CachedAvailability(val handle: Long, val expiresAt: Long, val value: TextToolsAvailability)
 
@@ -29,11 +31,14 @@ internal class TextToolsApi(
     private fun customConfig() =
         core.providerAccountId?.let(TextToolsProviderSettings::load)?.takeIf { it.isCustom }
 
+    private fun externalTranslationConfig() =
+        core.providerAccountId?.let(TextToolsProviderSettings::load)?.takeIf { it.isExternalTranslation }
+
     private fun providerFailure(error: Exception): Outcome.Err =
         Outcome.Err(error.message ?: "Custom text provider failed")
 
     override suspend fun getTextToolsAvailability(chatId: PeerId): Outcome<TextToolsAvailability> {
-        if (customConfig() != null) return Outcome.Ok(TextToolsAvailability())
+        if (externalTranslationConfig() != null) return Outcome.Ok(TextToolsAvailability())
         return availabilityMutex.withLock {
             val cached = availabilityCache[chatId]
             if (cached != null && !core.sessionDead && core.isCurrentHandle(cached.handle) &&
@@ -76,7 +81,7 @@ internal class TextToolsApi(
             return Outcome.Err("Invalid translation message batch")
         }
         if (toLang.isBlank()) return Outcome.Err("Translation language required")
-        if (customConfig() != null) return Outcome.Err("Custom provider message translation requires source text")
+        if (externalTranslationConfig() != null) return Outcome.Err("External provider message translation requires source text")
         val translated = request("translateMessageTexts") { handle ->
             core.native.translateMessageTexts(
                     handle,
@@ -108,18 +113,20 @@ internal class TextToolsApi(
             return Outcome.Err("Invalid translation text batch")
         }
         if (toLang.isBlank()) return Outcome.Err("Translation language required")
-        val config = customConfig()
+        val config = externalTranslationConfig()
         if (config != null) {
             return try {
-                Outcome.Ok(
-                    texts.map {
-                        customProvider.translate(
-                            it,
-                            normalizeTextToolLanguage(toLang),
-                            config,
-                        )
-                    },
-                )
+                val language = normalizeTextToolLanguage(toLang)
+                val translated = if (config.isTranslationService) {
+                    translationService.translate(texts, language, config)
+                } else {
+                    texts.map { customProvider.translate(it, language, config) }
+                }
+                if (translated.size == texts.size) {
+                    Outcome.Ok(translated)
+                } else {
+                    Outcome.Err("Unexpected translation result count")
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -195,6 +202,23 @@ internal class TextToolsApi(
                 "AI transformation required",
             )
         }
+        val translationConfig = externalTranslationConfig()?.takeIf { it.isTranslationService }
+        if (translationConfig != null && !proofread && !emojify && tone.isNullOrBlank() &&
+            !toLang.isNullOrBlank()
+        ) {
+            return try {
+                val translated = translationService.translate(
+                    listOf(text),
+                    normalizeTextToolLanguage(toLang),
+                    translationConfig,
+                ).firstOrNull() ?: return Outcome.Err("Empty translation")
+                Outcome.Ok(AiTextResult(translated))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                providerFailure(error)
+            }
+        }
         val config = customConfig()
         if (config != null) {
             return try {
@@ -243,7 +267,7 @@ internal class TextToolsApi(
     override suspend fun togglePeerTextTranslations(
         chatId: PeerId,
         disabled: Boolean,
-    ): Outcome<Unit> = if (customConfig() != null) {
+    ): Outcome<Unit> = if (externalTranslationConfig() != null) {
         Outcome.Err("Translation preferences are available only with Telegram")
     } else {
         availabilityMutex.withLock {

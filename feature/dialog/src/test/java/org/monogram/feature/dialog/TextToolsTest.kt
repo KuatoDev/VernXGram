@@ -112,6 +112,42 @@ class TextToolsEligibilityTest {
     }
 
     @Test
+    fun chatWideProtectionBlocksExternalTranslationButNotTelegram() {
+        // Chat-wide noforwards leaves message.noforwards false.
+        assertFalse(
+            message().canUseTextTools(chatCanForward = false, externalProvider = true)
+        )
+        assertTrue(
+            message().canUseTextTools(chatCanForward = false, externalProvider = false)
+        )
+        val poll = message(text = null, mediaKind = "poll", fileName = pollPayload())
+        assertFalse(
+            poll.canUseTextTools(chatCanForward = false, externalProvider = true)
+        )
+        assertTrue(
+            poll.canUseTextTools(chatCanForward = false, externalProvider = false)
+        )
+    }
+
+    @Test
+    fun chatWideProtectionBlocksCustomSummaryButNotSummaryById() {
+        val long = "a".repeat(101)
+        assertFalse(
+            message(text = long).canUseTextTools(
+                summary = true,
+                customProvider = true,
+                chatCanForward = false,
+            )
+        )
+        assertTrue(
+            message(text = long, summaryFromLanguage = "en").canUseTextTools(
+                summary = true,
+                chatCanForward = false,
+            )
+        )
+    }
+
+    @Test
     fun pollIsTranslatableWithoutMessageTextButNeverSummarized() {
         val poll = message(text = null, mediaKind = "poll", fileName = pollPayload()).apply { }
         assertNull(poll.text)

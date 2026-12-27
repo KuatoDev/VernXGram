@@ -180,6 +180,7 @@ data class AiComposerUndo(
 
 data class DialogTextToolsState(
     val customProvider: Boolean = false,
+    val translationServiceProvider: Boolean = false,
     val providerConfigured: Boolean = true,
     val availability: TextToolsAvailability? = null,
     val availabilityLoading: Boolean = false,
@@ -212,6 +213,9 @@ data class DialogTextToolsState(
     val resolvedTone: AiTextTone? = null,
     val toneExample: TextToolText? = null,
 ) {
+    /** Translation leaves Telegram (custom AI provider or Google/DeepL/Yandex). */
+    val externalTranslationProvider get() = customProvider || translationServiceProvider
+
     val canTranslateManually get() = providerConfigured && manualEnabled && availability?.manualTranslation == true
     val showChatTranslation
         get() = chatEnabledPreference && availability?.chatTranslation == true && availability.peerLookupError == null && availability.peerTranslationsDisabled.not()
@@ -241,22 +245,36 @@ internal fun TextToolText.withSourceEnding(source: String): TextToolText {
     return slice(0, end - 1)
 }
 
-internal fun DialogTextToolsState.manualTranslationError(message: Message): TelegramError? =
-    availabilityError?.takeIf { providerConfigured && manualEnabled && message.canUseTextTools() }
+internal fun DialogTextToolsState.manualTranslationError(
+    message: Message,
+    chatCanForward: Boolean,
+): TelegramError? =
+    availabilityError?.takeIf {
+        providerConfigured && manualEnabled && message.canUseTextTools(
+            chatCanForward = chatCanForward,
+            externalProvider = externalTranslationProvider,
+        )
+    }
 
 internal fun DialogStore.State.canSummarizeMessage(message: Message): Boolean =
     !isBot && textTools.providerConfigured && message.canUseTextTools(
         summary = true,
         customProvider = textTools.customProvider,
+        chatCanForward = canForward,
     )
 
 internal fun Message.canUseTextTools(
     summary: Boolean = false,
     customProvider: Boolean = false,
+    chatCanForward: Boolean = true,
+    externalProvider: Boolean = false,
 ): Boolean {
     if (id.id <= 0 || pending || outgoing) return false
     // Telegram summarizes by message ID; a custom provider receives the post text.
     if (noforwards && (!summary || customProvider)) return false
+    // Chat-wide protection does not set noforwards per message; external providers
+    // receive the text itself, unlike Telegram translation and summary by ID.
+    if (!chatCanForward && (externalProvider || (summary && customProvider))) return false
     if (summary) {
         return (customProvider || !summaryFromLanguage.isNullOrBlank()) && poll == null && mediaKind in summaryMedia && text.orEmpty().length > 100
     }
