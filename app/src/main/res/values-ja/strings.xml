@@ -84,4 +84,15 @@
     <string name="theme_link_import_file">テーマファイルをインポート</string>
     <string name="theme_link_import_failed">そのファイルは読み取り可能なTelegramテーマではありません。</string>
     <string name="theme_link_close">閉じる</string>
+    <string name="widget_single_name">チャットショートカット</string>
+    <string name="widget_single_description">ホーム画面に1つのチャット</string>
+    <string name="widget_list_name">チャット</string>
+    <string name="widget_list_description">未読数付きの選択したチャット</string>
+    <string name="widget_open_app">タップして開く</string>
+    <string name="widget_no_chats">チャットが選択されていません</string>
+    <string name="widget_pick_chat">チャットを選択</string>
+    <string name="widget_pick_chats">チャットを選択</string>
+    <string name="widget_done">完了</string>
+    <string name="widget_sign_in_first">先にサインインしてチャットリストを開いてから、ウィジェットを再度追加してください。</string>
+    <string name="widget_yesterday">昨日</string>
 </resources>

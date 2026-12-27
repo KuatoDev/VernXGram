@@ -85,4 +85,15 @@
     <string name="theme_link_import_file">Import theme file</string>
     <string name="theme_link_import_failed">That file is not a readable Telegram theme.</string>
     <string name="theme_link_close">Close</string>
+    <string name="widget_single_name">Chat shortcut</string>
+    <string name="widget_single_description">One chat on your home screen</string>
+    <string name="widget_list_name">Chats</string>
+    <string name="widget_list_description">Chosen chats with unread counts</string>
+    <string name="widget_open_app">Tap to open</string>
+    <string name="widget_no_chats">No chats chosen</string>
+    <string name="widget_pick_chat">Choose a chat</string>
+    <string name="widget_pick_chats">Choose chats</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_sign_in_first">Sign in and open your chat list first, then add the widget again.</string>
+    <string name="widget_yesterday">Yesterday</string>
 </resources>

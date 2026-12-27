@@ -25,6 +25,8 @@
     <string name="chats_mark_read">Označiť ako prečítané</string>
     <string name="chats_mark_all_read">Označiť všetko ako prečítané</string>
     <string name="chats_mark_unread">Označiť ako neprečítané</string>
+    <string name="chats_add_to_home_screen">Pridať na domovskú obrazovku</string>
+    <string name="chats_add_to_home_screen_unsupported">Tento spúšťač nepodporuje pripnuté skratky. Pridajte widget chatu MonoGram.</string>
     <string name="chats_marked_unread">Označené ako neprečítané</string>
     <string name="chats_back">Späť</string>
     <string name="chats_archive_empty">Žiadne archivované chaty</string>

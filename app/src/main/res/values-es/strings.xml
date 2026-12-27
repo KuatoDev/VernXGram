@@ -85,4 +85,15 @@
     <string name="theme_link_import_file">Importar archivo de tema</string>
     <string name="theme_link_import_failed">Ese archivo no es un tema de Telegram legible.</string>
     <string name="theme_link_close">Cerrar</string>
+    <string name="widget_single_name">Acceso directo a un chat</string>
+    <string name="widget_single_description">Un chat en tu pantalla de inicio</string>
+    <string name="widget_list_name">Chats</string>
+    <string name="widget_list_description">Chats elegidos con mensajes sin leer</string>
+    <string name="widget_open_app">Toca para abrir</string>
+    <string name="widget_no_chats">Ningún chat elegido</string>
+    <string name="widget_pick_chat">Elige un chat</string>
+    <string name="widget_pick_chats">Elige chats</string>
+    <string name="widget_done">Listo</string>
+    <string name="widget_sign_in_first">Inicia sesión y abre tu lista de chats primero, luego añade el widget de nuevo.</string>
+    <string name="widget_yesterday">Ayer</string>
 </resources>

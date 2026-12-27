@@ -85,4 +85,15 @@
     <string name="theme_link_import_file">Ներմուծել թեմայի ֆայլը</string>
     <string name="theme_link_import_failed">Այդ ֆայլը ընթերցելի Telegram-ի թեմա չէ։</string>
     <string name="theme_link_close">Փակել</string>
+    <string name="widget_single_name">Զրույցի դյուրանցում</string>
+    <string name="widget_single_description">Մեկ զրույց գլխավոր էկրանին</string>
+    <string name="widget_list_name">Զրույցներ</string>
+    <string name="widget_list_description">Ընտրված զրույցներ չկարդացվածներով</string>
+    <string name="widget_open_app">Հպեք բացելու համար</string>
+    <string name="widget_no_chats">Զրույց ընտրված չէ</string>
+    <string name="widget_pick_chat">Ընտրեք զրույց</string>
+    <string name="widget_pick_chats">Ընտրեք զրույցներ</string>
+    <string name="widget_done">Պատրաստ է</string>
+    <string name="widget_sign_in_first">Նախ մուտք գործեք և բացեք զրույցների ցանկը, ապա նորից ավելացրեք վիջեթը։</string>
+    <string name="widget_yesterday">Երեկ</string>
 </resources>

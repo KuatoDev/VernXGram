@@ -87,4 +87,15 @@
     <string name="theme_link_import_file">Importovať súbor témy</string>
     <string name="theme_link_import_failed">Tento súbor nie je čitateľná téma Telegramu.</string>
     <string name="theme_link_close">Zavrieť</string>
+    <string name="widget_single_name">Skratka chatu</string>
+    <string name="widget_single_description">Jeden chat na domovskej obrazovke</string>
+    <string name="widget_list_name">Chaty</string>
+    <string name="widget_list_description">Vybrané chaty s neprečítanými správami</string>
+    <string name="widget_open_app">Ťuknutím otvorte</string>
+    <string name="widget_no_chats">Žiadne chaty nie sú vybrané</string>
+    <string name="widget_pick_chat">Vyberte chat</string>
+    <string name="widget_pick_chats">Vyberte chaty</string>
+    <string name="widget_done">Hotovo</string>
+    <string name="widget_sign_in_first">Najprv sa prihláste a otvorte zoznam chatov, potom widget pridajte znova.</string>
+    <string name="widget_yesterday">Včera</string>
 </resources>

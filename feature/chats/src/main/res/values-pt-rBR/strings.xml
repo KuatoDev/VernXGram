@@ -25,6 +25,8 @@
     <string name="chats_mark_read">Marcar como lida</string>
     <string name="chats_mark_all_read">Marcar tudo como lido</string>
     <string name="chats_mark_unread">Marcar como não lida</string>
+    <string name="chats_add_to_home_screen">Adicionar à tela inicial</string>
+    <string name="chats_add_to_home_screen_unsupported">Este iniciador não suporta atalhos fixados. Adicione o widget de conversa do MonoGram.</string>
     <string name="chats_marked_unread">Marcada como não lida</string>
     <string name="chats_back">Voltar</string>
     <string name="chats_archive_empty">Nenhuma conversa arquivada</string>
