@@ -433,6 +433,103 @@ object MtprotoNativeUniFfi : MtprotoNative {
         hash: Long,
     ) = uniffi.monogram_mtproto.getWallpapers(handle.toULong(), hash)
 
+    override fun getCallConfig(handle: Long) =
+        uniffi.monogram_mtproto.getCallConfig(handle.toULong())
+
+    override fun requestCall(
+        handle: Long,
+        userId: Long,
+        video: Boolean,
+        randomId: Int,
+        gAHash: ByteArray,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ) = uniffi.monogram_mtproto.requestCall(
+        handle.toULong(),
+        userId,
+        video,
+        randomId,
+        gAHash,
+        protocol,
+    )
+
+    override fun acceptCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        gB: ByteArray,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ) = uniffi.monogram_mtproto.acceptCall(handle.toULong(), callId, accessHash, gB, protocol)
+
+    override fun confirmCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        gA: ByteArray,
+        keyFingerprint: Long,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ) = uniffi.monogram_mtproto.confirmCall(
+        handle.toULong(),
+        callId,
+        accessHash,
+        gA,
+        keyFingerprint,
+        protocol,
+    )
+
+    override fun receivedCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+    ) = uniffi.monogram_mtproto.receivedCall(handle.toULong(), callId, accessHash)
+
+    override fun discardCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        video: Boolean,
+        duration: Int,
+        reason: String,
+        connectionId: Long,
+    ) = uniffi.monogram_mtproto.discardCall(
+        handle.toULong(),
+        callId,
+        accessHash,
+        video,
+        duration,
+        reason,
+        connectionId,
+    )
+
+    override fun sendCallSignalingData(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        data: ByteArray,
+    ) = uniffi.monogram_mtproto.sendCallSignalingData(handle.toULong(), callId, accessHash, data)
+
+    override fun setCallRating(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        userInitiative: Boolean,
+        rating: Int,
+        comment: String,
+    ) = uniffi.monogram_mtproto.setCallRating(
+        handle.toULong(),
+        callId,
+        accessHash,
+        userInitiative,
+        rating,
+        comment,
+    )
+
+    override fun saveCallDebug(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        debugJson: String,
+    ) = uniffi.monogram_mtproto.saveCallDebug(handle.toULong(), callId, accessHash, debugJson)
+
     override fun downloadWallpaper(
         handle: Long,
         id: Long,

@@ -9,6 +9,7 @@ import org.monogram.core.common.TelegramCredentials
 import org.monogram.core.models.PeerId
 import org.monogram.mtproto.MtprotoNative
 import org.monogram.mtproto.MtprotoNativeLoader
+import org.monogram.network.bridge.calls.CallOps
 import org.monogram.network.bridge.chat.ChatOps
 import org.monogram.network.bridge.media.MediaOps
 import org.monogram.network.bridge.message.HistoryPage
@@ -27,7 +28,7 @@ class BridgedMtprotoClient internal constructor(
     private val apis: ClientApis,
 ) : MtprotoClient, SessionOps by apis.core, ChatOps by apis.chat, MessageOps by apis.message,
     ProfileOps by apis.profile, MediaOps by apis.media, WebOps by apis.web,
-    NotifyOps by apis.notify, TextToolsOps by apis.textTools, UpdatesOps by apis.updates {
+    NotifyOps by apis.notify, TextToolsOps by apis.textTools, UpdatesOps by apis.updates, CallOps by apis.calls {
     constructor(
         credentials: TelegramCredentials,
         sessionPath: String,

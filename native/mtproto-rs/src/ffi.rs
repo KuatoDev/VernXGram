@@ -1937,3 +1937,112 @@ pub fn decode_qr_code(
 ) -> Result<Option<String>, MtprotoError> {
     qr::decode(luma, width, height)
 }
+
+#[uniffi::export]
+pub fn get_call_config(handle: u64) -> Result<String, MtprotoError> {
+    crate::calls::get_call_config(handle)
+}
+
+#[uniffi::export]
+pub fn request_call(
+    handle: u64,
+    user_id: i64,
+    video: bool,
+    random_id: i32,
+    g_a_hash: Vec<u8>,
+    protocol: crate::CallProtocolDto,
+) -> Result<crate::PhoneCallDto, MtprotoError> {
+    crate::calls::request_call(handle, user_id, video, random_id, g_a_hash, protocol)
+}
+
+#[uniffi::export]
+pub fn accept_call(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    g_b: Vec<u8>,
+    protocol: crate::CallProtocolDto,
+) -> Result<crate::PhoneCallDto, MtprotoError> {
+    crate::calls::accept_call(handle, call_id, access_hash, g_b, protocol)
+}
+
+#[uniffi::export]
+pub fn confirm_call(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    g_a: Vec<u8>,
+    key_fingerprint: i64,
+    protocol: crate::CallProtocolDto,
+) -> Result<crate::PhoneCallDto, MtprotoError> {
+    crate::calls::confirm_call(handle, call_id, access_hash, g_a, key_fingerprint, protocol)
+}
+
+#[uniffi::export]
+pub fn received_call(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+) -> Result<bool, MtprotoError> {
+    crate::calls::received_call(handle, call_id, access_hash)
+}
+
+#[uniffi::export]
+pub fn discard_call(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    video: bool,
+    duration: i32,
+    reason: String,
+    connection_id: i64,
+) -> Result<Option<crate::PhoneCallDto>, MtprotoError> {
+    crate::calls::discard_call(
+        handle,
+        call_id,
+        access_hash,
+        video,
+        duration,
+        reason,
+        connection_id,
+    )
+}
+
+#[uniffi::export]
+pub fn send_call_signaling_data(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    data: Vec<u8>,
+) -> Result<bool, MtprotoError> {
+    crate::calls::send_signaling_data(handle, call_id, access_hash, data)
+}
+
+#[uniffi::export]
+pub fn set_call_rating(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    user_initiative: bool,
+    rating: i32,
+    comment: String,
+) -> Result<Option<crate::PhoneCallDto>, MtprotoError> {
+    crate::calls::set_call_rating(
+        handle,
+        call_id,
+        access_hash,
+        user_initiative,
+        rating,
+        comment,
+    )
+}
+
+#[uniffi::export]
+pub fn save_call_debug(
+    handle: u64,
+    call_id: i64,
+    access_hash: i64,
+    debug_json: String,
+) -> Result<bool, MtprotoError> {
+    crate::calls::save_call_debug(handle, call_id, access_hash, debug_json)
+}

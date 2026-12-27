@@ -1,5 +1,6 @@
 package org.monogram.network.bridge
 
+import org.monogram.network.bridge.calls.CallApi
 import org.monogram.network.bridge.chat.ChatApi
 import org.monogram.network.bridge.media.MediaApi
 import org.monogram.network.bridge.message.MessageApi
@@ -22,4 +23,5 @@ internal class ClientApis(
     internal val notify = NotifyApi(core)
     internal val textTools = TextToolsApi(core)
     internal val updates = UpdatesPump(core)
+    internal val calls = CallApi(core)
 }
