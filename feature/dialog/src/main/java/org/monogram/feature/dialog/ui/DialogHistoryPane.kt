@@ -73,6 +73,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -85,6 +86,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -1282,6 +1284,8 @@ private fun BoxScope.HistoryScrollFabs(
     val aboveUnread by remember(listState, unreadRow) {
         derivedStateOf { unreadRow != null && listState.firstVisibleItemIndex > unreadRow }
     }
+    // Badges sit on the end corner; the outward offset flips in RTL.
+    val badgeOffsetX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) (-8).dp else 8.dp
     Column(
         modifier = Modifier
             .align(Alignment.BottomEnd)
@@ -1310,7 +1314,7 @@ private fun BoxScope.HistoryScrollFabs(
                     compact = true,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = 8.dp, y = (-8).dp),
+                        .offset(x = badgeOffsetX, y = (-8).dp),
                 )
             }
         }
@@ -1343,7 +1347,7 @@ private fun BoxScope.HistoryScrollFabs(
                     compact = true,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = 8.dp, y = (-8).dp),
+                        .offset(x = badgeOffsetX, y = (-8).dp),
                 )
             }
         }
@@ -1382,7 +1386,7 @@ private fun BoxScope.HistoryScrollFabs(
                     compact = true,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = 8.dp, y = (-8).dp),
+                        .offset(x = badgeOffsetX, y = (-8).dp),
                 )
             }
         }

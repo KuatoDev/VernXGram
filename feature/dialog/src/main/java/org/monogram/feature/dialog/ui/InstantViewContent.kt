@@ -251,6 +251,7 @@ internal fun InstantViewScreen(
     BackHandler(enabled = !predictiveDismiss && !sheetsVisible) { handleBack() }
 
     val direction = if (page?.rtl == true) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val backSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val barInset = statusTop + IvSpacing.BarHeight
     val contentLayer = rememberGraphicsLayer()
@@ -308,7 +309,7 @@ internal fun InstantViewScreen(
                     .fillMaxSize()
                     .graphicsLayer {
                         val p = backProgress.coerceIn(0f, 1f)
-                        translationX = size.width * 0.28f * p
+                        translationX = size.width * 0.28f * p * backSign
                         scaleX = 1f - 0.12f * p
                         scaleY = 1f - 0.12f * p
                         transformOrigin = TransformOrigin.Center

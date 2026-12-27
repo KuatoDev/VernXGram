@@ -53,6 +53,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -822,16 +824,19 @@ private fun TableCell(
     drawBottom: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier = modifier
             .background(background)
             .drawBehind {
                 val stroke = 1.dp.toPx()
                 if (drawEnd) {
+                    // The end edge is the physical right in LTR, left in RTL.
+                    val x = if (rtl) stroke / 2f else size.width - stroke / 2f
                     drawLine(
                         color = border,
-                        start = Offset(size.width - stroke / 2f, 0f),
-                        end = Offset(size.width - stroke / 2f, size.height),
+                        start = Offset(x, 0f),
+                        end = Offset(x, size.height),
                         strokeWidth = stroke,
                     )
                 }

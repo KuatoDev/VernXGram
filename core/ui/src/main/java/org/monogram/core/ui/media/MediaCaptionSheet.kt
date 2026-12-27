@@ -71,6 +71,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.R
@@ -219,14 +221,17 @@ internal fun MediaCaptionSheet(
     val motion = mediaViewerMotionEnabled()
     if (sideSheet) {
         BackHandler(enabled = visible, onBack = onCollapse)
+        // The sheet is aligned to the end edge, so it slides in from that
+        // side: right in LTR, left in RTL.
+        val endSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         AnimatedVisibility(
             visible = visible,
-            enter = slideInHorizontally(MediaMotion.spatial(motion)) { it } + fadeIn(
+            enter = slideInHorizontally(MediaMotion.spatial(motion)) { it * endSign } + fadeIn(
                 MediaMotion.effects(
                     motion
                 )
             ),
-            exit = slideOutHorizontally(MediaMotion.spatial(motion)) { it } + fadeOut(
+            exit = slideOutHorizontally(MediaMotion.spatial(motion)) { it * endSign } + fadeOut(
                 MediaMotion.effects(
                     motion
                 )

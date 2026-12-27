@@ -203,7 +203,7 @@ private fun RootPlaybackContent(
             content(
                 Modifier.graphicsLayer {
                     val width = size.width
-                    translationX = when (animDirection) {
+                    translationX = direction * when (animDirection) {
                         Direction.ENTER_FRONT -> width * factor
                         Direction.EXIT_FRONT -> width * factor
                         Direction.ENTER_BACK -> width * factor * 0.25f
@@ -226,11 +226,11 @@ private fun RootPlaybackContent(
                 predictiveBackAnimatable(
                     initialBackEvent = event,
                     exitModifier = { progress, _ ->
-                        Modifier.graphicsLayer { translationX = size.width * progress }
+                        Modifier.graphicsLayer { translationX = size.width * progress * direction }
                     },
                     enterModifier = { progress, _ ->
                         Modifier.graphicsLayer {
-                            translationX = -size.width * 0.25f * (1f - progress)
+                            translationX = -size.width * 0.25f * (1f - progress) * direction
                         }
                     },
                 )
@@ -352,7 +352,7 @@ private fun RootPlaybackContent(
                                             .fillMaxHeight()
                                     },
                                 )
-                                .pointerInput(maxListWidthDp) {
+                                .pointerInput(maxListWidthDp, direction) {
                                     detectHorizontalDragGestures(
                                         onDragStart = { dragWidthDp = liveListWidthDp },
                                         onDragEnd = {
@@ -368,7 +368,7 @@ private fun RootPlaybackContent(
                                         onHorizontalDrag = { change, delta ->
                                             change.consume()
                                             dragWidthDp =
-                                                (dragWidthDp + (delta / density.density).roundToInt()).coerceIn(
+                                                (dragWidthDp + (delta * direction / density.density).roundToInt()).coerceIn(
                                                     AppearanceSettings.MIN_LIST_PANE_WIDTH,
                                                     maxListWidthDp,
                                                 )
@@ -379,9 +379,9 @@ private fun RootPlaybackContent(
                         ) {
                             val dragging = dragWidthDp > 0
                             val nudge = remember { Animatable(0f) }
-                            LaunchedEffect(expanded) {
+                            LaunchedEffect(expanded, direction) {
                                 if (!expanded) return@LaunchedEffect
-                                nudge.animateTo(5f, tween(260))
+                                nudge.animateTo(5f * direction, tween(260))
                                 nudge.animateTo(0f, tween(260))
                             }
                             Box(
