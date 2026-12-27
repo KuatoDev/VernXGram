@@ -123,6 +123,13 @@ internal fun ChatsLazyList(
     markUnreadLabel: String,
     previewLabel: String = "",
     onPreviewChat: (Chat) -> Unit = {},
+    lockedIds: Set<Long> = emptySet(),
+    lockChatLabel: String = "",
+    removeLockLabel: String = "",
+    onToggleChatLock: (Chat) -> Unit = {},
+    showLockedRow: Boolean = false,
+    lockedSessionUnlocked: Boolean = false,
+    onOpenLockedChats: () -> Unit = {},
     foldersAtBottom: Boolean = false,
     selectingRecipient: Boolean = false,
     recipientIds: Set<Long> = emptySet(),
@@ -174,7 +181,7 @@ internal fun ChatsLazyList(
         } else {
             0
         }
-    val leading = if (showArchiveRow) 1 else 0
+    val leading = (if (showArchiveRow) 1 else 0) + (if (showLockedRow) 1 else 0)
     LaunchedEffect(
         listState,
         paneIds.size,
@@ -190,6 +197,7 @@ internal fun ChatsLazyList(
         archive,
         searchOpen,
         showArchiveRow,
+        showLockedRow,
         foldersAtBottom,
     ) {
         snapshotFlow {
@@ -268,6 +276,14 @@ internal fun ChatsLazyList(
                 )
             }
         }
+        if (showLockedRow) {
+            item(key = "locked-row", contentType = "chat-chrome") {
+                LockedChatsRow(
+                    sessionUnlocked = lockedSessionUnlocked,
+                    onClick = onOpenLockedChats,
+                )
+            }
+        }
         val searchBusy = searching && (searchLoading || searchLoadingMore)
         val searchHasRows =
             searchPeople.isNotEmpty() || searchChats.isNotEmpty() || searchMessages.isNotEmpty()
@@ -324,7 +340,15 @@ internal fun ChatsLazyList(
                 previewLabel = previewLabel,
                 onPreviewChat = onPreviewChat,
                 addToHomeLabel = addToHomeLabel,
-                onAddToHomeScreen = onAddToHomeScreen,
+                // A locked chat never gets a home-screen shortcut: the
+                // launcher would keep naming it outside the vault.
+                onAddToHomeScreen = onAddToHomeScreen?.takeUnless {
+                    chat.id.value in lockedIds
+                },
+                locked = chat.id.value in lockedIds,
+                lockChatLabel = lockChatLabel,
+                removeLockLabel = removeLockLabel,
+                onToggleChatLock = onToggleChatLock,
                 modifier = Modifier,
             )
             }
@@ -402,6 +426,10 @@ internal fun ChatListItem(
     markUnreadLabel: String,
     previewLabel: String = "",
     onPreviewChat: (Chat) -> Unit = {},
+    locked: Boolean = false,
+    lockChatLabel: String = "",
+    removeLockLabel: String = "",
+    onToggleChatLock: (Chat) -> Unit = {},
     modifier: Modifier = Modifier,
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
     addToHomeLabel: String = "",
@@ -493,6 +521,13 @@ internal fun ChatListItem(
                     onSetArchived = { archived ->
                         onDismissRowMenu()
                         onSetArchived(chat.id, archived)
+                    },
+                    locked = locked,
+                    lockChatLabel = lockChatLabel,
+                    removeLockLabel = removeLockLabel,
+                    onToggleLock = {
+                        onDismissRowMenu()
+                        onToggleChatLock(chat)
                     },
                 )
             }

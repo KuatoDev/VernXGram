@@ -38,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.monogram.AccountRegistry
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.home.ChatHomeShortcut
 import org.monogram.core.database.DatabaseProvider
 import org.monogram.core.database.entity.ChatEntity
@@ -90,7 +91,10 @@ class ChatWidgetConfigActivity : ComponentActivity() {
                             ChatWidgetStore.write(
                                 this,
                                 widgetId,
-                                ChatWidgetSelection(accountUserId, chatIds),
+                                ChatWidgetSelection(
+                                    accountUserId,
+                                    chatIds.filter { !ChatLock.isLocked(this, it) },
+                                ),
                             )
                             ChatHomeShortcut.requestWidgetRefresh(this)
                             setResult(
@@ -119,6 +123,7 @@ class ChatWidgetConfigActivity : ComponentActivity() {
             val chats = DatabaseProvider.get(this@ChatWidgetConfigActivity, account.userId)
                 .chatDao()
                 .mainListPage(limit = 100, offset = 0)
+                .filter { !ChatLock.isLocked(this@ChatWidgetConfigActivity, it.id) }
             account.userId to chats
         }
 }

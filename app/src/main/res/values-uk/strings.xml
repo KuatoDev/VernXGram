@@ -98,4 +98,5 @@
     <string name="widget_done">Готово</string>
     <string name="widget_sign_in_first">Спочатку увійдіть і відкрийте список чатів, потім додайте віджет знову.</string>
     <string name="widget_yesterday">Вчора</string>
+    <string name="shortcut_unavailable">Цей ярлик більше недоступний</string>
 </resources>

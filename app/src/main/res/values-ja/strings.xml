@@ -95,4 +95,5 @@
     <string name="widget_done">完了</string>
     <string name="widget_sign_in_first">先にサインインしてチャットリストを開いてから、ウィジェットを再度追加してください。</string>
     <string name="widget_yesterday">昨日</string>
+    <string name="shortcut_unavailable">このショートカットは利用できなくなりました</string>
 </resources>

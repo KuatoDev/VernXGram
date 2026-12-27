@@ -96,4 +96,5 @@
     <string name="widget_done">Listo</string>
     <string name="widget_sign_in_first">Inicia sesión y abre tu lista de chats primero, luego añade el widget de nuevo.</string>
     <string name="widget_yesterday">Ayer</string>
+    <string name="shortcut_unavailable">Este acceso directo ya no está disponible</string>
 </resources>

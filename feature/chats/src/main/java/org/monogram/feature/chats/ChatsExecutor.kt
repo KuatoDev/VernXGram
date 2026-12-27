@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.common.push.NotificationLocalStore
@@ -872,6 +873,15 @@ internal class ChatsExecutor(
      * chat is not opened, so unread state stays exactly as it was.
      */
     private fun loadPreview(chat: Chat) {
+        // Preview reads history without opening the chat, so it must not
+        // become a way around the vault: a locked chat previews only
+        // while the session is unlocked.
+        if (ChatLock.blocksOpen(chat.id.value)) {
+            previewJob?.cancel()
+            previewJob = null
+            dispatch(Msg.Preview(null))
+            return
+        }
         previewJob?.cancel()
         dispatch(Msg.Preview(ChatsStore.ChatPreview(chat = chat)))
         previewJob =
@@ -879,6 +889,10 @@ internal class ChatsExecutor(
                 when (val result = client.getHistory(chat.id, PREVIEW_MESSAGE_LIMIT)) {
                     is Outcome.Ok -> {
                         ensureActive()
+                        if (ChatLock.blocksOpen(chat.id.value)) {
+                            dispatch(Msg.Preview(null))
+                            return@launch
+                        }
                         dispatch(
                             Msg.Preview(
                                 ChatsStore.ChatPreview(
@@ -892,6 +906,10 @@ internal class ChatsExecutor(
 
                     is Outcome.Err -> {
                         ensureActive()
+                        if (ChatLock.blocksOpen(chat.id.value)) {
+                            dispatch(Msg.Preview(null))
+                            return@launch
+                        }
                         AppLog.warn("chats", "preview failed chat=${chat.id.value}")
                         dispatch(
                             Msg.Preview(
@@ -911,16 +929,23 @@ internal class ChatsExecutor(
         chatId: PeerId,
         archived: Boolean,
     ) {
+        // Archiving or unarchiving a locked chat needs the unlocked
+        // session; while relocked it stays hidden in both lists.
+        if (ChatLock.blocksOpen(chatId.value)) return
         scope.launch {
             when (val result = client.setChatArchived(chatId, archived)) {
                 is Outcome.Ok -> applyArchivedEcho(chatId, archived)
                 is Outcome.Err -> AppLog.warn("chats", result.telegramError.logLine())
+            }
         }
     }
+
+    /**
      * The archive RPC answers without a row and its folder-peers update arrives
      * as an unconsumed `dialog_refresh` event, so a confirmed move is echoed
      * locally: flip the known row and republish, which moves it between the
      * main and archive lists. A later server row merges over this state.
+     */
     private suspend fun applyArchivedEcho(
         chatId: PeerId,
         archived: Boolean,
@@ -937,7 +962,9 @@ internal class ChatsExecutor(
                         fromCache = state().fromCache,
                         keep = paintKeep(),
                     )
+                }
                 row
+            }
         if (updated != null) {
             badgeUpdate(chatId) { it.copy(archived = archived) }
             warmup?.upsertChats(listOf(updated))

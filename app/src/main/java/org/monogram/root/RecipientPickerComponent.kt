@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.models.LinkTrackingCleaner
@@ -125,12 +126,21 @@ private class RecipientSender(
     }
 
     fun send() {
+        // Second line behind the navigation prune: a picker restored or
+        // relocked under us must not forward out of a locked chat.
+        if (request.fromChatId?.let { ChatLock.blocksOpen(it) } == true) return
         val snapshot = state.value
         if (snapshot.sending || snapshot.done || snapshot.interrupted || snapshot.selected.isEmpty()) return
         update { copy(sending = true, error = false, errorMessage = null, started = true) }
         scope.launch {
             try {
                 for (id in snapshot.selected - snapshot.completed) {
+                    // Relocking mid-send (app backgrounded) stops the rest;
+                    // completed recipients stay completed for a later retry.
+                    if (request.fromChatId?.let { ChatLock.blocksOpen(it) } == true) {
+                        update { copy(sending = false, error = true, errorMessage = null) }
+                        return@launch
+                    }
                     val operations = operations(PeerId(id), snapshot)
                     var step = nextStep[id] ?: 0
                     while (step < operations.size) {

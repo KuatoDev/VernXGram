@@ -96,4 +96,21 @@
     <string name="chats_preview_message">Správa</string>
     <string name="chats_archive_action">Archivovať</string>
     <string name="chats_unarchive_action">Zrušiť archiváciu</string>
+    <string name="chats_lock_chat">Zamknúť chat</string>
+    <string name="chats_remove_lock">Odstrániť zámok</string>
+    <string name="chats_locked_chats">Zamknuté chaty</string>
+    <string name="chats_locked_chats_hidden">Skryté, kým ich neodomknete</string>
+    <string name="chats_locked_chats_shown">Klepnutím znova zamknete</string>
+    <string name="chats_lock_enter_password">Zadajte heslo na zobrazenie zamknutých chatov</string>
+    <string name="chats_lock_password">Heslo</string>
+    <string name="chats_lock_unlock">Odomknúť</string>
+    <string name="chats_lock_wrong_password">Nesprávne heslo</string>
+    <string name="chats_lock_try_again_seconds">Príliš veľa pokusov. Skúste to znova o %1$d s</string>
+    <string name="chats_lock_use_fingerprint">Použiť odtlačok prsta alebo PIN zariadenia</string>
+    <string name="chats_lock_create_title">Nastaviť heslo</string>
+    <string name="chats_lock_create_body">Zamknuté chaty zostanú skryté a na otvorenie potrebujú toto heslo alebo váš odtlačok prsta. Ak ho zabudnete, zamknuté chaty sa z tohto zariadenia nedajú obnoviť.</string>
+    <string name="chats_lock_confirm_password">Potvrdiť heslo</string>
+    <string name="chats_lock_password_too_short">Použite aspoň %1$d znakov</string>
+    <string name="chats_lock_passwords_differ">Heslá sa nezhodujú</string>
+    <string name="chats_lock_set_password">Nastaviť heslo</string>
 </resources>

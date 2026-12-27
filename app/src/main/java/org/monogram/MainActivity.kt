@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.database.SessionMetadataStore
@@ -90,6 +91,11 @@ open class MainActivity : ComponentActivity() {
             override fun enter() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
                 if (!supported) return
+                // Last gate for every caller: the PiP stage renders the session
+                // queue, and locked-chat media must not float over other apps
+                // while PiP keeps the vault session open (no onStop relock).
+                val queue = MediaPlaybackHolder.peek()?.queue.orEmpty()
+                if (queue.any { it.sourceChatId?.let(ChatLock::isLocked) == true }) return
                 val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
                 runCatching { enterPictureInPictureMode(params) }
             }
@@ -114,6 +120,16 @@ open class MainActivity : ComponentActivity() {
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPictureInPicture = isInPictureInPictureMode
+        if (isInPictureInPictureMode && ChatLock.requiresSecureWindow()) {
+            // PiP never stops the activity, so onStop would not relock the
+            // vault: tapping the PiP window would return to unlocked locked
+            // chats with no authentication. Relock on entry instead. The
+            // playing video is from an ordinary chat (enter() refuses locked
+            // queues), so it keeps playing; stopLockedPlayback only drops a
+            // locked queue if one somehow got in.
+            ChatLock.relock()
+            MediaPlaybackHolder.peek()?.stopLockedPlayback()
+        }
         MediaPlaybackHolder.peek()?.attachSurface(
             if (isInPictureInPictureMode) {
                 MediaSurface.PIP
@@ -461,6 +477,13 @@ open class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        // Locked chats hide again as soon as the app leaves the foreground.
+        // The device-credential prompt also stops us; relock keeps the
+        // pending unlock alive for that stop only.
+        ChatLock.relock()
+        // Locked-chat audio must not keep playing into the background, and
+        // its sender/caption must leave the media notification with it.
+        MediaPlaybackHolder.peek()?.stopLockedPlayback()
         val app = application as MonogramApp
         startJob?.cancel()
         app.activityStopped(this)

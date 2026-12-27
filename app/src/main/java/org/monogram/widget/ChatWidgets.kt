@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import org.monogram.AccountRecord
 import org.monogram.AccountRegistry
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.home.ChatHomeShortcut
 import org.monogram.core.common.home.HomeShortcutChat
 import org.monogram.core.database.DatabaseProvider
@@ -195,7 +196,10 @@ internal object ChatWidgetRenderer {
     ): List<ChatEntity> {
         val dao = DatabaseProvider.get(context, account.userId).chatDao()
         val byId = dao.getByIds(chatIds).associateBy { it.id }
+        // Widgets live outside the vault: a locked chat never renders,
+        // even if it was chosen before it was locked.
         return chatIds.mapNotNull { byId[it] }
+            .filter { !ChatLock.isLocked(context, it.id) }
     }
 
     private fun singleViews(

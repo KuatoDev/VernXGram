@@ -92,4 +92,21 @@
     <string name="chats_preview_message">Հաղորդագրություն</string>
     <string name="chats_archive_action">Արխիվացնել</string>
     <string name="chats_unarchive_action">Հանել արխիվից</string>
+    <string name="chats_lock_chat">Կողպել զրույցը</string>
+    <string name="chats_remove_lock">Հեռացնել կողպեքը</string>
+    <string name="chats_locked_chats">Կողպված զրույցներ</string>
+    <string name="chats_locked_chats_hidden">Թաքնված են մինչև ապակողպումը</string>
+    <string name="chats_locked_chats_shown">Հպեք՝ նորից կողպելու համար</string>
+    <string name="chats_lock_enter_password">Մուտքագրեք գաղտնաբառը՝ կողպված զրույցները տեսնելու համար</string>
+    <string name="chats_lock_password">Գաղտնաբառ</string>
+    <string name="chats_lock_unlock">Ապակողպել</string>
+    <string name="chats_lock_wrong_password">Սխալ գաղտնաբառ</string>
+    <string name="chats_lock_try_again_seconds">Չափազանց շատ փորձեր։ Փորձեք նորից %1$d վայրկյանից</string>
+    <string name="chats_lock_use_fingerprint">Օգտագործել մատնահետքը կամ սարքի PIN-ը</string>
+    <string name="chats_lock_create_title">Սահմանել գաղտնաբառ</string>
+    <string name="chats_lock_create_body">Կողպված զրույցները մնում են թաքնված և բացվելու համար պահանջում են այս գաղտնաբառը կամ ձեր մատնահետքը։ Եթե մոռանաք այն, կողպված զրույցները չեն կարող վերականգնվել այս սարքից։</string>
+    <string name="chats_lock_confirm_password">Հաստատել գաղտնաբառը</string>
+    <string name="chats_lock_password_too_short">Օգտագործեք առնվազն %1$d նիշ</string>
+    <string name="chats_lock_passwords_differ">Գաղտնաբառերը չեն համընկնում</string>
+    <string name="chats_lock_set_password">Սահմանել գաղտնաբառը</string>
 </resources>

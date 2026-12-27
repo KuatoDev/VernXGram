@@ -30,6 +30,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
@@ -813,8 +814,16 @@ private fun MessageMediaViewer(
         canRetry = true,
         canDelete = deleteTargets.isNotEmpty() && deleteOffer(deleteTargets).visible,
         canForward = chatCanForward,
-        canPictureInPicture = pictureInPicture?.supported == true,
-        onEnterPictureInPicture = { pictureInPicture?.enter() },
+        // Locked-chat media never enters PiP: PiP only pauses the activity, so the
+        // onStop relock never runs and the vault would stay open over other apps.
+        // isLocked, not blocksOpen: the vault is open while the user watches.
+        canPictureInPicture = pictureInPicture?.supported == true &&
+            album.none { ChatLock.isLocked(it.id.chatId.value) },
+        onEnterPictureInPicture = {
+            if (album.none { ChatLock.isLocked(it.id.chatId.value) }) {
+                pictureInPicture?.enter()
+            }
+        },
         onListenInBackground = {
             session.listenInBackground()
             onDismiss()

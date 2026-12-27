@@ -15,6 +15,7 @@ import android.os.Build
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import org.monogram.core.common.ChatLock
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.min
@@ -88,6 +89,7 @@ object ChatHomeShortcut {
         context: Context,
         chat: HomeShortcutChat,
     ): Boolean {
+        if (ChatLock.isLocked(context, chat.chatId)) return false
         if (!ShortcutManagerCompat.isRequestPinShortcutSupported(context)) return false
         val info = buildShortcut(context, chat) ?: return false
         val accepted = runCatching {
@@ -111,7 +113,7 @@ object ChatHomeShortcut {
             ).map { it.id }.toSet()
         }.getOrDefault(emptySet())
         if (pinnedIds.isEmpty()) return
-        val changed = chats.filter { chat ->
+        val changed = chats.filter { !ChatLock.isLocked(context, it.chatId) }.filter { chat ->
             val id = shortcutId(chat.accountUserId, chat.chatId)
             id in pinnedIds &&
                 synchronized(pushedSignatures) { pushedSignatures[id] } != signature(chat)
@@ -130,6 +132,42 @@ object ChatHomeShortcut {
                 }
             }
         }
+    }
+
+    /**
+     * Retires pinned home shortcuts of chats that were locked after the
+     * shortcut was created, so the launcher stops naming them, and
+     * refreshes widgets so they drop the locked chats too.
+     */
+    fun disableLockedChats(
+        context: Context,
+        chatIds: Set<Long>,
+        disabledMessage: String?,
+    ) {
+        if (chatIds.isEmpty()) return
+        val ids = runCatching {
+            ShortcutManagerCompat.getShortcuts(
+                context,
+                ShortcutManagerCompat.FLAG_MATCH_PINNED or
+                    ShortcutManagerCompat.FLAG_MATCH_DYNAMIC or
+                    ShortcutManagerCompat.FLAG_MATCH_CACHED,
+            ).map { it.id }
+                .filter { id ->
+                    id.startsWith("home-chat:") &&
+                        id.substringAfterLast(':').toLongOrNull() in chatIds
+                }
+                .distinct()
+        }.getOrDefault(emptyList())
+        if (ids.isNotEmpty()) {
+            runCatching {
+                ShortcutManagerCompat.disableShortcuts(context, ids, disabledMessage)
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                runCatching { ShortcutManagerCompat.removeLongLivedShortcuts(context, ids) }
+            }
+            synchronized(pushedSignatures) { pushedSignatures.keys.removeAll(ids.toSet()) }
+        }
+        requestWidgetRefresh(context)
     }
 
     internal fun belongsToAccount(

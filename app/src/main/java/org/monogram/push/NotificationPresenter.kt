@@ -40,6 +40,7 @@ import org.json.JSONObject
 import org.monogram.BubbleActivity
 import org.monogram.MainActivity
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.push.BadgeSettings
 import org.monogram.core.common.push.NotificationBadgePlan
 import org.monogram.core.common.push.NotificationBatch
@@ -1368,6 +1369,8 @@ object NotificationPresenter {
             return
         }
         val chatId = payload.chatId ?: 0L
+        // Locked chats never reach the shade: no sender, no preview, no tap target.
+        if (chatId != 0L && ChatLock.isLocked(context, chatId)) return
         val id = notificationIdFor(payload, accountUserId)
         withIdLock(id) {
             val active = activeBatch(context, id)
@@ -1739,10 +1742,22 @@ object NotificationPresenter {
         context: Context,
         chatIds: List<Long>,
         accountUserId: Long? = null,
+        disablePinned: Boolean = false,
     ) {
         val ids = chatIds.filter { it != 0L }.map { shortcutId(it, accountUserId) }
         if (ids.isEmpty()) return
         runCatching {
+            if (disablePinned) {
+                // Removing dynamic/long-lived shortcuts leaves a shortcut
+                // the user pinned to the launcher still naming the chat.
+                // Disabling is the only way to retire a pinned shortcut;
+                // the message stays generic and names no chat.
+                ShortcutManagerCompat.disableShortcuts(
+                    context,
+                    ids,
+                    context.getString(R.string.shortcut_unavailable),
+                )
+            }
             ShortcutManagerCompat.removeDynamicShortcuts(context, ids)
             if (Build.VERSION.SDK_INT >= 30) {
                 ShortcutManagerCompat.removeLongLivedShortcuts(
@@ -1765,6 +1780,87 @@ object NotificationPresenter {
             }.getOrDefault(emptyList())
         val match = cached.firstOrNull { it.id == shortcutId } ?: return false
         return match.isCached && !match.isDynamic
+    }
+
+    /**
+     * Removes every trace of chats that were locked after they posted: shade
+     * notifications, the group summary lines naming them, conversation and
+     * Direct Share shortcuts, deferred posts and saved presentation files.
+     * Notification ids are account-qualified, so every account that could
+     * hold one is cleaned, not only the unqualified legacy id.
+     */
+    fun cancelLockedChats(context: Context, chatIds: Set<Long>) {
+        if (chatIds.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
+        val active = runCatching { manager.activeNotifications.toList() }.getOrDefault(emptyList())
+        val accounts = linkedSetOf<Long?>()
+        accounts.add(null)
+        runCatching {
+            (context.applicationContext as? org.monogram.MonogramApp)
+                ?.accountRegistry?.all()?.forEach { accounts.add(it.userId) }
+        }
+        active.forEach { entry ->
+            entry.notification.extras.getLong(EXTRA_ACCOUNT_USER_ID, 0L)
+                .takeIf { it > 0L }?.let { accounts.add(it) }
+        }
+        val presentationRefs = presentationIds(context).mapNotNull { id ->
+            readPresentation(context, id)?.ref?.let { id to it }
+        }
+        presentationRefs.forEach { (_, ref) ->
+            ref.account.takeIf { it > 0L }?.let { accounts.add(it) }
+        }
+
+        // Shade entries, matched by the chat extra so no other chat is hit.
+        active
+            .filter { it.notification.extras.getLong(EXTRA_CHAT_ID, 0L) in chatIds }
+            .forEach { entry ->
+                discardDeferredPost(entry.id)
+                synchronized(stateLock) { pendingPosts.remove(entry.id) }
+                presentationFile(context, entry.id).delete()
+                manager.cancel(entry.id)
+            }
+        // Deferred posts, pending posts and presentation files under every
+        // account-qualified id these chats could have been posted with.
+        accounts.forEach { account ->
+            chatIds.forEach { chatId ->
+                val id = notificationId(chatId, account)
+                discardDeferredPost(id)
+                synchronized(stateLock) {
+                    pendingPosts.remove(id)
+                    lastPostAt.remove(id)
+                    lastQuietVisual.remove(id)
+                }
+                lastAlertAt.remove(id)
+                presentationFile(context, id).delete()
+            }
+        }
+        presentationRefs
+            .filter { (_, ref) -> ref.chat in chatIds }
+            .forEach { (id, _) ->
+                discardDeferredPost(id)
+                synchronized(stateLock) { pendingPosts.remove(id) }
+                presentationFile(context, id).delete()
+            }
+        // Conversation and Direct Share shortcuts carry the chat name and
+        // avatar outside the app; drop them and forget the share targets.
+        accounts.forEach { account ->
+            removeShareShortcuts(context, chatIds.toList(), account, disablePinned = true)
+            val local = NotificationLocalStore(context, account)
+            synchronized(shortcutLock) {
+                val kept = local.shareChatIds.filterNot { it in chatIds }
+                if (kept != local.shareChatIds) local.shareChatIds = kept
+            }
+        }
+        // Strip the summary lines naming locked chats now, then rebuild the
+        // summary from whatever children remain in the shade.
+        accounts.forEach { account ->
+            redactSummary(context, account)
+            scheduleSummary(
+                context,
+                NotificationLocalStore(context, account).badgeSettings(),
+                account,
+            )
+        }
     }
 
     /**
@@ -2735,6 +2831,7 @@ object NotificationPresenter {
         chatId: Long,
         accountUserId: Long? = null,
     ) {
+        if (ChatLock.isLocked(context, chatId)) return
         val id = notificationId(chatId, accountUserId)
         withIdLock(id) {
             val post = activeNotification(context, id) ?: return
@@ -2766,6 +2863,7 @@ object NotificationPresenter {
         hideMedia: Boolean = false,
         accountUserId: Long? = null,
     ) {
+        if (ChatLock.isLocked(context, chatId)) return
         val id = notificationId(chatId, accountUserId)
         withIdLock(id) {
             val post = activeNotification(context, id) ?: return

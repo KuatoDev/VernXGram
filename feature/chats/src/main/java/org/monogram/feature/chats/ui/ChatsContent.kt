@@ -33,6 +33,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.PushPin
@@ -87,6 +89,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.common.home.ChatHomeShortcut
@@ -221,6 +224,24 @@ fun ChatsContent(
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var folderMenu by remember { mutableStateOf<FolderChipItem?>(null) }
     var rowMenu by remember { mutableStateOf<Chat?>(null) }
+    remember(applicationContext) { ChatLock.install(applicationContext) }
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    val hiddenLockedIds = if (chatLock.sessionUnlocked) emptySet() else chatLock.lockedIds
+    var lockAuthOpen by remember { mutableStateOf(false) }
+    var lockSetupChat by remember { mutableStateOf<Chat?>(null) }
+    val toggleChatLock: (Chat) -> Unit = { chat ->
+        when {
+            chat.id.value in chatLock.lockedIds -> ChatLock.removeLock(chat.id.value)
+            chatLock.hasPassword -> ChatLock.lockChat(chat.id.value)
+            else -> lockSetupChat = chat
+        }
+    }
+    val toggleChatLockState = rememberUpdatedState(toggleChatLock)
+    val stableToggleChatLock: (Chat) -> Unit = remember { { chat -> toggleChatLockState.value(chat) } }
+    val openLockedChatsState = rememberUpdatedState {
+        if (chatLock.sessionUnlocked) ChatLock.relock() else lockAuthOpen = true
+    }
+    val stableOpenLockedChats: () -> Unit = remember { { openLockedChatsState.value() } }
     var searchFocusRequest by remember { mutableIntStateOf(0) }
     val listState = rememberLazyListState()
     val archiveListState = rememberLazyListState()
@@ -307,6 +328,7 @@ fun ChatsContent(
     val selfIdState = rememberUpdatedState(state.self?.id?.value)
     val addToHomeState =
         rememberUpdatedState<(Chat) -> Unit> { chat ->
+            if (ChatLock.isLocked(chat.id.value)) return@rememberUpdatedState
             val accountUserId = selfIdState.value ?: return@rememberUpdatedState
             val mediaRepository = component.mediaRepository
             scope.launch {
@@ -344,8 +366,8 @@ fun ChatsContent(
     // Keep pinned shortcut badges and widgets in step with the real chat data.
     // Keyed on what the home screen shows, so typing indicators do not churn it.
     val homeSyncSignature =
-        remember(state.chats) {
-            state.chats.joinToString(";") {
+        remember(state.chats, chatLock.lockedIds) {
+            state.chats.filter { it.id.value !in chatLock.lockedIds }.joinToString(";") {
                 "${it.id.value}:${it.unreadCount}:${it.lastMessageDate}:${it.title}"
             }
         }
@@ -358,7 +380,7 @@ fun ChatsContent(
         withContext(Dispatchers.IO) {
             ChatHomeShortcut.refreshPinned(
                 homeContext,
-                state.chats.map { chat ->
+                state.chats.filter { !ChatLock.isLocked(it.id.value) }.map { chat ->
                     HomeShortcutChat(
                         accountUserId = accountUserId,
                         chatId = chat.id.value,
@@ -466,6 +488,8 @@ fun ChatsContent(
     val markUnreadLabel = stringResource(R.string.chats_mark_unread)
     val previewLabel = stringResource(R.string.chats_preview_action)
     val addToHomeLabel = stringResource(R.string.chats_add_to_home_screen)
+    val lockChatLabel = stringResource(R.string.chats_lock_chat)
+    val removeLockLabel = stringResource(R.string.chats_remove_lock)
     val manageFoldersLabel = stringResource(R.string.chats_folder_manage)
     val searchPeopleLabel = stringResource(R.string.chats_search_people)
     val searchGlobalChatsLabel = stringResource(R.string.chats_search_global_chats)
@@ -475,23 +499,27 @@ fun ChatsContent(
     val showAllChats = appearance.showAllChats
     val folderActivation = state.folderActivation?.takeIf { it.folderId == homeFolderId }
     val folderRows =
-        remember(state.chats, folderActivation?.cachedMembers) {
+        remember(state.chats, folderActivation?.cachedMembers, hiddenLockedIds) {
             val cached = folderActivation?.cachedMembers.orEmpty()
-            if (cached.isEmpty()) state.chats else (state.chats + cached).distinctBy { it.id }
+            val rows =
+                if (cached.isEmpty()) state.chats else (state.chats + cached).distinctBy { it.id }
+            rows.withoutLocked(hiddenLockedIds)
         }
     val knownChatRows =
-        remember(folderRows, state.cachedBadgeRows, state.folderBadgeCatalogRows) {
-            (folderRows + state.cachedBadgeRows + state.folderBadgeCatalogRows).distinctBy { it.id }
+        remember(folderRows, state.cachedBadgeRows, state.folderBadgeCatalogRows, hiddenLockedIds) {
+            (folderRows + state.cachedBadgeRows + state.folderBadgeCatalogRows)
+                .distinctBy { it.id }
+                .withoutLocked(hiddenLockedIds)
         }
     val folderBadgeCounter = remember(component) { FolderBadgeCounter() }
     val badgeSourceRows =
         if (state.folderBadgeCatalogComplete == true) {
-            state.folderBadgeCatalogRows
+            state.folderBadgeCatalogRows.withoutLocked(hiddenLockedIds)
         } else {
             knownChatRows
         }
     val badges =
-        remember(badgeSourceRows, state.folderBadgeCatalogComplete, folderSnapshot) {
+        remember(badgeSourceRows, state.folderBadgeCatalogComplete, folderSnapshot, hiddenLockedIds) {
             perfSpan("chips") {
                 val startedAt = if (PerfLog.isEnabled()) PerfLog.nowMs() else null
                 val badges = folderBadgeCounter.update(badgeSourceRows, folderSnapshot)
@@ -525,9 +553,10 @@ fun ChatsContent(
         }
     remember(filteredRows) { shownChats.replace(filteredRows) }
     val archivedSlice =
-        remember(state.chats) {
+        remember(state.chats, hiddenLockedIds) {
             perfSpan("archiveSlice") {
                 visibleChats(state.chats, emptyList(), ARCHIVE_FOLDER_ID)
+                    .withoutLocked(hiddenLockedIds)
             }
         }
     val filteredArchiveRows =
@@ -548,6 +577,28 @@ fun ChatsContent(
         }
     // Counted for visibility only: the header never prints totals.
     val archivedCount = archivedSlice.size
+    val visibleSearchPeople =
+        remember(state.searchPeople, hiddenLockedIds) {
+            state.searchPeople.filter { it.id.value !in hiddenLockedIds }
+        }
+    val visibleSearchChats =
+        remember(state.searchChats, hiddenLockedIds) {
+            state.searchChats.filter { it.id.value !in hiddenLockedIds }
+        }
+    val visibleSearchMessages =
+        remember(state.searchMessages, hiddenLockedIds) {
+            state.searchMessages.filter { it.id.chatId.value !in hiddenLockedIds }
+        }
+    val visibleListedChats =
+        remember(state.chats, hiddenLockedIds) { state.chats.withoutLocked(hiddenLockedIds) }
+    // Relocking with a preview sheet open closes it instead of leaving
+    // locked history on screen.
+    LaunchedEffect(chatLock.sessionUnlocked, state.preview?.chat?.id) {
+        val previewChatId = state.preview?.chat?.id?.value
+        if (previewChatId != null && ChatLock.blocksOpen(previewChatId)) {
+            component.onDismissPreview()
+        }
+    }
     val layoutDirection = LocalLayoutDirection.current
 
     AnimatedContent(
@@ -870,10 +921,17 @@ fun ChatsContent(
                                 onPreviewChat = stablePreview,
                                 addToHomeLabel = addToHomeLabel,
                                 onAddToHomeScreen = stableAddToHome,
+                                lockedIds = chatLock.lockedIds,
+                                lockChatLabel = lockChatLabel,
+                                removeLockLabel = removeLockLabel,
+                                onToggleChatLock = stableToggleChatLock,
+                                showLockedRow = false,
+                                lockedSessionUnlocked = chatLock.sessionUnlocked,
+                                onOpenLockedChats = stableOpenLockedChats,
                                 foldersAtBottom = foldersAtBottom && showFolderChips,
-                                searchPeople = state.searchPeople,
-                                searchChats = state.searchChats,
-                                searchMessages = state.searchMessages,
+                                searchPeople = visibleSearchPeople,
+                                searchChats = visibleSearchChats,
+                                searchMessages = visibleSearchMessages,
                                 searchLoading = state.searchLoading,
                                 searchLoadingMore = state.searchLoadingMore,
                                 searchHasMore = state.searchHasMore,
@@ -882,7 +940,7 @@ fun ChatsContent(
                                 searchChatsLabel = searchGlobalChatsLabel,
                                 searchMessagesLabel = searchMessagesLabel,
                                 searchRetryLabel = searchRetryLabel,
-                                listedChats = if (state.query.isNotBlank()) state.chats else emptyList(),
+                                listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                 onOpenSearchMessage = stableOpenSearchMessage,
                                 onRetrySearch = stableRetrySearch,
                             )
@@ -900,9 +958,16 @@ fun ChatsContent(
                                         shownChats
                                     } else {
                                         val neighborRows =
-                                            remember(state.chats, folders, folderId, state.query) {
+                                            remember(
+                                                state.chats,
+                                                folders,
+                                                folderId,
+                                                state.query,
+                                                hiddenLockedIds,
+                                            ) {
                                                 filterChats(
-                                                    visibleChats(state.chats, folders, folderId),
+                                                    visibleChats(state.chats, folders, folderId)
+                                                        .withoutLocked(hiddenLockedIds),
                                                     state.query,
                                                 )
                                             }
@@ -983,10 +1048,18 @@ fun ChatsContent(
                                     onPreviewChat = stablePreview,
                                     addToHomeLabel = addToHomeLabel,
                                     onAddToHomeScreen = stableAddToHome,
+                                    lockedIds = chatLock.lockedIds,
+                                    lockChatLabel = lockChatLabel,
+                                    removeLockLabel = removeLockLabel,
+                                    onToggleChatLock = stableToggleChatLock,
+                                    showLockedRow = folderId == null && !searchOpen && state.query.isBlank() &&
+                                        !selectingRecipient && chatLock.lockedIds.isNotEmpty(),
+                                    lockedSessionUnlocked = chatLock.sessionUnlocked,
+                                    onOpenLockedChats = stableOpenLockedChats,
                                     foldersAtBottom = foldersAtBottom && showFolderChips,
-                                    searchPeople = state.searchPeople,
-                                    searchChats = state.searchChats,
-                                    searchMessages = state.searchMessages,
+                                    searchPeople = visibleSearchPeople,
+                                    searchChats = visibleSearchChats,
+                                    searchMessages = visibleSearchMessages,
                                     searchLoading = state.searchLoading,
                                     searchLoadingMore = state.searchLoadingMore,
                                     searchHasMore = state.searchHasMore,
@@ -995,11 +1068,27 @@ fun ChatsContent(
                                     searchChatsLabel = searchGlobalChatsLabel,
                                     searchMessagesLabel = searchMessagesLabel,
                                     searchRetryLabel = searchRetryLabel,
-                                    listedChats = if (state.query.isNotBlank()) state.chats else emptyList(),
+                                    listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                     onOpenSearchMessage = stableOpenSearchMessage,
                                     onRetrySearch = stableRetrySearch,
                                 )
                             }
+                        }
+                        if (lockAuthOpen) {
+                            ChatLockAuthDialog(
+                                onUnlocked = { lockAuthOpen = false },
+                                onDismiss = { lockAuthOpen = false },
+                            )
+                        }
+                        lockSetupChat?.let { chat ->
+                            ChatLockSetupDialog(
+                                onCreated = {
+                                    ChatLock.lockChat(chat.id.value)
+                                    ChatLock.relock()
+                                    lockSetupChat = null
+                                },
+                                onDismiss = { lockSetupChat = null },
+                            )
                         }
                         if (foldersAtBottom && !archive && !searchOpen && showFolderChips) {
                             FloatingFolderBar(
@@ -1057,6 +1146,10 @@ internal fun ChatRowMenu(
     archiveLabel: String,
     unarchiveLabel: String,
     onSetArchived: (Boolean) -> Unit,
+    locked: Boolean = false,
+    lockChatLabel: String = "",
+    removeLockLabel: String = "",
+    onToggleLock: (() -> Unit)? = null,
 ) {
     AppMenuSurface {
         AppMenuGroup {
@@ -1090,9 +1183,19 @@ internal fun ChatRowMenu(
                 icon = Icons.Outlined.Inventory2,
                 onClick = { onSetArchived(!archived) },
             )
+            if (onToggleLock != null) {
+                AppMenuItem(
+                    text = if (locked) removeLockLabel else lockChatLabel,
+                    icon = if (locked) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
+                    onClick = onToggleLock,
+                )
+            }
         }
     }
 }
+
+private fun List<Chat>.withoutLocked(hiddenIds: Set<Long>): List<Chat> =
+    if (hiddenIds.isEmpty()) this else filter { it.id.value !in hiddenIds }
 
 @Composable
 private fun FloatingFolderBar(

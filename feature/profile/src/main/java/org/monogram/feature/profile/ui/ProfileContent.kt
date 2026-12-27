@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
@@ -66,7 +67,23 @@ fun ProfileContent(
     component: ProfileComponent,
     modifier: Modifier = Modifier,
 ) {
-    val state by component.state.collectAsStateWithLifecycle()
+    val rawState by component.state.collectAsStateWithLifecycle()
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    // Locked chats stay unnamed in the common-chats panel while the vault
+    // is closed, even on a profile that is itself allowed to open.
+    val state = remember(rawState, chatLock.lockedIds, chatLock.sessionUnlocked) {
+        if (chatLock.sessionUnlocked || chatLock.lockedIds.isEmpty()) {
+            rawState
+        } else {
+            val visible = rawState.commonChats.filter { it.id.value !in chatLock.lockedIds }
+            val hidden = rawState.commonChats.size - visible.size
+            rawState.copy(
+                commonChats = visible,
+                commonChatsCount =
+                    (rawState.commonChatsCount - hidden).coerceAtLeast(visible.size),
+            )
+        }
+    }
     val profile = state.profile
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

@@ -222,6 +222,7 @@ private fun LazyListScope.noMutedRow(
 internal fun LazyListScope.notificationsItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     debug: Boolean,
     onOpenDebug: () -> Unit,
     onOpenCategory: (String) -> Unit,
@@ -252,7 +253,10 @@ internal fun LazyListScope.notificationsItems(
     item {
         SettingsTile(
             icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.settings_notifications_exceptions_count, state.exceptions.size),
+            title = stringResource(
+                R.string.settings_notifications_exceptions_count,
+                state.exceptions.count { it.chatId.value !in hiddenLockedIds },
+            ),
             subtitle = stringResource(R.string.settings_notifications_exceptions_sub),
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.STANDALONE,
@@ -463,6 +467,7 @@ internal fun LazyListScope.notificationDebugItems(component: SettingsComponent, 
 internal fun LazyListScope.notificationCategoryItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     kind: String,
     onOpenExceptions: () -> Unit,
 ) {
@@ -561,7 +566,10 @@ internal fun LazyListScope.notificationCategoryItems(
     item {
         SettingsTile(
             icon = Icons.Outlined.Notifications,
-            title = stringResource(R.string.settings_notifications_exceptions_count, state.exceptions.size),
+            title = stringResource(
+                R.string.settings_notifications_exceptions_count,
+                state.exceptions.count { it.chatId.value !in hiddenLockedIds },
+            ),
             subtitle = stringResource(R.string.settings_notifications_exceptions_sub),
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.STANDALONE,
@@ -573,11 +581,17 @@ internal fun LazyListScope.notificationCategoryItems(
 internal fun LazyListScope.notificationExceptionItems(
     component: SettingsComponent,
     state: NotificationsStore.State,
+    hiddenLockedIds: Set<Long>,
     onEditChat: (Long) -> Unit = {},
 ) {
     val now = (System.currentTimeMillis() / 1000L).toInt()
+    // Locked chats stay unnamed in notification settings while the vault is
+    // locked. The caller collects the vault state, so relocking re-runs
+    // this list instead of leaving the names on screen.
+    val exceptions = state.exceptions.filter { it.chatId.value !in hiddenLockedIds }
+    val addableChats = state.addableChats.filter { it.id.value !in hiddenLockedIds }
     item { SectionHeader(stringResource(R.string.settings_notifications_exceptions)) }
-    if (state.exceptions.isEmpty()) {
+    if (exceptions.isEmpty()) {
         item {
             SettingsTile(
                 icon = Icons.Outlined.NotificationsOff,
@@ -588,7 +602,7 @@ internal fun LazyListScope.notificationExceptionItems(
             )
         }
     } else {
-        state.exceptions.forEachIndexed { index, exception ->
+        exceptions.forEachIndexed { index, exception ->
             val title = state.chatsById[exception.chatId.value] ?: exception.chatId.value.toString()
             val muted = exception.settings.isMuted(now)
             val mode = state.peerModes[exception.chatId.value]
@@ -598,21 +612,21 @@ internal fun LazyListScope.notificationExceptionItems(
                     title = title,
                     subtitle = chatModeSummary(mode, muted),
                     iconColor = MaterialTheme.colorScheme.secondary,
-                    position = position(index, state.exceptions.size),
+                    position = position(index, exceptions.size),
                     onClick = { onEditChat(exception.chatId.value) },
                 )
             }
         }
     }
-    if (state.addableChats.isNotEmpty()) {
+    if (addableChats.isNotEmpty()) {
         item { SectionHeader(stringResource(R.string.settings_notifications_exceptions_add)) }
-        state.addableChats.forEachIndexed { index, chat ->
+        addableChats.forEachIndexed { index, chat ->
             item {
                 SettingsTile(
                     icon = Icons.Outlined.NotificationsOff,
                     title = chat.title.ifBlank { chat.id.value.toString() },
                     iconColor = MaterialTheme.colorScheme.primary,
-                    position = position(index, state.addableChats.size),
+                    position = position(index, addableChats.size),
                     onClick = {
                         component.onNotification(NotificationsStore.Intent.AddException(chat.id.value))
                     },

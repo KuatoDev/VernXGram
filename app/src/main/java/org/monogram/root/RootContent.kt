@@ -1,5 +1,10 @@
 package org.monogram.root
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -28,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -90,6 +97,7 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.delay
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.PerfLog
 import org.monogram.core.models.canSelectAsForwardRecipient
 import org.monogram.core.ui.AppearanceSettings
@@ -105,6 +113,7 @@ import org.monogram.core.ui.media.mediaViewerMotionEnabled
 import org.monogram.core.ui.media.showsMiniPlayer
 import org.monogram.core.ui.perf.RecompositionProbe
 import org.monogram.feature.auth.ui.AuthContent
+import org.monogram.feature.chats.ui.ChatLockAuthDialog
 import org.monogram.feature.chats.ui.ChatsContent
 import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.scheduled.ScheduledQueueContent
@@ -113,6 +122,7 @@ import org.monogram.feature.dialog.ui.DialogContent
 import org.monogram.feature.profile.ui.ProfileContent
 import org.monogram.feature.settings.ui.ProxySettingsContent
 import org.monogram.feature.settings.ui.SettingsContent
+import org.monogram.push.NotificationPresenter
 import kotlin.math.roundToInt
 
 @Composable
@@ -122,6 +132,58 @@ fun RootContent(
     modifier: Modifier = Modifier,
 ) {
     val stack by component.stack.subscribeAsState()
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    val rootContext = LocalContext.current
+    LaunchedEffect(chatLock.lockedIds) {
+        NotificationPresenter.cancelLockedChats(rootContext, chatLock.lockedIds)
+        org.monogram.core.common.home.ChatHomeShortcut.disableLockedChats(
+            rootContext,
+            chatLock.lockedIds,
+            rootContext.getString(R.string.shortcut_unavailable),
+        )
+    }
+    LaunchedEffect(chatLock.sessionUnlocked, chatLock.lockedIds, stack) {
+        component.closeLockedChats()
+        // Manual relock and locking the playing chat happen in the
+        // foreground; background relock is handled in MainActivity.onStop.
+        if (!chatLock.sessionUnlocked) {
+            MediaPlaybackHolder.peek()?.stopLockedPlayback()
+        }
+    }
+    // While the vault is open, locked chats are on screen in the list or in
+    // their own screens; keep that content out of screenshots and the
+    // recents thumbnail. Scoped to that state, not the whole app.
+    val secureWindow =
+        (chatLock.sessionUnlocked && chatLock.lockedIds.isNotEmpty()) ||
+            stack.items.any { item ->
+                item.configuration.lockedChatId() in chatLock.lockedIds
+            }
+    val activity = remember(rootContext) { rootContext.findActivity() }
+    DisposableEffect(activity, secureWindow) {
+        val window = activity?.window
+        if (window != null) {
+            if (secureWindow) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.setRecentsScreenshotEnabled(!secureWindow)
+            }
+        }
+        onDispose {
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity?.setRecentsScreenshotEnabled(true)
+            }
+        }
+    }
+    if (chatLock.pending != null) {
+        ChatLockAuthDialog(
+            onUnlocked = { component.openPendingUnlock() },
+            onDismiss = { ChatLock.clearPending() },
+        )
+    }
     AudioMessagePlaybackScope(
         enabled = !stack.active.instance.isSignedOut(),
     ) { togglePlayback -> RootPlaybackContent(component, stack, modifier, togglePlayback) }
@@ -507,6 +569,22 @@ private fun RootPlaybackContent(
                                     )
                                 }
 
+                                is RootComponent.Child.Locked -> {
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(MaterialTheme.colorScheme.surface),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Lock,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(40.dp),
+                                        )
+                                    }
+                                }
+
                                 is RootComponent.Child.Home -> {
                                     if (expanded) {
                                         EmptyDetailContent()
@@ -788,6 +866,15 @@ private fun PlaybackBar(
             shape = RoundedCornerShape(20.dp),
         )
     }
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
 }
 
 /** True only after [active] has stayed true briefly, so a short navigation does not blank loops. */

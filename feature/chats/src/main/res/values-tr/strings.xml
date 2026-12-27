@@ -92,4 +92,21 @@
     <string name="chats_preview_message">Mesaj</string>
     <string name="chats_archive_action">Arşivle</string>
     <string name="chats_unarchive_action">Arşivden çıkar</string>
+    <string name="chats_lock_chat">Sohbeti kilitle</string>
+    <string name="chats_remove_lock">Kilidi kaldır</string>
+    <string name="chats_locked_chats">Kilitli sohbetler</string>
+    <string name="chats_locked_chats_hidden">Kilidi açana kadar gizli</string>
+    <string name="chats_locked_chats_shown">Tekrar kilitlemek için dokun</string>
+    <string name="chats_lock_enter_password">Kilitli sohbetleri görmek için şifreni gir</string>
+    <string name="chats_lock_password">Şifre</string>
+    <string name="chats_lock_unlock">Kilidi aç</string>
+    <string name="chats_lock_wrong_password">Yanlış şifre</string>
+    <string name="chats_lock_try_again_seconds">Çok fazla deneme. %1$d saniye sonra tekrar dene</string>
+    <string name="chats_lock_use_fingerprint">Parmak izi veya cihaz PIN\'i kullan</string>
+    <string name="chats_lock_create_title">Şifre belirle</string>
+    <string name="chats_lock_create_body">Kilitli sohbetler gizli kalır ve açmak için bu şifre veya parmak izin gerekir. Unutursan kilitli sohbetler bu cihazdan kurtarılamaz.</string>
+    <string name="chats_lock_confirm_password">Şifreyi onayla</string>
+    <string name="chats_lock_password_too_short">En az %1$d karakter kullan</string>
+    <string name="chats_lock_passwords_differ">Şifreler uyuşmuyor</string>
+    <string name="chats_lock_set_password">Şifreyi ayarla</string>
 </resources>

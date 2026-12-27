@@ -92,4 +92,21 @@
     <string name="chats_preview_message">Mensaje</string>
     <string name="chats_archive_action">Archivar</string>
     <string name="chats_unarchive_action">Desarchivar</string>
+    <string name="chats_lock_chat">Bloquear chat</string>
+    <string name="chats_remove_lock">Quitar bloqueo</string>
+    <string name="chats_locked_chats">Chats bloqueados</string>
+    <string name="chats_locked_chats_hidden">Ocultos hasta que los desbloquees</string>
+    <string name="chats_locked_chats_shown">Toca para bloquear de nuevo</string>
+    <string name="chats_lock_enter_password">Introduce tu contraseña para ver los chats bloqueados</string>
+    <string name="chats_lock_password">Contraseña</string>
+    <string name="chats_lock_unlock">Desbloquear</string>
+    <string name="chats_lock_wrong_password">Contraseña incorrecta</string>
+    <string name="chats_lock_try_again_seconds">Demasiados intentos. Inténtalo de nuevo en %1$d segundos</string>
+    <string name="chats_lock_use_fingerprint">Usar huella dactilar o PIN del dispositivo</string>
+    <string name="chats_lock_create_title">Crear una contraseña</string>
+    <string name="chats_lock_create_body">Los chats bloqueados permanecen ocultos y necesitan esta contraseña o tu huella dactilar para abrirse. Si la olvidas, los chats bloqueados no se podrán recuperar desde este dispositivo.</string>
+    <string name="chats_lock_confirm_password">Confirmar contraseña</string>
+    <string name="chats_lock_password_too_short">Usa al menos %1$d caracteres</string>
+    <string name="chats_lock_passwords_differ">Las contraseñas no coinciden</string>
+    <string name="chats_lock_set_password">Guardar contraseña</string>
 </resources>

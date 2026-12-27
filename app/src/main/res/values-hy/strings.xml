@@ -96,4 +96,5 @@
     <string name="widget_done">Պատրաստ է</string>
     <string name="widget_sign_in_first">Նախ մուտք գործեք և բացեք զրույցների ցանկը, ապա նորից ավելացրեք վիջեթը։</string>
     <string name="widget_yesterday">Երեկ</string>
+    <string name="shortcut_unavailable">Այս դյուրանցումն այլևս հասանելի չէ</string>
 </resources>

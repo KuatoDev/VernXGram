@@ -96,4 +96,21 @@
     <string name="chats_preview_message">Сообщение</string>
     <string name="chats_archive_action">В архив</string>
     <string name="chats_unarchive_action">Из архива</string>
+    <string name="chats_lock_chat">Заблокировать чат</string>
+    <string name="chats_remove_lock">Снять блокировку</string>
+    <string name="chats_locked_chats">Заблокированные чаты</string>
+    <string name="chats_locked_chats_hidden">Скрыты до разблокировки</string>
+    <string name="chats_locked_chats_shown">Нажмите, чтобы заблокировать снова</string>
+    <string name="chats_lock_enter_password">Введите пароль, чтобы увидеть заблокированные чаты</string>
+    <string name="chats_lock_password">Пароль</string>
+    <string name="chats_lock_unlock">Разблокировать</string>
+    <string name="chats_lock_wrong_password">Неверный пароль</string>
+    <string name="chats_lock_try_again_seconds">Слишком много попыток. Повторите через %1$d с</string>
+    <string name="chats_lock_use_fingerprint">Использовать отпечаток пальца или PIN устройства</string>
+    <string name="chats_lock_create_title">Установить пароль</string>
+    <string name="chats_lock_create_body">Заблокированные чаты остаются скрытыми и открываются только по этому паролю или отпечатку пальца. Если вы его забудете, восстановить заблокированные чаты на этом устройстве не получится.</string>
+    <string name="chats_lock_confirm_password">Подтвердите пароль</string>
+    <string name="chats_lock_password_too_short">Минимум %1$d символов</string>
+    <string name="chats_lock_passwords_differ">Пароли не совпадают</string>
+    <string name="chats_lock_set_password">Установить пароль</string>
 </resources>

@@ -114,5 +114,6 @@ internal fun ScheduledQueueMediaViewer(
         forceVideo = kind != "photo",
         loop = kind == "gif" || kind == "video_note",
         stateKey = "scheduled:${preview.message.message.id}:${preview.message.message.mediaCacheKey}",
+        sourceChatId = preview.message.message.id.chatId.value,
     )
 }

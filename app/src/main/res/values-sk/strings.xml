@@ -98,4 +98,5 @@
     <string name="widget_done">Hotovo</string>
     <string name="widget_sign_in_first">Najprv sa prihláste a otvorte zoznam chatov, potom widget pridajte znova.</string>
     <string name="widget_yesterday">Včera</string>
+    <string name="shortcut_unavailable">Táto skratka už nie je dostupná</string>
 </resources>

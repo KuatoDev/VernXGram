@@ -96,4 +96,5 @@
     <string name="widget_done">Concluir</string>
     <string name="widget_sign_in_first">Entre e abra sua lista de conversas primeiro, depois adicione o widget novamente.</string>
     <string name="widget_yesterday">Ontem</string>
+    <string name="shortcut_unavailable">Este atalho não está mais disponível</string>
 </resources>
