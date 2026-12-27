@@ -32,6 +32,9 @@ sealed interface SettingsPage {
     data object TextTools : SettingsPage
 
     @Serializable
+    data object Premium : SettingsPage
+
+    @Serializable
     data object Appearance : SettingsPage
 
     @Serializable

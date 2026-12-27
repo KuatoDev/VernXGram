@@ -501,4 +501,24 @@
     <string name="settings_telegram_theme_active">%1$s is applied. Tap to replace it.</string>
     <string name="settings_telegram_theme_failed">That file is not a readable Telegram theme.</string>
     <string name="settings_telegram_theme_remove">Remove imported theme</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium is active on this account</string>
+    <string name="settings_premium_inactive">Free account, Premium is not active</string>
+    <string name="settings_premium_unknown">Premium status not loaded yet</string>
+    <string name="settings_premium_limits">Account limits</string>
+    <string name="settings_premium_note">Telegram\'s servers enforce these limits. Monogram shows them for this account and cannot raise them; a higher limit applies only with an active Premium subscription.</string>
+    <string name="settings_premium_all_limits">All Telegram limits</string>
+    <string name="settings_premium_limit_file">File upload size</string>
+    <string name="settings_premium_limit_message">Message length (characters)</string>
+    <string name="settings_premium_limit_caption">Media caption length (characters)</string>
+    <string name="settings_premium_limit_bio">Bio length (characters)</string>
+    <string name="settings_premium_limit_pinned">Pinned chats in the main list</string>
+    <string name="settings_premium_limit_folders">Chat folders</string>
+    <string name="settings_premium_limit_folder_chats">Chats per folder</string>
+    <string name="settings_premium_limit_joined">Channels and groups joined</string>
+    <string name="settings_premium_limit_gifs">Saved GIFs</string>
+    <string name="settings_premium_limit_usernames">Public usernames</string>
+    <string name="settings_premium_limit_values">Free: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Free: %1$s (your limit) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Free: %1$s · Premium: %2$s (your limit)</string>
 </resources>

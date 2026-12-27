@@ -11,6 +11,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
 import kotlinx.serialization.Serializable
+import org.monogram.core.models.PremiumLimits
 import org.monogram.core.models.UploadItem
 import org.monogram.core.models.userFacingShareText
 
@@ -83,15 +84,14 @@ data class IncomingShareAttachment(
 
 object IncomingShareStager {
     private const val MAX_ATTACHMENTS = 10
-    private const val MAX_FILE_BYTES = 2L * 1024L * 1024L * 1024L
     private const val BUFFER_SIZE = 64 * 1024
 
-    fun stage(context: Context, intent: Intent): IncomingShare? {
+    fun stage(context: Context, intent: Intent, isPremium: Boolean = false): IncomingShare? {
         val text = userFacingShareText(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
         val uris = streamUris(intent)
         if (uris.size > MAX_ATTACHMENTS) return null
         val attachments = uris.mapNotNullIndexed { index, uri ->
-            stageUri(context, uri, intent.type.orEmpty(), index)
+            stageUri(context, uri, intent.type.orEmpty(), index, isPremium)
         }
         return IncomingShare(text = text, attachments = attachments)
             .takeUnless { it.isEmpty() }
@@ -116,7 +116,13 @@ object IncomingShareStager {
         for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add)
     }
 
-    private fun stageUri(context: Context, uri: Uri, fallbackMime: String, index: Int): IncomingShareAttachment? {
+    private fun stageUri(
+        context: Context,
+        uri: Uri,
+        fallbackMime: String,
+        index: Int,
+        isPremium: Boolean,
+    ): IncomingShareAttachment? {
         if (!isAllowedUri(context, uri)) return null
         val resolver = context.contentResolver
         val mime = resolver.getType(uri).orEmpty().ifBlank { fallbackMime }
@@ -132,7 +138,8 @@ object IncomingShareStager {
             if (uri.scheme == ContentResolver.SCHEME_CONTENT) resolver.openInputStream(uri)
             else FileInputStream(File(uri.path.orEmpty()))
         }.getOrNull() ?: return null
-        val copied = runCatching { copyBounded(input, destination) }.getOrDefault(false)
+        val maxBytes = PremiumLimits.uploadFileBytes.forTier(isPremium)
+        val copied = runCatching { copyBounded(input, destination, maxBytes) }.getOrDefault(false)
         runCatching { input.close() }
         if (!copied) {
             runCatching { destination.delete() }
@@ -146,7 +153,7 @@ object IncomingShareStager {
         return IncomingShareAttachment(destination.absolutePath, kind, mime, displayName)
     }
 
-    private fun copyBounded(input: InputStream, destination: File): Boolean {
+    private fun copyBounded(input: InputStream, destination: File, maxBytes: Long): Boolean {
         var total = 0L
         val buffer = ByteArray(BUFFER_SIZE)
         destination.outputStream().use { output ->
@@ -154,7 +161,7 @@ object IncomingShareStager {
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                if (total > MAX_FILE_BYTES) return false
+                if (total > maxBytes) return false
                 output.write(buffer, 0, count)
             }
         }

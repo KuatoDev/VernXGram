@@ -501,4 +501,24 @@
     <string name="settings_telegram_theme_active">%1$s uygulanıyor. Değiştirmek için dokunun.</string>
     <string name="settings_telegram_theme_failed">Bu dosya okunabilir bir Telegram teması değil.</string>
     <string name="settings_telegram_theme_remove">İçe aktarılan temayı kaldır</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium bu hesapta etkin</string>
+    <string name="settings_premium_inactive">Ücretsiz hesap, Premium etkin değil</string>
+    <string name="settings_premium_unknown">Premium durumu henüz yüklenmedi</string>
+    <string name="settings_premium_limits">Hesap sınırları</string>
+    <string name="settings_premium_note">Bu sınırları Telegram sunucuları uygular. Monogram bunları bu hesap için gösterir ve yükseltemez; daha yüksek sınır yalnızca etkin bir Premium aboneliğiyle geçerlidir.</string>
+    <string name="settings_premium_all_limits">Tüm Telegram sınırları</string>
+    <string name="settings_premium_limit_file">Yüklenen dosya boyutu</string>
+    <string name="settings_premium_limit_message">Mesaj uzunluğu (karakter)</string>
+    <string name="settings_premium_limit_caption">Medya açıklaması uzunluğu (karakter)</string>
+    <string name="settings_premium_limit_bio">Biyografi uzunluğu (karakter)</string>
+    <string name="settings_premium_limit_pinned">Ana listede sabitlenen sohbetler</string>
+    <string name="settings_premium_limit_folders">Sohbet klasörleri</string>
+    <string name="settings_premium_limit_folder_chats">Klasör başına sohbet</string>
+    <string name="settings_premium_limit_joined">Katılınan kanal ve gruplar</string>
+    <string name="settings_premium_limit_gifs">Kaydedilen GIF\'ler</string>
+    <string name="settings_premium_limit_usernames">Herkese açık kullanıcı adları</string>
+    <string name="settings_premium_limit_values">Ücretsiz: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Ücretsiz: %1$s (sınırınız) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Ücretsiz: %1$s · Premium: %2$s (sınırınız)</string>
 </resources>

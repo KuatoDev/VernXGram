@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VpnKey
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -88,6 +89,7 @@ internal fun LazyListScope.homeItems(
     accountNeedsSignInIds: Set<Long> = emptySet(),
     onRemoveAccount: (Long) -> Unit = {},
     onAddAccount: () -> Unit = {},
+    isPremium: Boolean? = null,
 ) {
     item(key = "settings-account-header") {
         AccountHeader(
@@ -168,6 +170,23 @@ internal fun LazyListScope.homeItems(
             iconColor = MaterialTheme.colorScheme.primary,
             position = if (accountUserIds.isEmpty()) ItemPosition.STANDALONE else ItemPosition.BOTTOM,
             onClick = onAddAccount,
+        )
+    }
+    item(key = "settings-premium") {
+        SettingsTile(
+            icon = Icons.Outlined.WorkspacePremium,
+            title = stringResource(R.string.settings_premium),
+            subtitle = stringResource(
+                when (isPremium) {
+                    true -> R.string.settings_premium_active
+                    false -> R.string.settings_premium_inactive
+                    null -> R.string.settings_premium_unknown
+                },
+            ),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.STANDALONE,
+            onClick = { onOpen(SettingsPage.Premium) },
+            trailingContent = { Chevron() },
         )
     }
     item(key = "settings-section-settings") { SectionHeader(stringResource(R.string.settings_section_settings)) }

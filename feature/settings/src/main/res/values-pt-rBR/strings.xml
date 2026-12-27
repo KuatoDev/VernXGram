@@ -501,4 +501,24 @@
     <string name="settings_telegram_theme_active">%1$s está aplicado. Toque para substituir.</string>
     <string name="settings_telegram_theme_failed">Esse arquivo não é um tema do Telegram legível.</string>
     <string name="settings_telegram_theme_remove">Remover tema importado</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">O Premium está ativo nesta conta</string>
+    <string name="settings_premium_inactive">Conta gratuita, o Premium não está ativo</string>
+    <string name="settings_premium_unknown">O status do Premium ainda não foi carregado</string>
+    <string name="settings_premium_limits">Limites da conta</string>
+    <string name="settings_premium_note">Os servidores do Telegram aplicam estes limites. O Monogram os mostra para esta conta e não pode aumentá-los; um limite maior só vale com uma assinatura Premium ativa.</string>
+    <string name="settings_premium_all_limits">Todos os limites do Telegram</string>
+    <string name="settings_premium_limit_file">Tamanho do arquivo enviado</string>
+    <string name="settings_premium_limit_message">Comprimento da mensagem (caracteres)</string>
+    <string name="settings_premium_limit_caption">Comprimento da legenda (caracteres)</string>
+    <string name="settings_premium_limit_bio">Comprimento da bio (caracteres)</string>
+    <string name="settings_premium_limit_pinned">Conversas fixadas na lista principal</string>
+    <string name="settings_premium_limit_folders">Pastas de conversas</string>
+    <string name="settings_premium_limit_folder_chats">Conversas por pasta</string>
+    <string name="settings_premium_limit_joined">Canais e grupos em que entrou</string>
+    <string name="settings_premium_limit_gifs">GIFs salvos</string>
+    <string name="settings_premium_limit_usernames">Nomes de usuário públicos</string>
+    <string name="settings_premium_limit_values">Grátis: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Grátis: %1$s (seu limite) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Grátis: %1$s · Premium: %2$s (seu limite)</string>
 </resources>
