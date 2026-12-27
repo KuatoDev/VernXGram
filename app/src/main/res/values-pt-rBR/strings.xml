@@ -61,4 +61,9 @@
     <string name="update_prompt_ready">Pronto para instalar</string>
     <string name="update_prompt_installing">Instalando atualização</string>
     <string name="update_prompt_installing_body">%1$s está sendo instalado</string>
+    <string name="theme_link_title">Tema do Telegram</string>
+    <string name="theme_link_body">Este link aponta para o tema do Telegram "%1$s". O Monogram ainda não consegue baixar temas por link. Se você tiver o arquivo do tema (.attheme), importe-o para aplicar as cores.</string>
+    <string name="theme_link_import_file">Importar arquivo de tema</string>
+    <string name="theme_link_import_failed">Esse arquivo não é um tema do Telegram legível.</string>
+    <string name="theme_link_close">Fechar</string>
 </resources>

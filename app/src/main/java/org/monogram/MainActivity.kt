@@ -310,6 +310,7 @@ open class MainActivity : ComponentActivity() {
                         darkTheme = darkTheme,
                         dynamicColor = appearance.dynamicColor,
                         accentPreset = appearance.accentPreset,
+                        importedTheme = appearance.importedTheme,
                     ) {
                         val pip = remember { pictureInPicture }
                         CompositionLocalProvider(

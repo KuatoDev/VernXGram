@@ -63,4 +63,9 @@
     <string name="update_prompt_ready">Pripravené na inštaláciu</string>
     <string name="update_prompt_installing">Inštaluje sa aktualizácia</string>
     <string name="update_prompt_installing_body">Inštaluje sa %1$s</string>
+    <string name="theme_link_title">Téma Telegramu</string>
+    <string name="theme_link_body">Tento odkaz smeruje na tému Telegramu „%1$s“. Monogram zatiaľ nevie sťahovať témy cez odkaz. Ak máte súbor témy (.attheme), importujte ho a použijú sa jeho farby.</string>
+    <string name="theme_link_import_file">Importovať súbor témy</string>
+    <string name="theme_link_import_failed">Tento súbor nie je čitateľná téma Telegramu.</string>
+    <string name="theme_link_close">Zavrieť</string>
 </resources>

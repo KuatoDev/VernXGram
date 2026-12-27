@@ -670,6 +670,7 @@ private fun RootPlaybackContent(
                 controller = component.appUpdate,
                 enabled = !currentStack.active.instance.isSignedOut(),
             )
+            ThemeLinkDialog(component)
         }
     }
 }

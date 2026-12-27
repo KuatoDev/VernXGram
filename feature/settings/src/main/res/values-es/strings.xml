@@ -482,4 +482,9 @@
     <string name="settings_text_tools_invalid_url">Introduce una URL base HTTPS sin credenciales, consulta ni fragmento.</string>
     <string name="settings_text_tools_saved">Proveedor guardado</string>
     <string name="settings_text_tools_save_error">No se pudo guardar el proveedor. Inténtalo de nuevo.</string>
+    <string name="settings_telegram_theme">Tema de Telegram</string>
+    <string name="settings_telegram_theme_sub">Importa un archivo .attheme y aplica sus colores</string>
+    <string name="settings_telegram_theme_active">%1$s está aplicado. Toca para reemplazarlo.</string>
+    <string name="settings_telegram_theme_failed">Ese archivo no es un tema de Telegram legible.</string>
+    <string name="settings_telegram_theme_remove">Quitar tema importado</string>
 </resources>

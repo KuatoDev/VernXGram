@@ -46,6 +46,17 @@ class TelegramLinksTest {
     }
 
     @Test
+    fun parsesThemeLinks() {
+        val https = parseTelegramLink("https://t.me/addtheme/MvawDdB44qKOL0s2")
+            as TelegramLink.Theme
+        assertEquals("MvawDdB44qKOL0s2", https.slug)
+        val tg = parseTelegramLink("tg://addtheme?slug=MvawDdB44qKOL0s2") as TelegramLink.Theme
+        assertEquals("MvawDdB44qKOL0s2", tg.slug)
+        assertNull(parseTelegramLink("https://t.me/addtheme/ab"))
+        assertNull(parseTelegramLink("https://t.me/addtheme"))
+    }
+
+    @Test
     fun shareAndStartParam() {
         val share = parseTelegramLink("https://t.me/share/url?url=hello") as TelegramLink.Share
         assertEquals("hello", share.text)

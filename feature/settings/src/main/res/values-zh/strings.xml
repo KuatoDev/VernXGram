@@ -481,4 +481,9 @@
     <string name="settings_text_tools_invalid_url">请输入 HTTPS 基础 URL，不含登录凭据、查询参数或片段。</string>
     <string name="settings_text_tools_saved">提供商已保存</string>
     <string name="settings_text_tools_save_error">无法保存提供商，请重试。</string>
+    <string name="settings_telegram_theme">Telegram 主题</string>
+    <string name="settings_telegram_theme_sub">导入 .attheme 文件并应用其颜色</string>
+    <string name="settings_telegram_theme_active">已应用 %1$s。点按可替换。</string>
+    <string name="settings_telegram_theme_failed">该文件不是可读的 Telegram 主题。</string>
+    <string name="settings_telegram_theme_remove">移除导入的主题</string>
 </resources>

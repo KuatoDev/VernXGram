@@ -60,4 +60,9 @@
     <string name="update_prompt_ready">已准备好安装</string>
     <string name="update_prompt_installing">正在安装更新</string>
     <string name="update_prompt_installing_body">正在安装 %1$s</string>
+    <string name="theme_link_title">Telegram 主题</string>
+    <string name="theme_link_body">此链接指向 Telegram 主题“%1$s”。Monogram 尚不能通过链接下载主题。如果你有主题文件（.attheme），可导入它以应用其颜色。</string>
+    <string name="theme_link_import_file">导入主题文件</string>
+    <string name="theme_link_import_failed">该文件不是可读的 Telegram 主题。</string>
+    <string name="theme_link_close">关闭</string>
 </resources>

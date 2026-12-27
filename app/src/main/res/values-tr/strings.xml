@@ -61,4 +61,9 @@
     <string name="update_prompt_ready">Yüklemeye hazır</string>
     <string name="update_prompt_installing">Güncelleme yükleniyor</string>
     <string name="update_prompt_installing_body">%1$s yükleniyor</string>
+    <string name="theme_link_title">Telegram teması</string>
+    <string name="theme_link_body">Bu bağlantı "%1$s" Telegram temasını gösteriyor. Monogram henüz bağlantıyla tema indiremiyor. Tema dosyanız (.attheme) varsa renklerini uygulamak için içe aktarın.</string>
+    <string name="theme_link_import_file">Tema dosyasını içe aktar</string>
+    <string name="theme_link_import_failed">Bu dosya okunabilir bir Telegram teması değil.</string>
+    <string name="theme_link_close">Kapat</string>
 </resources>

@@ -1,5 +1,7 @@
 package org.monogram.feature.settings.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -59,11 +61,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -91,6 +95,8 @@ import org.monogram.core.ui.menu.AppMenuItem
 import org.monogram.core.ui.menu.AppMenuPopup
 import org.monogram.core.ui.menu.AppMenuSurface
 import org.monogram.core.ui.theme.accentSwatch
+import org.monogram.core.ui.theme.importTelegramTheme
+import kotlinx.coroutines.launch
 import org.monogram.feature.settings.R
 
 internal fun LazyListScope.appearanceItems(
@@ -166,6 +172,8 @@ internal fun LazyListScope.appearanceItems(
                 dynamic = effectiveDynamic,
                 onSelect = AppearanceSettings::setAccentPreset,
             )
+            SettingsCardDivider()
+            TelegramThemeRow(appearance)
         }
         androidx.compose.animation.AnimatedVisibility(visible = effectiveDynamic) {
             Text(
@@ -820,4 +828,55 @@ private fun themeLabel(pref: ThemePreference): String = when (pref) {
     ThemePreference.System -> stringResource(R.string.settings_theme_system)
     ThemePreference.Light -> stringResource(R.string.settings_theme_light)
     ThemePreference.Dark -> stringResource(R.string.settings_theme_dark)
+}
+
+@Composable
+private fun TelegramThemeRow(appearance: AppearanceState) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var failed by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            busy = true
+            failed = false
+            val theme = importTelegramTheme(context, uri)
+            busy = false
+            if (theme == null) failed = true else AppearanceSettings.setImportedTheme(theme)
+        }
+    }
+    val imported = appearance.importedTheme
+    Column {
+        SettingsCardRow(
+            icon = Icons.Outlined.Palette,
+            iconColor = MaterialTheme.colorScheme.primary,
+            title = stringResource(R.string.settings_telegram_theme),
+            subtitle = when {
+                failed -> stringResource(R.string.settings_telegram_theme_failed)
+                imported != null -> stringResource(
+                    R.string.settings_telegram_theme_active,
+                    imported.name,
+                )
+                else -> stringResource(R.string.settings_telegram_theme_sub)
+            },
+            enabled = !busy,
+            onClick = { picker.launch(arrayOf("*/*")) },
+            trailingContent = {
+                if (imported != null) {
+                    IconButton(
+                        onClick = { AppearanceSettings.setImportedTheme(null) },
+                        enabled = !busy,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.RestartAlt,
+                            contentDescription = stringResource(
+                                R.string.settings_telegram_theme_remove,
+                            ),
+                        )
+                    }
+                }
+            },
+        )
+    }
 }

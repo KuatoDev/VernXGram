@@ -61,4 +61,9 @@
     <string name="update_prompt_ready">Պատրաստ է տեղադրման</string>
     <string name="update_prompt_installing">Թարմացումը տեղադրվում է</string>
     <string name="update_prompt_installing_body">%1$s-ը տեղադրվում է</string>
+    <string name="theme_link_title">Telegram-ի թեմա</string>
+    <string name="theme_link_body">Այս հղումը տանում է «%1$s» Telegram-ի թեմային։ Monogram-ը դեռ չի կարող թեմաներ ներբեռնել հղումով։ Եթե ունեք թեմայի ֆայլը (.attheme), ներմուծեք այն՝ գույները կիրառելու համար։</string>
+    <string name="theme_link_import_file">Ներմուծել թեմայի ֆայլը</string>
+    <string name="theme_link_import_failed">Այդ ֆայլը ընթերցելի Telegram-ի թեմա չէ։</string>
+    <string name="theme_link_close">Փակել</string>
 </resources>

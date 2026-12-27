@@ -61,4 +61,9 @@
     <string name="update_prompt_installing_body">%1$s is being installed</string>
     <string name="update_prompt_error">Couldn\'t download the update</string>
     <string name="update_prompt_retry">Retry</string>
+    <string name="theme_link_title">Telegram theme</string>
+    <string name="theme_link_body">This link points to the Telegram theme "%1$s". Monogram cannot download themes by link yet. If you have the theme file (.attheme), import it to apply its colors.</string>
+    <string name="theme_link_import_file">Import theme file</string>
+    <string name="theme_link_import_failed">That file is not a readable Telegram theme.</string>
+    <string name="theme_link_close">Close</string>
 </resources>

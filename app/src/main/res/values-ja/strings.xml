@@ -60,4 +60,9 @@
     <string name="update_prompt_ready">インストールの準備完了</string>
     <string name="update_prompt_installing">アップデートをインストール中</string>
     <string name="update_prompt_installing_body">%1$s をインストールしています</string>
+    <string name="theme_link_title">Telegramテーマ</string>
+    <string name="theme_link_body">このリンクはTelegramテーマ「%1$s」を指しています。Monogramはまだリンクからテーマをダウンロードできません。テーマファイル（.attheme）がある場合は、インポートして色を適用してください。</string>
+    <string name="theme_link_import_file">テーマファイルをインポート</string>
+    <string name="theme_link_import_failed">そのファイルは読み取り可能なTelegramテーマではありません。</string>
+    <string name="theme_link_close">閉じる</string>
 </resources>
