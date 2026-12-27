@@ -78,18 +78,27 @@ private fun hasContactsPermission(context: Context): Boolean =
 
 private suspend fun readDeviceContacts(context: Context): List<DeviceContact> =
     withContext(Dispatchers.IO) {
-        val phone = ContactsContract.CommonDataKinds.Phone
         val contacts = mutableListOf<DeviceContact>()
         context.contentResolver.query(
-            phone.CONTENT_URI,
-            arrayOf(phone.DISPLAY_NAME, phone.NUMBER, phone.NORMALIZED_NUMBER),
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER,
+            ),
             null,
             null,
             null,
         )?.use { cursor ->
-            val nameIndex = cursor.getColumnIndexOrThrow(phone.DISPLAY_NAME)
-            val numberIndex = cursor.getColumnIndexOrThrow(phone.NUMBER)
-            val normalizedIndex = cursor.getColumnIndexOrThrow(phone.NORMALIZED_NUMBER)
+            val nameIndex = cursor.getColumnIndexOrThrow(
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+            )
+            val numberIndex = cursor.getColumnIndexOrThrow(
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+            )
+            val normalizedIndex = cursor.getColumnIndexOrThrow(
+                ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER,
+            )
             while (cursor.moveToNext()) {
                 val number = cursor.getString(normalizedIndex)?.takeIf { it.isNotBlank() }
                     ?: cursor.getString(numberIndex)?.takeIf { it.isNotBlank() }
