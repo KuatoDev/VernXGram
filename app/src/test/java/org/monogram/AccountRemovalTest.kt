@@ -1,11 +1,115 @@
 package org.monogram
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
 class AccountRemovalTest {
+    @Test
+    fun authorizationRouteKeepsCurrentAndSeparatesOtherAccounts() {
+        assertEquals(
+            AccountAuthorizationRoute.Current,
+            accountAuthorizationRoute(emptyList(), null, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Current,
+            accountAuthorizationRoute(listOf(11L, 22L), 22, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Registered,
+            accountAuthorizationRoute(listOf(11L, 22L), 11, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Additional,
+            accountAuthorizationRoute(listOf(11L), 11, 22),
+        )
+    }
+
+    @Test
+    fun signedOutRegisteredReloginRecreatesToBindNewPushCoordinator() {
+        // Active and registered accounts do not change when a signed-out
+        // registered account signs in again, but its push coordinator is new.
+        assertTrue(
+            shouldRecreateAfterAuthorization(
+                adopted = true,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = false,
+                pushBoundAfter = true,
+            ),
+        )
+        assertFalse(
+            shouldRecreateAfterAuthorization(
+                adopted = true,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = true,
+                pushBoundAfter = true,
+            ),
+        )
+        assertFalse(
+            shouldRecreateAfterAuthorization(
+                adopted = false,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = false,
+                pushBoundAfter = false,
+            ),
+        )
+        assertTrue(
+            shouldRecreateAfterAuthorization(
+                adopted = false,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = true,
+                pushBoundBefore = false,
+                pushBoundAfter = false,
+            ),
+        )
+    }
+
+    @Test
+    fun accountPushIsCurrentOnlyWhenTheSameCoordinatorIsRouted() {
+        val coordinator = Any()
+        assertTrue(accountPushCurrent(coordinator, coordinator, usesRuntimeClient = true))
+        // A coordinator left unrouted by a cancelled teardown is stopped,
+        // so it must not count as current even on the same client.
+        assertFalse(accountPushCurrent(coordinator, null, usesRuntimeClient = true))
+        assertFalse(accountPushCurrent(coordinator, Any(), usesRuntimeClient = true))
+        assertFalse(accountPushCurrent(coordinator, coordinator, usesRuntimeClient = false))
+        assertFalse(accountPushCurrent(null, null, usesRuntimeClient = true))
+    }
+
+    @Test
+    fun sessionFileCleanupRemovesOnlyThatAccountSession() {
+        val root = Files.createTempDirectory("monogram-session-cleanup").toFile()
+        try {
+            val account = root.resolve("accounts/11").apply { mkdirs() }
+            val session = account.resolve("mtproto.session.json").apply { writeText("session") }
+            val sidecars = listOf(".tmp", ".key", ".key.bak", ".key.new").map { suffix ->
+                root.resolve("accounts/11/mtproto.session.json$suffix").apply { writeText("sidecar") }
+            }
+            val other = root.resolve("accounts/22/mtproto.session.json").apply {
+                parentFile.mkdirs()
+                writeText("other")
+            }
+
+            deleteAccountSessionFiles(session)
+
+            assertFalse(session.exists())
+            assertTrue(sidecars.none { it.exists() })
+            assertTrue(other.exists())
+            deleteAccountSessionFiles(session)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun adoptionRejectsExistingAccountStorageWithoutDeletingIt() {
         val root = Files.createTempDirectory("monogram-adoption-storage").toFile()

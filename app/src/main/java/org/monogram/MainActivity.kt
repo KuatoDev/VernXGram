@@ -245,12 +245,34 @@ open class MainActivity : ComponentActivity() {
                     onAccountWorkResume = {
                         if (app.client === bindings.client) app.resumeActiveAccountWork()
                     },
-                    onAccountAuthorized = app::adoptAuthorizedAccount,
+                    onAccountAuthorized = { session ->
+                        val registeredBefore = app.accountRegistry.all().map { it.userId }
+                        val activeBefore = app.accountRegistry.activeUserId
+                        val pushBoundBefore = app.push.usesClient(bindings.client)
+                        val adopted = app.adoptAuthorizedAccount(session)
+                        if (
+                            shouldRecreateAfterAuthorization(
+                                adopted = adopted,
+                                registeredChanged =
+                                    app.accountRegistry.all().map { it.userId } != registeredBefore,
+                                activeChanged = app.accountRegistry.activeUserId != activeBefore,
+                                clientChanged = app.client !== bindings.client,
+                                pushBoundBefore = pushBoundBefore,
+                                pushBoundAfter = app.push.usesClient(app.client),
+                            )
+                        ) {
+                            recreate()
+                        }
+                        adopted
+                    },
                     onBeginAddAccount = app::beginAdditionalAuthorization,
                     onAdditionalAccountAuthorized = { session, pending ->
-                        app.adoptAdditionalAuthorized(session, pending)
-                        recreate()
+                        val clientBefore = app.client
+                        val adopted = app.adoptAdditionalAuthorized(session, pending)
+                        if (adopted || app.client !== clientBefore) recreate()
+                        adopted
                     },
+                    onDiscardAddAccount = app::discardAdditionalAuthorization,
                     onAccountLoggedOut = {
                         val userId = boundAccountId()
                         if (userId != null) app.stopAccountWork(userId)
