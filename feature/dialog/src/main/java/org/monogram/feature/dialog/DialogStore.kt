@@ -14,6 +14,7 @@ import org.monogram.core.database.entity.OutgoingMediaSend
 import org.monogram.core.database.entity.OutgoingTextSendEntity
 import org.monogram.core.markup.KotlinMarkupParser
 import org.monogram.core.markup.MarkupParser
+import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactImportAttempt
 import org.monogram.core.models.ContactSendSpec
@@ -210,6 +211,10 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data class Send(
             val text: String? = null,
+        ) : Intent
+
+        data class SendBotCommand(
+            val command: String,
         ) : Intent
 
         data object RetryFailed : Intent
@@ -419,6 +424,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val isGroup: Boolean = false,
         val isChannel: Boolean = false,
         val isBot: Boolean = false,
+        val botCommands: List<BotCommand> = emptyList(),
         val isForum: Boolean = false,
         val emojiStatusDocumentId: Long? = null,
         val messages: List<Message> = emptyList(),

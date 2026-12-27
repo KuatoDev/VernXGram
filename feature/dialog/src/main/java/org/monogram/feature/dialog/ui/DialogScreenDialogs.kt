@@ -146,6 +146,7 @@ internal fun DialogScreenDialogs(
             ReplyMarkups.latestBotKeyboardMessage(state.messages)
                 ?.takeIf { it.replyMarkup?.kind == ReplyMarkupKind.Keyboard }?.id?.id ?: 0
         },
+        botCommands = state.botCommands,
         botPlaceholder = remember(state.messages) {
             ReplyMarkups.latestBotKeyboard(state.messages)?.takeIf {
                 it.kind == ReplyMarkupKind.ForceReply || it.kind == ReplyMarkupKind.Keyboard

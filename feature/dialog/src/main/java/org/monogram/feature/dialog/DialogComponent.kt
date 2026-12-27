@@ -519,6 +519,9 @@ class DialogComponent(
 
     fun onSend(text: String? = null) = store.accept(DialogStore.Intent.Send(text))
 
+    fun onSendBotCommand(command: String) =
+        store.accept(DialogStore.Intent.SendBotCommand(command))
+
     fun onReadOnlyBar() = store.accept(DialogStore.Intent.ReadOnlyBar)
 
     fun onRetryFailed() = store.accept(DialogStore.Intent.RetryFailed)

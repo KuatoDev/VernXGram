@@ -46,6 +46,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.OpenInFull
@@ -181,6 +182,8 @@ internal fun DialogWriteBar(
     onSelectionMenuVisibilityChange: (Boolean) -> Unit = {},
     onLineCount: (Int) -> Unit = {},
     hint: String? = null,
+    botMenuAvailable: Boolean = false,
+    onBotMenuClick: () -> Unit = {},
     composerFocusSeq: Int = 0,
     linkPreview: WebpagePreview? = null,
     linkPreviewLoading: Boolean = false,
@@ -445,10 +448,30 @@ internal fun DialogWriteBar(
                 )
                 val lineHeight = with(LocalDensity.current) { fieldStyle.lineHeight.toDp() }
                 val verticalPadding = ((48.dp - lineHeight) / 2).coerceIn(8.dp, 14.dp)
-                Box(
-                    Modifier.fillMaxWidth().padding(vertical = verticalPadding),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (botMenuAvailable) {
+                        Button(
+                            onClick = onBotMenuClick,
+                            enabled = !sending,
+                            modifier = Modifier.heightIn(min = 36.dp).padding(end = 8.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.Menu,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.dialog_bot_menu),
+                                modifier = Modifier.padding(start = 6.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier.weight(1f).padding(vertical = verticalPadding),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
                     val measurer = rememberTextMeasurer()
                     if (composer.text.isEmpty()) {
                         Text(
@@ -653,6 +676,7 @@ internal fun DialogWriteBar(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

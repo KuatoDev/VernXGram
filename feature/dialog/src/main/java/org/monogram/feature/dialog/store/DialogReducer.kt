@@ -44,7 +44,12 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
         is Msg.IsSelf -> copy(isSelf = msg.value)
         is Msg.IsGroup -> copy(isGroup = msg.value)
         is Msg.IsChannel -> copy(isChannel = msg.value)
-        is Msg.IsBot -> copy(isBot = msg.value)
+        is Msg.IsBot -> copy(
+            isBot = msg.value,
+            botCommands = if (msg.value) botCommands else emptyList(),
+        )
+
+        is Msg.BotCommands -> copy(botCommands = if (isBot) msg.value else emptyList())
         is Msg.IsForum -> copy(isForum = msg.value)
         is Msg.CachedChatMeta -> {
             val nextRights = msg.rights

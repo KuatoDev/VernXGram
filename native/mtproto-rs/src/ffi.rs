@@ -867,6 +867,14 @@ pub fn delete_synced_contacts(handle: u64) -> Result<(), MtprotoError> {
 }
 
 #[uniffi::export]
+pub fn get_bot_commands(
+    handle: u64,
+    peer_id: i64,
+) -> Result<Vec<crate::BotCommandDto>, MtprotoError> {
+    crate::bot_menu::get_bot_commands(handle, peer_id)
+}
+
+#[uniffi::export]
 pub fn get_contacts(handle: u64) -> Result<Vec<crate::SearchPeerDto>, MtprotoError> {
     mono_proto_client::contacts::get_contacts(handle)
 }

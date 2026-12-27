@@ -1,3 +1,10 @@
+/// One `botCommand` from `userFull.bot_info.commands`.
+#[derive(uniffi::Record)]
+pub struct BotCommandDto {
+    pub command: String,
+    pub description: String,
+}
+
 #[derive(uniffi::Record)]
 pub struct HistoryPageDto {
     pub messages: Vec<MessageDto>,

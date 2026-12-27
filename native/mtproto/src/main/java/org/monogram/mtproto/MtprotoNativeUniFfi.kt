@@ -797,6 +797,12 @@ object MtprotoNativeUniFfi : MtprotoNative {
     override fun deleteSyncedContacts(handle: Long) =
         uniffi.monogram_mtproto.deleteSyncedContacts(handle.toULong())
 
+    override fun getBotCommands(
+        handle: Long,
+        peerId: Long,
+    ): List<uniffi.monogram_mtproto.BotCommandDto> =
+        uniffi.monogram_mtproto.getBotCommands(handle.toULong(), peerId)
+
     override fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
         uniffi.monogram_mtproto.getContacts(handle.toULong())
 

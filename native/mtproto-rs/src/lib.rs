@@ -6,6 +6,7 @@
 #![deny(unsafe_code)]
 
 mod api_invoke;
+mod bot_menu;
 mod calls;
 mod contacts;
 mod dto;

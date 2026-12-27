@@ -3,6 +3,7 @@ package org.monogram.network.bridge.profile
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.BotCallbackAnswer
+import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.GlobalMessageSearch
@@ -86,6 +87,18 @@ internal class ProfileApi(
                     limit,
                     folderId,
                 ).toModel()
+        }
+    }
+
+    override suspend fun getBotCommands(peerId: PeerId): Outcome<List<BotCommand>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getBotCommands failed", DispatchClass.BACKGROUND_READ) { handle ->
+            core.native.getBotCommands(handle, peerId.value).map { dto ->
+                BotCommand(command = dto.command, description = dto.description)
+            }
         }
     }
 

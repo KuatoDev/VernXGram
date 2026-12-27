@@ -100,6 +100,7 @@
     <string name="dialog_jump_confirm">跳转</string>
     <string name="dialog_jump_cancel">取消</string>
     <string name="dialog_message_hint">消息</string>
+    <string name="dialog_bot_menu">菜单</string>
     <string name="dialog_send">发送</string>
     <string name="dialog_attach">附件</string>
     <string name="dialog_attach_gallery">图库</string>

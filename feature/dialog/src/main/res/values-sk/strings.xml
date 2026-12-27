@@ -106,6 +106,7 @@
     <string name="dialog_jump_confirm">Prejsť</string>
     <string name="dialog_jump_cancel">Zrušiť</string>
     <string name="dialog_message_hint">Správa</string>
+    <string name="dialog_bot_menu">Menu</string>
     <string name="dialog_send">Odoslať</string>
     <string name="dialog_attach">Priložiť</string>
     <string name="dialog_attach_gallery">Galéria</string>

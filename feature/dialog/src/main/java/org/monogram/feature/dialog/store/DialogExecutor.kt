@@ -31,6 +31,7 @@ import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.OutgoingMessageResult
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
+import org.monogram.core.models.StyledText
 import org.monogram.core.models.UploadItem
 import org.monogram.core.models.confirmedAccess
 import org.monogram.core.models.isPlaceholderPeerTitle
@@ -775,6 +776,21 @@ internal class DialogExecutor(
 
             is DialogStore.Intent.Send -> {
                 send(intent.text)
+            }
+
+            is DialogStore.Intent.SendBotCommand -> {
+                val current = snapshot()
+                if (current.editing == null && current.pendingAttach.isEmpty() &&
+                    intent.command.isNotBlank()
+                ) {
+                    val text = "/" + intent.command
+                    send(
+                        text,
+                        prepared = StyledText(text),
+                        captured = current.copy(replyTo = null, draftReplyId = 0),
+                        consumeDraft = false,
+                    )
+                }
             }
 
             DialogStore.Intent.RetryFailed -> {
@@ -1677,11 +1693,27 @@ internal class DialogExecutor(
                     warmup?.applyProfileToChat(profile.copy(chatAccess = access), previousAccess)
                     sessionStore?.upsertProfile(profile)
                     if (state().isGroup) loadAdminTags()
+                    if (profile.isBot && !state().isGroup && !state().isChannel) {
+                        loadBotCommands(request)
+                    }
                 }
 
                 is Outcome.Err -> {
                     Unit
                 }
+            }
+        }
+    }
+
+    private fun loadBotCommands(profileRequestAtStart: Int) {
+        scope.launch {
+            when (val result = client.getBotCommands(chatId)) {
+                is Outcome.Ok -> {
+                    if (profileRequestAtStart != profileRequest) return@launch
+                    dispatch(Msg.BotCommands(result.value))
+                }
+
+                is Outcome.Err -> Unit
             }
         }
     }

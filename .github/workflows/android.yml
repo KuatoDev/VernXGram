@@ -57,7 +57,7 @@ jobs:
       - name: Rust
         uses: dtolnay/rust-toolchain@1.100.1
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
@@ -120,14 +120,16 @@ jobs:
         run: |
           mkdir -p dist
           if [ "$BUILD_TYPE" = debug ] || [ "$BUILD_TYPE" = both ]; then
-            cp app/build/outputs/apk/full/debug/monogram-*-debug.apk dist/
-            ls dist/monogram-universal-*-debug.apk >/dev/null
+            cp app/build/outputs/apk/full/debug/monogram-armeabi-v7a-*-debug.apk dist/
+            cp app/build/outputs/apk/full/debug/monogram-arm64-v8a-*-debug.apk dist/
             ls dist/monogram-armeabi-v7a-*-debug.apk >/dev/null
+            ls dist/monogram-arm64-v8a-*-debug.apk >/dev/null
           fi
           if [ "$BUILD_TYPE" = release ] || [ "$BUILD_TYPE" = both ]; then
-            cp app/build/outputs/apk/full/release/monogram-*-release.apk dist/
-            ls dist/monogram-universal-*-release.apk >/dev/null
+            cp app/build/outputs/apk/full/release/monogram-armeabi-v7a-*-release.apk dist/
+            cp app/build/outputs/apk/full/release/monogram-arm64-v8a-*-release.apk dist/
             ls dist/monogram-armeabi-v7a-*-release.apk >/dev/null
+            ls dist/monogram-arm64-v8a-*-release.apk >/dev/null
           fi
           ls -l dist
 
@@ -158,22 +160,6 @@ jobs:
           path: dist/monogram-arm64-v8a-*-debug.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Upload debug x86_64
-        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
-        uses: actions/upload-artifact@v6
-        with:
-          name: monogram-debug-x86_64-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
-          path: dist/monogram-x86_64-*-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload debug universal
-        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
-        uses: actions/upload-artifact@v6
-        with:
-          name: monogram-debug-universal-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
-          path: dist/monogram-universal-*-debug.apk
-          if-no-files-found: error
-          retention-days: 14
       - name: Upload release armeabi-v7a
         if: inputs.build_type == 'release' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
@@ -188,21 +174,5 @@ jobs:
         with:
           name: monogram-release-arm64-v8a-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
           path: dist/monogram-arm64-v8a-*-release.apk
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload release x86_64
-        if: inputs.build_type == 'release' || inputs.build_type == 'both'
-        uses: actions/upload-artifact@v6
-        with:
-          name: monogram-release-x86_64-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
-          path: dist/monogram-x86_64-*-release.apk
-          if-no-files-found: error
-          retention-days: 14
-      - name: Upload release universal
-        if: inputs.build_type == 'release' || inputs.build_type == 'both'
-        uses: actions/upload-artifact@v6
-        with:
-          name: monogram-release-universal-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
-          path: dist/monogram-universal-*-release.apk
           if-no-files-found: error
           retention-days: 14

@@ -102,6 +102,7 @@
     <string name="dialog_jump_confirm">Ir</string>
     <string name="dialog_jump_cancel">Cancelar</string>
     <string name="dialog_message_hint">Mensagem</string>
+    <string name="dialog_bot_menu">Menu</string>
     <string name="dialog_send">Enviar</string>
     <string name="dialog_attach">Anexar</string>
     <string name="dialog_attach_gallery">Galeria</string>

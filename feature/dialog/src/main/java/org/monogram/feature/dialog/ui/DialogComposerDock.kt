@@ -43,6 +43,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.monogram.core.models.BotCommand
 import org.monogram.core.models.MessageSendOptions
 import org.monogram.core.models.ReplyMarkup
 import org.monogram.core.models.StyledText
@@ -90,6 +91,7 @@ internal fun DialogComposerDock(
     hasFailed: Boolean,
     botKeyboard: ReplyMarkup? = null,
     botKeyboardMessageId: Int = 0,
+    botCommands: List<BotCommand> = emptyList(),
     botPlaceholder: String? = null,
     composerFocusSeq: Int = 0,
     linkPreview: WebpagePreview? = null,
@@ -110,6 +112,7 @@ internal fun DialogComposerDock(
     emojiTab: String = "",
 ) {
     var value by composer
+    var showBotMenu by rememberSaveable { mutableStateOf(false) }
     var showSendOptions by rememberSaveable { mutableStateOf(false) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     var textLineCount by remember { mutableIntStateOf(1) }
@@ -211,6 +214,9 @@ internal fun DialogComposerDock(
     BackHandler(enabled = hasComposerSelection) {
         value = collapseComposerSelection(value)
     }
+    BackHandler(enabled = showBotMenu && botCommands.isNotEmpty()) {
+        showBotMenu = false
+    }
     val composerChrome = LocalComposerChrome.current
     val composerDensity = LocalDensity.current
     Column(
@@ -233,6 +239,16 @@ internal fun DialogComposerDock(
                 },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 compact = false,
+            )
+        }
+        if (showBotMenu && botCommands.isNotEmpty() && !editing) {
+            BotCommandMenu(
+                commands = botCommands,
+                onClick = { command ->
+                    showBotMenu = false
+                    component.onSendBotCommand(command.command)
+                },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -451,6 +467,8 @@ internal fun DialogComposerDock(
                 onClearAttach = component::onClearAttach,
                 onReceiveMedia = receiveMedia,
                 hint = botPlaceholder,
+                botMenuAvailable = botCommands.isNotEmpty() && !editing && pendingAttach.isEmpty(),
+                onBotMenuClick = { showBotMenu = !showBotMenu },
                 onSelectionMenuVisibilityChange = { selectionMenuRequested = it },
             )
         }

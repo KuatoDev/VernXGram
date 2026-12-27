@@ -2,6 +2,7 @@ package org.monogram.network.bridge.profile
 
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.BotCallbackAnswer
+import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.GlobalMessageSearch
@@ -89,6 +90,10 @@ interface ProfileOps {
         replyToMsgId: Int = 0,
         topMsgId: Int = 0,
     ): Outcome<Message> = Outcome.Err("unsupported")
+
+    /** The bot's command menu from `userFull.bot_info.commands`; empty when the bot has none. */
+    suspend fun getBotCommands(peerId: PeerId): Outcome<List<BotCommand>> =
+        Outcome.Err("unsupported")
 
     suspend fun getBotCallbackAnswer(
         chatId: PeerId,

@@ -11,7 +11,7 @@ val targetAbiProp = providers.gradleProperty("targetAbi").orNull
 val selectedAbis = if (!targetAbiProp.isNullOrBlank()) {
     listOf(targetAbiProp)
 } else {
-    listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+    listOf("armeabi-v7a", "arm64-v8a")
 }
 
 android {

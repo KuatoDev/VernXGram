@@ -453,6 +453,12 @@ data class Profile(
     val chatAccess: ChatAccess? = null,
 )
 
+/** One command from a bot's menu (`userFull.bot_info.commands`). */
+data class BotCommand(
+    val command: String,
+    val description: String,
+)
+
 data class StickerPack(
     val id: Long,
     val title: String,

@@ -597,6 +597,13 @@ interface MtprotoNative {
         throw MtprotoException.Message("delete synced contacts unavailable")
 
     @Throws(MtprotoException::class)
+    fun getBotCommands(
+        handle: Long,
+        peerId: Long,
+    ): List<uniffi.monogram_mtproto.BotCommandDto> =
+        throw MtprotoException.Message("bot commands unavailable")
+
+    @Throws(MtprotoException::class)
     fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
         throw MtprotoException.Message("get contacts unavailable")
 

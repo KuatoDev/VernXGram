@@ -102,6 +102,7 @@
     <string name="dialog_jump_confirm">Անցնել</string>
     <string name="dialog_jump_cancel">Չեղարկել</string>
     <string name="dialog_message_hint">Հաղորդագրություն</string>
+    <string name="dialog_bot_menu">Մենյու</string>
     <string name="dialog_send">Ուղարկել</string>
     <string name="dialog_attach">Կցել</string>
     <string name="dialog_attach_gallery">Պատկերասրահ</string>

@@ -106,6 +106,7 @@
     <string name="dialog_jump_confirm">Перейти</string>
     <string name="dialog_jump_cancel">Скасувати</string>
     <string name="dialog_message_hint">Повідомлення</string>
+    <string name="dialog_bot_menu">Меню</string>
     <string name="dialog_send">Надіслати</string>
     <string name="dialog_attach">Вкладення</string>
     <string name="dialog_attach_gallery">Галерея</string>

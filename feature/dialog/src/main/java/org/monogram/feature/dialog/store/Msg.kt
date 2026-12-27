@@ -5,6 +5,7 @@ import org.monogram.core.database.CloudDraftSyncStatus
 import org.monogram.core.database.OutgoingSendSyncState
 import org.monogram.core.database.entity.OutgoingMediaSend
 import org.monogram.core.database.entity.OutgoingTextSendEntity
+import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ChatAccess
 import org.monogram.core.models.ChatActionKind
@@ -55,6 +56,7 @@ internal sealed interface Msg {
     data class IsGroup(val value: Boolean) : Msg
     data class IsChannel(val value: Boolean) : Msg
     data class IsBot(val value: Boolean) : Msg
+    data class BotCommands(val value: List<BotCommand>) : Msg
     data class CachedChatMeta(
         val title: String?,
         val isSelf: Boolean,

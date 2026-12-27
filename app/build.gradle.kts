@@ -44,7 +44,7 @@ val selectedAbis =
     if (!targetAbiProp.isNullOrBlank()) {
         listOf(targetAbiProp)
     } else {
-        listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+        listOf("armeabi-v7a", "arm64-v8a")
     }
 val appVersionCode = 22
 val appVersionName = "0.6.0"
@@ -90,8 +90,8 @@ android {
             abi {
                 isEnable = true
                 reset()
-                include("armeabi-v7a", "arm64-v8a", "x86_64")
-                isUniversalApk = true
+                include("armeabi-v7a", "arm64-v8a")
+                isUniversalApk = false
             }
         }
     }
