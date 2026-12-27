@@ -1092,3 +1092,53 @@ pub struct TextToolsConfigDto {
     /// `enabled` | `alternative` | `system` | `disabled`.
     pub translations_auto_enabled: String,
 }
+
+#[derive(uniffi::Record)]
+pub struct CallProtocolDto {
+    pub udp_p2p: bool,
+    pub udp_reflector: bool,
+    pub min_layer: i32,
+    pub max_layer: i32,
+    pub library_versions: Vec<String>,
+}
+
+#[derive(uniffi::Record)]
+pub struct CallConnectionDto {
+    pub id: i64,
+    pub ip: String,
+    pub ipv6: String,
+    pub port: i32,
+    pub tcp: bool,
+    pub turn: bool,
+    pub stun: bool,
+    pub peer_tag: Vec<u8>,
+    pub username: String,
+    pub password: String,
+}
+
+#[derive(uniffi::Record)]
+pub struct PhoneCallDto {
+    /// `empty` | `waiting` | `requested` | `accepted` | `active` | `discarded`.
+    pub state: String,
+    pub id: i64,
+    pub access_hash: i64,
+    pub video: bool,
+    pub date: i32,
+    pub admin_id: i64,
+    pub participant_id: i64,
+    pub g_a_hash: Vec<u8>,
+    pub g_b: Vec<u8>,
+    pub g_a_or_b: Vec<u8>,
+    pub key_fingerprint: i64,
+    pub protocol: Option<CallProtocolDto>,
+    pub connections: Vec<CallConnectionDto>,
+    pub p2p_allowed: bool,
+    pub start_date: i32,
+    pub receive_date: Option<i32>,
+    /// `missed` | `disconnect` | `hangup` | `busy` | `migrate_conference_call`, empty when absent.
+    pub discard_reason: String,
+    pub duration: Option<i32>,
+    pub need_rating: bool,
+    pub need_debug: bool,
+    pub custom_parameters_json: Option<String>,
+}

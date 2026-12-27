@@ -6,6 +6,7 @@
 #![deny(unsafe_code)]
 
 mod api_invoke;
+mod calls;
 mod dto;
 mod error;
 mod ffi;

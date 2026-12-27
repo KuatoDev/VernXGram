@@ -10,6 +10,7 @@ import org.monogram.core.models.Message
 import org.monogram.core.models.OutgoingMessageResult
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.ScheduledMessage
+import org.monogram.network.bridge.calls.CallOps
 import org.monogram.network.bridge.chat.ChatOps
 import org.monogram.network.bridge.media.MediaOps
 import org.monogram.network.bridge.message.MessageOps
@@ -21,7 +22,7 @@ import org.monogram.network.bridge.updates.UpdatesOps
 import org.monogram.network.bridge.web.WebOps
 
 interface MtprotoClient : SessionOps, ChatOps, MessageOps, ProfileOps, MediaOps, WebOps, NotifyOps,
-    UpdatesOps, TextToolsOps {
+    UpdatesOps, TextToolsOps, CallOps {
     /** Collect from the selected account's client; cancel collection when switching accounts. */
     fun observeConnectionStatus(context: Context): Flow<ConnectionStatus> =
         flowOf(ConnectionStatus.Idle)

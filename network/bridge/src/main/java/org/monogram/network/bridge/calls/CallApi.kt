@@ -1,0 +1,172 @@
+package org.monogram.network.bridge.calls
+
+import org.monogram.core.common.Outcome
+import org.monogram.core.models.CallDiscardReason
+import org.monogram.core.models.CallProtocol
+import org.monogram.core.models.PeerId
+import org.monogram.core.models.PhoneCall
+import org.monogram.network.bridge.session.SessionCore
+
+internal class CallApi(
+    private val core: SessionCore,
+) : CallOps {
+    override suspend fun getCallConfig(): Outcome<String> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("call config failed") { handle ->
+            core.native.getCallConfig(handle)
+        }
+    }
+
+    override suspend fun requestCall(
+        userId: PeerId,
+        video: Boolean,
+        randomId: Int,
+        gAHash: ByteArray,
+        protocol: CallProtocol,
+    ): Outcome<PhoneCall> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("request call failed") { handle ->
+            core.native.requestCall(
+                handle,
+                userId.value,
+                video,
+                randomId,
+                gAHash,
+                protocol.toDto(),
+            ).toModel()
+        }
+    }
+
+    override suspend fun acceptCall(
+        callId: Long,
+        accessHash: Long,
+        gB: ByteArray,
+        protocol: CallProtocol,
+    ): Outcome<PhoneCall> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("accept call failed") { handle ->
+            core.native.acceptCall(handle, callId, accessHash, gB, protocol.toDto()).toModel()
+        }
+    }
+
+    override suspend fun confirmCall(
+        callId: Long,
+        accessHash: Long,
+        gA: ByteArray,
+        keyFingerprint: Long,
+        protocol: CallProtocol,
+    ): Outcome<PhoneCall> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("confirm call failed") { handle ->
+            core.native.confirmCall(
+                handle,
+                callId,
+                accessHash,
+                gA,
+                keyFingerprint,
+                protocol.toDto(),
+            ).toModel()
+        }
+    }
+
+    override suspend fun receivedCall(
+        callId: Long,
+        accessHash: Long,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("received call failed") { handle ->
+            core.native.receivedCall(handle, callId, accessHash)
+        }
+    }
+
+    override suspend fun discardCall(
+        callId: Long,
+        accessHash: Long,
+        video: Boolean,
+        duration: Int,
+        reason: CallDiscardReason,
+        connectionId: Long,
+    ): Outcome<PhoneCall?> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("discard call failed") { handle ->
+            core.native.discardCall(
+                handle,
+                callId,
+                accessHash,
+                video,
+                duration,
+                reason.wireName,
+                connectionId,
+            )?.toModel()
+        }
+    }
+
+    override suspend fun sendCallSignalingData(
+        callId: Long,
+        accessHash: Long,
+        data: ByteArray,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("send call signaling data failed") { handle ->
+            core.native.sendCallSignalingData(handle, callId, accessHash, data)
+        }
+    }
+
+    override suspend fun setCallRating(
+        callId: Long,
+        accessHash: Long,
+        userInitiative: Boolean,
+        rating: Int,
+        comment: String,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("set call rating failed") { handle ->
+            core.native.setCallRating(
+                handle,
+                callId,
+                accessHash,
+                userInitiative,
+                rating,
+                comment,
+            )
+        }
+    }
+
+    override suspend fun saveCallDebug(
+        callId: Long,
+        accessHash: Long,
+        debugJson: String,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("save call debug failed") { handle ->
+            core.native.saveCallDebug(handle, callId, accessHash, debugJson)
+        }
+    }
+}

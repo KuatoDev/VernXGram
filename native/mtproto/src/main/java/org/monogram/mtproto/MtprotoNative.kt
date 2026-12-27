@@ -240,6 +240,73 @@ interface MtprotoNative {
         hash: Long,
     ): uniffi.monogram_mtproto.WallpaperCatalogDto = error("Wallpaper catalog unavailable")
 
+    fun getCallConfig(handle: Long): String = error("Call signaling unavailable")
+
+    fun requestCall(
+        handle: Long,
+        userId: Long,
+        video: Boolean,
+        randomId: Int,
+        gAHash: ByteArray,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ): uniffi.monogram_mtproto.PhoneCallDto = error("Call signaling unavailable")
+
+    fun acceptCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        gB: ByteArray,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ): uniffi.monogram_mtproto.PhoneCallDto = error("Call signaling unavailable")
+
+    fun confirmCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        gA: ByteArray,
+        keyFingerprint: Long,
+        protocol: uniffi.monogram_mtproto.CallProtocolDto,
+    ): uniffi.monogram_mtproto.PhoneCallDto = error("Call signaling unavailable")
+
+    fun receivedCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+    ): Boolean = error("Call signaling unavailable")
+
+    fun discardCall(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        video: Boolean,
+        duration: Int,
+        reason: String,
+        connectionId: Long,
+    ): uniffi.monogram_mtproto.PhoneCallDto? = error("Call signaling unavailable")
+
+    fun sendCallSignalingData(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        data: ByteArray,
+    ): Boolean = error("Call signaling unavailable")
+
+    fun setCallRating(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        userInitiative: Boolean,
+        rating: Int,
+        comment: String,
+    ): Boolean = error("Call signaling unavailable")
+
+    fun saveCallDebug(
+        handle: Long,
+        callId: Long,
+        accessHash: Long,
+        debugJson: String,
+    ): Boolean = error("Call signaling unavailable")
+
     fun downloadWallpaper(
         handle: Long,
         id: Long,
