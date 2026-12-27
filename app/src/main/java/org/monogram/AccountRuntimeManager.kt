@@ -158,6 +158,27 @@ class AccountRuntimeManager(
 
     suspend fun requireAvailable(userId: Long) = mutex.withLock { checkTeardown(userId) }
 
+    /** Closes the runtime but keeps the registered account and all of its storage. */
+    suspend fun detach(userId: Long) =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                checkTeardown(userId)
+                val runtime = runtimes.remove(userId)
+                runtime?.let(::closeRuntime)
+                val account = runtime?.account ?: registry.get(userId)
+                if (account?.databaseName == "monogram.db") {
+                    DatabaseProvider.closeDefault()
+                } else {
+                    DatabaseProvider.close(userId)
+                }
+                if (activeUserId == userId) {
+                    activeUserId = null
+                    activeGeneration++
+                    applyUpdatesForegroundLocked()
+                }
+            }
+        }
+
     suspend fun close(
         userId: Long,
         removeStorage: Boolean,
@@ -323,6 +344,17 @@ internal fun requireVacantAccountStorage(
             File("${database.path}-shm"),
         )
     check(paths.none(File::exists)) { "Existing account storage requires recovery" }
+}
+
+internal fun deleteAccountSessionFiles(sessionPath: File) {
+    listOf("", ".tmp", ".key", ".key.bak", ".key.new").forEach { suffix ->
+        val file = File("${sessionPath.path}$suffix")
+        check(!file.exists() || file.delete()) { "Unable to remove account session file" }
+    }
+    val legacyTmp = File(sessionPath.parentFile, "mtproto.session.tmp")
+    if (sessionPath.name == "mtproto.session.json") {
+        check(!legacyTmp.exists() || legacyTmp.delete()) { "Unable to remove account session file" }
+    }
 }
 
 internal fun deleteLegacyAccountFiles(filesDir: File) {

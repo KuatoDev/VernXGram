@@ -242,12 +242,28 @@ open class MainActivity : ComponentActivity() {
                     onAccountWorkResume = {
                         if (app.client === bindings.client) app.resumeActiveAccountWork()
                     },
-                    onAccountAuthorized = app::adoptAuthorizedAccount,
+                    onAccountAuthorized = { session ->
+                        val registeredBefore = app.accountRegistry.all().map { it.userId }
+                        val activeBefore = app.accountRegistry.activeUserId
+                        val adopted = app.adoptAuthorizedAccount(session)
+                        if (
+                            adopted &&
+                            (
+                                app.accountRegistry.all().map { it.userId } != registeredBefore ||
+                                    app.accountRegistry.activeUserId != activeBefore
+                                )
+                        ) {
+                            recreate()
+                        }
+                        adopted
+                    },
                     onBeginAddAccount = app::beginAdditionalAuthorization,
                     onAdditionalAccountAuthorized = { session, pending ->
-                        app.adoptAdditionalAuthorized(session, pending)
-                        recreate()
+                        val adopted = app.adoptAdditionalAuthorized(session, pending)
+                        if (adopted) recreate()
+                        adopted
                     },
+                    onDiscardAddAccount = app::discardAdditionalAuthorization,
                     onAccountLoggedOut = {
                         val userId = boundAccountId()
                         if (userId != null) app.stopAccountWork(userId)

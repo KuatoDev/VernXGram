@@ -1,11 +1,57 @@
 package org.monogram
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
 class AccountRemovalTest {
+    @Test
+    fun authorizationRouteKeepsCurrentAndSeparatesOtherAccounts() {
+        assertEquals(
+            AccountAuthorizationRoute.Current,
+            accountAuthorizationRoute(emptyList(), null, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Current,
+            accountAuthorizationRoute(listOf(11L, 22L), 22, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Registered,
+            accountAuthorizationRoute(listOf(11L, 22L), 11, 22),
+        )
+        assertEquals(
+            AccountAuthorizationRoute.Additional,
+            accountAuthorizationRoute(listOf(11L), 11, 22),
+        )
+    }
+
+    @Test
+    fun sessionFileCleanupRemovesOnlyThatAccountSession() {
+        val root = Files.createTempDirectory("monogram-session-cleanup").toFile()
+        try {
+            val account = root.resolve("accounts/11").apply { mkdirs() }
+            val session = account.resolve("mtproto.session.json").apply { writeText("session") }
+            val sidecars = listOf(".tmp", ".key", ".key.bak", ".key.new").map { suffix ->
+                root.resolve("accounts/11/mtproto.session.json$suffix").apply { writeText("sidecar") }
+            }
+            val other = root.resolve("accounts/22/mtproto.session.json").apply {
+                parentFile.mkdirs()
+                writeText("other")
+            }
+
+            deleteAccountSessionFiles(session)
+
+            assertFalse(session.exists())
+            assertTrue(sidecars.none { it.exists() })
+            assertTrue(other.exists())
+            deleteAccountSessionFiles(session)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test
     fun adoptionRejectsExistingAccountStorageWithoutDeletingIt() {
         val root = Files.createTempDirectory("monogram-adoption-storage").toFile()

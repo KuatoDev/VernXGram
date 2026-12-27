@@ -85,12 +85,14 @@ class RootComponent(
     private val bubbleChatId: Long? = null,
     private val liveLocations: LiveLocationRuntime? = null,
     private val onRootBack: () -> Unit = {},
-    private val onAccountAuthorized: suspend (AuthSession) -> Unit = {},
+    private val onAccountAuthorized: suspend (AuthSession) -> Boolean = { true },
     private val onAccountLoggedOut: suspend () -> Unit = {},
     private val onAccountWorkStop: suspend () -> Unit = {},
     private val onAccountWorkResume: () -> Unit = {},
     private val onBeginAddAccount: suspend () -> PendingAccountAuthorization = { error("Add account unavailable") },
-    private val onAdditionalAccountAuthorized: suspend (AuthSession, PendingAccountAuthorization) -> Unit = { _, _ -> },
+    private val onAdditionalAccountAuthorized: suspend (AuthSession, PendingAccountAuthorization) -> Boolean =
+        { _, _ -> true },
+    private val onDiscardAddAccount: suspend (PendingAccountAuthorization) -> Unit = {},
     private var accountUserIds: List<Long> = emptyList(),
     private var activeAccountUserId: Long? = null,
     private var activeAccountDcId: Int? = null,
@@ -127,9 +129,18 @@ class RootComponent(
     }
 
     fun beginAddAccount() {
+        if (pendingAdditionalAuthorization != null) return
+        if (stack.value.items.any { it.configuration == Config.AddAccount }) return
         scope.launch {
+            if (pendingAdditionalAuthorization != null) return@launch
             pendingAdditionalAuthorization = onBeginAddAccount()
-            navigation.navigate { it + Config.AddAccount }
+            navigation.navigate { configurations ->
+                if (configurations.any { it == Config.AddAccount }) {
+                    configurations
+                } else {
+                    configurations + Config.AddAccount
+                }
+            }
         }
     }
 
@@ -309,6 +320,12 @@ class RootComponent(
     )
 
     fun onBack() {
+        if (stack.value.active.configuration == Config.AddAccount) {
+            pendingAdditionalAuthorization?.let { pending ->
+                pendingAdditionalAuthorization = null
+                scope.launch { onDiscardAddAccount(pending) }
+            }
+        }
         if (stack.value.backStack.isEmpty()) onRootBack() else navigation.pop()
     }
 
@@ -638,8 +655,10 @@ class RootComponent(
                             return@AuthComponent
                         }
                         scope.launch {
-                            onAccountAuthorized(session)
-                            sessionStore?.saveAuthorized(session)
+                            if (!onAccountAuthorized(session)) return@launch
+                            if (activeAccountUserId == null || activeAccountUserId == session.userId.value) {
+                                sessionStore?.saveAuthorized(session)
+                            }
                             if (expiringSession) return@launch
                             activeAccountUserId = session.userId.value
                             activeAccountDcId = session.dcId
@@ -668,9 +687,13 @@ class RootComponent(
                     ) { session ->
                         val pending = pendingAdditionalAuthorization ?: return@AuthComponent
                         scope.launch {
-                            onAdditionalAccountAuthorized(session, pending)
+                            val adopted = onAdditionalAccountAuthorized(session, pending)
                             pendingAdditionalAuthorization = null
-                            navigation.replaceAll(Config.Home)
+                            if (adopted) {
+                                navigation.replaceAll(Config.Home)
+                            } else {
+                                navigation.pop()
+                            }
                         }
                     },
                 )

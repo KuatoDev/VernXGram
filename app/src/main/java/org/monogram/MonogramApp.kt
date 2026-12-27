@@ -363,33 +363,58 @@ class MonogramApp : Application() {
         )
     }
 
+    suspend fun discardAdditionalAuthorization(pending: PendingAccountAuthorization) {
+        withContext(Dispatchers.IO) {
+            pending.client.close()
+            val directory = pendingDirectory(pending)
+            if (directory != null) {
+                directory.deleteRecursively()
+            } else {
+                deleteAccountSessionFiles(pending.sessionPath)
+            }
+            Unit
+        }
+    }
+
+    private fun pendingDirectory(pending: PendingAccountAuthorization): File? =
+        pending.sessionPath.parentFile?.takeIf { it.parentFile?.name == ".pending" }
+
     suspend fun adoptAdditionalAuthorized(
         session: AuthSession,
         pending: PendingAccountAuthorization,
-    ) = accountOperations.withLock {
+    ): Boolean = accountOperations.withLock { adoptAdditionalLocked(session, pending) }
+
+    private suspend fun adoptAdditionalLocked(
+        session: AuthSession,
+        pending: PendingAccountAuthorization,
+    ): Boolean {
         if (session.userId.value <= 0L || session.dcId <= 0) {
             AppLog.warn(
                 "account",
                 "Ignoring additional authorization with invalid account identity",
             )
-            pending.client.close()
-            return@withLock
+            discardAdditionalAuthorization(pending)
+            return false
         }
         val accountId = session.userId.value
-        check(accountRegistry.get(accountId) == null) { "Account is already registered" }
-        val sessionPath = File(filesDir, "accounts/$accountId/mtproto.session.json")
-        withContext(Dispatchers.IO) {
-            requireVacantAccountStorage(
-                filesDir,
-                noBackupFilesDir,
-                getDatabasePath("monogram-account-$accountId.db"),
-                accountId,
-            )
+        if (accountRegistry.get(accountId) != null) {
+            // A fresh pending session cannot replace a stored session in place.
+            discardAdditionalAuthorization(pending)
+            return switchToRegisteredAccount(accountId)
         }
+        val sessionPath = File(filesDir, "accounts/$accountId/mtproto.session.json")
         val previousAccountId = accountRuntimeManager.activeUserId() ?: accountRegistry.activeUserId
         var accountClient: BridgedMtprotoClient? = null
         var runtimeAdopted = false
         try {
+            withContext(Dispatchers.IO) {
+                requireVacantAccountStorage(
+                    filesDir,
+                    noBackupFilesDir,
+                    getDatabasePath("monogram-account-$accountId.db"),
+                    accountId,
+                )
+            }
             val account =
                 withContext(Dispatchers.IO) {
                     sessionPath.parentFile?.mkdirs()
@@ -428,41 +453,87 @@ class MonogramApp : Application() {
             client.connect()
             startAccountPushes()
             bindActiveRuntime(accountRuntimeManager.switchTo(account.userId))
-        } catch (error: Throwable) {
+        } catch (cancelled: CancellationException) {
             withContext(NonCancellable) {
-                try {
-                    if (!runtimeAdopted) accountClient?.close()
-                } catch (cleanupError: Throwable) {
-                    error.addSuppressed(cleanupError)
-                }
-                try {
+                runCatching { discardAdditionalAuthorization(pending) }
+            }
+            throw cancelled
+        } catch (error: Throwable) {
+            AppLog.warn("account", "additional account adoption failed")
+            withContext(NonCancellable) {
+                runCatching { if (!runtimeAdopted) accountClient?.close() }
+                runCatching { discardAdditionalAuthorization(pending) }
+                runCatching {
                     if (previousAccountId != null && accountRegistry.get(previousAccountId) != null) {
-                        bindActiveRuntime(accountRuntimeManager.switchTo(previousAccountId))
+                        val restored = accountRuntimeManager.switchTo(previousAccountId)
+                        startAccountPushes()
+                        bindActiveRuntime(restored)
                     }
-                } catch (restoreError: Throwable) {
-                    error.addSuppressed(restoreError)
                 }
             }
-            throw error
+            return false
         }
-        withContext(NonCancellable + Dispatchers.IO) {
-            pending.sessionPath.parentFile?.deleteRecursively()
-            Unit
+        withContext(NonCancellable) {
+            runCatching { discardAdditionalAuthorization(pending) }
         }
         if (::sponsorSync.isInitialized) sponsorSync.onAuthStateChanged()
+        return true
     }
 
-    suspend fun adoptAuthorizedAccount(session: AuthSession) =
+    private suspend fun switchToRegisteredAccount(userId: Long): Boolean =
+        try {
+            val runtime = accountRuntimeManager.switchTo(userId)
+            startAccountPushes()
+            bindActiveRuntime(runtime)
+            if (
+                runtime.status != AccountRuntimeStatus.SignInRequired &&
+                runtime.sessionStore.readMeta(SessionMetadataStore.KEY_AUTHORIZED) != "0"
+            ) {
+                accountWorkManager.start(runtime)
+                runtime.client.connect()
+            }
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            AppLog.warn("account", "switching to registered account failed")
+            false
+        }
+
+    private suspend fun teardownAccountRuntime(userId: Long) {
+        pushRouter.unregister(userId)
+        accountPushes.remove(userId)
+        pushRouterCoordinatorIds.remove(userId)
+        accountWorkManager.stop(userId)
+        accountMediaRepositories.remove(userId)?.shutdown()
+        accountRuntimeManager.all().firstOrNull { it.account.userId == userId }?.let { runtime ->
+            clearDialogMemory(runtime.client)
+            if (runtime.client === client) stopAudioMessagePlayback()
+            accountLiveLocations.remove(runtime.client)?.stopAuthorized()
+        }
+        accountRuntimeManager.detach(userId)
+    }
+
+    suspend fun adoptAuthorizedAccount(session: AuthSession): Boolean =
         accountOperations.withLock {
             if (session.userId.value <= 0L || session.dcId <= 0) {
                 AppLog.warn("account", "Ignoring authorization with invalid account identity")
                 sessionStore.clearAuthorized()
-                return@withLock
+                return@withLock false
             }
-            check(
-                accountRegistry.all().isEmpty() || accountRegistry.activeUserId == session.userId.value,
-            ) {
-                "Authorization requires an account-specific runtime"
+            val route =
+                accountAuthorizationRoute(
+                    accountRegistry.all().map { it.userId },
+                    accountRegistry.activeUserId,
+                    session.userId.value,
+                )
+            if (route != AccountAuthorizationRoute.Current) {
+                val previous = accountRegistry.activeUserId?.let(accountRegistry::get)
+                if (previous == null) {
+                    AppLog.warn("account", "authorization has no account runtime to replace")
+                    return@withLock false
+                }
+                return@withLock adoptReplacementLocked(session, previous)
             }
             check(push.usesClient(client)) { "Account push coordinator unavailable" }
             val account = withContext(Dispatchers.IO) { accountRegistry.adoptAuthorized(session) }
@@ -483,6 +554,30 @@ class MonogramApp : Application() {
             pushRouterCoordinatorIds += account.userId
             pushRouter.setForeground(startedActivities.isNotEmpty(), account.userId)
             if (::sponsorSync.isInitialized) sponsorSync.onAuthStateChanged()
+            true
+        }
+
+    private suspend fun adoptReplacementLocked(
+        session: AuthSession,
+        previous: AccountRecord,
+    ): Boolean =
+        try {
+            // Auth ran on the previous account's client, so its session file now
+            // holds this account. The previous account stays registered, signed out.
+            val pending = PendingAccountAuthorization(client, previous.sessionPath)
+            sessionStore.clearAuthorized()
+            teardownAccountRuntime(previous.userId)
+            if (accountRegistry.get(session.userId.value) != null) {
+                withContext(Dispatchers.IO) { deleteAccountSessionFiles(previous.sessionPath) }
+                switchToRegisteredAccount(session.userId.value)
+            } else {
+                adoptAdditionalLocked(session, pending)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            AppLog.warn("account", "replacement account adoption failed")
+            false
         }
 
     internal data class RootAccountBindings(
@@ -550,23 +645,14 @@ class MonogramApp : Application() {
             val account = accountRegistry.get(userId) ?: return@withLock
             require(canRemoveAccount(accountRegistry.all().size)) { "Cannot remove the last account" }
             accountRuntimeManager.requireAvailable(userId)
-            pushRouter.unregister(userId)
+            teardownAccountRuntime(userId)
             NotificationPresenter.ordered {
                 NotificationPresenter.clear(this, userId)
                 NotificationLocalStore.clearAccount(this, userId)
             }
-            accountPushes.remove(userId)
-            pushRouterCoordinatorIds.remove(userId)
-            accountWorkManager.stop(userId)
-            accountMediaRepositories.remove(userId)?.shutdown()
             ImageCache.release(account.mediaPath)
-            accountRuntimeManager.all().firstOrNull { it.account.userId == userId }?.let { runtime ->
-                clearDialogMemory(runtime.client)
-                if (runtime.client === client) stopAudioMessagePlayback()
-                accountLiveLocations.remove(runtime.client)?.stopAuthorized()
-            }
             accountRuntimeManager.close(userId, removeStorage = true)
-            val nextId = accountRuntimeManager.activeUserId()
+            val nextId = accountRuntimeManager.activeUserId() ?: accountRegistry.activeUserId
             val nextRuntime = nextId?.let { accountRuntimeManager.switchTo(it) }
             nextRuntime?.let(::bindActiveRuntime)
             if (nextRuntime != null) {
@@ -1406,6 +1492,23 @@ internal fun acquireAccountMediaLease(
 ): AutoCloseable? = repositories.firstNotNullOfOrNull { it.leaseFile(file) } ?: bootstrap?.leaseFile(file)
 
 internal fun canRemoveAccount(accountCount: Int): Boolean = accountCount > 1
+
+internal enum class AccountAuthorizationRoute {
+    Current,
+    Additional,
+    Registered,
+}
+
+internal fun accountAuthorizationRoute(
+    registeredUserIds: Collection<Long>,
+    activeUserId: Long?,
+    sessionUserId: Long,
+): AccountAuthorizationRoute =
+    when {
+        registeredUserIds.isEmpty() || activeUserId == sessionUserId -> AccountAuthorizationRoute.Current
+        sessionUserId in registeredUserIds -> AccountAuthorizationRoute.Registered
+        else -> AccountAuthorizationRoute.Additional
+    }
 
 internal suspend fun installAndApplyDownloadSettings(
     install: () -> Unit,
