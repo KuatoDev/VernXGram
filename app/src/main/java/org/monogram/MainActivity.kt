@@ -245,13 +245,18 @@ open class MainActivity : ComponentActivity() {
                     onAccountAuthorized = { session ->
                         val registeredBefore = app.accountRegistry.all().map { it.userId }
                         val activeBefore = app.accountRegistry.activeUserId
+                        val pushBoundBefore = app.push.usesClient(bindings.client)
                         val adopted = app.adoptAuthorizedAccount(session)
                         if (
-                            adopted &&
-                            (
-                                app.accountRegistry.all().map { it.userId } != registeredBefore ||
-                                    app.accountRegistry.activeUserId != activeBefore
-                                )
+                            shouldRecreateAfterAuthorization(
+                                adopted = adopted,
+                                registeredChanged =
+                                    app.accountRegistry.all().map { it.userId } != registeredBefore,
+                                activeChanged = app.accountRegistry.activeUserId != activeBefore,
+                                clientChanged = app.client !== bindings.client,
+                                pushBoundBefore = pushBoundBefore,
+                                pushBoundAfter = app.push.usesClient(app.client),
+                            )
                         ) {
                             recreate()
                         }
@@ -259,8 +264,9 @@ open class MainActivity : ComponentActivity() {
                     },
                     onBeginAddAccount = app::beginAdditionalAuthorization,
                     onAdditionalAccountAuthorized = { session, pending ->
+                        val clientBefore = app.client
                         val adopted = app.adoptAdditionalAuthorized(session, pending)
-                        if (adopted) recreate()
+                        if (adopted || app.client !== clientBefore) recreate()
                         adopted
                     },
                     onDiscardAddAccount = app::discardAdditionalAuthorization,

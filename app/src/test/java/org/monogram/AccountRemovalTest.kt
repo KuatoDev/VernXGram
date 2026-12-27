@@ -28,6 +28,52 @@ class AccountRemovalTest {
     }
 
     @Test
+    fun signedOutRegisteredReloginRecreatesToBindNewPushCoordinator() {
+        // Active and registered accounts do not change when a signed-out
+        // registered account signs in again, but its push coordinator is new.
+        assertTrue(
+            shouldRecreateAfterAuthorization(
+                adopted = true,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = false,
+                pushBoundAfter = true,
+            ),
+        )
+        assertFalse(
+            shouldRecreateAfterAuthorization(
+                adopted = true,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = true,
+                pushBoundAfter = true,
+            ),
+        )
+        assertFalse(
+            shouldRecreateAfterAuthorization(
+                adopted = false,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = false,
+                pushBoundBefore = false,
+                pushBoundAfter = false,
+            ),
+        )
+        assertTrue(
+            shouldRecreateAfterAuthorization(
+                adopted = false,
+                registeredChanged = false,
+                activeChanged = false,
+                clientChanged = true,
+                pushBoundBefore = false,
+                pushBoundAfter = false,
+            ),
+        )
+    }
+
+    @Test
     fun sessionFileCleanupRemovesOnlyThatAccountSession() {
         val root = Files.createTempDirectory("monogram-session-cleanup").toFile()
         try {
