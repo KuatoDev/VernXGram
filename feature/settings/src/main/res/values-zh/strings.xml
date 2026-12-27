@@ -248,6 +248,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">字间距</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">表现力字体</string>
+    <string name="settings_expressive_font_sub">系统字体的可变轴，在设备字体支持时应用</string>
+    <string name="settings_font_weight">字体粗细</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">字体宽度</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">字体圆润度</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">重置%1$s</string>
     <string name="settings_input_bar">输入栏</string>
     <string name="settings_input_bar_ios">iOS</string>
