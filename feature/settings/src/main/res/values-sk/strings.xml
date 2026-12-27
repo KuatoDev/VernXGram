@@ -548,4 +548,25 @@
     <string name="settings_search_hint">Hľadať v nastaveniach</string>
     <string name="settings_search_hint_body">Hľadajte podľa názvu, napríklad „font“ alebo „proxy“.</string>
     <string name="settings_search_no_results">Žiadne nastavenie nezodpovedá „%1$s“.</string>
+    <string name="settings_archive">Nastavenia archívu</string>
+    <string name="settings_archive_sub">Ponechať v archíve, automatická archivácia a miestne možnosti</string>
+    <string name="settings_archive_section_unmuted">Nestlmené konverzácie</string>
+    <string name="settings_archive_keep_unmuted">Vždy ponechať v archíve</string>
+    <string name="settings_archive_keep_unmuted_sub">Nestlmené archivované konverzácie zostanú v archíve pri nových správach</string>
+    <string name="settings_archive_section_folders">Konverzácie z priečinkov</string>
+    <string name="settings_archive_keep_folders_sub">Archivované konverzácie patriace do priečinka zostanú v archíve pri nových správach</string>
+    <string name="settings_archive_section_noncontacts">Nové konverzácie od nekontaktov</string>
+    <string name="settings_archive_autoarchive">Archivovať a stlmiť</string>
+    <string name="settings_archive_autoarchive_sub">Nové konverzácie, skupiny a kanály od ľudí mimo kontaktov sa automaticky archivujú a stlmia</string>
+    <string name="settings_archive_autoarchive_premium_sub">Vyžaduje Telegram Premium</string>
+    <string name="settings_archive_section_local">V tomto zariadení</string>
+    <string name="settings_archive_hide">Skryť archív</string>
+    <string name="settings_archive_hide_sub">Archivované konverzácie sa nezobrazujú v zozname. Otvoríte ich podržaním karty priečinka</string>
+    <string name="settings_archive_no_unarchive_swipe">Neodstraňovať z archívu potiahnutím</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Potiahnutie archivovanej konverzácie ju nevráti do hlavného zoznamu</string>
+    <string name="settings_archive_failed">Nastavenia archívu sa nepodarilo uložiť: %1$s</string>
+    <string name="settings_archive_load_failed">Nastavenia archívu sa nepodarilo načítať: %1$s</string>
+    <string name="settings_archive_retry">Znova</string>
+    <string name="settings_archive_loading">Načítavajú sa nastavenia archívu…</string>
+    <string name="settings_archive_keep_folders">Vždy ponechať v archíve</string>
 </resources>

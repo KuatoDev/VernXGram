@@ -546,4 +546,25 @@
     <string name="settings_search_hint">搜索设置</string>
     <string name="settings_search_hint_body">按名称搜索，例如“font”或“proxy”。</string>
     <string name="settings_search_no_results">没有与“%1$s”匹配的设置。</string>
+    <string name="settings_archive">归档设置</string>
+    <string name="settings_archive_sub">保持归档、自动归档和本地选项</string>
+    <string name="settings_archive_section_unmuted">未静音的聊天</string>
+    <string name="settings_archive_keep_unmuted">始终保持归档</string>
+    <string name="settings_archive_keep_unmuted_sub">新消息到达时，未静音的已归档聊天仍保留在归档中</string>
+    <string name="settings_archive_section_folders">文件夹中的聊天</string>
+    <string name="settings_archive_keep_folders_sub">属于文件夹的已归档聊天在新消息到达时仍保留在归档中</string>
+    <string name="settings_archive_section_noncontacts">来自非联系人的新聊天</string>
+    <string name="settings_archive_autoarchive">归档并静音</string>
+    <string name="settings_archive_autoarchive_sub">来自非联系人的新聊天、群组和频道会自动归档并静音</string>
+    <string name="settings_archive_autoarchive_premium_sub">需要 Telegram Premium</string>
+    <string name="settings_archive_section_local">在此设备上</string>
+    <string name="settings_archive_hide">隐藏归档</string>
+    <string name="settings_archive_hide_sub">已归档聊天不会出现在聊天列表中。长按文件夹标签即可打开</string>
+    <string name="settings_archive_no_unarchive_swipe">滑动不取消归档</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">滑动已归档聊天不会将其移回主列表</string>
+    <string name="settings_archive_failed">无法保存归档设置：%1$s</string>
+    <string name="settings_archive_load_failed">无法加载归档设置：%1$s</string>
+    <string name="settings_archive_retry">重试</string>
+    <string name="settings_archive_loading">正在加载归档设置…</string>
+    <string name="settings_archive_keep_folders">始终保持归档</string>
 </resources>

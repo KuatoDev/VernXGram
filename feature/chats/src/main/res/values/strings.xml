@@ -90,4 +90,6 @@
     <string name="chats_preview_retry">Retry</string>
     <string name="chats_preview_open">Open chat</string>
     <string name="chats_preview_message">Message</string>
+    <string name="chats_archive_action">Archive</string>
+    <string name="chats_unarchive_action">Unarchive</string>
 </resources>

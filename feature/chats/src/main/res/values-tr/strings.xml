@@ -90,4 +90,6 @@
     <string name="chats_preview_retry">Yeniden dene</string>
     <string name="chats_preview_open">Sohbeti aç</string>
     <string name="chats_preview_message">Mesaj</string>
+    <string name="chats_archive_action">Arşivle</string>
+    <string name="chats_unarchive_action">Arşivden çıkar</string>
 </resources>

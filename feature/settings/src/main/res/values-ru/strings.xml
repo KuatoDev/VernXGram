@@ -549,4 +549,25 @@
     <string name="settings_search_hint">Поиск настроек</string>
     <string name="settings_search_hint_body">Ищите по названию, например «font» или «proxy».</string>
     <string name="settings_search_no_results">Настроек по запросу «%1$s» не найдено.</string>
+    <string name="settings_archive">Настройки архива</string>
+    <string name="settings_archive_sub">Сохранение в архиве, автоархив и локальные параметры</string>
+    <string name="settings_archive_section_unmuted">Чаты без отключения звука</string>
+    <string name="settings_archive_keep_unmuted">Всегда сохранять в архиве</string>
+    <string name="settings_archive_keep_unmuted_sub">Архивированные чаты без отключения звука остаются в архиве при новых сообщениях</string>
+    <string name="settings_archive_section_folders">Чаты из папок</string>
+    <string name="settings_archive_keep_folders_sub">Архивированные чаты из папок остаются в архиве при новых сообщениях</string>
+    <string name="settings_archive_section_noncontacts">Новые чаты от неконтактов</string>
+    <string name="settings_archive_autoarchive">Архивировать и отключить звук</string>
+    <string name="settings_archive_autoarchive_sub">Новые чаты, группы и каналы от людей не из контактов автоматически архивируются и отключают звук</string>
+    <string name="settings_archive_autoarchive_premium_sub">Требуется Telegram Premium</string>
+    <string name="settings_archive_section_local">На этом устройстве</string>
+    <string name="settings_archive_hide">Скрывать архив</string>
+    <string name="settings_archive_hide_sub">Архивированные чаты не показываются в списке чатов. Удерживайте вкладку папки, чтобы открыть их</string>
+    <string name="settings_archive_no_unarchive_swipe">Не убирать из архива свайпом</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Свайп по архивированному чату не возвращает его в основной список</string>
+    <string name="settings_archive_failed">Не удалось сохранить настройки архива: %1$s</string>
+    <string name="settings_archive_load_failed">Не удалось загрузить настройки архива: %1$s</string>
+    <string name="settings_archive_retry">Повторить</string>
+    <string name="settings_archive_loading">Загрузка настроек архива…</string>
+    <string name="settings_archive_keep_folders">Всегда сохранять в архиве</string>
 </resources>

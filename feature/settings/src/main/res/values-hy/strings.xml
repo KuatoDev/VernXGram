@@ -547,4 +547,25 @@
     <string name="settings_search_hint">Որոնել կարգավորումներում</string>
     <string name="settings_search_hint_body">Որոնեք անունով, օրինակ՝ «font» կամ «proxy»։</string>
     <string name="settings_search_no_results">«%1$s»-ին համապատասխան կարգավորում չկա։</string>
+    <string name="settings_archive">Արխիվի կարգավորումներ</string>
+    <string name="settings_archive_sub">Պահել արխիվում, ավտոարխիվ և տեղական տարբերակներ</string>
+    <string name="settings_archive_section_unmuted">Չլռեցված չաթեր</string>
+    <string name="settings_archive_keep_unmuted">Միշտ պահել արխիվում</string>
+    <string name="settings_archive_keep_unmuted_sub">Չլռեցված արխիվացված չաթերը մնում են արխիվում նոր հաղորդագրությունների դեպքում</string>
+    <string name="settings_archive_section_folders">Թղթապանակների չաթեր</string>
+    <string name="settings_archive_keep_folders_sub">Թղթապանակին պատկանող արխիվացված չաթերը մնում են արխիվում նոր հաղորդագրությունների դեպքում</string>
+    <string name="settings_archive_section_noncontacts">Նոր չաթեր ոչ կոնտակտներից</string>
+    <string name="settings_archive_autoarchive">Արխիվացնել և լռեցնել</string>
+    <string name="settings_archive_autoarchive_sub">Կոնտակտներում չեղած մարդկանց նոր չաթերը, խմբերը և ալիքները ավտոմատ արխիվացվում և լռեցվում են</string>
+    <string name="settings_archive_autoarchive_premium_sub">Պահանջում է Telegram Premium</string>
+    <string name="settings_archive_section_local">Այս սարքում</string>
+    <string name="settings_archive_hide">Թաքցնել արխիվը</string>
+    <string name="settings_archive_hide_sub">Արխիվացված չաթերը չեն երևում չաթերի ցանկում։ Բացելու համար երկար սեղմեք թղթապանակի ներդիրը</string>
+    <string name="settings_archive_no_unarchive_swipe">Չհանել արխիվից սահեցմամբ</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Արխիվացված չաթը սահեցնելը այն չի վերադարձնում հիմնական ցանկ</string>
+    <string name="settings_archive_failed">Չհաջողվեց պահպանել արխիվի կարգավորումները՝ %1$s</string>
+    <string name="settings_archive_load_failed">Չհաջողվեց բեռնել արխիվի կարգավորումները՝ %1$s</string>
+    <string name="settings_archive_retry">Կրկնել</string>
+    <string name="settings_archive_loading">Արխիվի կարգավորումները բեռնվում են…</string>
+    <string name="settings_archive_keep_folders">Միշտ պահել արխիվում</string>
 </resources>

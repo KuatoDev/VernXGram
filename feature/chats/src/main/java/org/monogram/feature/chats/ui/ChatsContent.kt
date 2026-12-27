@@ -786,10 +786,21 @@ fun ChatsContent(
                                         chats = allChats.items(),
                                         folders = folders,
                                         folderId = folderMenu?.id,
+                                        chips = chipItems,
+                                        selectedId = homeFolderId,
+                                        archiveLabel = archiveLabel,
                                         markReadLabel = markReadLabel,
                                         editLabel = manageFoldersLabel,
                                         onMarkRead = stableMarkFolderRead,
                                         onEditFolders = stableEditFolders,
+                                        onSelectFolder = { id ->
+                                            folderMenu = null
+                                            stableSelectFolder(id)
+                                        },
+                                        onOpenArchive = {
+                                            folderMenu = null
+                                            stableOpenArchive()
+                                        },
                                     )
                                 }
                             }
@@ -848,6 +859,8 @@ fun ChatsContent(
                                 onDismissRowMenu = stableDismissRowMenu,
                                 onMarkRead = stableMarkReadOne,
                                 onMarkUnread = stableMarkUnread,
+                                    onSetArchived = component::onSetArchived,
+                                    doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
                                 onClearSearch = stableQueryChanged,
                                 onLoadMore = stableLoadMore,
                                 enableIdlePaging = listActive,
@@ -923,7 +936,7 @@ fun ChatsContent(
                                     archivedTitles = archivedTitles,
                                     archivedUnmuted = archivedPreview.unmuted,
                                     archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
-                                    showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && archivedCount > 0,
+                                    showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && archivedCount > 0 && !appearance.hideArchive,
                                     loading = state.loading && activePage,
                                     error = state.error,
                                     hasMore = state.hasMore && activePage,
@@ -951,6 +964,8 @@ fun ChatsContent(
                                     onDismissRowMenu = stableDismissRowMenu,
                                     onMarkRead = stableMarkReadOne,
                                     onMarkUnread = stableMarkUnread,
+                                    onSetArchived = component::onSetArchived,
+                                    doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
                                     onClearSearch = stableQueryChanged,
                                     onLoadMore = stableLoadMore,
                                     enableIdlePaging = listActive,
@@ -968,7 +983,7 @@ fun ChatsContent(
                                     onPreviewChat = stablePreview,
                                     addToHomeLabel = addToHomeLabel,
                                     onAddToHomeScreen = stableAddToHome,
-                                        foldersAtBottom = foldersAtBottom && showFolderChips,
+                                    foldersAtBottom = foldersAtBottom && showFolderChips,
                                     searchPeople = state.searchPeople,
                                     searchChats = state.searchChats,
                                     searchMessages = state.searchMessages,
@@ -994,6 +1009,9 @@ fun ChatsContent(
                                 folders = folders,
                                 folderMenu = folderMenu,
                                 markReadLabel = markReadLabel,
+                                manageFoldersLabel = manageFoldersLabel,
+                                archiveLabel = archiveLabel,
+                                onOpenArchive = stableOpenArchive,
                                 onSelectFolder = stableSelectFolder,
                                 onManageFolders = stableOpenFolders,
                                 onFolderLongPress = stableChipLongPress,
@@ -1027,6 +1045,7 @@ fun ChatsContent(
 @Composable
 internal fun ChatRowMenu(
     unread: Boolean,
+    archived: Boolean,
     markReadLabel: String,
     markUnreadLabel: String,
     previewLabel: String,
@@ -1035,6 +1054,9 @@ internal fun ChatRowMenu(
     onMarkUnread: () -> Unit,
     addToHomeLabel: String = "",
     onAddToHomeScreen: (() -> Unit)? = null,
+    archiveLabel: String,
+    unarchiveLabel: String,
+    onSetArchived: (Boolean) -> Unit,
 ) {
     AppMenuSurface {
         AppMenuGroup {
@@ -1063,6 +1085,11 @@ internal fun ChatRowMenu(
                     onClick = onAddToHomeScreen,
                 )
             }
+            AppMenuItem(
+                text = if (archived) unarchiveLabel else archiveLabel,
+                icon = Icons.Outlined.Inventory2,
+                onClick = { onSetArchived(!archived) },
+            )
         }
     }
 }
@@ -1076,6 +1103,8 @@ private fun FloatingFolderBar(
     folderMenu: FolderChipItem?,
     markReadLabel: String,
     manageFoldersLabel: String,
+    archiveLabel: String,
+    onOpenArchive: () -> Unit,
     onSelectFolder: (Int?) -> Unit,
     onManageFolders: () -> Unit,
     onFolderLongPress: (FolderChipItem) -> Unit,
@@ -1119,10 +1148,21 @@ private fun FloatingFolderBar(
                         chats = allChats.items(),
                         folders = folders,
                         folderId = folderMenu?.id,
+                        chips = chips,
+                        selectedId = selectedId,
+                        archiveLabel = archiveLabel,
                         markReadLabel = markReadLabel,
                         editLabel = manageFoldersLabel,
                         onMarkRead = onMarkFolderRead,
                         onEditFolders = onEditFolders,
+                        onSelectFolder = { id ->
+                            onDismissFolderMenu()
+                            onSelectFolder(id)
+                        },
+                        onOpenArchive = {
+                            onDismissFolderMenu()
+                            onOpenArchive()
+                        },
                     )
                 }
             }
@@ -1130,15 +1170,24 @@ private fun FloatingFolderBar(
     }
 }
 
+/**
+ * Long-press on a chat folder tab: the folder list with Archived Chats among
+ * them, then the actions for the pressed folder.
+ */
 @Composable
 internal fun FolderChipMenu(
     chats: List<Chat>,
     folders: List<Folder>,
     folderId: Int?,
+    chips: FolderChips,
+    selectedId: Int?,
+    archiveLabel: String,
     markReadLabel: String,
     editLabel: String,
     onMarkRead: (List<PeerId>) -> Unit,
     onEditFolders: () -> Unit,
+    onSelectFolder: (Int?) -> Unit,
+    onOpenArchive: () -> Unit,
 ) {
     val unread =
         remember(folderId, chats, folders) {
@@ -1149,6 +1198,21 @@ internal fun FolderChipMenu(
             }
         }
     AppMenuSurface {
+        AppMenuGroup {
+            chips.items.forEach { chip ->
+                AppMenuItem(
+                    text = chip.label,
+                    icon = Icons.Outlined.Forum,
+                    selected = chip.id == selectedId,
+                    onClick = { onSelectFolder(chip.id) },
+                )
+            }
+            AppMenuItem(
+                text = archiveLabel,
+                icon = Icons.Outlined.Inventory2,
+                onClick = onOpenArchive,
+            )
+        }
         AppMenuGroup {
             AppMenuItem(
                 text = markReadLabel,

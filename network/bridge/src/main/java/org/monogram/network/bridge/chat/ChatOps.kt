@@ -1,6 +1,7 @@
 package org.monogram.network.bridge.chat
 
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.ArchiveSettings
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopicsPage
@@ -34,6 +35,18 @@ interface ChatOps {
     suspend fun deleteFolder(id: Int): Outcome<Unit> = Outcome.Err("unsupported")
 
     suspend fun updateFolderOrder(order: List<Int>): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Archive (`folders.editPeerFolders` folder 1) or unarchive (folder 0) one dialog. */
+    suspend fun setChatArchived(
+        chatId: PeerId,
+        archived: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Server archive behaviour from `account.getGlobalPrivacySettings`. */
+    suspend fun getArchiveSettings(): Outcome<ArchiveSettings> = Outcome.Err("unsupported")
+
+    suspend fun setArchiveSettings(settings: ArchiveSettings): Outcome<ArchiveSettings> =
+        Outcome.Err("unsupported")
 
     /**
      * One page of a folder's dialogs (`messages.getDialogs` with `folder_id`).

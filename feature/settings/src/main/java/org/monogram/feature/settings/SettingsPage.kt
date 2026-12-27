@@ -50,6 +50,9 @@ sealed interface SettingsPage {
     data object Folders : SettingsPage
 
     @Serializable
+    data object Archive : SettingsPage
+
+    @Serializable
     data object Notifications : SettingsPage
 
     /** Notification rules for one peer kind: `users`, `chats` or `broadcasts`. */

@@ -94,4 +94,6 @@
     <string name="chats_preview_retry">Skúsiť znova</string>
     <string name="chats_preview_open">Otvoriť chat</string>
     <string name="chats_preview_message">Správa</string>
+    <string name="chats_archive_action">Archivovať</string>
+    <string name="chats_unarchive_action">Zrušiť archiváciu</string>
 </resources>

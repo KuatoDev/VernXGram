@@ -51,6 +51,12 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
 
         data object RetrySearch : Intent
 
+        /** Archive or unarchive one dialog (`folders.editPeerFolders`). */
+        data class SetArchived(
+            val chatId: PeerId,
+            val archived: Boolean,
+        ) : Intent
+
         /** Marks whole chats as read (folder menus); unread chats only. */
         data class MarkRead(
             val chatIds: List<PeerId>,

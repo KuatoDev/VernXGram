@@ -94,4 +94,6 @@
     <string name="chats_preview_retry">Повторить</string>
     <string name="chats_preview_open">Открыть чат</string>
     <string name="chats_preview_message">Сообщение</string>
+    <string name="chats_archive_action">В архив</string>
+    <string name="chats_unarchive_action">Из архива</string>
 </resources>

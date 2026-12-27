@@ -1142,3 +1142,10 @@ pub struct PhoneCallDto {
     pub need_debug: bool,
     pub custom_parameters_json: Option<String>,
 }
+
+#[derive(uniffi::Record)]
+pub struct ArchiveSettingsDto {
+    pub keep_archived_unmuted: bool,
+    pub keep_archived_folders: bool,
+    pub archive_and_mute_new_noncontact_peers: bool,
+}

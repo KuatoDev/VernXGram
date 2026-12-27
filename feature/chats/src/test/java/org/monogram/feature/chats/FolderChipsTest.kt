@@ -58,6 +58,22 @@ class FolderChipsTest {
     }
 
     @Test
+    fun tabRowStaysForArchiveAccessWithoutCustomFolders() {
+        val noFolders =
+            folderChipItems(
+                chats = emptyList(),
+                folders = listOf(Folder(id = 0, title = "All")),
+                allChatsLabel = "All chats",
+                showMutedCounter = false,
+                showAllChats = false,
+            )
+        assertEquals(1, noFolders.size)
+        assertTrue(noFolders.single().isAll)
+        assertTrue(showsFolderChipRow(noFolders))
+        assertFalse(showsFolderChipRow(emptyList()))
+    }
+
+    @Test
     fun folderBadgesCountUnreadChatsNotMessages() {
         val work = Folder(id = 7, title = "Work", includeGroups = true)
         val chips =

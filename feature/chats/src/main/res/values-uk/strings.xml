@@ -94,4 +94,6 @@
     <string name="chats_preview_retry">Повторити</string>
     <string name="chats_preview_open">Відкрити чат</string>
     <string name="chats_preview_message">Повідомлення</string>
+    <string name="chats_archive_action">Архівувати</string>
+    <string name="chats_unarchive_action">Розархівувати</string>
 </resources>

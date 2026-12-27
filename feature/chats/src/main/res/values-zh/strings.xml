@@ -88,4 +88,6 @@
     <string name="chats_preview_retry">重试</string>
     <string name="chats_preview_open">打开聊天</string>
     <string name="chats_preview_message">消息</string>
+    <string name="chats_archive_action">归档</string>
+    <string name="chats_unarchive_action">取消归档</string>
 </resources>

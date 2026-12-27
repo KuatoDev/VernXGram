@@ -1,17 +1,31 @@
 package org.monogram.feature.chats.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -100,6 +115,8 @@ internal fun ChatsLazyList(
     onDismissRowMenu: () -> Unit,
     onMarkRead: (PeerId) -> Unit,
     onMarkUnread: (PeerId) -> Unit,
+    onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
+    doNotUnarchiveBySwipe: Boolean = false,
     onClearSearch: (String) -> Unit,
     onLoadMore: () -> Unit,
     markReadLabel: String,
@@ -272,6 +289,12 @@ internal fun ChatsLazyList(
             contentType = { "chat-row" },
         ) { id ->
             val chat = chats.chat(id) ?: return@items
+            ArchiveSwipeRow(
+                archived = chat.archived,
+                enabled = !selectingRecipient && !searching &&
+                    !(chat.archived && doNotUnarchiveBySwipe),
+                onSwipe = { onSetArchived(chat.id, !chat.archived) },
+            ) {
             ChatListItem(
                 chat = chat,
                 selected = id == selectedChatId,
@@ -295,6 +318,7 @@ internal fun ChatsLazyList(
                 onDismissRowMenu = onDismissRowMenu,
                 onMarkRead = onMarkRead,
                 onMarkUnread = onMarkUnread,
+                onSetArchived = onSetArchived,
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
                 previewLabel = previewLabel,
@@ -303,6 +327,7 @@ internal fun ChatsLazyList(
                 onAddToHomeScreen = onAddToHomeScreen,
                 modifier = Modifier,
             )
+            }
         }
         if (!searching && !loading && hasMore && error == null) {
             item(key = "load-more-chats", contentType = "chat-chrome") {
@@ -381,6 +406,7 @@ internal fun ChatListItem(
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
     addToHomeLabel: String = "",
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
+    onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
 ) {
     RecompositionProbe("ChatListItem", chat.id.value)
     val latestChat = rememberUpdatedState(chat)
@@ -439,6 +465,7 @@ internal fun ChatListItem(
             ) {
                 ChatRowMenu(
                     unread = chat.unreadCount > 0 || chat.unreadMark,
+                    archived = chat.archived,
                     markReadLabel = markReadLabel,
                     markUnreadLabel = markUnreadLabel,
                     previewLabel = previewLabel,
@@ -446,6 +473,8 @@ internal fun ChatListItem(
                         onDismissRowMenu()
                         onPreviewChat(chat)
                     },
+                    archiveLabel = stringResource(R.string.chats_archive_action),
+                    unarchiveLabel = stringResource(R.string.chats_unarchive_action),
                     onMarkRead = {
                         onDismissRowMenu()
                         onMarkRead(chat.id)
@@ -461,8 +490,76 @@ internal fun ChatListItem(
                             add(chat)
                         }
                     },
+                    onSetArchived = { archived ->
+                        onDismissRowMenu()
+                        onSetArchived(chat.id, archived)
+                    },
                 )
             }
         }
     }
+}
+
+/**
+ * Swipe a chat row to archive it, or to unarchive an archived row. The swipe
+ * never dismisses locally; the row moves when the confirmed move is echoed
+ * into the list state, and stays put when the server rejects it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArchiveSwipeRow(
+    archived: Boolean,
+    enabled: Boolean,
+    onSwipe: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    if (!enabled) {
+        content()
+        return
+    }
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) onSwipe()
+            false
+        },
+    )
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = true,
+        backgroundContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (archived) {
+                        Icons.Outlined.Unarchive
+                    } else {
+                        Icons.Outlined.Inventory2
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    text = stringResource(
+                        if (archived) {
+                            R.string.chats_unarchive_action
+                        } else {
+                            R.string.chats_archive_action
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        },
+        content = { content() },
+    )
 }

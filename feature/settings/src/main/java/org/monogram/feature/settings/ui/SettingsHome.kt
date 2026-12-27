@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Science
@@ -210,6 +211,17 @@ internal fun LazyListScope.homeItems(
             iconColor = MaterialTheme.colorScheme.tertiary,
             position = ItemPosition.MIDDLE,
             onClick = { onOpen(SettingsPage.Folders) },
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-archive") {
+        SettingsTile(
+            icon = Icons.Outlined.Inventory2,
+            title = stringResource(R.string.settings_archive),
+            subtitle = stringResource(R.string.settings_archive_sub),
+            iconColor = MaterialTheme.colorScheme.secondary,
+            position = ItemPosition.MIDDLE,
+            onClick = { onOpen(SettingsPage.Archive) },
             trailingContent = { Chevron() },
         )
     }

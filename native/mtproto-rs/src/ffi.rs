@@ -481,6 +481,92 @@ pub fn update_folder_order(handle: u64, order: Vec<i32>) -> Result<(), MtprotoEr
 }
 
 #[uniffi::export]
+pub fn archive_chat(handle: u64, chat_id: i64, archived: bool) -> Result<(), MtprotoError> {
+    mono_proto_client::management::archive_chat(handle, chat_id, archived)
+}
+
+fn archive_settings_dto(
+    settings: &mono_proto::latest::api::GlobalPrivacySettingsConstructor,
+) -> crate::ArchiveSettingsDto {
+    crate::ArchiveSettingsDto {
+        keep_archived_unmuted: settings.keep_archived_unmuted.is_some(),
+        keep_archived_folders: settings.keep_archived_folders.is_some(),
+        archive_and_mute_new_noncontact_peers: settings
+            .archive_and_mute_new_noncontact_peers
+            .is_some(),
+    }
+}
+
+fn fetch_global_privacy_settings(
+    state: &mut mono_proto_client::state::ClientState,
+) -> Result<mono_proto::latest::api::GlobalPrivacySettingsConstructor, MtprotoError> {
+    use mono_proto::latest::api::{
+        AccountGetGlobalPrivacySettingsRequest, GlobalPrivacySettings,
+    };
+    let response: GlobalPrivacySettings = mono_proto_runtime::api_invoke::invoke_api(
+        &mut state.snapshot,
+        state.api_id,
+        AccountGetGlobalPrivacySettingsRequest {},
+    )?;
+    match response {
+        GlobalPrivacySettings::GlobalPrivacySettings(settings) => Ok(settings),
+    }
+}
+
+#[uniffi::export]
+pub fn get_archive_settings(handle: u64) -> Result<crate::ArchiveSettingsDto, MtprotoError> {
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            mono_proto_client::access::ensure_ready(state)?;
+            let settings = fetch_global_privacy_settings(state)?;
+            Ok(archive_settings_dto(&settings))
+        })
+    })
+}
+
+#[uniffi::export]
+pub fn set_archive_settings(
+    handle: u64,
+    settings: crate::ArchiveSettingsDto,
+) -> Result<crate::ArchiveSettingsDto, MtprotoError> {
+    use mono_proto::latest::api::{
+        AccountSetGlobalPrivacySettingsRequest, GlobalPrivacySettings, True, TrueConstructor,
+    };
+    fn flag(enabled: bool) -> Option<Box<True>> {
+        enabled.then(|| Box::new(True::True(TrueConstructor {})))
+    }
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            mono_proto_client::access::ensure_ready(state)?;
+            // setGlobalPrivacySettings replaces the whole object, so read first
+            // and keep every field outside the archive trio untouched.
+            let mut current = fetch_global_privacy_settings(state)?;
+            current.archive_and_mute_new_noncontact_peers =
+                flag(settings.archive_and_mute_new_noncontact_peers);
+            current.keep_archived_unmuted = flag(settings.keep_archived_unmuted);
+            current.keep_archived_folders = flag(settings.keep_archived_folders);
+            current.flags = (current.flags & !0b111)
+                | u32::from(settings.archive_and_mute_new_noncontact_peers)
+                | (u32::from(settings.keep_archived_unmuted) << 1)
+                | (u32::from(settings.keep_archived_folders) << 2);
+            let response: GlobalPrivacySettings =
+                mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    AccountSetGlobalPrivacySettingsRequest {
+                        settings: Box::new(GlobalPrivacySettings::GlobalPrivacySettings(current)),
+                    },
+                )?;
+            match response {
+                GlobalPrivacySettings::GlobalPrivacySettings(saved) => {
+                    Ok(archive_settings_dto(&saved))
+                }
+            }
+        })
+    })
+}
+
+#[uniffi::export]
 pub fn get_history(handle: u64, chat_id: i64, limit: i32) -> Result<Vec<MessageDto>, MtprotoError> {
     mono_proto_client::dispatch::get_history(handle, chat_id, limit, 0, 0, 0)
 }

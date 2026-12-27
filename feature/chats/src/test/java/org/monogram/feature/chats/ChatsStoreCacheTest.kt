@@ -5241,6 +5241,44 @@ class ChatsStoreCacheTest {
             )
         }
 
+    @Test
+    fun confirmedArchiveMoveEchoesIntoListStateAndFailureKeepsRow() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            val main = Chat(PeerId(9101), "Main", lastMessageDate = 10, lastMessageId = 1)
+            val archived = Chat(PeerId(9102), "Archived", archived = true, lastMessageDate = 9, lastMessageId = 1)
+            var fail = false
+            val client =
+                object : StubClient(chats = Outcome.Ok(listOf(main, archived))) {
+                    override suspend fun setChatArchived(
+                        chatId: PeerId,
+                        archived: Boolean,
+                    ): Outcome<Unit> = if (fail) Outcome.Err("offline") else Outcome.Ok(Unit)
+                }
+            val store = ChatsStoreFactory(DefaultStoreFactory(), client, null, null).create()
+            try {
+                advanceUntilIdle()
+                store.accept(ChatsStore.Intent.SetArchived(main.id, archived = true))
+                advanceUntilIdle()
+                assertEquals(
+                    listOf(main.id, archived.id),
+                    visibleArchive(store).map { it.id }.sortedBy { it.value },
+                )
+                assertTrue(visibleChats(store.state.chats, emptyList(), null).none { it.id == main.id })
+
+                store.accept(ChatsStore.Intent.SetArchived(archived.id, archived = false))
+                advanceUntilIdle()
+                assertTrue(visibleChats(store.state.chats, emptyList(), null).any { it.id == archived.id })
+
+                fail = true
+                store.accept(ChatsStore.Intent.SetArchived(archived.id, archived = true))
+                advanceUntilIdle()
+                assertTrue(visibleChats(store.state.chats, emptyList(), null).any { it.id == archived.id })
+            } finally {
+                store.dispose()
+            }
+        }
+
     private fun visibleArchive(store: ChatsStore): List<Chat> = visibleChats(store.state.chats, emptyList(), ARCHIVE_FOLDER_ID)
 
     internal open class StubClient(

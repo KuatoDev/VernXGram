@@ -88,4 +88,6 @@
     <string name="chats_preview_retry">再試行</string>
     <string name="chats_preview_open">チャットを開く</string>
     <string name="chats_preview_message">メッセージ</string>
+    <string name="chats_archive_action">アーカイブ</string>
+    <string name="chats_unarchive_action">アーカイブ解除</string>
 </resources>

@@ -3,6 +3,7 @@ package org.monogram.network.bridge.chat
 import kotlinx.coroutines.delay
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.ArchiveSettings
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopicsPage
@@ -13,6 +14,7 @@ import org.monogram.network.bridge.DialogPage
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.bridge.session.DispatchClass
 import org.monogram.network.bridge.session.SessionCore
+import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.ChatDto
 import uniffi.monogram_mtproto.DialogsPageDto
 
@@ -146,6 +148,39 @@ internal class ChatApi(
             core.native.updateFolderOrder(activeHandle, order)
             core.invalidateFolders()
             Unit
+        }
+    }
+
+    override suspend fun setChatArchived(
+        chatId: PeerId,
+        archived: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setChatArchived failed") { activeHandle ->
+            core.native.archiveChat(activeHandle, chatId.value, archived)
+        }
+    }
+
+    override suspend fun getArchiveSettings(): Outcome<ArchiveSettings> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getArchiveSettings failed") { activeHandle ->
+            core.native.getArchiveSettings(activeHandle).toModel()
+        }
+    }
+
+    override suspend fun setArchiveSettings(settings: ArchiveSettings): Outcome<ArchiveSettings> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setArchiveSettings failed") { activeHandle ->
+            core.native.setArchiveSettings(activeHandle, settings.toDto()).toModel()
         }
     }
 
@@ -432,3 +467,17 @@ internal class ChatApi(
         }
     }
 }
+
+private fun ArchiveSettingsDto.toModel(): ArchiveSettings =
+    ArchiveSettings(
+        keepArchivedUnmuted = keepArchivedUnmuted,
+        keepArchivedFolders = keepArchivedFolders,
+        archiveAndMuteNewNoncontactPeers = archiveAndMuteNewNoncontactPeers,
+    )
+
+private fun ArchiveSettings.toDto(): ArchiveSettingsDto =
+    ArchiveSettingsDto(
+        keepArchivedUnmuted = keepArchivedUnmuted,
+        keepArchivedFolders = keepArchivedFolders,
+        archiveAndMuteNewNoncontactPeers = archiveAndMuteNewNoncontactPeers,
+    )

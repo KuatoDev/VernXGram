@@ -90,4 +90,6 @@
     <string name="chats_preview_retry">Կրկնել կրկին</string>
     <string name="chats_preview_open">Բացել զրույցը</string>
     <string name="chats_preview_message">Հաղորդագրություն</string>
+    <string name="chats_archive_action">Արխիվացնել</string>
+    <string name="chats_unarchive_action">Հանել արխիվից</string>
 </resources>
