@@ -1,6 +1,6 @@
 use super::*;
 
-fn protocol_dto() -> CallProtocolDto {
+fn sample_protocol_dto() -> CallProtocolDto {
     CallProtocolDto {
         udp_p2p: true,
         udp_reflector: true,
@@ -12,7 +12,7 @@ fn protocol_dto() -> CallProtocolDto {
 
 #[test]
 fn protocol_flags_match_udp_options() {
-    let built = protocol(&protocol_dto()).unwrap();
+    let built = protocol(&sample_protocol_dto()).unwrap();
     let PhoneCallProtocol::PhoneCallProtocol(body) = built.as_ref();
     assert_eq!(body.flags, 0b11);
     assert!(body.udp_p2p.is_some());
@@ -21,10 +21,10 @@ fn protocol_flags_match_udp_options() {
 
 #[test]
 fn protocol_rejects_inverted_layers_and_empty_versions() {
-    let mut dto = protocol_dto();
+    let mut dto = sample_protocol_dto();
     dto.min_layer = 3;
     assert!(protocol(&dto).is_err());
-    let mut dto = protocol_dto();
+    let mut dto = sample_protocol_dto();
     dto.library_versions.clear();
     assert!(protocol(&dto).is_err());
 }
@@ -41,7 +41,7 @@ fn dh_lengths_are_enforced_before_any_rpc() {
 fn protocol_encodes_library_versions_and_round_trips() {
     use mono_proto::{Decoder, Encoder, Limits, TlDecode, TlEncode};
 
-    let mut dto = protocol_dto();
+    let mut dto = sample_protocol_dto();
     dto.library_versions = vec!["3.0.0".into(), "2.7.7".into()];
     let built = protocol(&dto).unwrap();
     let PhoneCallProtocol::PhoneCallProtocol(body) = built.as_ref();
