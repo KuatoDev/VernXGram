@@ -481,4 +481,24 @@
     <string name="settings_text_tools_invalid_url">请输入 HTTPS 基础 URL，不含登录凭据、查询参数或片段。</string>
     <string name="settings_text_tools_saved">提供商已保存</string>
     <string name="settings_text_tools_save_error">无法保存提供商，请重试。</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">此账号已启用 Premium</string>
+    <string name="settings_premium_inactive">免费账号，Premium 未启用</string>
+    <string name="settings_premium_unknown">Premium 状态尚未加载</string>
+    <string name="settings_premium_limits">账号限制</string>
+    <string name="settings_premium_note">这些限制由 Telegram 服务器执行。Monogram 仅为此账号显示这些限制，无法提高它们；更高的限制仅在 Premium 订阅有效时适用。</string>
+    <string name="settings_premium_all_limits">Telegram 的全部限制</string>
+    <string name="settings_premium_limit_file">上传文件大小</string>
+    <string name="settings_premium_limit_message">消息长度（字符）</string>
+    <string name="settings_premium_limit_caption">媒体说明长度（字符）</string>
+    <string name="settings_premium_limit_bio">简介长度（字符）</string>
+    <string name="settings_premium_limit_pinned">主列表中置顶的聊天</string>
+    <string name="settings_premium_limit_folders">聊天文件夹</string>
+    <string name="settings_premium_limit_folder_chats">每个文件夹的聊天数</string>
+    <string name="settings_premium_limit_joined">已加入的频道和群组</string>
+    <string name="settings_premium_limit_gifs">已保存的 GIF</string>
+    <string name="settings_premium_limit_usernames">公开用户名</string>
+    <string name="settings_premium_limit_values">免费：%1$s · Premium：%2$s</string>
+    <string name="settings_premium_limit_free_current">免费：%1$s（您的限制）· Premium：%2$s</string>
+    <string name="settings_premium_limit_premium_current">免费：%1$s · Premium：%2$s（您的限制）</string>
 </resources>

@@ -483,4 +483,24 @@
     <string name="settings_text_tools_invalid_url">Zadajte základnú adresu HTTPS bez prihlasovacích údajov, dopytu alebo fragmentu.</string>
     <string name="settings_text_tools_saved">Poskytovateľ bol uložený</string>
     <string name="settings_text_tools_save_error">Poskytovateľa sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium je na tomto účte aktívny</string>
+    <string name="settings_premium_inactive">Bezplatný účet, Premium nie je aktívny</string>
+    <string name="settings_premium_unknown">Stav Premium ešte nie je načítaný</string>
+    <string name="settings_premium_limits">Limity účtu</string>
+    <string name="settings_premium_note">Tieto limity uplatňujú servery Telegramu. Monogram ich pre tento účet zobrazuje a nemôže ich zvýšiť; vyšší limit platí len s aktívnym predplatným Premium.</string>
+    <string name="settings_premium_all_limits">Všetky limity Telegramu</string>
+    <string name="settings_premium_limit_file">Veľkosť nahraného súboru</string>
+    <string name="settings_premium_limit_message">Dĺžka správy (znakov)</string>
+    <string name="settings_premium_limit_caption">Dĺžka popisu média (znakov)</string>
+    <string name="settings_premium_limit_bio">Dĺžka popisu profilu (znakov)</string>
+    <string name="settings_premium_limit_pinned">Pripnuté chaty v hlavnom zozname</string>
+    <string name="settings_premium_limit_folders">Priečinky chatov</string>
+    <string name="settings_premium_limit_folder_chats">Chatov v priečinku</string>
+    <string name="settings_premium_limit_joined">Kanály a skupiny, ku ktorým ste sa pripojili</string>
+    <string name="settings_premium_limit_gifs">Uložené GIFy</string>
+    <string name="settings_premium_limit_usernames">Verejné používateľské mená</string>
+    <string name="settings_premium_limit_values">Zadarmo: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Zadarmo: %1$s (váš limit) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Zadarmo: %1$s · Premium: %2$s (váš limit)</string>
 </resources>

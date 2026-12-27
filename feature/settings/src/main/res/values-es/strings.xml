@@ -482,4 +482,24 @@
     <string name="settings_text_tools_invalid_url">Introduce una URL base HTTPS sin credenciales, consulta ni fragmento.</string>
     <string name="settings_text_tools_saved">Proveedor guardado</string>
     <string name="settings_text_tools_save_error">No se pudo guardar el proveedor. Inténtalo de nuevo.</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium está activo en esta cuenta</string>
+    <string name="settings_premium_inactive">Cuenta gratuita, Premium no está activo</string>
+    <string name="settings_premium_unknown">El estado Premium aún no se ha cargado</string>
+    <string name="settings_premium_limits">Límites de la cuenta</string>
+    <string name="settings_premium_note">Los servidores de Telegram aplican estos límites. Monogram los muestra para esta cuenta y no puede aumentarlos; un límite mayor solo se aplica con una suscripción Premium activa.</string>
+    <string name="settings_premium_all_limits">Todos los límites de Telegram</string>
+    <string name="settings_premium_limit_file">Tamaño de archivo subido</string>
+    <string name="settings_premium_limit_message">Longitud del mensaje (caracteres)</string>
+    <string name="settings_premium_limit_caption">Longitud del pie de foto (caracteres)</string>
+    <string name="settings_premium_limit_bio">Longitud de la biografía (caracteres)</string>
+    <string name="settings_premium_limit_pinned">Chats fijados en la lista principal</string>
+    <string name="settings_premium_limit_folders">Carpetas de chats</string>
+    <string name="settings_premium_limit_folder_chats">Chats por carpeta</string>
+    <string name="settings_premium_limit_joined">Canales y grupos unidos</string>
+    <string name="settings_premium_limit_gifs">GIF guardados</string>
+    <string name="settings_premium_limit_usernames">Nombres de usuario públicos</string>
+    <string name="settings_premium_limit_values">Gratis: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Gratis: %1$s (tu límite) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Gratis: %1$s · Premium: %2$s (tu límite)</string>
 </resources>

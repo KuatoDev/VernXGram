@@ -36,6 +36,7 @@ import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.ImageCache
 import org.monogram.core.ui.ThemePreference
 import org.monogram.core.ui.media.LocalPictureInPictureActive
@@ -424,7 +425,11 @@ open class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val share =
                     withContext(Dispatchers.IO) {
-                        IncomingShareStager.stage(this@MainActivity, intent)
+                        IncomingShareStager.stage(
+                            this@MainActivity,
+                            intent,
+                            isPremium = DownloadSettings.state.value.premium,
+                        )
                     } ?: return@launch
                 pendingIncomingShare = share
                 shareIntentHandled = true

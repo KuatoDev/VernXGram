@@ -199,6 +199,10 @@ fun SettingsContent(
             stringResource(R.string.settings_text_tools)
         }
 
+        SettingsPage.Premium -> {
+            stringResource(R.string.settings_premium)
+        }
+
         SettingsPage.Notifications -> {
             stringResource(R.string.settings_notifications)
         }
@@ -471,6 +475,7 @@ fun SettingsContent(
                                     accountNeedsSignInIds = component.accountNeedsSignInIds,
                                     onRemoveAccount = { confirmRemoveAccount = it },
                                     onAddAccount = component::addAccount,
+                                    isPremium = profile?.isPremium,
                                 )
                             }
                         }
@@ -585,6 +590,13 @@ fun SettingsContent(
                             TextToolsSettings(
                                 component = component,
                                 modifier = Modifier.padding(innerPadding),
+                            )
+                        }
+
+                        SettingsPage.Premium -> {
+                            PremiumSettings(
+                                isPremium = profile?.isPremium,
+                                innerPadding = innerPadding,
                             )
                         }
 
@@ -833,6 +845,7 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     is SettingsPage.AutoDownload -> "autodownload:${page.network}"
     SettingsPage.Appearance -> "appearance"
     SettingsPage.TextTools -> "text-tools"
+    SettingsPage.Premium -> "premium"
     SettingsPage.Wallpaper -> "wallpaper"
     SettingsPage.Notifications -> "notifications"
     is SettingsPage.NotificationCategory -> "notifications:${page.kind}"

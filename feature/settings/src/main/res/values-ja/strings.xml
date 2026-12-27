@@ -481,4 +481,24 @@
     <string name="settings_text_tools_invalid_url">認証情報、クエリ、フラグメントを含まない HTTPS ベース URL を入力してください。</string>
     <string name="settings_text_tools_saved">プロバイダーを保存しました</string>
     <string name="settings_text_tools_save_error">プロバイダーを保存できませんでした。再試行してください。</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">このアカウントではPremiumが有効です</string>
+    <string name="settings_premium_inactive">無料アカウントです。Premiumは有効ではありません</string>
+    <string name="settings_premium_unknown">Premiumの状態はまだ読み込まれていません</string>
+    <string name="settings_premium_limits">アカウントの制限</string>
+    <string name="settings_premium_note">これらの制限はTelegramのサーバーが適用します。Monogramはこのアカウントの制限を表示するだけで、引き上げることはできません。より高い制限はPremiumの有効な購読でのみ適用されます。</string>
+    <string name="settings_premium_all_limits">Telegramのすべての制限</string>
+    <string name="settings_premium_limit_file">アップロードするファイルのサイズ</string>
+    <string name="settings_premium_limit_message">メッセージの長さ（文字）</string>
+    <string name="settings_premium_limit_caption">メディアのキャプションの長さ（文字）</string>
+    <string name="settings_premium_limit_bio">自己紹介の長さ（文字）</string>
+    <string name="settings_premium_limit_pinned">メインリストに固定できるチャット</string>
+    <string name="settings_premium_limit_folders">チャットフォルダー</string>
+    <string name="settings_premium_limit_folder_chats">フォルダーごとのチャット</string>
+    <string name="settings_premium_limit_joined">参加できるチャンネルとグループ</string>
+    <string name="settings_premium_limit_gifs">保存したGIF</string>
+    <string name="settings_premium_limit_usernames">公開ユーザー名</string>
+    <string name="settings_premium_limit_values">無料: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">無料: %1$s（あなたの制限）· Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">無料: %1$s · Premium: %2$s（あなたの制限）</string>
 </resources>

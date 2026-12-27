@@ -482,4 +482,24 @@
     <string name="settings_text_tools_invalid_url">Մուտքագրեք HTTPS հիմնական URL՝ առանց մուտքի տվյալների, հարցման կամ հատվածի։</string>
     <string name="settings_text_tools_saved">Մատակարարը պահպանված է</string>
     <string name="settings_text_tools_save_error">Չհաջողվեց պահպանել մատակարարին։ Կրկին փորձեք։</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium-ն ակտիվ է այս հաշվի համար</string>
+    <string name="settings_premium_inactive">Անվճար հաշիվ, Premium-ն ակտիվ չէ</string>
+    <string name="settings_premium_unknown">Premium կարգավիճակը դեռ չի բեռնվել</string>
+    <string name="settings_premium_limits">Հաշվի սահմանաչափեր</string>
+    <string name="settings_premium_note">Այս սահմանաչափերը կիրառում են Telegram-ի սերվերները։ Monogram-ը ցույց է տալիս դրանք այս հաշվի համար և չի կարող բարձրացնել դրանք. ավելի բարձր սահմանաչափը գործում է միայն ակտիվ Premium բաժանորդագրությամբ։</string>
+    <string name="settings_premium_all_limits">Telegram-ի բոլոր սահմանաչափերը</string>
+    <string name="settings_premium_limit_file">Վերբեռնվող ֆայլի չափ</string>
+    <string name="settings_premium_limit_message">Հաղորդագրության երկարություն (նիշ)</string>
+    <string name="settings_premium_limit_caption">Մեդիա մակագրության երկարություն (նիշ)</string>
+    <string name="settings_premium_limit_bio">Կենսագրության երկարություն (նիշ)</string>
+    <string name="settings_premium_limit_pinned">Ամրացված զրույցներ հիմնական ցուցակում</string>
+    <string name="settings_premium_limit_folders">Զրույցների թղթապանակներ</string>
+    <string name="settings_premium_limit_folder_chats">Զրույցներ մեկ թղթապանակում</string>
+    <string name="settings_premium_limit_joined">Միացած ալիքներ և խմբեր</string>
+    <string name="settings_premium_limit_gifs">Պահպանված GIF-ներ</string>
+    <string name="settings_premium_limit_usernames">Հանրային օգտանուններ</string>
+    <string name="settings_premium_limit_values">Անվճար՝ %1$s · Premium՝ %2$s</string>
+    <string name="settings_premium_limit_free_current">Անվճար՝ %1$s (ձեր սահմանաչափը) · Premium՝ %2$s</string>
+    <string name="settings_premium_limit_premium_current">Անվճար՝ %1$s · Premium՝ %2$s (ձեր սահմանաչափը)</string>
 </resources>

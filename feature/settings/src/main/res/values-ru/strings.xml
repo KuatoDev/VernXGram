@@ -484,4 +484,24 @@
     <string name="settings_text_tools_invalid_url">Введите базовый HTTPS-адрес без данных входа, параметров запроса и фрагмента.</string>
     <string name="settings_text_tools_saved">Поставщик сохранён</string>
     <string name="settings_text_tools_save_error">Не удалось сохранить поставщика. Повторите попытку.</string>
+    <string name="settings_premium">Telegram Premium</string>
+    <string name="settings_premium_active">Premium активен для этого аккаунта</string>
+    <string name="settings_premium_inactive">Бесплатный аккаунт, Premium не активен</string>
+    <string name="settings_premium_unknown">Статус Premium ещё не загружен</string>
+    <string name="settings_premium_limits">Лимиты аккаунта</string>
+    <string name="settings_premium_note">Эти лимиты применяют серверы Telegram. Monogram показывает их для этого аккаунта и не может их повысить; больший лимит действует только при активной подписке Premium.</string>
+    <string name="settings_premium_all_limits">Все лимиты Telegram</string>
+    <string name="settings_premium_limit_file">Размер загружаемого файла</string>
+    <string name="settings_premium_limit_message">Длина сообщения (символов)</string>
+    <string name="settings_premium_limit_caption">Длина подписи к медиа (символов)</string>
+    <string name="settings_premium_limit_bio">Длина описания (символов)</string>
+    <string name="settings_premium_limit_pinned">Закреплённые чаты в главном списке</string>
+    <string name="settings_premium_limit_folders">Папки чатов</string>
+    <string name="settings_premium_limit_folder_chats">Чатов в папке</string>
+    <string name="settings_premium_limit_joined">Каналов и групп, в которых вы состоите</string>
+    <string name="settings_premium_limit_gifs">Сохранённые GIF</string>
+    <string name="settings_premium_limit_usernames">Публичные имена пользователей</string>
+    <string name="settings_premium_limit_values">Бесплатно: %1$s · Premium: %2$s</string>
+    <string name="settings_premium_limit_free_current">Бесплатно: %1$s (ваш лимит) · Premium: %2$s</string>
+    <string name="settings_premium_limit_premium_current">Бесплатно: %1$s · Premium: %2$s (ваш лимит)</string>
 </resources>
