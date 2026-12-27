@@ -802,6 +802,7 @@ class RootComponent(
                         onOpenProxy = { openSettings(openProxy = true) },
                         onOpenFolders = { openSettings(openFolders = true) },
                         accountMenuItems = accountMenuItems,
+                        accountUserId = { activeAccountUserId },
                         onSwitchAccount = { userId -> scope.launch { onSwitchAccount(userId) } },
                         onAddAccount = ::beginAddAccount,
                     ),
@@ -949,6 +950,7 @@ class RootComponent(
                         storeFactory = storeFactory,
                         client = client,
                         warmup = warmup,
+                        accountUserId = { activeAccountUserId },
                     ),
                 ) {
                     SettingsComponent(
@@ -1203,6 +1205,7 @@ class HomeComponent(
     onOpenProxy: () -> Unit = {},
     onOpenFolders: () -> Unit,
     accountMenuItems: StateFlow<List<AccountMenuItem>?>,
+    accountUserId: () -> Long?,
     onSwitchAccount: (Long) -> Unit = {},
     onAddAccount: () -> Unit = {},
 ) : ComponentContext by componentContext {
@@ -1249,7 +1252,7 @@ class HomeComponent(
         onSwitchAccount = onSwitchAccount,
         onAddAccount = onAddAccount,
     )
-    val folders = FoldersComponent(componentContext, storeFactory, client, warmup)
+    val folders = FoldersComponent(componentContext, storeFactory, client, warmup, accountUserId)
 }
 
 internal class PeerStatusUpdateTracker(

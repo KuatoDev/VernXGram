@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">除外するチャット</string>
     <string name="folders_show_all_chats">「すべてのチャット」フォルダを表示</string>
     <string name="folders_show_all_chats_sub">フォルダ行に「すべてのチャット」タブを表示</string>
+    <string name="folders_folder_icon">フォルダアイコン</string>
+    <string name="folders_folder_icon_change">フォルダアイコンを変更</string>
 </resources>

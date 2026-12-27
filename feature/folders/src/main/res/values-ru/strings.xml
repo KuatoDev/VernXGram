@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">Исключённые чаты</string>
     <string name="folders_show_all_chats">Показывать папку «Все чаты»</string>
     <string name="folders_show_all_chats_sub">Отображать вкладку «Все чаты» в списке папок</string>
+    <string name="folders_folder_icon">Значок папки</string>
+    <string name="folders_folder_icon_change">Изменить значок папки</string>
 </resources>

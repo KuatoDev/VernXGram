@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">Vylúčené chaty</string>
     <string name="folders_show_all_chats">Zobraziť priečinok „Všetky chaty“</string>
     <string name="folders_show_all_chats_sub">Zobraziť kartu „Všetky chaty“ v paneli priečinkov</string>
+    <string name="folders_folder_icon">Ikona priečinka</string>
+    <string name="folders_folder_icon_change">Zmeniť ikonu priečinka</string>
 </resources>

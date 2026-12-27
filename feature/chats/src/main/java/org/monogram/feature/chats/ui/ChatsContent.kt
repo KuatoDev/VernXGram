@@ -16,8 +16,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +39,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -144,6 +141,7 @@ import org.monogram.core.ui.components.FolderChipItem
 import org.monogram.core.ui.components.FolderChipRow
 import org.monogram.core.ui.components.FolderChips
 import org.monogram.core.ui.components.FolderFloatingTabBar
+import org.monogram.core.ui.components.FolderIconPickerSheet
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.components.UnreadCountRow
 import org.monogram.core.ui.components.isPeerOnline
@@ -746,14 +744,14 @@ fun ChatsContent(
                 else -> folders.firstOrNull { it.id == homeFolderId }?.title ?: allChatsLabel
             }
         val markAllIds = remember(knownChatRows, archive) { unreadChatIds(knownChatRows, archive) }
-        // The compose FAB floats above the mini-player and, when folders sit at
-        // the bottom, above the floating tab bar (the same 72.dp reserves the
-        // list padding uses for each).
+        // The compose FAB floats above the mini-player. When folders sit at the
+        // bottom it shares the floating tab bar's row instead of stacking above
+        // it: both are 56.dp tall on a 12.dp bottom inset, and the bar reserves
+        // the FAB's space on its end side so the two never overlap.
         val fabContext = LocalContext.current
         val fabBottom by animateDpAsState(
-            targetValue = 16.dp +
-                (if (MediaPlaybackHolder.session(fabContext).showsMiniPlayer()) 72.dp else 0.dp) +
-                (if (foldersAtBottom && showFolderChips) 72.dp else 0.dp),
+            targetValue = (if (foldersAtBottom && showFolderChips) 12.dp else 16.dp) +
+                (if (MediaPlaybackHolder.session(fabContext).showsMiniPlayer()) 72.dp else 0.dp),
             animationSpec = tween(220),
             label = "newMessageFabBottom",
         )
@@ -1167,7 +1165,10 @@ fun ChatsContent(
                                     listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                     onOpenSearchMessage = stableOpenSearchMessage,
                                     onRetrySearch = stableRetrySearch,
-                                    bottomFabClearance = !selectingRecipient,
+                                    // Beside the bottom folder bar the FAB needs no
+                                    // clearance of its own; the bar's 72.dp covers it.
+                                    bottomFabClearance = !selectingRecipient &&
+                                        !(foldersAtBottom && showFolderChips),
                                 )
                             }
                         }
@@ -1209,6 +1210,7 @@ fun ChatsContent(
                                 onMarkFolderRead = stableMarkFolderRead,
                                 onEditFolders = stableEditFolders,
                                 folderManagementEnabled = !selectingRecipient,
+                                reserveFabSpace = !selectingRecipient,
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
@@ -1244,6 +1246,7 @@ fun ChatsContent(
         val folderId = folder.id
         if (accountUserId != null && folderId != null && folderId > 0) {
             FolderIconPickerSheet(
+                title = stringResource(R.string.chats_folder_icon_title),
                 folderLabel = folder.label,
                 selected = folderIcons[folderId] ?: FolderIcon.Forum,
                 onDismiss = { folderIconPicker = null },
@@ -1405,13 +1408,14 @@ private fun FloatingFolderBar(
     onMarkFolderRead: (List<PeerId>) -> Unit,
     onEditFolders: () -> Unit,
     folderManagementEnabled: Boolean,
+    reserveFabSpace: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val miniPlayerPad = if (MediaPlaybackHolder.session(context).showsMiniPlayer()) 72.dp else 0.dp
     // More than four folder tabs collapse into one compact pill opening the picker panel;
     // four or fewer keep the floating tab bar. The pill is the same height as the tab bar,
-    // so the contacts FAB clearance above it does not change between the two modes.
+    // so the contacts FAB beside it lines up the same in both modes.
     val compact = usesCompactFolderPill(chips.items)
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(compact) {
@@ -1423,7 +1427,14 @@ private fun FloatingFolderBar(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .navigationBarsPadding()
-                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp + miniPlayerPad),
+                // The FAB sits beside the bar on the same row: reserve its
+                // 16.dp inset plus 56.dp width and a 12.dp gap on the end side
+                // so the centered bar or pill can never slide underneath it.
+                .padding(
+                    start = 12.dp,
+                    end = if (reserveFabSpace) 84.dp else 12.dp,
+                    bottom = 12.dp + miniPlayerPad,
+                ),
     ) {
         Box(modifier = Modifier.align(Alignment.Center)) {
             if (compact) {
@@ -1821,93 +1832,6 @@ internal fun FolderChipMenu(
                 onClick = onEditFolders,
             )
         }
-    }
-}
-
-/**
- * Icon picker for one folder: every locally available folder icon in a grid, the current
- * one ringed. Picking applies at once and closes; the choice is stored on this device
- * only and never sent to the server.
- */
-@Composable
-private fun FolderIconPickerSheet(
-    folderLabel: String,
-    selected: FolderIcon,
-    onDismiss: () -> Unit,
-    onPick: (FolderIcon) -> Unit,
-) {
-    AppModalSheet(onDismissRequest = onDismiss) {
-        Text(
-            text = stringResource(R.string.chats_folder_icon_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-        )
-        Text(
-            text = folderLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
-        )
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(5),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 360.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(FolderIcon.entries, key = { it.name }) { icon ->
-                val isSelected = icon == selected
-                val interactionSource = remember { MutableInteractionSource() }
-                Box(
-                    modifier = Modifier
-                        .height(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                        )
-                        .then(
-                            if (isSelected) {
-                                Modifier.border(
-                                    2.dp,
-                                    MaterialTheme.colorScheme.primary,
-                                    RoundedCornerShape(16.dp),
-                                )
-                            } else {
-                                Modifier
-                            },
-                        )
-                        .selectable(
-                            selected = isSelected,
-                            interactionSource = interactionSource,
-                            indication = ripple(),
-                            role = Role.RadioButton,
-                            onClick = { onPick(icon) },
-                        )
-                        .semantics { contentDescription = "$folderLabel: ${icon.name}" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        icon.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
     }
 }
 

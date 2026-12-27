@@ -39,6 +39,7 @@ fun rememberSettingsFolderHost(component: FoldersComponent): SettingsFolderHost 
                     FoldersEditorScreen(
                         folder = draft,
                         chats = state.chats,
+                        accountUserId = component.accountUserId(),
                         innerPadding = innerPadding,
                         onChange = component::onChangeFolder,
                         onDelete = { component.onDeleteEdit() },

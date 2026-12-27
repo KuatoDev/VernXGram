@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">Chats excluidos</string>
     <string name="folders_show_all_chats">Mostrar carpeta «Todos los chats»</string>
     <string name="folders_show_all_chats_sub">Mostrar la pestaña «Todos los chats» en la fila de carpetas</string>
+    <string name="folders_folder_icon">Icono de carpeta</string>
+    <string name="folders_folder_icon_change">Cambiar icono de carpeta</string>
 </resources>

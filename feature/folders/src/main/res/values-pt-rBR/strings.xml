@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">Conversas excluídas</string>
     <string name="folders_show_all_chats">Mostrar pasta \"Todas as conversas\"</string>
     <string name="folders_show_all_chats_sub">Exibir a aba \"Todas as conversas\" na barra de pastas</string>
+    <string name="folders_folder_icon">Ícone da pasta</string>
+    <string name="folders_folder_icon_change">Alterar ícone da pasta</string>
 </resources>

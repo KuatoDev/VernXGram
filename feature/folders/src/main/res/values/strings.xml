@@ -33,4 +33,6 @@
     <string name="folders_exclude_chats">Excluded chats</string>
     <string name="folders_show_all_chats">Show All Chats folder</string>
     <string name="folders_show_all_chats_sub">Display the All Chats tab in the folder row</string>
+    <string name="folders_folder_icon">Folder icon</string>
+    <string name="folders_folder_icon_change">Change folder icon</string>
 </resources>

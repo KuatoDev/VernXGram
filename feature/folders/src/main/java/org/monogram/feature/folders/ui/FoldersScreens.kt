@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DoneAll
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,8 +72,11 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.PeerId
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.FolderIcon
+import org.monogram.core.ui.FolderIconSettings
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
+import org.monogram.core.ui.components.FolderIconPickerSheet
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.MonogramPlaceholder
 import org.monogram.core.ui.components.SearchField
@@ -413,11 +418,22 @@ private fun FoldersEmptyState() {
 fun FoldersEditorScreen(
     folder: Folder,
     chats: List<Chat>,
+    accountUserId: Long?,
     innerPadding: PaddingValues,
     onChange: (Folder) -> Unit,
     onDelete: (Folder) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Same local per-account icon choice as the folder long-press menu; until the
+    // account is known the row stays hidden rather than storing under a wrong account.
+    val context = LocalContext.current
+    remember(context) { FolderIconSettings.install(context.applicationContext) }
+    val folderIconRevision by FolderIconSettings.revision.collectAsStateWithLifecycle()
+    val currentFolderIcon =
+        remember(folderIconRevision, accountUserId, folder.id) {
+            accountUserId?.let { FolderIconSettings.iconFor(it, folder.id) } ?: FolderIcon.Forum
+        }
+    var folderIconPickerOpen by rememberSaveable(folder.id) { mutableStateOf(false) }
     var includeQuery by rememberSaveable { mutableStateOf("") }
     val excludeQueryState = rememberSaveable { mutableStateOf("") }
     var excludeQuery by excludeQueryState
@@ -499,6 +515,29 @@ fun FoldersEditorScreen(
                         shape = MaterialTheme.shapes.extraLarge,
                     )
                 }
+            }
+        }
+        // Visible entry for the same picker the folder long-press menu opens, so the
+        // icon can be changed from the editor without discovering the long press.
+        // Only a custom folder can carry a chosen icon: All chats and the archive
+        // keep their fixed icons.
+        if (folder.id > 0 && accountUserId != null) {
+            item(key = "icon-heading") { SectionHeader(stringResource(R.string.folders_folder_icon)) }
+            item(key = "icon-row") {
+                SettingsTile(
+                    icon = currentFolderIcon.imageVector,
+                    title = stringResource(R.string.folders_folder_icon_change),
+                    iconColor = MaterialTheme.colorScheme.primary,
+                    position = ItemPosition.STANDALONE,
+                    onClick = { folderIconPickerOpen = true },
+                    trailingContent = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
             }
         }
         item(key = "types-heading") { SectionHeader(stringResource(R.string.folders_include_types)) }
@@ -612,6 +651,18 @@ fun FoldersEditorScreen(
                 }
             }
         }
+    }
+    if (folderIconPickerOpen && folder.id > 0 && accountUserId != null) {
+        FolderIconPickerSheet(
+            title = stringResource(R.string.folders_folder_icon),
+            folderLabel = folder.title.ifBlank { stringResource(R.string.folders_new) },
+            selected = currentFolderIcon,
+            onDismiss = { folderIconPickerOpen = false },
+            onPick = { icon ->
+                FolderIconSettings.setIcon(accountUserId, folder.id, icon)
+                folderIconPickerOpen = false
+            },
+        )
     }
 }
 

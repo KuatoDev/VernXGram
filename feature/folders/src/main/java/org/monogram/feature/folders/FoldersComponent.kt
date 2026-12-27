@@ -18,6 +18,9 @@ class FoldersComponent(
     storeFactory: StoreFactory,
     client: MtprotoClient,
     warmup: OfflineWarmup?,
+    // Read live: the active account can be adopted after this component is created.
+    // Folder icons are stored per account, so the editor needs the current one.
+    val accountUserId: () -> Long?,
 ) : ComponentContext by componentContext {
     private val store =
         instanceKeeper.getStore {
