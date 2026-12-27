@@ -654,8 +654,14 @@ class RootComponent(
                             scope.launch { sessionStore?.clearAuthorized() }
                             return@AuthComponent
                         }
+                        val previousAccountUserId = activeAccountUserId
                         scope.launch {
                             if (!onAccountAuthorized(session)) return@launch
+                            // Root bindings still belong to the previous account; the
+                            // activity recreate rebinds them to the adopted account.
+                            if (authorizationRebindsRoot(previousAccountUserId, session.userId.value)) {
+                                return@launch
+                            }
                             if (activeAccountUserId == null || activeAccountUserId == session.userId.value) {
                                 sessionStore?.saveAuthorized(session)
                             }
@@ -977,6 +983,11 @@ class RootComponent(
         ) : Config
     }
 }
+
+internal fun authorizationRebindsRoot(
+    previousAccountUserId: Long?,
+    sessionUserId: Long,
+): Boolean = previousAccountUserId != null && previousAccountUserId != sessionUserId
 
 internal fun recoveredProfileSession(
     profileUserId: PeerId,

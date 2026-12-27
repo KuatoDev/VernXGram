@@ -74,6 +74,18 @@ class AccountRemovalTest {
     }
 
     @Test
+    fun accountPushIsCurrentOnlyWhenTheSameCoordinatorIsRouted() {
+        val coordinator = Any()
+        assertTrue(accountPushCurrent(coordinator, coordinator, usesRuntimeClient = true))
+        // A coordinator left unrouted by a cancelled teardown is stopped,
+        // so it must not count as current even on the same client.
+        assertFalse(accountPushCurrent(coordinator, null, usesRuntimeClient = true))
+        assertFalse(accountPushCurrent(coordinator, Any(), usesRuntimeClient = true))
+        assertFalse(accountPushCurrent(coordinator, coordinator, usesRuntimeClient = false))
+        assertFalse(accountPushCurrent(null, null, usesRuntimeClient = true))
+    }
+
+    @Test
     fun sessionFileCleanupRemovesOnlyThatAccountSession() {
         val root = Files.createTempDirectory("monogram-session-cleanup").toFile()
         try {

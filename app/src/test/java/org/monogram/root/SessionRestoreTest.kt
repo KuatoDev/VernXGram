@@ -14,6 +14,13 @@ class SessionRestoreTest {
     }
 
     @Test
+    fun differentAccountAuthorizationRebindsRoot() {
+        assertTrue(authorizationRebindsRoot(11L, 22L))
+        assertFalse(authorizationRebindsRoot(11L, 11L))
+        assertFalse(authorizationRebindsRoot(null, 22L))
+    }
+
+    @Test
     fun absentOrRevokedAuthorizationClearsAccount() {
         assertTrue(requiresSessionReset(Outcome.Ok(false)))
         for (raw in listOf("RPC 406: AUTH_KEY_DUPLICATED", "RPC 401: SESSION_REVOKED")) {

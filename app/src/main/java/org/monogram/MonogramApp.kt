@@ -299,9 +299,14 @@ class MonogramApp : Application() {
         accountRuntimeManager.all().forEach { runtime ->
             val userId = runtime.account.userId
             if (readyUserIds != null && userId !in readyUserIds) return@forEach
+            val existing = accountPushes[userId]
             if (
                 userId in pushRouterCoordinatorIds &&
-                accountPushes[userId]?.usesClient(runtime.client) == true
+                accountPushCurrent(
+                    existing,
+                    pushRouter.coordinator(userId),
+                    existing?.usesClient(runtime.client) == true,
+                )
             ) {
                 return@forEach
             }
@@ -345,14 +350,20 @@ class MonogramApp : Application() {
             val existing = accountPushes[userId]
             val coordinator =
                 when {
-                    existing != null && existing.usesClient(runtime.client) -> existing
+                    accountPushCurrent(
+                        existing,
+                        pushRouter.coordinator(userId),
+                        existing?.usesClient(runtime.client) == true,
+                    ) -> checkNotNull(existing)
+
                     existing != null -> {
+                        // An unrouted coordinator was already stopped by its
+                        // teardown; reusing it would register a dead scope.
                         accountPushes.remove(userId)
-                        if (pushRouterCoordinatorIds.remove(userId)) {
-                            pushRouter.unregister(userId)
-                        } else {
-                            existing.stop()
-                        }
+                        val routed = pushRouter.coordinator(userId)
+                        val wasRouted = pushRouterCoordinatorIds.remove(userId)
+                        if (routed !== existing) existing.stop()
+                        if (wasRouted) pushRouter.unregister(userId)
                         createAccountPush(runtime).also { created = it }
                     }
 
@@ -667,9 +678,12 @@ class MonogramApp : Application() {
     }
 
     private suspend fun teardownAccountRuntime(userId: Long) {
-        pushRouter.unregister(userId)
-        accountPushes.remove(userId)
+        // Entries go before unregistering suspends, so cancellation there
+        // cannot strand a stopped coordinator for a later restore.
+        val coordinator = accountPushes.remove(userId)
         pushRouterCoordinatorIds.remove(userId)
+        if (pushRouter.coordinator(userId) !== coordinator) coordinator?.stop()
+        pushRouter.unregister(userId)
         accountWorkManager.stop(userId)
         accountMediaRepositories.remove(userId)?.shutdown()
         accountRuntimeManager.all().firstOrNull { it.account.userId == userId }?.let { runtime ->
@@ -1701,6 +1715,12 @@ internal fun accountAuthorizationRoute(
         sessionUserId in registeredUserIds -> AccountAuthorizationRoute.Registered
         else -> AccountAuthorizationRoute.Additional
     }
+
+internal fun <T> accountPushCurrent(
+    existing: T?,
+    routed: T?,
+    usesRuntimeClient: Boolean,
+): Boolean = existing != null && routed === existing && usesRuntimeClient
 
 internal fun shouldRecreateAfterAuthorization(
     adopted: Boolean,
