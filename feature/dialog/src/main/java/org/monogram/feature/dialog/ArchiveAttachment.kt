@@ -1,7 +1,9 @@
 package org.monogram.feature.dialog
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
@@ -35,25 +37,27 @@ internal fun archiveEntryName(rawName: String, used: MutableSet<String>): String
 }
 
 /**
- * Writes [sources] into a real .zip under [directory] and returns it, or null when
- * nothing usable was selected or the archive cannot be written within the size cap.
- * The file keeps the `attach-` prefix so the existing send path releases it after
- * the upload copy is retained.
+ * Writes every entry of [sources] into a real .zip under [directory] on the IO
+ * dispatcher and returns it, or null when any source is missing or empty, or the
+ * archive cannot be written within the size cap. A partial archive is never
+ * returned as success. The file keeps the `attach-` prefix so the existing send
+ * path releases it after the upload copy is retained.
  */
 internal suspend fun createArchiveZip(
     directory: File,
     archiveName: String,
     sources: List<ArchiveSource>,
-): File? {
-    val usable = sources.filter { it.file.isFile && it.file.length() > 0L }
-    if (usable.isEmpty()) return null
-    if (usable.sumOf { it.file.length() } > 4L * 1024 * 1024 * 1024) return null
+): File? = withContext(Dispatchers.IO) {
+    if (sources.isEmpty() || sources.any { !it.file.isFile || it.file.length() <= 0L }) {
+        return@withContext null
+    }
+    if (sources.sumOf { it.file.length() } > 4L * 1024 * 1024 * 1024) return@withContext null
     val destination = File(directory, "attach-${System.nanoTime()}-$archiveName")
     val used = mutableSetOf<String>()
     try {
         ZipOutputStream(BufferedOutputStream(destination.outputStream())).use { zip ->
             val buffer = ByteArray(64 * 1024)
-            for (source in usable) {
+            for (source in sources) {
                 currentCoroutineContext().ensureActive()
                 val entry = ZipEntry(archiveEntryName(source.name, used))
                 entry.time = source.file.lastModified()
@@ -74,11 +78,11 @@ internal suspend fun createArchiveZip(
         throw cancelled
     } catch (_: IOException) {
         destination.delete()
-        return null
+        return@withContext null
     }
     if (!destination.isFile || destination.length() <= 0L) {
         destination.delete()
-        return null
+        return@withContext null
     }
-    return destination
+    destination
 }

@@ -61,6 +61,27 @@ class ArchiveAttachmentTest {
     }
 
     @Test
+    fun missingSourceFailsInsteadOfPartialArchive() = runBlocking {
+        val dir = Files.createTempDirectory("archive-partial").toFile()
+        try {
+            val present = File(dir, "a.txt").apply { writeText("hello") }
+            assertNull(
+                createArchiveZip(
+                    dir,
+                    "archive-test.zip",
+                    listOf(
+                        ArchiveSource("a.txt", present),
+                        ArchiveSource("gone.txt", File(dir, "gone.txt")),
+                    ),
+                )
+            )
+            assertTrue(dir.listFiles().orEmpty().none { it.name.startsWith("attach-") })
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun emptySelectionCreatesNothing() = runBlocking {
         val dir = Files.createTempDirectory("archive-empty").toFile()
         try {

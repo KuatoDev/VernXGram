@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -286,36 +288,52 @@ internal fun DialogScreen(
         if (state.pendingChatId != null) component.openPendingChatIfAny()
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    var archiving by remember { mutableStateOf(false) }
     val archivePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        if (uris.isEmpty() || archiving) return@rememberLauncherForActivityResult
         attachScope.launch {
-            val picked = uris.mapNotNull { copyPickedMedia(context, it, "document", "bin") }
-            val archiveName = archiveFileName(java.util.Date())
-            val archive = createArchiveZip(
-                context.cacheDir,
-                archiveName,
-                picked.map { ArchiveSource(it.fileName, java.io.File(it.path)) },
-            )
-            picked.forEach { java.io.File(it.path).delete() }
-            if (archive == null) {
-                snackbarHostState.showSnackbar(
-                    context.getString(R.string.dialog_attach_archive_failed),
-                )
-                return@launch
-            }
-            component.onCloseAttachSheet()
-            component.onAttachMedia(
-                listOf(
-                    UploadItem(
-                        path = archive.absolutePath,
-                        kind = "document",
-                        mimeType = "application/zip",
-                        fileName = archiveName,
+            archiving = true
+            val picked = mutableListOf<PickedMedia>()
+            try {
+                for (uri in uris) {
+                    copyPickedMedia(context, uri, "document", "bin")?.let(picked::add)
+                }
+                val archiveName = archiveFileName(java.util.Date())
+                val archive = if (picked.size == uris.size) {
+                    createArchiveZip(
+                        context.cacheDir,
+                        archiveName,
+                        picked.map { ArchiveSource(it.fileName, java.io.File(it.path)) },
+                    )
+                } else {
+                    null
+                }
+                if (archive == null) {
+                    archiving = false
+                    picked.forEach { java.io.File(it.path).delete() }
+                    picked.clear()
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.dialog_attach_archive_failed),
+                    )
+                    return@launch
+                }
+                component.onCloseAttachSheet()
+                component.onAttachMedia(
+                    listOf(
+                        UploadItem(
+                            path = archive.absolutePath,
+                            kind = "document",
+                            mimeType = "application/zip",
+                            fileName = archiveName,
+                        )
                     )
                 )
-            )
+            } finally {
+                picked.forEach { java.io.File(it.path).delete() }
+                archiving = false
+            }
         }
     }
     var locationPicker by remember { mutableStateOf(false) }
@@ -570,6 +588,7 @@ internal fun DialogScreen(
                             sync = if (state.messages.isEmpty() && state.loading) AppSyncStatus.Hidden else syncStatus,
                         )
                     }
+                    if (archiving) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val sharedOnline = rememberDisplayUpgradeOnline()
                     CompositionLocalProvider(
                         LocalDialogMedia provides component.mediaRepository,
