@@ -81,4 +81,21 @@
     <string name="chats_preview_story">Story</string>
     <string name="chats_preview_live_stream">Live stream</string>
     <string name="chats_load_more">Load more</string>
+    <string name="chats_lock_chat">Lock chat</string>
+    <string name="chats_remove_lock">Remove lock</string>
+    <string name="chats_locked_chats">Locked chats</string>
+    <string name="chats_locked_chats_hidden">Hidden until you unlock</string>
+    <string name="chats_locked_chats_shown">Tap to lock again</string>
+    <string name="chats_lock_enter_password">Enter your password to see locked chats</string>
+    <string name="chats_lock_password">Password</string>
+    <string name="chats_lock_unlock">Unlock</string>
+    <string name="chats_lock_wrong_password">Wrong password</string>
+    <string name="chats_lock_try_again_seconds">Too many attempts. Try again in %1$d seconds</string>
+    <string name="chats_lock_use_fingerprint">Use fingerprint or device PIN</string>
+    <string name="chats_lock_create_title">Set a password</string>
+    <string name="chats_lock_create_body">Locked chats stay hidden and need this password or your fingerprint to open. If you forget it, locked chats cannot be recovered from this device.</string>
+    <string name="chats_lock_confirm_password">Confirm password</string>
+    <string name="chats_lock_password_too_short">Use at least %1$d characters</string>
+    <string name="chats_lock_passwords_differ">Passwords do not match</string>
+    <string name="chats_lock_set_password">Set password</string>
 </resources>

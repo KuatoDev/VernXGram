@@ -81,4 +81,21 @@
     <string name="chats_preview_story">Story</string>
     <string name="chats_preview_live_stream">Transmissão ao vivo</string>
     <string name="chats_load_more">Carregar mais</string>
+    <string name="chats_lock_chat">Bloquear conversa</string>
+    <string name="chats_remove_lock">Remover bloqueio</string>
+    <string name="chats_locked_chats">Conversas bloqueadas</string>
+    <string name="chats_locked_chats_hidden">Ocultas até você desbloquear</string>
+    <string name="chats_locked_chats_shown">Toque para bloquear novamente</string>
+    <string name="chats_lock_enter_password">Digite sua senha para ver as conversas bloqueadas</string>
+    <string name="chats_lock_password">Senha</string>
+    <string name="chats_lock_unlock">Desbloquear</string>
+    <string name="chats_lock_wrong_password">Senha incorreta</string>
+    <string name="chats_lock_try_again_seconds">Muitas tentativas. Tente novamente em %1$d segundos</string>
+    <string name="chats_lock_use_fingerprint">Usar impressão digital ou PIN do dispositivo</string>
+    <string name="chats_lock_create_title">Definir uma senha</string>
+    <string name="chats_lock_create_body">As conversas bloqueadas ficam ocultas e precisam desta senha ou da sua impressão digital para abrir. Se você esquecê-la, as conversas bloqueadas não poderão ser recuperadas neste dispositivo.</string>
+    <string name="chats_lock_confirm_password">Confirmar senha</string>
+    <string name="chats_lock_password_too_short">Use pelo menos %1$d caracteres</string>
+    <string name="chats_lock_passwords_differ">As senhas não coincidem</string>
+    <string name="chats_lock_set_password">Definir senha</string>
 </resources>

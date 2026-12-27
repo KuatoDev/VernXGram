@@ -30,6 +30,7 @@ import kotlinx.serialization.Serializable
 import org.monogram.BuildConfig
 import org.monogram.MonogramApp.PendingAccountAuthorization
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.common.push.PushRegistration
@@ -168,6 +169,10 @@ class RootComponent(
         if (stack.value.active.configuration.isAuthArea()) {
             return
         }
+        if (ChatLock.blocksOpen(chatId)) {
+            ChatLock.requestUnlock(chatId)
+            return
+        }
         AppLog.api("notify", "open chat=$chatId")
         pushRegistration?.onVisibleChat(chatId)
         if (bubbleChatId != null) {
@@ -188,6 +193,10 @@ class RootComponent(
         messageId: Int = 0,
     ) {
         if (stack.value.active.configuration.isAuthArea()) {
+            return
+        }
+        if (ChatLock.blocksOpen(chatId)) {
+            ChatLock.requestUnlock(chatId)
             return
         }
         navigation.navigate { configurations ->
@@ -230,6 +239,10 @@ class RootComponent(
         forum: Boolean,
         messageId: Int = 0,
     ) {
+        if (ChatLock.blocksOpen(peer.value)) {
+            ChatLock.requestUnlock(peer.value)
+            return
+        }
         val destination = Config.Dialog(
             chatId = peer.value,
             isForum = forum,
@@ -282,6 +295,10 @@ class RootComponent(
      * instead of pushing an equal configuration.
      */
     private fun openChatFromProfile(peer: PeerId) {
+        if (ChatLock.blocksOpen(peer.value)) {
+            ChatLock.requestUnlock(peer.value)
+            return
+        }
         navigation.navigate { configurations ->
             val opened = configurations.filterIsInstance<Config.Dialog>()
                 .lastOrNull { it.chatId == peer.value }
@@ -290,6 +307,29 @@ class RootComponent(
                 opened ?: Config.Dialog(peer.value),
                 listDetailVisible,
             )
+        }
+    }
+
+    /**
+     * A locked chat must not stay on screen after the vault relocks (app
+     * backgrounded, or the chat was locked from the list beside it).
+     */
+    fun closeLockedChats() {
+        if (ChatLock.state.value.sessionUnlocked) return
+        if (stack.value.active.configuration.isAuthArea()) return
+        val lockedOpen = stack.value.items.any { item ->
+            (item.configuration as? Config.Dialog)?.let { ChatLock.isLocked(it.chatId) } == true
+        }
+        if (lockedOpen) navigation.replaceAll(Config.Home)
+    }
+
+    /** After vault authentication, open the locked chat that asked for it. */
+    fun openPendingLockedChat() {
+        val chatId = ChatLock.state.value.pendingChatId
+        ChatLock.clearPending()
+        if (chatId == null || stack.value.active.configuration.isAuthArea()) return
+        navigation.navigate { configurations ->
+            chatSelectionStack(configurations, Config.Dialog(chatId), listDetailVisible)
         }
     }
 
@@ -302,7 +342,9 @@ class RootComponent(
         initialConfiguration = if (!startOnHome) {
             Config.Auth
         } else {
-            bubbleChatId?.let { Config.Dialog(it) } ?: Config.Home
+            bubbleChatId
+                ?.takeUnless { ChatLock.blocksOpen(it) }
+                ?.let { Config.Dialog(it) } ?: Config.Home
         },
         handleBackButton = true,
         childFactory = ::child,

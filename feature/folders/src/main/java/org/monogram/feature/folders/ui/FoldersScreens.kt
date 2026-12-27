@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.monogram.core.common.ChatLock
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.PeerId
@@ -420,13 +421,15 @@ fun FoldersEditorScreen(
     var includeQuery by rememberSaveable { mutableStateOf("") }
     val excludeQueryState = rememberSaveable { mutableStateOf("") }
     var excludeQuery by excludeQueryState
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    val hiddenLockedIds = if (chatLock.sessionUnlocked) emptySet() else chatLock.lockedIds
     val includeSelected = remember(folder.chatIds) { folder.chatIds.toSet() }
-    val includeRows = remember(chats, includeSelected, includeQuery) {
-        folderChatRows(chats, includeSelected, includeQuery)
+    val includeRows = remember(chats, includeSelected, includeQuery, hiddenLockedIds) {
+        folderChatRows(chats, includeSelected, includeQuery, hiddenLockedIds)
     }
     val excludeSelected = remember(folder.excludeChatIds) { folder.excludeChatIds.toSet() }
-    val excludeRows = remember(chats, excludeSelected, excludeQuery) {
-        folderChatRows(chats, excludeSelected, excludeQuery)
+    val excludeRows = remember(chats, excludeSelected, excludeQuery, hiddenLockedIds) {
+        folderChatRows(chats, excludeSelected, excludeQuery, hiddenLockedIds)
     }
     val includeHeading = stringResource(R.string.folders_include_chats)
     val includeEmpty = stringResource(R.string.folders_include_empty)
@@ -698,11 +701,14 @@ private fun folderChatRows(
     chats: List<Chat>,
     selected: Set<PeerId>,
     query: String,
+    hiddenLockedIds: Set<Long> = emptySet(),
 ): List<Chat> {
-    val chosen = chats.filter { it.id in selected }
+    // Locked chats stay unnamed here too, even when a folder already contains them.
+    val visible = chats.filter { it.id.value !in hiddenLockedIds }
+    val chosen = visible.filter { it.id in selected }
     val needle = query.trim()
     if (needle.isEmpty()) return chosen
-    val matches = chats.filter { it.title.contains(needle, ignoreCase = true) }
+    val matches = visible.filter { it.title.contains(needle, ignoreCase = true) }
     return (
         chosen.filter { it.title.contains(needle, ignoreCase = true) } +
             matches.filter { it.id !in selected }

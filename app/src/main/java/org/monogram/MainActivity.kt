@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.database.SessionMetadataStore
@@ -412,6 +413,9 @@ open class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        // Locked chats hide again as soon as the app leaves the foreground.
+        // The device-credential prompt also stops us, but its result unlocks after.
+        ChatLock.relock()
         val app = application as MonogramApp
         startJob?.cancel()
         app.activityStopped(this)

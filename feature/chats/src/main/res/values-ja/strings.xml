@@ -79,4 +79,21 @@
     <string name="chats_preview_story">ストーリー</string>
     <string name="chats_preview_live_stream">ライブ配信</string>
     <string name="chats_load_more">さらに読み込む</string>
+    <string name="chats_lock_chat">チャットをロック</string>
+    <string name="chats_remove_lock">ロックを解除</string>
+    <string name="chats_locked_chats">ロックされたチャット</string>
+    <string name="chats_locked_chats_hidden">ロックを解除するまで非表示</string>
+    <string name="chats_locked_chats_shown">タップして再度ロック</string>
+    <string name="chats_lock_enter_password">ロックされたチャットを表示するにはパスワードを入力</string>
+    <string name="chats_lock_password">パスワード</string>
+    <string name="chats_lock_unlock">ロック解除</string>
+    <string name="chats_lock_wrong_password">パスワードが違います</string>
+    <string name="chats_lock_try_again_seconds">試行回数が多すぎます。%1$d 秒後に再試行してください</string>
+    <string name="chats_lock_use_fingerprint">指紋または端末のPINを使用</string>
+    <string name="chats_lock_create_title">パスワードを設定</string>
+    <string name="chats_lock_create_body">ロックされたチャットは非表示になり、開くにはこのパスワードまたは指紋が必要です。忘れた場合、この端末からロックされたチャットを復元できません。</string>
+    <string name="chats_lock_confirm_password">パスワードを確認</string>
+    <string name="chats_lock_password_too_short">%1$d 文字以上で入力してください</string>
+    <string name="chats_lock_passwords_differ">パスワードが一致しません</string>
+    <string name="chats_lock_set_password">パスワードを設定</string>
 </resources>

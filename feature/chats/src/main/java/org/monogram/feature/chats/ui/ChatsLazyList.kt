@@ -117,6 +117,13 @@ internal fun ChatsLazyList(
     markReadLabel: String,
     markUnreadLabel: String,
     manageFoldersLabel: String,
+    lockedIds: Set<Long> = emptySet(),
+    lockChatLabel: String = "",
+    removeLockLabel: String = "",
+    onToggleChatLock: (Chat) -> Unit = {},
+    showLockedRow: Boolean = false,
+    lockedSessionUnlocked: Boolean = false,
+    onOpenLockedChats: () -> Unit = {},
     foldersAtBottom: Boolean = false,
     inlineFolderChips: Boolean = true,
     selectingRecipient: Boolean = false,
@@ -168,7 +175,8 @@ internal fun ChatsLazyList(
             0
         }
     val showInlineChips = inlineFolderChips && !archive && !searchOpen && !foldersAtBottom
-    val leading = (if (showInlineChips) 1 else 0) + (if (showArchiveRow) 1 else 0)
+    val leading = (if (showInlineChips) 1 else 0) + (if (showArchiveRow) 1 else 0) +
+        (if (showLockedRow) 1 else 0)
     LaunchedEffect(
         listState,
         paneIds.size,
@@ -184,6 +192,7 @@ internal fun ChatsLazyList(
         archive,
         searchOpen,
         showArchiveRow,
+        showLockedRow,
         foldersAtBottom,
         inlineFolderChips,
     ) {
@@ -294,6 +303,14 @@ internal fun ChatsLazyList(
                 )
             }
         }
+        if (showLockedRow) {
+            item(key = "locked-row", contentType = "chat-chrome") {
+                LockedChatsRow(
+                    sessionUnlocked = lockedSessionUnlocked,
+                    onClick = onOpenLockedChats,
+                )
+            }
+        }
         val searchBusy = searching && (searchLoading || searchLoadingMore)
         val searchHasRows =
             searchPeople.isNotEmpty() || searchChats.isNotEmpty() || searchMessages.isNotEmpty()
@@ -339,6 +356,10 @@ internal fun ChatsLazyList(
                 onMarkUnread = onMarkUnread,
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
+                locked = chat.id.value in lockedIds,
+                lockChatLabel = lockChatLabel,
+                removeLockLabel = removeLockLabel,
+                onToggleChatLock = onToggleChatLock,
                 modifier = Modifier,
             )
         }
@@ -411,6 +432,10 @@ internal fun ChatListItem(
     onMarkUnread: (PeerId) -> Unit,
     markReadLabel: String,
     markUnreadLabel: String,
+    locked: Boolean = false,
+    lockChatLabel: String = "",
+    removeLockLabel: String = "",
+    onToggleChatLock: (Chat) -> Unit = {},
     modifier: Modifier = Modifier,
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
 ) {
@@ -479,6 +504,13 @@ internal fun ChatListItem(
                     onMarkUnread = {
                         onDismissRowMenu()
                         onMarkUnread(chat.id)
+                    },
+                    locked = locked,
+                    lockChatLabel = lockChatLabel,
+                    removeLockLabel = removeLockLabel,
+                    onToggleLock = {
+                        onDismissRowMenu()
+                        onToggleChatLock(chat)
                     },
                 )
             }

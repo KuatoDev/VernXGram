@@ -40,6 +40,7 @@ import org.json.JSONObject
 import org.monogram.BubbleActivity
 import org.monogram.MainActivity
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.push.BadgeSettings
 import org.monogram.core.common.push.NotificationBadgePlan
 import org.monogram.core.common.push.NotificationBatch
@@ -1368,6 +1369,8 @@ object NotificationPresenter {
             return
         }
         val chatId = payload.chatId ?: 0L
+        // Locked chats never reach the shade: no sender, no preview, no tap target.
+        if (chatId != 0L && ChatLock.isLocked(context, chatId)) return
         val id = notificationIdFor(payload, accountUserId)
         withIdLock(id) {
             val active = activeBatch(context, id)
@@ -1765,6 +1768,18 @@ object NotificationPresenter {
             }.getOrDefault(emptyList())
         val match = cached.firstOrNull { it.id == shortcutId } ?: return false
         return match.isCached && !match.isDynamic
+    }
+
+    /** Removes shade notifications of chats that were locked after they posted. */
+    fun cancelLockedChats(context: Context, chatIds: Set<Long>) {
+        if (chatIds.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
+        runCatching {
+            manager.activeNotifications
+                .filter { it.notification.extras.getLong(EXTRA_CHAT_ID, 0L) in chatIds }
+                .forEach { manager.cancel(it.id) }
+        }
+        chatIds.forEach { chatId -> discardDeferredPost(notificationId(chatId)) }
     }
 
     /**
@@ -2735,6 +2750,7 @@ object NotificationPresenter {
         chatId: Long,
         accountUserId: Long? = null,
     ) {
+        if (ChatLock.isLocked(context, chatId)) return
         val id = notificationId(chatId, accountUserId)
         withIdLock(id) {
             val post = activeNotification(context, id) ?: return
@@ -2766,6 +2782,7 @@ object NotificationPresenter {
         hideMedia: Boolean = false,
         accountUserId: Long? = null,
     ) {
+        if (ChatLock.isLocked(context, chatId)) return
         val id = notificationId(chatId, accountUserId)
         withIdLock(id) {
             val post = activeNotification(context, id) ?: return

@@ -32,6 +32,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.monogram.core.common.AppLog
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugStats
 import org.monogram.core.common.MediaCacheLimitStore
@@ -1021,6 +1022,7 @@ class MonogramApp : Application() {
             installAppearance = {
                 perfSpan("app:appearance") {
                     AppearanceSettings.install(this)
+                    ChatLock.install(this)
                     TextToolsSettings.install(this)
                     TextToolsProviderSettings.install(this)
                     AppUpdateSettings.install(this)

@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.push.PeerNotificationMode
 import org.monogram.core.common.push.PushProviderMode
 import org.monogram.core.common.push.showsUnifiedPushSettings
@@ -576,8 +577,13 @@ internal fun LazyListScope.notificationExceptionItems(
     onEditChat: (Long) -> Unit = {},
 ) {
     val now = (System.currentTimeMillis() / 1000L).toInt()
+    // Locked chats stay unnamed in notification settings while the vault is locked.
+    val lockState = ChatLock.state.value
+    val hiddenLockedIds = if (lockState.sessionUnlocked) emptySet() else lockState.lockedIds
+    val exceptions = state.exceptions.filter { it.chatId.value !in hiddenLockedIds }
+    val addableChats = state.addableChats.filter { it.id.value !in hiddenLockedIds }
     item { SectionHeader(stringResource(R.string.settings_notifications_exceptions)) }
-    if (state.exceptions.isEmpty()) {
+    if (exceptions.isEmpty()) {
         item {
             SettingsTile(
                 icon = Icons.Outlined.NotificationsOff,
@@ -588,7 +594,7 @@ internal fun LazyListScope.notificationExceptionItems(
             )
         }
     } else {
-        state.exceptions.forEachIndexed { index, exception ->
+        exceptions.forEachIndexed { index, exception ->
             val title = state.chatsById[exception.chatId.value] ?: exception.chatId.value.toString()
             val muted = exception.settings.isMuted(now)
             val mode = state.peerModes[exception.chatId.value]
@@ -598,21 +604,21 @@ internal fun LazyListScope.notificationExceptionItems(
                     title = title,
                     subtitle = chatModeSummary(mode, muted),
                     iconColor = MaterialTheme.colorScheme.secondary,
-                    position = position(index, state.exceptions.size),
+                    position = position(index, exceptions.size),
                     onClick = { onEditChat(exception.chatId.value) },
                 )
             }
         }
     }
-    if (state.addableChats.isNotEmpty()) {
+    if (addableChats.isNotEmpty()) {
         item { SectionHeader(stringResource(R.string.settings_notifications_exceptions_add)) }
-        state.addableChats.forEachIndexed { index, chat ->
+        addableChats.forEachIndexed { index, chat ->
             item {
                 SettingsTile(
                     icon = Icons.Outlined.NotificationsOff,
                     title = chat.title.ifBlank { chat.id.value.toString() },
                     iconColor = MaterialTheme.colorScheme.primary,
-                    position = position(index, state.addableChats.size),
+                    position = position(index, addableChats.size),
                     onClick = {
                         component.onNotification(NotificationsStore.Intent.AddException(chat.id.value))
                     },

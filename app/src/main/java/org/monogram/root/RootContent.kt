@@ -90,6 +90,7 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.delay
 import org.monogram.R
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.PerfLog
 import org.monogram.core.models.canSelectAsForwardRecipient
 import org.monogram.core.ui.AppearanceSettings
@@ -105,6 +106,7 @@ import org.monogram.core.ui.media.mediaViewerMotionEnabled
 import org.monogram.core.ui.media.showsMiniPlayer
 import org.monogram.core.ui.perf.RecompositionProbe
 import org.monogram.feature.auth.ui.AuthContent
+import org.monogram.feature.chats.ui.ChatLockAuthDialog
 import org.monogram.feature.chats.ui.ChatsContent
 import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.scheduled.ScheduledQueueContent
@@ -113,6 +115,7 @@ import org.monogram.feature.dialog.ui.DialogContent
 import org.monogram.feature.profile.ui.ProfileContent
 import org.monogram.feature.settings.ui.ProxySettingsContent
 import org.monogram.feature.settings.ui.SettingsContent
+import org.monogram.push.NotificationPresenter
 import kotlin.math.roundToInt
 
 @Composable
@@ -122,6 +125,20 @@ fun RootContent(
     modifier: Modifier = Modifier,
 ) {
     val stack by component.stack.subscribeAsState()
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    val rootContext = LocalContext.current
+    LaunchedEffect(chatLock.lockedIds) {
+        NotificationPresenter.cancelLockedChats(rootContext, chatLock.lockedIds)
+    }
+    LaunchedEffect(chatLock.sessionUnlocked, chatLock.lockedIds, stack) {
+        component.closeLockedChats()
+    }
+    if (chatLock.pendingChatId != null) {
+        ChatLockAuthDialog(
+            onUnlocked = { component.openPendingLockedChat() },
+            onDismiss = { ChatLock.clearPending() },
+        )
+    }
     AudioMessagePlaybackScope(
         enabled = !stack.active.instance.isSignedOut(),
     ) { togglePlayback -> RootPlaybackContent(component, stack, modifier, togglePlayback) }
