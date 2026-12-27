@@ -141,7 +141,7 @@ object NotificationPresenter {
     private const val BUBBLE_HEIGHT_DP = 600
 
     /** Accent Android tints the small icon and app name with, matching the launcher mark. */
-    private const val NOTIFICATION_COLOR = 0xFF3E6F87.toInt()
+    private const val NOTIFICATION_COLOR = 0xFF191C20.toInt()
 
     /** Last alert time per notification id, so a burst updates without beeping per message. */
     private val lastAlertAt = java.util.concurrent.ConcurrentHashMap<Int, Long>()

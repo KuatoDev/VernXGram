@@ -9,6 +9,6 @@
     <item
         android:width="72dp"
         android:height="72dp"
-        android:drawable="@drawable/splash_logo_monochrome"
+        android:drawable="@drawable/splash_logo_on_light"
         android:gravity="center" />
 </layer-list>
