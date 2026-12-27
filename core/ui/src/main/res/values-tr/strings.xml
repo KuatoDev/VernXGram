@@ -290,4 +290,9 @@
     <string name="service_gram_transfer">%1$s Gram gönderdi</string>
     <string name="service_ton_connect">%2$s tarafından TON Connect isteği</string>
     <string name="service_paid_token_used">Ücretli mesaj belirteci kullanıldı</string>
+    <string name="call_voice_call">Sesli arama</string>
+    <string name="call_video_call">Görüntülü arama</string>
+    <string name="call_unavailable_body_voice">Monogram henüz Telegram sesli aramalarını desteklemiyor, bu yüzden arama başlatılamadı. Şimdilik başka bir Telegram uygulamasından arayın.</string>
+    <string name="call_unavailable_body_video">Monogram henüz Telegram görüntülü aramalarını desteklemiyor, bu yüzden arama başlatılamadı. Şimdilik başka bir Telegram uygulamasından arayın.</string>
+    <string name="call_unavailable_close">Kapat</string>
 </resources>

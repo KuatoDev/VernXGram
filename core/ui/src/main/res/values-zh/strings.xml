@@ -273,4 +273,9 @@
     <string name="service_gram_transfer">%1$s 转账了 Grams</string>
     <string name="service_ton_connect">来自 %2$s 的 TON Connect 请求</string>
     <string name="service_paid_token_used">已使用付费消息令牌</string>
+    <string name="call_voice_call">语音通话</string>
+    <string name="call_video_call">视频通话</string>
+    <string name="call_unavailable_body_voice">Monogram 尚不支持 Telegram 语音通话，因此通话未能开始。请暂时使用其他 Telegram 应用拨打。</string>
+    <string name="call_unavailable_body_video">Monogram 尚不支持 Telegram 视频通话，因此通话未能开始。请暂时使用其他 Telegram 应用拨打。</string>
+    <string name="call_unavailable_close">关闭</string>
 </resources>

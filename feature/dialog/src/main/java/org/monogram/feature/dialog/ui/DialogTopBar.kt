@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +52,7 @@ import org.monogram.core.models.DisplayedChatAction
 import org.monogram.core.models.displayedChatAction
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.ui.components.AppSyncStatus
+import org.monogram.core.ui.components.CallUnavailableDialog
 import org.monogram.core.ui.components.OnlineLeaseExpiry
 import org.monogram.core.ui.components.PeerAvatar
 import org.monogram.core.ui.components.PeerPresence
@@ -152,6 +156,7 @@ internal fun DialogTopBar(
             mediaRepository?.userDownloads ?: MutableStateFlow(emptyMap())
         }.collectAsStateWithLifecycle()
         var showDownloads by remember { mutableStateOf(false) }
+        var unavailableCallVideo by rememberSaveable { mutableStateOf<Boolean?>(null) }
         Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
                 windowInsets = WindowInsets.statusBars,
@@ -268,6 +273,24 @@ internal fun DialogTopBar(
                     }
                 },
                 actions = {
+                    if (!state.isGroup && !state.isChannel && !state.isSelf && !state.isBot) {
+                        IconButton(onClick = { unavailableCallVideo = false }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Call,
+                                contentDescription = stringResource(
+                                    org.monogram.core.ui.R.string.call_voice_call
+                                ),
+                            )
+                        }
+                        IconButton(onClick = { unavailableCallVideo = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Videocam,
+                                contentDescription = stringResource(
+                                    org.monogram.core.ui.R.string.call_video_call
+                                ),
+                            )
+                        }
+                    }
                     if (userDownloads.isNotEmpty()) {
                         IconButton(onClick = { showDownloads = true }) {
                             Icon(
@@ -308,6 +331,12 @@ internal fun DialogTopBar(
                     downloads = userDownloads,
                 )
             }
+        }
+        unavailableCallVideo?.let { video ->
+            CallUnavailableDialog(
+                video = video,
+                onDismiss = { unavailableCallVideo = null },
+            )
         }
         if (showDownloads && userDownloads.isNotEmpty()) {
             val downloadProgress by remember(mediaRepository) {
