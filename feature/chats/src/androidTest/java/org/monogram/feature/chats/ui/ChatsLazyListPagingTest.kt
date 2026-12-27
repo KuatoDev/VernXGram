@@ -25,7 +25,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.monogram.core.models.Chat
 import org.monogram.core.models.PeerId
-import org.monogram.core.ui.components.FolderChips
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val PAGE_SIZE = 25
@@ -132,9 +131,6 @@ class ChatsLazyListPagingTest {
                             searchOpen = false,
                             query = "",
                             homeFolderId = null,
-                            chips = FolderChips(emptyList()),
-                            allChats = chats,
-                            folders = emptyList(),
                             archivedTitles = null,
                             archivedUnmuted = 0,
                             archivedMuted = 0,
@@ -150,14 +146,8 @@ class ChatsLazyListPagingTest {
                             openAvatarsInProfile = false,
                             texts = chatListTexts(),
                             mediaRepository = null,
-                            folderMenu = null,
                             rowMenuId = null,
                             onSelectFolder = {},
-                            onManageFolders = {},
-                            onFolderLongPress = {},
-                            onDismissFolderMenu = {},
-                            onMarkFolderRead = {},
-                            onEditFolders = {},
                             onOpenArchive = {},
                             onOpenChat = {},
                             onOpenAvatar = {},
@@ -177,8 +167,6 @@ class ChatsLazyListPagingTest {
                             },
                             markReadLabel = "Read",
                             markUnreadLabel = "Unread",
-                            manageFoldersLabel = "Folders",
-                            inlineFolderChips = false,
                         )
                     }
                 }
