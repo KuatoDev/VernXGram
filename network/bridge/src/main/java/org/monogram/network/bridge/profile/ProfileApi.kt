@@ -95,7 +95,7 @@ internal class ProfileApi(
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
-        return core.rpc("getBotCommands failed", DispatchClass.BACKGROUND_READ) { handle ->
+        return core.rpcBackground("getBotCommands failed") { handle ->
             core.native.getBotCommands(handle, peerId.value).map { dto ->
                 BotCommand(command = dto.command, description = dto.description)
             }
