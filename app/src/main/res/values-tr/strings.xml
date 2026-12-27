@@ -94,7 +94,7 @@
     <string name="widget_pick_chat">Bir sohbet seçin</string>
     <string name="widget_pick_chats">Sohbetleri seçin</string>
     <string name="widget_done">Bitti</string>
-    <string name="widget_sign_in_first">Önce giriş yapıp sohbet listenizi açın, sonra widget'ı tekrar ekleyin.</string>
+    <string name="widget_sign_in_first">Önce giriş yapıp sohbet listenizi açın, sonra widget\'ı tekrar ekleyin.</string>
     <string name="widget_yesterday">Dün</string>
     <string name="shortcut_unavailable">Bu kısayol artık kullanılamıyor</string>
 </resources>
