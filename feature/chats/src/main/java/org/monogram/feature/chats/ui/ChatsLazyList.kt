@@ -29,6 +29,7 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -558,46 +559,56 @@ private fun ArchiveSwipeRow(
             false
         },
     )
+    // The background must not exist at rest: composed unconditionally, its
+    // icon and label show on the resting row wherever the foreground does
+    // not cover them. Compose it only while the row is actually offset.
+    val swiping by remember {
+        derivedStateOf {
+            runCatching { dismissState.requireOffset() }.getOrDefault(0f) != 0f
+        }
+    }
     SwipeToDismissBox(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = true,
         backgroundContent = {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = if (archived) {
-                        Icons.Outlined.Unarchive
-                    } else {
-                        Icons.Outlined.Inventory2
-                    },
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(24.dp),
-                )
-                Text(
-                    text = stringResource(
-                        if (archived) {
-                            R.string.chats_unarchive_action
+            if (swiping) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = if (archived) {
+                            Icons.Outlined.Unarchive
                         } else {
-                            R.string.chats_archive_action
+                            Icons.Outlined.Inventory2
                         },
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (archived) {
+                                R.string.chats_unarchive_action
+                            } else {
+                                R.string.chats_archive_action
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
         },
         content = {
-            // ChatRow is transparent unless selected, so the foreground must
-            // be opaque or the archive background shows through at rest.
+            // ChatRow is transparent unless selected; keep the sliding
+            // foreground opaque so the reveal stays a strip at the edge.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
