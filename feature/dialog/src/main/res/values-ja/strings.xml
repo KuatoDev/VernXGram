@@ -103,6 +103,8 @@
     <string name="dialog_attach_photo">写真</string>
     <string name="dialog_attach_video">動画</string>
     <string name="dialog_attach_file">ファイル</string>
+    <string name="dialog_attach_archive">アーカイブとして送信</string>
+    <string name="dialog_attach_archive_failed">アーカイブを作成できませんでした</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">アクセスを許可</string>
     <string name="dialog_attach_allow_hint">最近の写真と動画を表示するにはアクセスを許可してください</string>

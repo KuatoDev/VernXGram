@@ -153,6 +153,8 @@
     <string name="dialog_attach_photo">Фото</string>
     <string name="dialog_attach_video">Видео</string>
     <string name="dialog_attach_file">Файл</string>
+    <string name="dialog_attach_archive">Отправить как архив</string>
+    <string name="dialog_attach_archive_failed">Не удалось создать архив</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Разрешить доступ</string>
     <string name="dialog_attach_allow_hint">Разрешите доступ, чтобы показать недавние фото и видео</string>

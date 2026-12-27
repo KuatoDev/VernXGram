@@ -105,6 +105,8 @@
     <string name="dialog_attach_photo">Foto</string>
     <string name="dialog_attach_video">Video</string>
     <string name="dialog_attach_file">Archivo</string>
+    <string name="dialog_attach_archive">Enviar como archivo</string>
+    <string name="dialog_attach_archive_failed">No se pudo crear el archivo</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Permitir acceso</string>
     <string name="dialog_attach_allow_hint">Permite el acceso para mostrar fotos y videos recientes</string>

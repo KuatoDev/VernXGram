@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -50,6 +52,7 @@ import kotlinx.coroutines.launch
 import org.monogram.core.models.GeoPlace
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.TextEntity
+import org.monogram.core.models.UploadItem
 import org.monogram.core.models.poll
 import org.monogram.core.models.remapTextEntities
 import org.monogram.core.ui.TextToolsSettings
@@ -58,9 +61,12 @@ import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.currentLocation
 import org.monogram.core.ui.lastKnownLocation
+import org.monogram.feature.dialog.ArchiveSource
 import org.monogram.feature.dialog.ComposerPanels
 import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.R
+import org.monogram.feature.dialog.archiveFileName
+import org.monogram.feature.dialog.createArchiveZip
 import org.monogram.feature.dialog.TextToolsAction
 import org.monogram.feature.dialog.canUseTextTools
 import org.monogram.feature.dialog.dialogSyncStatus
@@ -282,6 +288,54 @@ internal fun DialogScreen(
         if (state.pendingChatId != null) component.openPendingChatIfAny()
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    var archiving by remember { mutableStateOf(false) }
+    val archivePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isEmpty() || archiving) return@rememberLauncherForActivityResult
+        attachScope.launch {
+            archiving = true
+            val picked = mutableListOf<PickedMedia>()
+            try {
+                for (uri in uris) {
+                    copyPickedMedia(context, uri, "document", "bin")?.let(picked::add)
+                }
+                val archiveName = archiveFileName(java.util.Date())
+                val archive = if (picked.size == uris.size) {
+                    createArchiveZip(
+                        context.cacheDir,
+                        archiveName,
+                        picked.map { ArchiveSource(it.fileName, java.io.File(it.path)) },
+                    )
+                } else {
+                    null
+                }
+                if (archive == null) {
+                    archiving = false
+                    picked.forEach { java.io.File(it.path).delete() }
+                    picked.clear()
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.dialog_attach_archive_failed),
+                    )
+                    return@launch
+                }
+                component.onCloseAttachSheet()
+                component.onAttachMedia(
+                    listOf(
+                        UploadItem(
+                            path = archive.absolutePath,
+                            kind = "document",
+                            mimeType = "application/zip",
+                            fileName = archiveName,
+                        )
+                    )
+                )
+            } finally {
+                picked.forEach { java.io.File(it.path).delete() }
+                archiving = false
+            }
+        }
+    }
     var locationPicker by remember { mutableStateOf(false) }
     var locationDraft by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var locating by remember { mutableStateOf(false) }
@@ -534,6 +588,7 @@ internal fun DialogScreen(
                             sync = if (state.messages.isEmpty() && state.loading) AppSyncStatus.Hidden else syncStatus,
                         )
                     }
+                    if (archiving) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val sharedOnline = rememberDisplayUpgradeOnline()
                     CompositionLocalProvider(
                         LocalDialogMedia provides component.mediaRepository,
@@ -601,6 +656,11 @@ internal fun DialogScreen(
                                 },
                                 onPickFile = {
                                     filePicker.launch(arrayOf("*/*"))
+                                },
+                                onPickArchive = if (state.canSendPlain) {
+                                    { archivePicker.launch(arrayOf("*/*")) }
+                                } else {
+                                    null
                                 },
                                 onSendLocation = sendLocation,
                                 canSendLocation = state.canView && state.canSendPlain,

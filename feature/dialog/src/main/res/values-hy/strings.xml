@@ -105,6 +105,8 @@
     <string name="dialog_attach_photo">Լուսանկար</string>
     <string name="dialog_attach_video">Տեսանյութ</string>
     <string name="dialog_attach_file">Ֆայլ</string>
+    <string name="dialog_attach_archive">Ուղարկել որպես արխիվ</string>
+    <string name="dialog_attach_archive_failed">Չհաջողվեց ստեղծել արխիվը</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Թույլատրել հասանելիություն</string>
     <string name="dialog_attach_allow_hint">Թույլ տվեք հասանելիություն՝ վերջին լուսանկարներն ու տեսանյութերը ցույց տալու համար</string>

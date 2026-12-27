@@ -105,6 +105,8 @@
     <string name="dialog_attach_photo">Fotoğraf</string>
     <string name="dialog_attach_video">Video</string>
     <string name="dialog_attach_file">Dosya</string>
+    <string name="dialog_attach_archive">Arşiv olarak gönder</string>
+    <string name="dialog_attach_archive_failed">Arşiv oluşturulamadı</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Erişime izin ver</string>
     <string name="dialog_attach_allow_hint">Son fotoğraf ve videoları göstermek için erişime izin verin</string>

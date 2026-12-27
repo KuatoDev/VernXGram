@@ -118,6 +118,8 @@
     <string name="dialog_attach_photo">Photo</string>
     <string name="dialog_attach_video">Video</string>
     <string name="dialog_attach_file">File</string>
+    <string name="dialog_attach_archive">Send as archive</string>
+    <string name="dialog_attach_archive_failed">Could not create the archive</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Allow access</string>
     <string name="dialog_attach_allow_hint">Allow access to show recent photos and videos</string>
