@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">壁紙 %1$d</string>
     <string name="settings_wallpaper_reset">Monogram（デフォルト）</string>
     <string name="settings_wallpaper_none">壁紙なし</string>
+    <string name="settings_wallpaper_generated">生成された背景</string>
+    <string name="settings_wallpaper_generated_gradient">グラデーション</string>
+    <string name="settings_wallpaper_generated_glow">ソフトグロー</string>
+    <string name="settings_wallpaper_generated_pattern">パターン</string>
     <string name="settings_wallpaper_selected">選択中の壁紙</string>
     <string name="settings_wallpaper_dim">暗さ: %1$d%%</string>
     <string name="settings_wallpaper_apply">すべてのチャットに適用</string>

@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">壁纸 %1$d</string>
     <string name="settings_wallpaper_reset">Monogram（默认）</string>
     <string name="settings_wallpaper_none">无壁纸</string>
+    <string name="settings_wallpaper_generated">生成的背景</string>
+    <string name="settings_wallpaper_generated_gradient">渐变</string>
+    <string name="settings_wallpaper_generated_glow">柔光</string>
+    <string name="settings_wallpaper_generated_pattern">图案</string>
     <string name="settings_wallpaper_selected">已选壁纸</string>
     <string name="settings_wallpaper_dim">变暗：%1$d%%</string>
     <string name="settings_wallpaper_apply">应用到所有聊天</string>

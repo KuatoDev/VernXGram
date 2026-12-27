@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Обої %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (за замовчуванням)</string>
     <string name="settings_wallpaper_none">Без обоїв</string>
+    <string name="settings_wallpaper_generated">Згенерований фон</string>
+    <string name="settings_wallpaper_generated_gradient">Градієнт</string>
+    <string name="settings_wallpaper_generated_glow">М\'яке світіння</string>
+    <string name="settings_wallpaper_generated_pattern">Візерунок</string>
     <string name="settings_wallpaper_selected">Вибрані обої</string>
     <string name="settings_wallpaper_dim">Затемнення: %1$d%%</string>
     <string name="settings_wallpaper_apply">Застосувати до всіх чатів</string>

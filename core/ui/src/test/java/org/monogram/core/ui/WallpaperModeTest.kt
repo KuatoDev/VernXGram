@@ -19,4 +19,27 @@ class WallpaperModeTest {
     @Test fun missingImageFallsBackToDefault() {
         assertEquals(WallpaperMode.Monogram, restoreWallpaperMode("Image", null))
     }
+
+    @Test fun generatedModeSurvivesRestoreWithoutImage() {
+        assertEquals(WallpaperMode.Generated, restoreWallpaperMode("Generated", null))
+    }
+
+    @Test fun generatedStyleRestoresAndDefaultsToGradient() {
+        assertEquals(
+            GeneratedWallpaperStyle.Glow,
+            restoreGeneratedWallpaperStyle("Glow"),
+        )
+        assertEquals(
+            GeneratedWallpaperStyle.Pattern,
+            restoreGeneratedWallpaperStyle("Pattern"),
+        )
+        assertEquals(
+            GeneratedWallpaperStyle.Gradient,
+            restoreGeneratedWallpaperStyle("unknown"),
+        )
+        assertEquals(
+            GeneratedWallpaperStyle.Gradient,
+            restoreGeneratedWallpaperStyle(null),
+        )
+    }
 }

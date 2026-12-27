@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Tapeta %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (predvolené)</string>
     <string name="settings_wallpaper_none">Bez tapety</string>
+    <string name="settings_wallpaper_generated">Generované pozadie</string>
+    <string name="settings_wallpaper_generated_gradient">Prechod</string>
+    <string name="settings_wallpaper_generated_glow">Jemná žiara</string>
+    <string name="settings_wallpaper_generated_pattern">Vzor</string>
     <string name="settings_wallpaper_selected">Vybraná tapeta</string>
     <string name="settings_wallpaper_dim">Stmavenie: %1$d%%</string>
     <string name="settings_wallpaper_apply">Použiť na všetky chaty</string>

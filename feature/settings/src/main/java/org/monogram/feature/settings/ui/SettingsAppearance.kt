@@ -110,6 +110,7 @@ internal fun LazyListScope.appearanceItems(
                 appearance.wallpaperPath,
                 appearance.wallpaperDim,
                 appearance.wallpaperMode,
+                generatedStyle = appearance.generatedWallpaperStyle,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp)

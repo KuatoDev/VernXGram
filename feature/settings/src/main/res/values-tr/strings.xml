@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Duvar kağıdı %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (varsayılan)</string>
     <string name="settings_wallpaper_none">Duvar kağıdı yok</string>
+    <string name="settings_wallpaper_generated">Oluşturulan arka plan</string>
+    <string name="settings_wallpaper_generated_gradient">Degrade</string>
+    <string name="settings_wallpaper_generated_glow">Yumuşak parlama</string>
+    <string name="settings_wallpaper_generated_pattern">Desen</string>
     <string name="settings_wallpaper_selected">Seçili duvar kağıdı</string>
     <string name="settings_wallpaper_dim">Karartma: %1$d%%</string>
     <string name="settings_wallpaper_apply">Tüm sohbetlere uygula</string>

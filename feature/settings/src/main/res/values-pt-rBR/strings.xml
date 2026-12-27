@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Papel de parede %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (padrão)</string>
     <string name="settings_wallpaper_none">Sem papel de parede</string>
+    <string name="settings_wallpaper_generated">Plano de fundo gerado</string>
+    <string name="settings_wallpaper_generated_gradient">Gradiente</string>
+    <string name="settings_wallpaper_generated_glow">Brilho suave</string>
+    <string name="settings_wallpaper_generated_pattern">Padrão</string>
     <string name="settings_wallpaper_selected">Papel de parede selecionado</string>
     <string name="settings_wallpaper_dim">Escurecimento: %1$d%%</string>
     <string name="settings_wallpaper_apply">Aplicar a todas as conversas</string>

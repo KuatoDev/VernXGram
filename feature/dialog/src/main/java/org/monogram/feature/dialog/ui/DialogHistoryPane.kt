@@ -284,6 +284,7 @@ internal fun ColumnScope.DialogHistoryPane(
             appearance.wallpaperDim,
             appearance.wallpaperMode,
             Modifier.fillMaxSize(),
+            generatedStyle = appearance.generatedWallpaperStyle,
         )
         if (state.messages.isEmpty()) {
             if (state.loading) {
