@@ -17,6 +17,8 @@ class SettingsSearchIndexTest {
         R.string.settings_proxy to "Proxy",
         R.string.settings_notifications to "Notifications and Sounds",
         R.string.settings_notifications_sound to "Sound",
+        R.string.settings_premium to "Telegram Premium",
+        R.string.settings_archive to "Archive Settings",
     )
 
     private fun resolved(
@@ -70,6 +72,21 @@ class SettingsSearchIndexTest {
         assertTrue(results.all { it.entry.page != SettingsPage.Proxy })
         val sound = filterSettingsSearch(resolved(), "sound")
         assertEquals(R.string.settings_notifications_sound, sound.first().entry.titleRes)
+    }
+
+    @Test
+    fun premiumAndArchiveFindTheirPages() {
+        val premium = filterSettingsSearch(resolved(), "premium")
+        assertEquals(R.string.settings_premium, premium.first().entry.titleRes)
+        assertEquals(SettingsPage.Premium, premium.first().entry.page)
+        val archive = filterSettingsSearch(resolved(), "archive")
+        assertEquals(R.string.settings_archive, archive.first().entry.titleRes)
+        assertEquals(SettingsPage.Archive, archive.first().entry.page)
+        val unarchive = filterSettingsSearch(resolved(), "unarchive swipe")
+        assertEquals(
+            R.string.settings_archive_no_unarchive_swipe,
+            unarchive.first().entry.titleRes,
+        )
     }
 
     @Test

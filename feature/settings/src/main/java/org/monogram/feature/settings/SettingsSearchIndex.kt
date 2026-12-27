@@ -35,6 +35,8 @@ internal fun settingsSearchIndex(
     val appearance = home + R.string.settings_storage_chats
     val textTools = appearance + R.string.settings_text_tools
     val wallpaper = appearance + R.string.settings_wallpaper
+    val premium = home + R.string.settings_premium
+    val archive = home + R.string.settings_archive
     val notifications = home + R.string.settings_notifications
     val privateChats = notifications + R.string.settings_notifications_private
     val proxy = home + R.string.settings_proxy
@@ -67,6 +69,85 @@ internal fun settingsSearchIndex(
             SettingsSearchEntry(
                 R.string.settings_logout, null, home, SettingsPage.Home,
                 "log out sign out exit session",
+            ),
+        )
+
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium, null, home, SettingsPage.Premium,
+                "premium subscription account limits tier",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limits, null,
+                premium, SettingsPage.Premium, "premium limits free account",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_file, null,
+                premium, SettingsPage.Premium, "premium file upload size limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_message, null,
+                premium, SettingsPage.Premium, "premium message length limit characters",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_caption, null,
+                premium, SettingsPage.Premium, "premium caption length limit characters",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_bio, null,
+                premium, SettingsPage.Premium, "premium bio length limit characters",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_pinned, null,
+                premium, SettingsPage.Premium, "premium pinned chats limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_folders, null,
+                premium, SettingsPage.Premium, "premium chat folders limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_folder_chats, null,
+                premium, SettingsPage.Premium, "premium chats per folder limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_joined, null,
+                premium, SettingsPage.Premium, "premium channels groups joined limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_gifs, null,
+                premium, SettingsPage.Premium, "premium saved gifs limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_limit_usernames, null,
+                premium, SettingsPage.Premium, "premium public usernames limit",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_premium_all_limits, null,
+                premium, SettingsPage.Premium, "premium all telegram limits",
             ),
         )
 
@@ -265,6 +346,42 @@ internal fun settingsSearchIndex(
             SettingsSearchEntry(
                 R.string.settings_folders, R.string.settings_folders_sub,
                 home, SettingsPage.Folders, "folders organize chats",
+            ),
+        )
+
+        add(
+            SettingsSearchEntry(
+                R.string.settings_archive, R.string.settings_archive_sub,
+                home, SettingsPage.Archive,
+                "archive archived chats keep unmuted auto-archive hide",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_archive_keep_unmuted,
+                R.string.settings_archive_keep_unmuted_sub,
+                archive, SettingsPage.Archive,
+                "archive keep archived unmuted new messages",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_archive_autoarchive, null,
+                archive, SettingsPage.Archive,
+                "archive mute new non-contacts premium autoarchive",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_archive_hide, R.string.settings_archive_hide_sub,
+                archive, SettingsPage.Archive, "hide archive archived chats list",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_archive_no_unarchive_swipe,
+                R.string.settings_archive_no_unarchive_swipe_sub,
+                archive, SettingsPage.Archive, "unarchive swipe archived chat",
             ),
         )
 
