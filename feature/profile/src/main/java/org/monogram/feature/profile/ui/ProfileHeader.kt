@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -29,7 +31,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +51,7 @@ import kotlinx.coroutines.launch
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.Profile
 import org.monogram.core.ui.ExpressiveDefaults
+import org.monogram.core.ui.components.CallUnavailableDialog
 import org.monogram.core.ui.components.EmojiStatusMark
 import org.monogram.core.ui.components.PeerAvatar
 import org.monogram.core.ui.components.SponsorBadge
@@ -320,6 +327,7 @@ private fun ProfileActions(
     onMessage: () -> Unit,
     onCopyUsername: (() -> Unit)?,
 ) {
+    var unavailableCallVideo by rememberSaveable { mutableStateOf<Boolean?>(null) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -346,6 +354,32 @@ private fun ProfileActions(
                 },
             )
         }
+        if (profile.kind == "user" && !profile.isBot) {
+            FilledTonalIconButton(
+                onClick = { unavailableCallVideo = false },
+                modifier = Modifier.size(48.dp),
+                shapes = ExpressiveDefaults.iconButtonShapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Call,
+                    contentDescription = stringResource(
+                        org.monogram.core.ui.R.string.call_voice_call
+                    ),
+                )
+            }
+            FilledTonalIconButton(
+                onClick = { unavailableCallVideo = true },
+                modifier = Modifier.size(48.dp),
+                shapes = ExpressiveDefaults.iconButtonShapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Videocam,
+                    contentDescription = stringResource(
+                        org.monogram.core.ui.R.string.call_video_call
+                    ),
+                )
+            }
+        }
         if (onCopyUsername != null) {
             FilledTonalIconButton(
                 onClick = onCopyUsername,
@@ -358,6 +392,12 @@ private fun ProfileActions(
                 )
             }
         }
+    }
+    unavailableCallVideo?.let { video ->
+        CallUnavailableDialog(
+            video = video,
+            onDismiss = { unavailableCallVideo = null },
+        )
     }
 }
 

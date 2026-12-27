@@ -273,4 +273,9 @@
     <string name="service_gram_transfer">%1$sさんがGramを送金しました</string>
     <string name="service_ton_connect">%2$sからのTON Connectリクエスト</string>
     <string name="service_paid_token_used">有料メッセージのトークンが使用されました</string>
+    <string name="call_voice_call">音声通話</string>
+    <string name="call_video_call">ビデオ通話</string>
+    <string name="call_unavailable_body_voice">Monogram はまだ Telegram の音声通話に対応していないため、通話を開始できませんでした。今のところ、別の Telegram アプリから通話してください。</string>
+    <string name="call_unavailable_body_video">Monogram はまだ Telegram のビデオ通話に対応していないため、通話を開始できませんでした。今のところ、別の Telegram アプリから通話してください。</string>
+    <string name="call_unavailable_close">閉じる</string>
 </resources>

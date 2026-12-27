@@ -290,4 +290,9 @@
     <string name="service_gram_transfer">%1$s-ը փոխանցել է Grams</string>
     <string name="service_ton_connect">TON Connect հարցում %2$s-ից</string>
     <string name="service_paid_token_used">Օգտագործվել է վճարովի հաղորդագրության թոքենը</string>
+    <string name="call_voice_call">Ձայնային զանգ</string>
+    <string name="call_video_call">Տեսազանգ</string>
+    <string name="call_unavailable_body_voice">Monogram-ը դեռ չի կարող կատարել Telegram-ի ձայնային զանգեր, այնպես որ զանգը չսկսվեց։ Առայժմ զանգահարեք Telegram-ի այլ հավելվածից։</string>
+    <string name="call_unavailable_body_video">Monogram-ը դեռ չի կարող կատարել Telegram-ի տեսազանգեր, այնպես որ զանգը չսկսվեց։ Առայժմ զանգահարեք Telegram-ի այլ հավելվածից։</string>
+    <string name="call_unavailable_close">Փակել</string>
 </resources>
