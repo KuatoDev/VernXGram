@@ -537,4 +537,8 @@
     <string name="settings_premium_limit_values">Ücretsiz: %1$s · Premium: %2$s</string>
     <string name="settings_premium_limit_free_current">Ücretsiz: %1$s (sınırınız) · Premium: %2$s</string>
     <string name="settings_premium_limit_premium_current">Ücretsiz: %1$s · Premium: %2$s (sınırınız)</string>
+    <string name="settings_search_title">Ayarlarda ara</string>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="settings_search_hint_body">“font” veya “proxy” gibi adıyla arayın.</string>
+    <string name="settings_search_no_results">“%1$s” ile eşleşen ayar yok.</string>
 </resources>

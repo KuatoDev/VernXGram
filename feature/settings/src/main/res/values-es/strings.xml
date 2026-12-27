@@ -537,4 +537,8 @@
     <string name="settings_premium_limit_values">Gratis: %1$s · Premium: %2$s</string>
     <string name="settings_premium_limit_free_current">Gratis: %1$s (tu límite) · Premium: %2$s</string>
     <string name="settings_premium_limit_premium_current">Gratis: %1$s · Premium: %2$s (tu límite)</string>
+    <string name="settings_search_title">Buscar ajustes</string>
+    <string name="settings_search_hint">Buscar ajustes</string>
+    <string name="settings_search_hint_body">Busca por nombre, como «font» o «proxy».</string>
+    <string name="settings_search_no_results">Ningún ajuste coincide con «%1$s».</string>
 </resources>

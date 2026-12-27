@@ -536,4 +536,8 @@
     <string name="settings_premium_limit_values">免费：%1$s · Premium：%2$s</string>
     <string name="settings_premium_limit_free_current">免费：%1$s（您的限制）· Premium：%2$s</string>
     <string name="settings_premium_limit_premium_current">免费：%1$s · Premium：%2$s（您的限制）</string>
+    <string name="settings_search_title">搜索设置</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_hint_body">按名称搜索，例如“font”或“proxy”。</string>
+    <string name="settings_search_no_results">没有与“%1$s”匹配的设置。</string>
 </resources>

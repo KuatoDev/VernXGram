@@ -538,4 +538,8 @@
     <string name="settings_premium_limit_values">Zadarmo: %1$s · Premium: %2$s</string>
     <string name="settings_premium_limit_free_current">Zadarmo: %1$s (váš limit) · Premium: %2$s</string>
     <string name="settings_premium_limit_premium_current">Zadarmo: %1$s · Premium: %2$s (váš limit)</string>
+    <string name="settings_search_title">Hľadať v nastaveniach</string>
+    <string name="settings_search_hint">Hľadať v nastaveniach</string>
+    <string name="settings_search_hint_body">Hľadajte podľa názvu, napríklad „font“ alebo „proxy“.</string>
+    <string name="settings_search_no_results">Žiadne nastavenie nezodpovedá „%1$s“.</string>
 </resources>

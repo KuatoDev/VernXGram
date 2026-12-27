@@ -539,4 +539,8 @@
     <string name="settings_premium_limit_values">Бесплатно: %1$s · Premium: %2$s</string>
     <string name="settings_premium_limit_free_current">Бесплатно: %1$s (ваш лимит) · Premium: %2$s</string>
     <string name="settings_premium_limit_premium_current">Бесплатно: %1$s · Premium: %2$s (ваш лимит)</string>
+    <string name="settings_search_title">Поиск настроек</string>
+    <string name="settings_search_hint">Поиск настроек</string>
+    <string name="settings_search_hint_body">Ищите по названию, например «font» или «proxy».</string>
+    <string name="settings_search_no_results">Настроек по запросу «%1$s» не найдено.</string>
 </resources>

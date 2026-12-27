@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -151,6 +152,10 @@ fun SettingsContent(
     val title = when (page) {
         SettingsPage.Home -> {
             stringResource(R.string.settings_title)
+        }
+
+        SettingsPage.Search -> {
+            stringResource(R.string.settings_search_title)
         }
 
         SettingsPage.Passkeys -> {
@@ -289,6 +294,18 @@ fun SettingsContent(
                         }
                     },
                     actions = {
+                        if (page == SettingsPage.Home) {
+                            IconButton(
+                                onClick = { component.openPage(SettingsPage.Search) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = stringResource(
+                                        R.string.settings_search_title,
+                                    ),
+                                )
+                            }
+                        }
                         if (page == SettingsPage.Devices) {
                             val devices by component.devices.collectAsStateWithLifecycle()
                             IconButton(
@@ -366,6 +383,13 @@ fun SettingsContent(
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
                     when (val visiblePage = child.instance) {
+                        SettingsPage.Search -> {
+                            SettingsSearch(
+                                component,
+                                Modifier.padding(innerPadding),
+                            )
+                        }
+
                         SettingsPage.Passkeys -> {
                             PasskeysSettings(
                                 component,
@@ -845,6 +869,7 @@ internal fun SettingsPageList(
 
 private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Home -> "home"
+    SettingsPage.Search -> "search"
     SettingsPage.Passkeys -> "passkeys"
     SettingsPage.Devices -> "devices"
     SettingsPage.Contacts -> "contacts"

@@ -537,4 +537,8 @@
     <string name="settings_premium_limit_values">Անվճար՝ %1$s · Premium՝ %2$s</string>
     <string name="settings_premium_limit_free_current">Անվճար՝ %1$s (ձեր սահմանաչափը) · Premium՝ %2$s</string>
     <string name="settings_premium_limit_premium_current">Անվճար՝ %1$s · Premium՝ %2$s (ձեր սահմանաչափը)</string>
+    <string name="settings_search_title">Որոնել կարգավորումներում</string>
+    <string name="settings_search_hint">Որոնել կարգավորումներում</string>
+    <string name="settings_search_hint_body">Որոնեք անունով, օրինակ՝ «font» կամ «proxy»։</string>
+    <string name="settings_search_no_results">«%1$s»-ին համապատասխան կարգավորում չկա։</string>
 </resources>
