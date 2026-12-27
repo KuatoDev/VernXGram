@@ -1157,7 +1157,7 @@ fun ChatsContent(
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = !archive && !searchOpen && !selectingRecipient,
                             enter = fadeIn(animationSpec = tween(180)) +
                                 scaleIn(animationSpec = tween(180), initialScale = 0.8f),
