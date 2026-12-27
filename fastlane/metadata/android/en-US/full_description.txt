@@ -1,0 +1,11 @@
+Monogram is an unofficial, fully native Telegram client for Android 7.0 and newer. It is not affiliated with Telegram.
+
+Built with Kotlin, Jetpack Compose, and Material 3, Monogram pairs a modern Android interface with the independent mono-rs MTProto library written in Rust.
+
+- Fully native: Kotlin and Jetpack Compose throughout, no web views for chats.
+- Made for your screen: Material 3 layouts that adapt to phones, tablets, and larger displays.
+- Your chats, with media: photos, videos, and animated stickers in your conversations.
+- Fast protocol core: the Rust mono-rs implementation of Telegram's MTProto protocol.
+- No NFT or crypto promotions.
+
+Monogram is in active development. Features and architecture are still evolving; bugs and incomplete behavior are possible. Join the open testing track to get early builds before they reach production.

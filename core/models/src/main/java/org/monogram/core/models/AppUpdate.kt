@@ -73,7 +73,7 @@ object AppUpdate {
     }
 
     fun inAppUpdatesEnabled(buildType: String): Boolean =
-        buildType.lowercase() != "debug"
+        buildType.lowercase() !in setOf("debug", "play")
 
     fun actionsBetaAllowed(betaPref: Boolean, isSupporter: Boolean): Boolean =
         betaPref && isSupporter
