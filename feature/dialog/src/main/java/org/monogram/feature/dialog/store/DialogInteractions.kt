@@ -8,6 +8,7 @@ import org.monogram.core.database.encodeLocationSend
 import org.monogram.core.database.entity.OutgoingTextSendEntity
 import org.monogram.core.database.toEntity
 import org.monogram.core.models.ChecklistTextEdit
+import org.monogram.core.models.contactSendSpec
 import org.monogram.core.models.ForumIo
 import org.monogram.core.models.GeoPlace
 import org.monogram.core.models.Message
@@ -357,7 +358,8 @@ internal fun DialogExecutor.pressBotButton(
             ?: button.url))
 
         ReplyButtonType.Disabled -> Unit
-        ReplyButtonType.WebApp, ReplyButtonType.Login, ReplyButtonType.Game, ReplyButtonType.Pay, ReplyButtonType.RequestContact, ReplyButtonType.RequestLocation, ReplyButtonType.RequestPoll, ReplyButtonType.RequestPeer -> emit(
+        ReplyButtonType.RequestContact -> requestOwnContact()
+        ReplyButtonType.WebApp, ReplyButtonType.Login, ReplyButtonType.Game, ReplyButtonType.Pay, ReplyButtonType.RequestLocation, ReplyButtonType.RequestPoll, ReplyButtonType.RequestPeer -> emit(
             Msg.BotNotice(button.type.name.lowercase())
         )
 
@@ -383,5 +385,21 @@ internal fun DialogExecutor.pressBotButton(
         }
 
         ReplyButtonType.Other -> Unit
+    }
+}
+/** Bot keyboard `request_contact`: resolve the account's own card for a share confirmation. */
+internal fun DialogExecutor.requestOwnContact() {
+    if (!snapshot().canSendPlain) {
+        emit(Msg.BotNotice("requestcontact"))
+        return
+    }
+    work.launch {
+        val selfId = sessionStore?.readAuthorizedUserId()
+        val spec = if (selfId == null) null else when (val profile = client.getProfile(selfId)) {
+            is Outcome.Ok -> profile.value.phone?.let { contactSendSpec(profile.value.title, it) }
+            is Outcome.Err -> null
+        }
+        if (spec == null) emit(Msg.BotNotice("requestcontact"))
+        else emit(Msg.ContactRequest(spec))
     }
 }

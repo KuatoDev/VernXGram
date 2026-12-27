@@ -489,4 +489,16 @@
     <string name="dialog_tools_working">Նախադիտումը պատրաստվում է…</string>
     <string name="dialog_tools_no_languages">Համապատասխան լեզուներ չկան</string>
     <string name="dialog_tools_provider_required">Կարգավորեք մատակարարին Կարգավորումներ → Զրույցներ → Տեքստային գործիքներ բաժնում կամ ընտրեք Telegram-ը։</string>
+    <string name="dialog_contact_send">Ուղարկել կոնտակտ</string>
+    <string name="dialog_contact_pick_device">Ընտրել սարքի կոնտակտներից</string>
+    <string name="dialog_contact_first_name">Անուն</string>
+    <string name="dialog_contact_last_name">Ազգանուն</string>
+    <string name="dialog_contact_phone">Հեռախոսահամար</string>
+    <string name="dialog_contact_add">Ավելացնել կոնտակտ</string>
+    <string name="dialog_contact_remove">Հեռացնել կոնտակտը</string>
+    <string name="dialog_contact_invalid">Մուտքագրեք անուն և վավեր հեռախոսահամար երկրի կոդով։</string>
+    <string name="dialog_contact_share_title">Կիսվե՞լ ձեր կոնտակտով</string>
+    <string name="dialog_contact_share_text">Կիսվե՞լ %1$s (%2$s) այս բոտի հետ</string>
+    <string name="dialog_contact_share_action">Կիսվել</string>
+    <string name="dialog_bot_request_contact_failed">Չհաջողվեց բեռնել ձեր կոնտակտը կիսվելու համար։</string>
 </resources>

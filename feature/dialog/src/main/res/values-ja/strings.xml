@@ -478,4 +478,16 @@
     <string name="dialog_tools_working">プレビューを準備中…</string>
     <string name="dialog_tools_no_languages">一致する言語がありません</string>
     <string name="dialog_tools_provider_required">設定 → チャット → テキストツールでプロバイダーを設定するか、Telegram を選択してください。</string>
+    <string name="dialog_contact_send">連絡先を送信</string>
+    <string name="dialog_contact_pick_device">デバイスの連絡先から選択</string>
+    <string name="dialog_contact_first_name">名</string>
+    <string name="dialog_contact_last_name">姓</string>
+    <string name="dialog_contact_phone">電話番号</string>
+    <string name="dialog_contact_add">連絡先を追加</string>
+    <string name="dialog_contact_remove">連絡先を削除</string>
+    <string name="dialog_contact_invalid">名前と国番号を含む有効な電話番号を入力してください。</string>
+    <string name="dialog_contact_share_title">連絡先を共有しますか？</string>
+    <string name="dialog_contact_share_text">%1$s（%2$s）をこのボットと共有しますか？</string>
+    <string name="dialog_contact_share_action">共有</string>
+    <string name="dialog_bot_request_contact_failed">共有する連絡先を読み込めませんでした。</string>
 </resources>

@@ -724,6 +724,14 @@ internal class DialogExecutor(
                 queueContactSend(intent.spec, intent.options)
             }
 
+            is DialogStore.Intent.SendContacts -> {
+                queueContactSends(intent.specs, intent.options)
+            }
+
+            DialogStore.Intent.ClearContactRequest -> {
+                dispatch(Msg.ContactRequest(null))
+            }
+
             is DialogStore.Intent.SendChecklist -> {
                 queueChecklistSend(intent.spec, intent.options)
             }

@@ -645,6 +645,13 @@ class DialogComponent(
         options: MessageSendOptions = MessageSendOptions(),
     ) = store.accept(DialogStore.Intent.SendContact(spec, options))
 
+    fun onSendContacts(
+        specs: List<org.monogram.core.models.ContactSendSpec>,
+        options: MessageSendOptions = MessageSendOptions(),
+    ) = store.accept(DialogStore.Intent.SendContacts(specs, options))
+
+    fun onClearContactRequest() = store.accept(DialogStore.Intent.ClearContactRequest)
+
     fun onSendChecklist(
         spec: org.monogram.core.models.ChecklistSendSpec,
         options: MessageSendOptions = MessageSendOptions(),

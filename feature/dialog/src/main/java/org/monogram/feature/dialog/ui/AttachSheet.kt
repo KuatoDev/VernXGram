@@ -127,6 +127,7 @@ internal fun AttachSheet(
     canSendLocation: Boolean = true,
     onCreatePoll: (() -> Unit)? = null,
     onCreateChecklist: (() -> Unit)? = null,
+    onSendContact: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     requestHide: androidx.compose.runtime.MutableState<(() -> Unit)?>,
 ) {
@@ -228,6 +229,7 @@ internal fun AttachSheet(
                             onCreatePoll = onCreatePoll?.let { action -> { leave(action) } },
                             canSendLocation = canSendLocation,
                             onCreateChecklist = onCreateChecklist?.let { action -> { leave(action) } },
+                            onSendContact = onSendContact?.let { action -> { leave(action) } },
                         )
                     }
                     return@Crossfade
@@ -306,6 +308,7 @@ internal fun AttachSheet(
                                         )
                                     }
                                 },
+                                onSendContact = onSendContact?.let { action -> { leave(action) } },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .onSizeChanged { dockHeightPx = it.height }
