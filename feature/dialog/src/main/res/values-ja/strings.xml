@@ -10,6 +10,9 @@
     <string name="dialog_loading">メッセージを読み込み中</string>
     <string name="dialog_empty">メッセージはありません</string>
     <string name="dialog_topics_empty">トピックはまだありません</string>
+    <string name="dialog_topics_view">トピックの表示</string>
+    <string name="dialog_topics_view_list">トピックをリストで表示</string>
+    <string name="dialog_topics_view_tabs">トピックをタブで表示</string>
     <string name="dialog_topic_unread">未読 %1$d</string>
     <string name="dialog_topic_mentions">メンション %1$d</string>
     <string name="dialog_topic_pinned">ピン留め</string>

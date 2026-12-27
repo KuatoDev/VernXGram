@@ -1021,6 +1021,12 @@ internal class DialogExecutor(
                 dispatch(Msg.PendingChat(null, null))
             }
 
+            DialogStore.Intent.LoadTopics -> {
+                if (state().isForum && threadTopMsgId > 0) {
+                    loadTopics(reset = true, quiet = true)
+                }
+            }
+
             DialogStore.Intent.LoadMoreTopics -> {
                 loadMoreTopics()
             }

@@ -775,6 +775,19 @@ class RootComponent(
                             )
                         }
                     },
+                    onReplaceDialog = { peer, jump, threadTop ->
+                        navigation.navigate { configurations ->
+                            uniqueStack(
+                                configurations.dropLast(1),
+                                Config.Dialog(
+                                    peer.value,
+                                    jump,
+                                    threadTop,
+                                    isForum = if (peer.value == config.chatId) config.isForum else false,
+                                ),
+                            )
+                        }
+                    },
                     onRequestForward = { messages ->
                         openRecipientPicker(
                             RecipientRequest(

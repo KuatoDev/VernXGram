@@ -10,6 +10,9 @@
     <string name="dialog_loading">正在加载消息</string>
     <string name="dialog_empty">没有消息</string>
     <string name="dialog_topics_empty">还没有话题</string>
+    <string name="dialog_topics_view">话题视图</string>
+    <string name="dialog_topics_view_list">话题列表视图</string>
+    <string name="dialog_topics_view_tabs">话题标签页视图</string>
     <string name="dialog_topic_unread">%1$d 条未读</string>
     <string name="dialog_topic_mentions">%1$d 条提及</string>
     <string name="dialog_topic_pinned">已置顶</string>

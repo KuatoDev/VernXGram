@@ -36,6 +36,9 @@
     <string name="dialog_loading">Загрузка сообщений</string>
     <string name="dialog_empty">Нет сообщений</string>
     <string name="dialog_topics_empty">Пока нет тем</string>
+    <string name="dialog_topics_view">Вид тем</string>
+    <string name="dialog_topics_view_list">Темы списком</string>
+    <string name="dialog_topics_view_tabs">Темы вкладками</string>
     <string name="dialog_topic_unread">%1$d непрочитанных</string>
     <string name="dialog_topic_mentions">%1$d упоминаний</string>
     <string name="dialog_topic_pinned">Закреплено</string>
