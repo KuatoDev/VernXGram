@@ -109,6 +109,8 @@
     <string name="dialog_attach_photo">Fotka</string>
     <string name="dialog_attach_video">Video</string>
     <string name="dialog_attach_file">Súbor</string>
+    <string name="dialog_attach_archive">Odoslať ako archív</string>
+    <string name="dialog_attach_archive_failed">Archív sa nepodarilo vytvoriť</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Povoliť prístup</string>
     <string name="dialog_attach_allow_hint">Povoľte prístup na zobrazenie nedávnych fotiek a videí</string>

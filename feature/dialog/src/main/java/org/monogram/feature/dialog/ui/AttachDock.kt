@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Poll
@@ -57,6 +58,7 @@ internal fun AttachDock(
     canSendFiles: Boolean,
     onSelectGallery: () -> Unit,
     onPickFile: () -> Unit,
+    onPickArchive: (() -> Unit)? = null,
     onSendLocation: () -> Unit,
     canSendLocation: Boolean = true,
     onCreatePoll: (() -> Unit)? = null,
@@ -76,6 +78,14 @@ internal fun AttachDock(
                 R.string.dialog_attach_file, onPickFile
             )
         )
+        onPickArchive?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.FolderZip,
+                    R.string.dialog_attach_archive, it
+                )
+            )
+        }
         add(
             AttachAction(
                 Icons.Outlined.LocationOn, R.string.dialog_location_action, onSendLocation,

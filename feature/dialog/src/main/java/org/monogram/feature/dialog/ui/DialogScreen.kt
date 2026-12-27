@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import org.monogram.core.models.GeoPlace
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.TextEntity
+import org.monogram.core.models.UploadItem
 import org.monogram.core.models.poll
 import org.monogram.core.models.remapTextEntities
 import org.monogram.core.ui.TextToolsSettings
@@ -58,9 +59,12 @@ import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.currentLocation
 import org.monogram.core.ui.lastKnownLocation
+import org.monogram.feature.dialog.ArchiveSource
 import org.monogram.feature.dialog.ComposerPanels
 import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.R
+import org.monogram.feature.dialog.archiveFileName
+import org.monogram.feature.dialog.createArchiveZip
 import org.monogram.feature.dialog.TextToolsAction
 import org.monogram.feature.dialog.canUseTextTools
 import org.monogram.feature.dialog.dialogSyncStatus
@@ -282,6 +286,38 @@ internal fun DialogScreen(
         if (state.pendingChatId != null) component.openPendingChatIfAny()
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    val archivePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        attachScope.launch {
+            val picked = uris.mapNotNull { copyPickedMedia(context, it, "document", "bin") }
+            val archiveName = archiveFileName(java.util.Date())
+            val archive = createArchiveZip(
+                context.cacheDir,
+                archiveName,
+                picked.map { ArchiveSource(it.fileName, java.io.File(it.path)) },
+            )
+            picked.forEach { java.io.File(it.path).delete() }
+            if (archive == null) {
+                snackbarHostState.showSnackbar(
+                    context.getString(R.string.dialog_attach_archive_failed),
+                )
+                return@launch
+            }
+            component.onCloseAttachSheet()
+            component.onAttachMedia(
+                listOf(
+                    UploadItem(
+                        path = archive.absolutePath,
+                        kind = "document",
+                        mimeType = "application/zip",
+                        fileName = archiveName,
+                    )
+                )
+            )
+        }
+    }
     var locationPicker by remember { mutableStateOf(false) }
     var locationDraft by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var locating by remember { mutableStateOf(false) }
@@ -601,6 +637,11 @@ internal fun DialogScreen(
                                 },
                                 onPickFile = {
                                     filePicker.launch(arrayOf("*/*"))
+                                },
+                                onPickArchive = if (state.canSendPlain) {
+                                    { archivePicker.launch(arrayOf("*/*")) }
+                                } else {
+                                    null
                                 },
                                 onSendLocation = sendLocation,
                                 canSendLocation = state.canView && state.canSendPlain,

@@ -109,6 +109,8 @@
     <string name="dialog_attach_photo">Фото</string>
     <string name="dialog_attach_video">Відео</string>
     <string name="dialog_attach_file">Файл</string>
+    <string name="dialog_attach_archive">Надіслати як архів</string>
+    <string name="dialog_attach_archive_failed">Не вдалося створити архів</string>
     <string name="dialog_attach_gif">GIF</string>
     <string name="dialog_attach_allow">Дозволити доступ</string>
     <string name="dialog_attach_allow_hint">Дозвольте доступ, щоб показати нещодавні фото і відео</string>
