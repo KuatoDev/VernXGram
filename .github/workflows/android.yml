@@ -1,9 +1,17 @@
 name: Android
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: Build type to assemble and upload
+        required: true
+        default: release
+        type: choice
+        options:
+          - release
+          - debug
+          - both
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.ref }}
@@ -36,7 +44,7 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: platform-tools platforms;android-37 build-tools;36.0.0
 
       - name: Android NDK
         uses: nttld/setup-ndk@v1
@@ -47,7 +55,7 @@ jobs:
           link-to-sdk: true
 
       - name: Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
@@ -93,22 +101,35 @@ jobs:
             fi
           fi
 
-      - name: Assemble debug and release
+      - name: Assemble
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          case "$BUILD_TYPE" in
+            debug) ./gradlew --no-daemon :app:assembleFullDebug ;;
+            release) ./gradlew --no-daemon :app:assembleFullRelease ;;
+            both) ./gradlew --no-daemon :app:assembleFullDebug :app:assembleFullRelease ;;
+            *) echo "Unknown build_type: $BUILD_TYPE" >&2; exit 1 ;;
+          esac
 
       - name: Stage APKs
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/monogram-*-debug.apk dist/
-          cp app/build/outputs/apk/release/monogram-*-release.apk dist/
+          if [ "$BUILD_TYPE" = debug ] || [ "$BUILD_TYPE" = both ]; then
+            cp app/build/outputs/apk/full/debug/monogram-*-debug.apk dist/
+            ls dist/monogram-universal-*-debug.apk >/dev/null
+            ls dist/monogram-armeabi-v7a-*-debug.apk >/dev/null
+          fi
+          if [ "$BUILD_TYPE" = release ] || [ "$BUILD_TYPE" = both ]; then
+            cp app/build/outputs/apk/full/release/monogram-*-release.apk dist/
+            ls dist/monogram-universal-*-release.apk >/dev/null
+            ls dist/monogram-armeabi-v7a-*-release.apk >/dev/null
+          fi
           ls -l dist
-          ls dist/monogram-universal-*-debug.apk >/dev/null
-          ls dist/monogram-armeabi-v7a-*-debug.apk >/dev/null
-          ls dist/monogram-universal-*-release.apk >/dev/null
-          ls dist/monogram-armeabi-v7a-*-release.apk >/dev/null
 
       - name: Version stamp
         id: ver
@@ -122,6 +143,7 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Upload debug armeabi-v7a
+        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-debug-armeabi-v7a-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -129,6 +151,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload debug arm64-v8a
+        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-debug-arm64-v8a-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -136,6 +159,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload debug x86_64
+        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-debug-x86_64-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -143,6 +167,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload debug universal
+        if: inputs.build_type == 'debug' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-debug-universal-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -150,6 +175,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload release armeabi-v7a
+        if: inputs.build_type == 'release' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-release-armeabi-v7a-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -157,6 +183,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload release arm64-v8a
+        if: inputs.build_type == 'release' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-release-arm64-v8a-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -164,6 +191,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload release x86_64
+        if: inputs.build_type == 'release' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-release-x86_64-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
@@ -171,6 +199,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload release universal
+        if: inputs.build_type == 'release' || inputs.build_type == 'both'
         uses: actions/upload-artifact@v6
         with:
           name: monogram-release-universal-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-${{ steps.ver.outputs.sha }}
