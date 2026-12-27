@@ -192,6 +192,28 @@ class MediaViewerModelTest {
     }
 
     @Test
+    fun playbackPlaylistStaysInsideTheGroupedAlbum() {
+        val source = MediaSource.Local(java.io.File("media.bin"))
+        fun queued(id: String, kind: MediaViewerKind, groupedId: Long? = null) =
+            MediaViewerItem(id = id, kind = kind, source = source, groupedId = groupedId)
+        val queue = listOf(
+            queued("v1", MediaViewerKind.VIDEO),
+            queued("p1", MediaViewerKind.PHOTO),
+            queued("v2", MediaViewerKind.VIDEO, groupedId = 7),
+            queued("v3", MediaViewerKind.VIDEO, groupedId = 7),
+            queued("v4", MediaViewerKind.VIDEO),
+        )
+        assertEquals(
+            listOf("v2", "v3"),
+            playbackPlaylist(queue, queue[2]).map { it.id },
+        )
+        assertEquals(
+            listOf("v1"),
+            playbackPlaylist(queue, queue[0]).map { it.id },
+        )
+    }
+
+    @Test
     fun countersAndKindSuffixComeFromAlbumPosition() {
         val album = MediaAlbumState(listOf(photo("a"), video(12, "b"), photo("c"), video(20, "d")), 2)
         assertEquals(3, album.index + 1)

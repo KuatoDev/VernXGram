@@ -67,7 +67,9 @@ internal fun Filmstrip(
 ) {
     val mixed = items.any { it.isVideo } && items.any { !it.isVideo }
     val motion = mediaViewerMotionEnabled()
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = currentIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0)),
+    )
     LaunchedEffect(currentIndex, items.size, motion) {
         if (currentIndex !in items.indices) return@LaunchedEffect
         val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == currentIndex }

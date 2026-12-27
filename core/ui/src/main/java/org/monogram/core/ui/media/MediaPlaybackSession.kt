@@ -43,6 +43,20 @@ import java.util.concurrent.TimeUnit
 import androidx.media3.exoplayer.source.MediaSource as PlaybackMediaSource
 
 /**
+ * The player's own playlist: the current item plus its grouped-album siblings.
+ * The pager may hold the whole chat media for swiping, but playback must not
+ * roll into unrelated chat videos or build sources for all of them.
+ */
+internal fun playbackPlaylist(
+    queue: List<MediaViewerItem>,
+    current: MediaViewerItem,
+): List<MediaViewerItem> = queue.filter { item ->
+    item.isPlayable && item.source != null &&
+        (item.id == current.id ||
+            (current.groupedId != null && item.groupedId == current.groupedId))
+}
+
+/**
  * The single playback session shared by every surface: the viewer stage, the mini
  * player, picture-in-picture, the media notification and the audio-only
  * "listen in background" mode.
@@ -117,8 +131,13 @@ class MediaPlaybackSession(
     val current: MediaViewerItem? get() = queue.getOrNull(index)
     val albumSize: Int get() = queue.size
     val hasAlbum: Boolean get() = queue.size > 1
+    /** Auto-advance is an album behavior: only a grouped all-video album rolls on. */
     val isAlbumVideoOnly: Boolean
-        get() = queue.isNotEmpty() && queue.all { it.kind == MediaViewerKind.VIDEO }
+        get() {
+            val groupedId = current?.groupedId ?: return false
+            val album = queue.filter { it.groupedId == groupedId }
+            return album.size > 1 && album.all { it.kind == MediaViewerKind.VIDEO }
+        }
     val isMessagePlayback: Boolean get() = current?.isMessageMedia == true
 
     /** MediaSession next/prev may only walk playable items, never land on a photo. */
@@ -606,7 +625,7 @@ class MediaPlaybackSession(
             }
             return
         }
-        val playable = queue.filter { it.isPlayable && it.source != null }
+        val playable = playbackPlaylist(queue, item)
         val playableIndex = playable.indexOfFirst { it.id == item.id }
         if (playableIndex < 0) return
         val sameSet = player.mediaItemCount == playable.size && playable.indices.all {
