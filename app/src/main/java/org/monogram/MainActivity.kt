@@ -90,6 +90,11 @@ open class MainActivity : ComponentActivity() {
             override fun enter() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
                 if (!supported) return
+                // Last gate for every caller: the PiP stage renders the session
+                // queue, and locked-chat media must not float over other apps
+                // while PiP keeps the vault session open (no onStop relock).
+                val queue = MediaPlaybackHolder.peek()?.queue.orEmpty()
+                if (queue.any { it.sourceChatId?.let(ChatLock::isLocked) == true }) return
                 val params = PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
                 runCatching { enterPictureInPictureMode(params) }
             }

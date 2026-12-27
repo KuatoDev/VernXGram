@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
+import org.monogram.core.common.ChatLock
 import org.monogram.core.ui.R
 import org.monogram.core.ui.components.mediaTime
 
@@ -288,8 +289,17 @@ fun MiniPlayerRestoreViewer(
                 session.listenInBackground()
                 onDismiss()
             },
-            canPictureInPicture = pip?.supported == true,
-            onEnterPictureInPicture = { pip?.enter() },
+            // Locked-chat media never enters PiP: PiP only pauses the activity, so
+            // the onStop relock never runs and the vault would stay open over
+            // other apps. isLocked, not blocksOpen: the vault is open while the
+            // user watches. The whole queue counts; PiP can step to the next item.
+            canPictureInPicture = pip?.supported == true &&
+                items.none { it.sourceChatId?.let(ChatLock::isLocked) == true },
+            onEnterPictureInPicture = {
+                if (session.queue.none { it.sourceChatId?.let(ChatLock::isLocked) == true }) {
+                    pip?.enter()
+                }
+            },
         ),
         headerTitle = session.current?.senderName,
         session = session,
