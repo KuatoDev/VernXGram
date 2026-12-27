@@ -116,6 +116,8 @@ internal fun ChatsLazyList(
     onLoadMore: () -> Unit,
     markReadLabel: String,
     markUnreadLabel: String,
+    previewLabel: String = "",
+    onPreviewChat: (Chat) -> Unit = {},
     manageFoldersLabel: String,
     foldersAtBottom: Boolean = false,
     inlineFolderChips: Boolean = true,
@@ -339,6 +341,8 @@ internal fun ChatsLazyList(
                 onMarkUnread = onMarkUnread,
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
+                previewLabel = previewLabel,
+                onPreviewChat = onPreviewChat,
                 modifier = Modifier,
             )
         }
@@ -411,6 +415,8 @@ internal fun ChatListItem(
     onMarkUnread: (PeerId) -> Unit,
     markReadLabel: String,
     markUnreadLabel: String,
+    previewLabel: String = "",
+    onPreviewChat: (Chat) -> Unit = {},
     modifier: Modifier = Modifier,
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
 ) {
@@ -472,6 +478,11 @@ internal fun ChatListItem(
                     unread = chat.unreadCount > 0 || chat.unreadMark,
                     markReadLabel = markReadLabel,
                     markUnreadLabel = markUnreadLabel,
+                    previewLabel = previewLabel,
+                    onPreview = {
+                        onDismissRowMenu()
+                        onPreviewChat(chat)
+                    },
                     onMarkRead = {
                         onDismissRowMenu()
                         onMarkRead(chat.id)

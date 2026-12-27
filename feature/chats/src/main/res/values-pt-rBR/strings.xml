@@ -81,4 +81,11 @@
     <string name="chats_preview_story">Story</string>
     <string name="chats_preview_live_stream">Transmissão ao vivo</string>
     <string name="chats_load_more">Carregar mais</string>
+    <string name="chats_preview_action">Pré-visualização</string>
+    <string name="chats_preview_loading">Carregando pré-visualização</string>
+    <string name="chats_preview_empty">Ainda não há mensagens</string>
+    <string name="chats_preview_failed">Não foi possível carregar a pré-visualização</string>
+    <string name="chats_preview_retry">Tentar de novo</string>
+    <string name="chats_preview_open">Abrir conversa</string>
+    <string name="chats_preview_message">Mensagem</string>
 </resources>

@@ -81,4 +81,11 @@
     <string name="chats_preview_story">Hikâye</string>
     <string name="chats_preview_live_stream">Canlı yayın</string>
     <string name="chats_load_more">Daha fazla yükle</string>
+    <string name="chats_preview_action">Önizleme</string>
+    <string name="chats_preview_loading">Önizleme yükleniyor</string>
+    <string name="chats_preview_empty">Henüz mesaj yok</string>
+    <string name="chats_preview_failed">Önizleme yüklenemedi</string>
+    <string name="chats_preview_retry">Yeniden dene</string>
+    <string name="chats_preview_open">Sohbeti aç</string>
+    <string name="chats_preview_message">Mesaj</string>
 </resources>

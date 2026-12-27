@@ -79,4 +79,11 @@
     <string name="chats_preview_story">ストーリー</string>
     <string name="chats_preview_live_stream">ライブ配信</string>
     <string name="chats_load_more">さらに読み込む</string>
+    <string name="chats_preview_action">プレビュー</string>
+    <string name="chats_preview_loading">プレビューを読み込んでいます</string>
+    <string name="chats_preview_empty">まだメッセージがありません</string>
+    <string name="chats_preview_failed">プレビューを読み込めませんでした</string>
+    <string name="chats_preview_retry">再試行</string>
+    <string name="chats_preview_open">チャットを開く</string>
+    <string name="chats_preview_message">メッセージ</string>
 </resources>
