@@ -98,6 +98,16 @@
     <string name="chats_archive_confirm_title">Արխիվացնե՞լ այս զրույցը</string>
     <string name="chats_archive_confirm_text">%1$s-ը կտեղափոխվի Արխիվ։</string>
     <string name="chats_lock_chat">Կողպել զրույցը</string>
+    <string name="chats_delete_chat">Ջնջել չատը</string>
+    <string name="chats_leave_group">Լքել խումբը</string>
+    <string name="chats_leave_channel">Լքել ալիքը</string>
+    <string name="chats_delete_confirm_text">Ջնջե՞լ %1$s-ը։ Նրա հաղորդագրությունների պատմությունը կջնջվի։ Այս գործողությունը հնարավոր չէ հետարկել։</string>
+    <string name="chats_delete_group_confirm_text">Ջնջե՞լ և լքել %1$s-ը։ Նրա հաղորդագրությունների պատմությունը կջնջվի ձեզ համար։ Այս գործողությունը հնարավոր չէ հետարկել։</string>
+    <string name="chats_leave_confirm_text">Լքե՞լ %1$s-ը։ Չատը կհեռացվի ձեր ցանկից։</string>
+    <string name="chats_delete_for_everyone">Ջնջել բոլորի համար</string>
+    <string name="chats_delete_for_me">Ջնջել ինձ համար</string>
+    <string name="chats_delete_failed">Չհաջողվեց ջնջել չատը</string>
+    <string name="chats_leave_failed">Չհաջողվեց լքել չատը</string>
     <string name="chats_remove_lock">Հեռացնել կողպեքը</string>
     <string name="chats_locked_chats">Կողպված զրույցներ</string>
     <string name="chats_locked_chats_hidden">Թաքնված են մինչև ապակողպումը</string>

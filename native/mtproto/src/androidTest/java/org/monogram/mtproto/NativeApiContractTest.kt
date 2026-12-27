@@ -334,6 +334,8 @@ class NativeApiContractTest {
                 { native.sendScheduledMessages(0L, 7L, listOf(1)) },
                 { native.deleteScheduledMessages(0L, 7L, listOf(1)) },
                 { native.clearHistory(0L, 7L, 37, false) },
+                { native.deleteDialog(0L, 7L, 37, false) },
+                { native.leaveChat(0L, 7L) },
                 { native.editScheduledMessage(0L, 7L, 1, 0x7ffffffe, "replacement", null, false) },
             )
         calls.forEach { call -> assertThrows(MtprotoException::class.java) { call() } }

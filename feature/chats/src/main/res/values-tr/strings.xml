@@ -98,6 +98,16 @@
     <string name="chats_archive_confirm_title">Bu sohbet arşivlensin mi?</string>
     <string name="chats_archive_confirm_text">%1$s, Arşiv\'e taşınacak.</string>
     <string name="chats_lock_chat">Sohbeti kilitle</string>
+    <string name="chats_delete_chat">Sohbeti sil</string>
+    <string name="chats_leave_group">Gruptan ayrıl</string>
+    <string name="chats_leave_channel">Kanaldan ayrıl</string>
+    <string name="chats_delete_confirm_text">%1$s silinsin mi? Mesaj geçmişi silinecek. Bu işlem geri alınamaz.</string>
+    <string name="chats_delete_group_confirm_text">%1$s silinip gruptan ayrılınsın mı? Mesaj geçmişi sizin için silinecek. Bu işlem geri alınamaz.</string>
+    <string name="chats_leave_confirm_text">%1$s sohbetinden ayrılınsın mı? Sohbet listenizden kaldırılacak.</string>
+    <string name="chats_delete_for_everyone">Herkes için sil</string>
+    <string name="chats_delete_for_me">Benim için sil</string>
+    <string name="chats_delete_failed">Sohbet silinemedi</string>
+    <string name="chats_leave_failed">Sohbetten ayrılınamadı</string>
     <string name="chats_remove_lock">Kilidi kaldır</string>
     <string name="chats_locked_chats">Kilitli sohbetler</string>
     <string name="chats_locked_chats_hidden">Kilidi açana kadar gizli</string>

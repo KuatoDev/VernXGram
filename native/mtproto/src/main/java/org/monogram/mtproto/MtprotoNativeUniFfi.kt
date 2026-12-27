@@ -63,6 +63,7 @@ import uniffi.monogram_mtproto.createEncryptedClient as nativeCreateEncryptedCli
 import uniffi.monogram_mtproto.customEmojiIsFree as nativeCustomEmojiIsFree
 import uniffi.monogram_mtproto.decryptPushPayload as nativeDecryptPushPayload
 import uniffi.monogram_mtproto.deleteAiTextTone as nativeDeleteAiTextTone
+import uniffi.monogram_mtproto.deleteDialog as nativeDeleteDialog
 import uniffi.monogram_mtproto.deleteFolder as nativeDeleteFolder
 import uniffi.monogram_mtproto.deleteMessage as nativeDeleteMessage
 import uniffi.monogram_mtproto.destroyClient as nativeDestroyClient
@@ -119,6 +120,7 @@ import uniffi.monogram_mtproto.getWebPage as nativeGetWebPage
 import uniffi.monogram_mtproto.getWebPagePreview as nativeGetWebPagePreview
 import uniffi.monogram_mtproto.isAuthorized as nativeIsAuthorized
 import uniffi.monogram_mtproto.joinChat as nativeJoinChat
+import uniffi.monogram_mtproto.leaveChat as nativeLeaveChat
 import uniffi.monogram_mtproto.libraryVersion as nativeLibraryVersion
 import uniffi.monogram_mtproto.loadMoreChats as nativeLoadMoreChats
 import uniffi.monogram_mtproto.loadMoreChatsPage as nativeLoadMoreChatsPage
@@ -1132,6 +1134,19 @@ object MtprotoNativeUniFfi : MtprotoNative {
         revoke: Boolean,
     ) {
         nativeClearHistory(handle.toULong(), chatId, maxId, revoke)
+    }
+
+    override fun deleteDialog(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ) {
+        nativeDeleteDialog(handle.toULong(), chatId, maxId, revoke)
+    }
+
+    override fun leaveChat(handle: Long, chatId: Long) {
+        nativeLeaveChat(handle.toULong(), chatId)
     }
 
     override fun readHistory(

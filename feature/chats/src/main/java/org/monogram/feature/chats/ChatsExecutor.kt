@@ -712,6 +712,14 @@ internal class ChatsExecutor(
             is ChatsStore.Intent.SetArchived -> {
                 setArchived(intent.chatId, intent.archived)
             }
+
+            is ChatsStore.Intent.DeleteChat -> {
+                deleteChat(intent.chat, intent.revoke)
+            }
+
+            ChatsStore.Intent.DismissDeleteError -> {
+                dispatch(Msg.DeleteError(null))
+            }
         }
     }
 
@@ -969,6 +977,117 @@ internal class ChatsExecutor(
             badgeUpdate(chatId) { it.copy(archived = archived) }
             warmup?.upsertChats(listOf(updated))
         }
+    }
+
+    /**
+     * Removes one chat the way Telegram does per peer type. A failure keeps
+     * the row and surfaces the server error; nothing is removed locally
+     * before the server confirms, except a basic group that was already
+     * left when its history delete failed (a left row is never shown).
+     */
+    private fun deleteChat(
+        chat: Chat,
+        revoke: Boolean,
+    ) {
+        val kind = deleteChatKind(chat, state().self?.id) ?: return
+        // Deleting a locked chat needs the unlocked session, like archiving.
+        if (ChatLock.blocksOpen(chat.id.value)) return
+        if (state().deletingChatId != null) return
+        dispatch(Msg.Deleting(chat.id))
+        scope.launch {
+            try {
+                val result =
+                    when (kind) {
+                        DeleteChatKind.Channel, DeleteChatKind.Supergroup ->
+                            client.leaveChat(chat.id)
+
+                        DeleteChatKind.BasicGroup -> deleteBasicGroup(chat)
+                        DeleteChatKind.User, DeleteChatKind.Bot ->
+                            deleteDialog(chat, revoke && kind.revokeOffer)
+                    }
+                when (result) {
+                    is Outcome.Ok -> removeChatLocally(chat.id)
+                    is Outcome.Err -> {
+                        AppLog.warn("chats", "deleteChat " + result.telegramError.logLine())
+                        dispatch(
+                            Msg.DeleteError(
+                                ChatsStore.DeleteChatError(
+                                    error = result.telegramError,
+                                    leave = kind.leaveOnly,
+                                ),
+                            ),
+                        )
+                    }
+                }
+            } finally {
+                dispatch(Msg.Deleting(null))
+            }
+        }
+    }
+
+    private suspend fun deleteDialog(
+        chat: Chat,
+        revoke: Boolean,
+    ): Outcome<Unit> {
+        val maxId =
+            when (val boundary = historyBoundary(chat)) {
+                is Outcome.Ok -> boundary.value
+                is Outcome.Err -> return boundary
+            }
+        return client.deleteChat(chat.id, maxId, revoke)
+    }
+
+    private suspend fun deleteBasicGroup(chat: Chat): Outcome<Unit> {
+        val maxId =
+            when (val boundary = historyBoundary(chat)) {
+                is Outcome.Ok -> boundary.value
+                is Outcome.Err -> return boundary
+            }
+        when (val left = client.leaveChat(chat.id)) {
+            is Outcome.Ok -> Unit
+            is Outcome.Err -> return left
+        }
+        val deleted = client.deleteChat(chat.id, maxId, revoke = false)
+        if (deleted is Outcome.Err) removeChatLocally(chat.id)
+        return deleted
+    }
+
+    /**
+     * The boundary must be the newest server message, not the row summary,
+     * or messages outside it would survive. A dialog with no known message
+     * still has to be deleted server-side, so its boundary is unbounded.
+     */
+    private suspend fun historyBoundary(chat: Chat): Outcome<Int> =
+        when (val latest = client.getHistory(chat.id, 50)) {
+            is Outcome.Ok ->
+                Outcome.Ok(
+                    latest.value.maxOfOrNull { it.id.id }
+                        ?: chat.lastMessageId.takeIf { it > 0 }
+                        ?: Int.MAX_VALUE,
+                )
+
+            is Outcome.Err -> latest
+        }
+
+    private suspend fun removeChatLocally(chatId: PeerId) {
+        listPublicationMutex.withLock {
+            val listed = allListed()
+            if (listed.any { it.id == chatId }) {
+                republishListedLocked(
+                    listed.filterNot { it.id == chatId },
+                    fromCache = state().fromCache,
+                    keep = paintKeep(),
+                )
+            } else {
+                cachedTail = cachedTail.filterNot { it.id == chatId }
+            }
+            badgeRows.remove(chatId)
+            badgeDeltas.remove(chatId)
+            badgePendingUpdates.remove(chatId)
+            dispatch(Msg.ChatRemoved(chatId))
+            publishBadgeCatalog()
+        }
+        warmup?.deleteChat(chatId.value)
     }
 
     private fun markUnread(

@@ -96,6 +96,16 @@
     <string name="chats_archive_confirm_title">このチャットをアーカイブしますか？</string>
     <string name="chats_archive_confirm_text">%1$s はアーカイブに移動します。</string>
     <string name="chats_lock_chat">チャットをロック</string>
+    <string name="chats_delete_chat">チャットを削除</string>
+    <string name="chats_leave_group">グループを退出</string>
+    <string name="chats_leave_channel">チャンネルを退出</string>
+    <string name="chats_delete_confirm_text">%1$s を削除しますか？メッセージ履歴が削除されます。この操作は取り消せません。</string>
+    <string name="chats_delete_group_confirm_text">%1$s を削除して退出しますか？メッセージ履歴は自分だけ削除されます。この操作は取り消せません。</string>
+    <string name="chats_leave_confirm_text">%1$s を退出しますか？チャットはリストから削除されます。</string>
+    <string name="chats_delete_for_everyone">全員から削除</string>
+    <string name="chats_delete_for_me">自分だけ削除</string>
+    <string name="chats_delete_failed">チャットを削除できませんでした</string>
+    <string name="chats_leave_failed">チャットを退出できませんでした</string>
     <string name="chats_remove_lock">ロックを解除</string>
     <string name="chats_locked_chats">ロックされたチャット</string>
     <string name="chats_locked_chats_hidden">ロックを解除するまで非表示</string>

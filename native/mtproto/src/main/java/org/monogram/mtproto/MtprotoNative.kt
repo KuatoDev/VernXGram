@@ -824,6 +824,22 @@ interface MtprotoNative {
         revoke: Boolean,
     )
 
+    /** Deletes the dialog itself (`messages.deleteHistory` without `just_clear`); user and basic-group peers only. */
+    @Throws(MtprotoException::class)
+    fun deleteDialog(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    )
+
+    /** Leaves a channel/megagroup (`channels.leaveChannel`) or basic group (`messages.deleteChatUser` self). */
+    @Throws(MtprotoException::class)
+    fun leaveChat(
+        handle: Long,
+        chatId: Long,
+    )
+
     @Throws(MtprotoException::class)
     fun forwardMessages(
         handle: Long,

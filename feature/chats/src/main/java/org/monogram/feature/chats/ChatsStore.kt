@@ -68,7 +68,21 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         ) : Intent
 
         data object DismissPreview : Intent
+
+        /** Deletes or leaves one chat after its confirmation dialog; [revoke] is private chats only. */
+        data class DeleteChat(
+            val chat: Chat,
+            val revoke: Boolean,
+        ) : Intent
+
+        data object DismissDeleteError : Intent
     }
+
+    /** A failed delete or leave, shown with the server error instead of a silent no-op. */
+    data class DeleteChatError(
+        val error: TelegramError,
+        val leave: Boolean,
+    )
 
     data class ChatPreview(
         val chat: Chat,
@@ -110,6 +124,8 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         val folderBadgeCatalogRows: List<Chat> = emptyList(),
         val folderBadgeCatalogComplete: Boolean? = null,
         val preview: ChatPreview? = null,
+        val deletingChatId: PeerId? = null,
+        val deleteError: DeleteChatError? = null,
     ) {
         internal fun chat(id: PeerId): Chat? =
             chats.firstOrNull { it.id == id }

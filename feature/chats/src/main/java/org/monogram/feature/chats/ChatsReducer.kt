@@ -67,6 +67,29 @@ internal object ChatsReducer : Reducer<ChatsStore.State, Msg> {
                 if (error == msg.value) this else copy(error = msg.value)
             }
 
+            is Msg.Deleting -> {
+                if (deletingChatId == msg.chatId) this else copy(deletingChatId = msg.chatId)
+            }
+
+            is Msg.DeleteError -> {
+                if (deleteError == msg.value) this else copy(deleteError = msg.value)
+            }
+
+            is Msg.ChatRemoved -> {
+                copy(
+                    chats = chats.filterNot { it.id == msg.chatId },
+                    cachedBadgeRows = cachedBadgeRows.filterNot { it.id == msg.chatId },
+                    folderBadgeCatalogRows =
+                        folderBadgeCatalogRows.filterNot { it.id == msg.chatId },
+                    folderActivation =
+                        folderActivation?.copy(
+                            cachedMembers =
+                                folderActivation.cachedMembers.filterNot { it.id == msg.chatId },
+                        ),
+                    preview = preview?.takeIf { it.chat.id != msg.chatId },
+                )
+            }
+
             is Msg.Typing -> {
                 withUpdatedChat(msg.chatId.value) { chat ->
                     chat.copy(

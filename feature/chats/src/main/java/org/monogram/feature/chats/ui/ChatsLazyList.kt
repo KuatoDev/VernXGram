@@ -50,7 +50,9 @@ import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.core.ui.media.showsMiniPlayer
 import org.monogram.core.ui.menu.AppMenuPopup
 import org.monogram.core.ui.perf.RecompositionProbe
+import org.monogram.feature.chats.DeleteChatKind
 import org.monogram.feature.chats.R
+import org.monogram.feature.chats.deleteChatKind
 import org.monogram.feature.chats.recipientPaneIds
 import org.monogram.feature.chats.shouldPageChats
 import org.monogram.network.http.MediaRepository
@@ -156,6 +158,10 @@ internal fun ChatsLazyList(
     enableIdlePaging: Boolean = true,
     addToHomeLabel: String = "",
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
+    deleteChatLabel: String = "",
+    leaveGroupLabel: String = "",
+    leaveChannelLabel: String = "",
+    onDeleteChat: ((Chat) -> Unit)? = null,
     bottomFabClearance: Boolean = false,
 ) {
     RecompositionProbe("ChatsLazyList")
@@ -352,6 +358,16 @@ internal fun ChatsLazyList(
                 lockChatLabel = lockChatLabel,
                 removeLockLabel = removeLockLabel,
                 onToggleChatLock = onToggleChatLock,
+                deleteLabel =
+                    when (deleteChatKind(chat, selfPeerId)) {
+                        DeleteChatKind.Channel -> leaveChannelLabel
+                        DeleteChatKind.Supergroup -> leaveGroupLabel
+                        DeleteChatKind.User, DeleteChatKind.Bot, DeleteChatKind.BasicGroup ->
+                            deleteChatLabel
+
+                        null -> ""
+                    },
+                onDeleteChat = onDeleteChat?.let { delete -> { delete(chat) } },
                 modifier = Modifier,
             )
             }
@@ -438,6 +454,8 @@ internal fun ChatListItem(
     addToHomeLabel: String = "",
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
     onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
+    deleteLabel: String = "",
+    onDeleteChat: (() -> Unit)? = null,
 ) {
     RecompositionProbe("ChatListItem", chat.id.value)
     val latestChat = rememberUpdatedState(chat)
@@ -531,6 +549,13 @@ internal fun ChatListItem(
                     onToggleLock = {
                         onDismissRowMenu()
                         onToggleChatLock(chat)
+                    },
+                    deleteLabel = deleteLabel,
+                    onDeleteChat = onDeleteChat?.let { delete ->
+                        {
+                            onDismissRowMenu()
+                            delete()
+                        }
                     },
                 )
             }

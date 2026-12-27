@@ -1240,6 +1240,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_decrypt_push_payload(`secret`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_delete_dialog(`handle`: Long,`chatId`: Long,`maxId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_folder(`handle`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
@@ -1422,6 +1424,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_join_chat(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_leave_chat(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_library_version(uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_load_more_chats(`handle`: Long,`offsetDate`: Int,`offsetId`: Int,`offsetPeerId`: Long,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -11318,6 +11322,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `deleteDialog`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `maxId`: kotlin.Int, `revoke`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_dialog(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`maxId`),
+        FfiConverterBoolean.lower(`revoke`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `deleteFolder`(`handle`: kotlin.ULong, `id`: kotlin.Int)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12569,6 +12587,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+    @Throws(MtprotoException::class) fun `leaveChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_leave_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+
+
 
  fun `libraryVersion`(): kotlin.String {
             return FfiConverterString.lift(

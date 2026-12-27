@@ -102,6 +102,16 @@
     <string name="chats_archive_confirm_title">Архівувати цей чат?</string>
     <string name="chats_archive_confirm_text">«%1$s» буде переміщено до «Архіву».</string>
     <string name="chats_lock_chat">Заблокувати чат</string>
+    <string name="chats_delete_chat">Видалити чат</string>
+    <string name="chats_leave_group">Покинути групу</string>
+    <string name="chats_leave_channel">Покинути канал</string>
+    <string name="chats_delete_confirm_text">Видалити «%1$s»? Історію повідомлень буде видалено. Цю дію не можна скасувати.</string>
+    <string name="chats_delete_group_confirm_text">Видалити й покинути «%1$s»? Історію повідомлень буде видалено у вас. Цю дію не можна скасувати.</string>
+    <string name="chats_leave_confirm_text">Покинути «%1$s»? Чат буде видалено з вашого списку.</string>
+    <string name="chats_delete_for_everyone">Видалити для всіх</string>
+    <string name="chats_delete_for_me">Видалити в мене</string>
+    <string name="chats_delete_failed">Не вдалося видалити чат</string>
+    <string name="chats_leave_failed">Не вдалося покинути чат</string>
     <string name="chats_remove_lock">Зняти блокування</string>
     <string name="chats_locked_chats">Заблоковані чати</string>
     <string name="chats_locked_chats_hidden">Приховані до розблокування</string>

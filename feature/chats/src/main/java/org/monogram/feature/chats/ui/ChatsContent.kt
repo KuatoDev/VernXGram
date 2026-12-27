@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GridView
@@ -59,6 +60,7 @@ import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -159,12 +161,14 @@ import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
 import org.monogram.feature.chats.ChatsComponent
+import org.monogram.feature.chats.DeleteChatKind
 import org.monogram.feature.chats.FolderBadgeCounter
 import org.monogram.feature.chats.FolderListScroll
 import org.monogram.feature.chats.R
 import org.monogram.feature.chats.archivePreviewTitles
 import org.monogram.feature.chats.clampFolderScroll
 import org.monogram.feature.chats.defaultFolderId
+import org.monogram.feature.chats.deleteChatKind
 import org.monogram.feature.chats.folderChipItems
 import org.monogram.feature.chats.folderScrollKey
 import org.monogram.feature.chats.folderUnreadBadge
@@ -270,6 +274,8 @@ fun ChatsContent(
     var lockAuthOpen by remember { mutableStateOf(false) }
     var lockSetupChat by remember { mutableStateOf<Chat?>(null) }
     var archiveConfirmChat by remember { mutableStateOf<Chat?>(null) }
+    var deleteConfirmChat by remember { mutableStateOf<Chat?>(null) }
+    val stableDeleteChat: (Chat) -> Unit = remember { { chat -> deleteConfirmChat = chat } }
     val toggleChatLock: (Chat) -> Unit = { chat ->
         when {
             chat.id.value in chatLock.lockedIds -> ChatLock.removeLock(chat.id.value)
@@ -546,6 +552,9 @@ fun ChatsContent(
     val previewLabel = stringResource(R.string.chats_preview_action)
     val addToHomeLabel = stringResource(R.string.chats_add_to_home_screen)
     val lockChatLabel = stringResource(R.string.chats_lock_chat)
+    val deleteChatLabel = stringResource(R.string.chats_delete_chat)
+    val leaveGroupLabel = stringResource(R.string.chats_leave_group)
+    val leaveChannelLabel = stringResource(R.string.chats_leave_channel)
     val removeLockLabel = stringResource(R.string.chats_remove_lock)
     val manageFoldersLabel = stringResource(R.string.chats_folder_manage)
     val changeFolderIconLabel = stringResource(R.string.chats_folder_icon_change)
@@ -1018,6 +1027,10 @@ fun ChatsContent(
                                 onPreviewChat = stablePreview,
                                 addToHomeLabel = addToHomeLabel,
                                 onAddToHomeScreen = stableAddToHome,
+                                deleteChatLabel = deleteChatLabel,
+                                leaveGroupLabel = leaveGroupLabel,
+                                leaveChannelLabel = leaveChannelLabel,
+                                onDeleteChat = stableDeleteChat,
                                 lockedIds = chatLock.lockedIds,
                                 lockChatLabel = lockChatLabel,
                                 removeLockLabel = removeLockLabel,
@@ -1145,6 +1158,10 @@ fun ChatsContent(
                                     onPreviewChat = stablePreview,
                                     addToHomeLabel = addToHomeLabel,
                                     onAddToHomeScreen = stableAddToHome,
+                                    deleteChatLabel = deleteChatLabel,
+                                    leaveGroupLabel = leaveGroupLabel,
+                                    leaveChannelLabel = leaveChannelLabel,
+                                    onDeleteChat = stableDeleteChat,
                                     lockedIds = chatLock.lockedIds,
                                     lockChatLabel = lockChatLabel,
                                     removeLockLabel = removeLockLabel,
@@ -1323,6 +1340,130 @@ fun ChatsContent(
             },
         )
     }
+    deleteConfirmChat?.let { chat ->
+        val kind = deleteChatKind(chat, selfPeerId)
+        if (kind != null) {
+            val chatTitle = chat.title.ifBlank { texts.untitled }
+            AlertDialog(
+                onDismissRequest = { deleteConfirmChat = null },
+                icon = {
+                    Icon(Icons.Outlined.Delete, contentDescription = null)
+                },
+                title = {
+                    Text(
+                        stringResource(
+                            when (kind) {
+                                DeleteChatKind.Channel -> R.string.chats_leave_channel
+                                DeleteChatKind.Supergroup -> R.string.chats_leave_group
+                                else -> R.string.chats_delete_chat
+                            },
+                        ),
+                    )
+                },
+                text = {
+                    Text(
+                        stringResource(
+                            when (kind) {
+                                DeleteChatKind.Channel, DeleteChatKind.Supergroup ->
+                                    R.string.chats_leave_confirm_text
+
+                                DeleteChatKind.BasicGroup ->
+                                    R.string.chats_delete_group_confirm_text
+
+                                else -> R.string.chats_delete_confirm_text
+                            },
+                            chatTitle,
+                        ),
+                    )
+                },
+                confirmButton = {
+                    Column {
+                        if (kind.revokeOffer) {
+                            TextButton(
+                                onClick = {
+                                    deleteConfirmChat = null
+                                    component.onDeleteChat(chat, revoke = true)
+                                },
+                            ) {
+                                Text(
+                                    stringResource(R.string.chats_delete_for_everyone),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                            TextButton(
+                                onClick = {
+                                    deleteConfirmChat = null
+                                    component.onDeleteChat(chat, revoke = false)
+                                },
+                            ) {
+                                Text(
+                                    stringResource(R.string.chats_delete_for_me),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        } else {
+                            TextButton(
+                                onClick = {
+                                    deleteConfirmChat = null
+                                    component.onDeleteChat(chat, revoke = false)
+                                },
+                            ) {
+                                Text(
+                                    stringResource(
+                                        when (kind) {
+                                            DeleteChatKind.Channel ->
+                                                R.string.chats_leave_channel
+
+                                            DeleteChatKind.Supergroup ->
+                                                R.string.chats_leave_group
+
+                                            else -> R.string.chats_delete_chat
+                                        },
+                                    ),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { deleteConfirmChat = null }) {
+                        Text(stringResource(R.string.chats_share_cancel))
+                    }
+                },
+            )
+        }
+    }
+    if (state.deletingChatId != null) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.chats_delete_chat)) },
+            text = { CircularProgressIndicator(modifier = Modifier.size(24.dp)) },
+            confirmButton = {},
+        )
+    }
+    state.deleteError?.let { failure ->
+        AlertDialog(
+            onDismissRequest = component::onDismissDeleteError,
+            title = {
+                Text(
+                    stringResource(
+                        if (failure.leave) {
+                            R.string.chats_leave_failed
+                        } else {
+                            R.string.chats_delete_failed
+                        },
+                    ),
+                )
+            },
+            text = { Text(failure.error.message) },
+            confirmButton = {
+                TextButton(onClick = component::onDismissDeleteError) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
+    }
     state.preview?.let { preview ->
         ChatPreviewSheet(
             preview = preview,
@@ -1357,6 +1498,8 @@ internal fun ChatRowMenu(
     lockChatLabel: String = "",
     removeLockLabel: String = "",
     onToggleLock: (() -> Unit)? = null,
+    deleteLabel: String = "",
+    onDeleteChat: (() -> Unit)? = null,
 ) {
     AppMenuSurface {
         AppMenuGroup {
@@ -1395,6 +1538,14 @@ internal fun ChatRowMenu(
                     text = if (locked) removeLockLabel else lockChatLabel,
                     icon = if (locked) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
                     onClick = onToggleLock,
+                )
+            }
+            if (onDeleteChat != null && deleteLabel.isNotBlank()) {
+                AppMenuItem(
+                    text = deleteLabel,
+                    icon = Icons.Outlined.Delete,
+                    onClick = onDeleteChat,
+                    destructive = true,
                 )
             }
         }

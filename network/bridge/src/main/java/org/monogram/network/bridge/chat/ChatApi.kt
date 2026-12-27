@@ -164,6 +164,30 @@ internal class ChatApi(
         }
     }
 
+    override suspend fun deleteChat(
+        chatId: PeerId,
+        maxId: Int,
+        revoke: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("deleteChat failed") { activeHandle ->
+            core.native.deleteDialog(activeHandle, chatId.value, maxId, revoke)
+        }
+    }
+
+    override suspend fun leaveChat(chatId: PeerId): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("leaveChat failed") { activeHandle ->
+            core.native.leaveChat(activeHandle, chatId.value)
+        }
+    }
+
     override suspend fun getArchiveSettings(): Outcome<ArchiveSettings> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected

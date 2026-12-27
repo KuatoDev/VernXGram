@@ -1135,6 +1135,19 @@ open class OfflineWarmup(
 
     open suspend fun replaceChats(chats: List<Chat>) = upsertChats(chats)
 
+    /** Drops a deleted or left chat and its cached history so it cannot reappear offline. */
+    open suspend fun deleteChat(chatId: Long) =
+        roomIo {
+            recentHistory.invalidate(chatId)
+            val database = db ?: return@roomIo
+            database.withTransaction {
+                database.chatDao().delete(chatId)
+                database.messageDao().clearConfirmedHistory(chatId)
+                database.messageHoleDao().clearChat(chatId, MessageHoleEntity.SOURCE_HISTORY)
+                database.metaDao().delete("history_coverage:$chatId")
+            }
+        }
+
     open suspend fun applyProfileToChat(
         profile: Profile,
         previousAccess: ChatAccess?,

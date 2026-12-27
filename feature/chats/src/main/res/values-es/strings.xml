@@ -98,6 +98,16 @@
     <string name="chats_archive_confirm_title">¿Archivar este chat?</string>
     <string name="chats_archive_confirm_text">%1$s se moverá a Archivados.</string>
     <string name="chats_lock_chat">Bloquear chat</string>
+    <string name="chats_delete_chat">Eliminar chat</string>
+    <string name="chats_leave_group">Salir del grupo</string>
+    <string name="chats_leave_channel">Salir del canal</string>
+    <string name="chats_delete_confirm_text">¿Eliminar %1$s? Se eliminará su historial de mensajes. Esta acción no se puede deshacer.</string>
+    <string name="chats_delete_group_confirm_text">¿Eliminar y salir de %1$s? Su historial de mensajes se eliminará para ti. Esta acción no se puede deshacer.</string>
+    <string name="chats_leave_confirm_text">¿Salir de %1$s? El chat se eliminará de tu lista.</string>
+    <string name="chats_delete_for_everyone">Eliminar para todos</string>
+    <string name="chats_delete_for_me">Eliminar para mí</string>
+    <string name="chats_delete_failed">No se pudo eliminar el chat</string>
+    <string name="chats_leave_failed">No se pudo salir del chat</string>
     <string name="chats_remove_lock">Quitar bloqueo</string>
     <string name="chats_locked_chats">Chats bloqueados</string>
     <string name="chats_locked_chats_hidden">Ocultos hasta que los desbloquees</string>

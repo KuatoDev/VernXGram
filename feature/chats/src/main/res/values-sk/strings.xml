@@ -102,6 +102,16 @@
     <string name="chats_archive_confirm_title">Archivovať tento chat?</string>
     <string name="chats_archive_confirm_text">%1$s sa presunie do Archívu.</string>
     <string name="chats_lock_chat">Zamknúť chat</string>
+    <string name="chats_delete_chat">Odstrániť chat</string>
+    <string name="chats_leave_group">Opustiť skupinu</string>
+    <string name="chats_leave_channel">Opustiť kanál</string>
+    <string name="chats_delete_confirm_text">Odstrániť %1$s? História správ bude odstránená. Túto akciu nemožno vrátiť späť.</string>
+    <string name="chats_delete_group_confirm_text">Odstrániť a opustiť %1$s? História správ bude odstránená pre vás. Túto akciu nemožno vrátiť späť.</string>
+    <string name="chats_leave_confirm_text">Opustiť %1$s? Chat bude odstránený z vášho zoznamu.</string>
+    <string name="chats_delete_for_everyone">Odstrániť pre všetkých</string>
+    <string name="chats_delete_for_me">Odstrániť pre mňa</string>
+    <string name="chats_delete_failed">Chat sa nepodarilo odstrániť</string>
+    <string name="chats_leave_failed">Chat sa nepodarilo opustiť</string>
     <string name="chats_remove_lock">Odstrániť zámok</string>
     <string name="chats_locked_chats">Zamknuté chaty</string>
     <string name="chats_locked_chats_hidden">Skryté, kým ich neodomknete</string>

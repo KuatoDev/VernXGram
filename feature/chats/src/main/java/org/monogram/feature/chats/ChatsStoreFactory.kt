@@ -197,6 +197,19 @@ internal sealed interface Msg {
         val value: ChatsStore.ChatPreview?,
     ) : Msg
 
+    data class Deleting(
+        val chatId: PeerId?,
+    ) : Msg
+
+    data class DeleteError(
+        val value: ChatsStore.DeleteChatError?,
+    ) : Msg
+
+    /** The server confirmed the delete or leave; drop the row from every projection. */
+    data class ChatRemoved(
+        val chatId: PeerId,
+    ) : Msg
+
     data class SearchPage(
         val people: List<SearchPeer>,
         val chats: List<SearchPeer>,

@@ -42,6 +42,20 @@ interface ChatOps {
         archived: Boolean,
     ): Outcome<Unit> = Outcome.Err("unsupported")
 
+    /**
+     * Deletes a user or basic-group dialog (`messages.deleteHistory` without
+     * `just_clear`, so the chat leaves the list); [revoke] deletes for both
+     * sides where supported. Channels and megagroups use [leaveChat].
+     */
+    suspend fun deleteChat(
+        chatId: PeerId,
+        maxId: Int,
+        revoke: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Leaves a channel/megagroup or basic group without destroying it. */
+    suspend fun leaveChat(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
+
     /** Server archive behaviour from `account.getGlobalPrivacySettings`. */
     suspend fun getArchiveSettings(): Outcome<ArchiveSettings> = Outcome.Err("unsupported")
 

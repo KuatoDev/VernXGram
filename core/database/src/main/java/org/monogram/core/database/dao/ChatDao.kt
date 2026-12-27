@@ -154,6 +154,9 @@ interface ChatDao {
     @Query("DELETE FROM chats")
     suspend fun clear()
 
+    @Query("DELETE FROM chats WHERE id = :id")
+    suspend fun delete(id: Long)
+
     @Query("UPDATE chats SET dialogScrollMessageId = :messageId WHERE id = :chatId AND dialogScrollMessageId IS NOT :messageId")
     suspend fun updateDialogScroll(
         chatId: Long,

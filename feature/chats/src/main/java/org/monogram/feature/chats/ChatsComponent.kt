@@ -80,6 +80,13 @@ class ChatsComponent(
         unread: Boolean,
     ) = store.accept(ChatsStore.Intent.MarkUnread(chatId, unread))
 
+    fun onDeleteChat(
+        chat: Chat,
+        revoke: Boolean,
+    ) = store.accept(ChatsStore.Intent.DeleteChat(chat, revoke))
+
+    fun onDismissDeleteError() = store.accept(ChatsStore.Intent.DismissDeleteError)
+
     fun onFolderSelected(
         folderId: Int?,
         folder: Folder?,

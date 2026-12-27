@@ -239,6 +239,19 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun deleteDialog(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ) {
+        nativeUnavailable()
+    }
+
+    override fun leaveChat(handle: Long, chatId: Long) {
+        nativeUnavailable()
+    }
+
     override fun forwardMessages(
         handle: Long,
         fromChatId: Long,

@@ -96,6 +96,16 @@
     <string name="chats_archive_confirm_title">要归档此聊天吗？</string>
     <string name="chats_archive_confirm_text">%1$s 将移至已归档。</string>
     <string name="chats_lock_chat">锁定聊天</string>
+    <string name="chats_delete_chat">删除聊天</string>
+    <string name="chats_leave_group">退出群组</string>
+    <string name="chats_leave_channel">退出频道</string>
+    <string name="chats_delete_confirm_text">删除 %1$s？其消息记录将被删除。此操作无法撤销。</string>
+    <string name="chats_delete_group_confirm_text">删除并退出 %1$s？其消息记录将仅为你删除。此操作无法撤销。</string>
+    <string name="chats_leave_confirm_text">退出 %1$s？该聊天将从你的列表中移除。</string>
+    <string name="chats_delete_for_everyone">为所有人删除</string>
+    <string name="chats_delete_for_me">仅为我删除</string>
+    <string name="chats_delete_failed">无法删除聊天</string>
+    <string name="chats_leave_failed">无法退出聊天</string>
     <string name="chats_remove_lock">移除锁定</string>
     <string name="chats_locked_chats">已锁定的聊天</string>
     <string name="chats_locked_chats_hidden">解锁前保持隐藏</string>

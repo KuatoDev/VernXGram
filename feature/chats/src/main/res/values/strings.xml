@@ -98,6 +98,16 @@
     <string name="chats_archive_confirm_title">Archive this chat?</string>
     <string name="chats_archive_confirm_text">%1$s will be moved to Archived Chats.</string>
     <string name="chats_lock_chat">Lock chat</string>
+    <string name="chats_delete_chat">Delete chat</string>
+    <string name="chats_leave_group">Leave group</string>
+    <string name="chats_leave_channel">Leave channel</string>
+    <string name="chats_delete_confirm_text">Delete %1$s? Its message history will be deleted. This cannot be undone.</string>
+    <string name="chats_delete_group_confirm_text">Delete and leave %1$s? Its message history will be deleted for you. This cannot be undone.</string>
+    <string name="chats_leave_confirm_text">Leave %1$s? The chat will be removed from your list.</string>
+    <string name="chats_delete_for_everyone">Delete for everyone</string>
+    <string name="chats_delete_for_me">Delete for me</string>
+    <string name="chats_delete_failed">Couldn\'t delete chat</string>
+    <string name="chats_leave_failed">Couldn\'t leave chat</string>
     <string name="chats_remove_lock">Remove lock</string>
     <string name="chats_locked_chats">Locked chats</string>
     <string name="chats_locked_chats_hidden">Hidden until you unlock</string>

@@ -1191,6 +1191,40 @@ pub fn clear_history(
     ))
 }
 
+/// Deletes a user or basic-group dialog itself, not only its messages:
+/// `messages.deleteHistory` without `just_clear`, so the chat leaves the
+/// dialog list. Channel and megagroup peers are rejected here; leaving
+/// them is `leave_chat`. `revoke` deletes for both sides where supported.
+/// https://core.telegram.org/method/messages.deleteHistory
+#[uniffi::export]
+pub fn delete_dialog(
+    handle: u64,
+    chat_id: i64,
+    max_id: i32,
+    revoke: bool,
+) -> Result<(), MtprotoError> {
+    for _ in 0..10_000 {
+        let deletion =
+            mono_proto_client::management::delete_dialog(handle, chat_id, max_id, revoke)?;
+        if !deletion.more {
+            return Ok(());
+        }
+    }
+    Err(MtprotoError::Message(
+        "dialog deletion did not finish".into(),
+    ))
+}
+
+/// Leaves a channel or megagroup (`channels.leaveChannel`) or a basic
+/// group (`messages.deleteChatUser` with self). The creator of a channel
+/// cannot leave; the server error is returned as-is.
+/// https://core.telegram.org/method/channels.leaveChannel
+/// https://core.telegram.org/method/messages.deleteChatUser
+#[uniffi::export]
+pub fn leave_chat(handle: u64, chat_id: i64) -> Result<(), MtprotoError> {
+    mono_proto_client::management::leave_chat(handle, chat_id)
+}
+
 #[uniffi::export]
 pub fn forward_messages(
     handle: u64,
