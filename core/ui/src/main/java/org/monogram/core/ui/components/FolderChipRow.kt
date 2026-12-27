@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -188,6 +189,13 @@ fun FolderChipRow(
 private data class FolderTabBounds(val x: Int, val y: Int, val width: Int, val height: Int)
 
 /**
+ * Height of the floating folder bar and compact pill. The compose FAB beside
+ * them is pinned to the same value, so both share one top and bottom edge
+ * instead of relying on the Material3 FAB default size.
+ */
+val FolderFloatingTabBarHeight: Dp = 56.dp
+
+/**
  * The folders-at-bottom placement for up to four folders: one floating tab bar, not a row of
  * chips. All folder tabs live inside a single pill-shaped surface; the selected tab expands to
  * icon plus label over a pill indicator that slides between tabs, and every other tab is icon
@@ -250,7 +258,9 @@ fun FolderFloatingTabBar(
     }
 
     Surface(
-        modifier = modifier,
+        // Pinned, not derived from the 44.dp tabs plus 6.dp padding, so the
+        // bar height stays exactly FolderFloatingTabBarHeight.
+        modifier = modifier.height(FolderFloatingTabBarHeight),
         shape = CircleShape,
         color = barColor,
         tonalElevation = 3.dp,

@@ -141,6 +141,7 @@ import org.monogram.core.ui.components.FolderChipItem
 import org.monogram.core.ui.components.FolderChipRow
 import org.monogram.core.ui.components.FolderChips
 import org.monogram.core.ui.components.FolderFloatingTabBar
+import org.monogram.core.ui.components.FolderFloatingTabBarHeight
 import org.monogram.core.ui.components.FolderIconPickerSheet
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.components.UnreadCountRow
@@ -746,11 +747,12 @@ fun ChatsContent(
         val markAllIds = remember(knownChatRows, archive) { unreadChatIds(knownChatRows, archive) }
         // The compose FAB floats above the mini-player. When folders sit at the
         // bottom it shares the floating tab bar's row instead of stacking above
-        // it: both are 56.dp tall on a 12.dp bottom inset, and the bar reserves
-        // the FAB's space on its end side so the two never overlap.
+        // it: same height (FolderFloatingTabBarHeight) on the same bottom
+        // inset, and the bar reserves the FAB's space on its end side so the
+        // two never overlap.
         val fabContext = LocalContext.current
         val fabBottom by animateDpAsState(
-            targetValue = (if (foldersAtBottom && showFolderChips) 12.dp else 16.dp) +
+            targetValue = (if (foldersAtBottom && showFolderChips) FloatingBarBottomInset else 16.dp) +
                 (if (MediaPlaybackHolder.session(fabContext).showsMiniPlayer()) 72.dp else 0.dp),
             animationSpec = tween(220),
             label = "newMessageFabBottom",
@@ -1229,7 +1231,11 @@ fun ChatsContent(
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier
                                     .navigationBarsPadding()
-                                    .padding(end = 16.dp, bottom = fabBottom),
+                                    .padding(end = 16.dp, bottom = fabBottom)
+                                    // Diameter pinned to the floating bar/pill
+                                    // height; the Material3 default is not
+                                    // relied on for the shared top/bottom edge.
+                                    .size(FolderFloatingTabBarHeight),
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Edit,
@@ -1428,12 +1434,16 @@ private fun FloatingFolderBar(
                 .wrapContentHeight()
                 .navigationBarsPadding()
                 // The FAB sits beside the bar on the same row: reserve its
-                // 16.dp inset plus 56.dp width and a 12.dp gap on the end side
-                // so the centered bar or pill can never slide underneath it.
+                // 16.dp inset plus its diameter and a 12.dp gap on the end
+                // side so the centered bar or pill can never slide under it.
                 .padding(
                     start = 12.dp,
-                    end = if (reserveFabSpace) 84.dp else 12.dp,
-                    bottom = 12.dp + miniPlayerPad,
+                    end = if (reserveFabSpace) {
+                        16.dp + FolderFloatingTabBarHeight + 12.dp
+                    } else {
+                        12.dp
+                    },
+                    bottom = FloatingBarBottomInset + miniPlayerPad,
                 ),
     ) {
         Box(modifier = Modifier.align(Alignment.Center)) {
@@ -1536,7 +1546,7 @@ private fun CompactFolderPill(
     ) {
         Row(
             modifier = Modifier
-                .height(56.dp)
+                .height(FolderFloatingTabBarHeight)
                 .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -1896,6 +1906,9 @@ private fun filterChats(
 
 /** Scroll slop that still counts as "the list is at the top". */
 private const val AtTopTolerance = 8
+
+/** Bottom inset shared by the floating folder bar/pill and the compose FAB beside it. */
+private val FloatingBarBottomInset = 12.dp
 
 private val FolderScrollSaver =
     listSaver<Map<Int, FolderListScroll>, Int>(
