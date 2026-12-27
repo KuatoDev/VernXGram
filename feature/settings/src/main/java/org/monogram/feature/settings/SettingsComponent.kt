@@ -137,6 +137,13 @@ class SettingsComponent(
         }
     }
     val notifications: StateFlow<NotificationsStore.State> by lazy { notificationsStore.stateFlow }
+    private val archiveSettingsStore by lazy {
+        instanceKeeper.getStore("archive-settings") {
+            ArchiveSettingsStoreFactory(storeFactory, client).create()
+        }
+    }
+    val archiveSettings: StateFlow<ArchiveSettingsStore.State> by lazy { archiveSettingsStore.stateFlow }
+    fun onArchiveSettings(intent: ArchiveSettingsStore.Intent) = archiveSettingsStore.accept(intent)
     private val wallpaperStore by lazy {
         instanceKeeper.getStore("wallpapers") {
             WallpaperStoreFactory(storeFactory) { WallpaperRepository(it, client) }.create()

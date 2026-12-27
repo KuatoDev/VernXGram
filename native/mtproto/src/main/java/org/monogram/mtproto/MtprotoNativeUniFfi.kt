@@ -1,7 +1,9 @@
 package org.monogram.mtproto
 
+import java.io.File
 import uniffi.monogram_mtproto.AiTextResultDto
 import uniffi.monogram_mtproto.AiTextToneDto
+import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.AuthCodeSent
 import uniffi.monogram_mtproto.AuthSignedIn
 import uniffi.monogram_mtproto.BotCallbackAnswerDto
@@ -40,16 +42,14 @@ import uniffi.monogram_mtproto.UpdateDrainDto
 import uniffi.monogram_mtproto.UpdateEventDto
 import uniffi.monogram_mtproto.UpdatesStateDto
 import uniffi.monogram_mtproto.UploadItemDto
-import uniffi.monogram_mtproto.uniffiEnsureInitialized
-import java.io.File
 import uniffi.monogram_mtproto.acceptLoginToken as nativeAcceptLoginToken
 import uniffi.monogram_mtproto.acknowledgeUpdateBatch as nativeAcknowledgeUpdateBatch
 import uniffi.monogram_mtproto.animatedEmojiMax as nativeAnimatedEmojiMax
 import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
+import uniffi.monogram_mtproto.archiveChat as nativeArchiveChat
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
-import uniffi.monogram_mtproto.setVisibleUpdateDialog as nativeSetVisibleUpdateDialog
 import uniffi.monogram_mtproto.clearProxy as nativeClearProxy
 import uniffi.monogram_mtproto.clientApiId as nativeClientApiId
 import uniffi.monogram_mtproto.clientExists as nativeClientExists
@@ -76,6 +76,7 @@ import uniffi.monogram_mtproto.getAiTextTone as nativeGetAiTextTone
 import uniffi.monogram_mtproto.getAiTextToneExample as nativeGetAiTextToneExample
 import uniffi.monogram_mtproto.getAiTextTones as nativeGetAiTextTones
 import uniffi.monogram_mtproto.getAllStickers as nativeGetAllStickers
+import uniffi.monogram_mtproto.getArchiveSettings as nativeGetArchiveSettings
 import uniffi.monogram_mtproto.getBotCallbackAnswer as nativeGetBotCallbackAnswer
 import uniffi.monogram_mtproto.getChats as nativeGetChats
 import uniffi.monogram_mtproto.getChatsPage as nativeGetChatsPage
@@ -156,12 +157,14 @@ import uniffi.monogram_mtproto.sendUploadedAlbum as nativeSendUploadedAlbum
 import uniffi.monogram_mtproto.sendUploadedAlbumWithOptions as nativeSendUploadedAlbumWithOptions
 import uniffi.monogram_mtproto.sendUploadedMedia as nativeSendUploadedMedia
 import uniffi.monogram_mtproto.sendUploadedMediaWithOptions as nativeSendUploadedMediaWithOptions
+import uniffi.monogram_mtproto.setArchiveSettings as nativeSetArchiveSettings
 import uniffi.monogram_mtproto.setClientTestDc as nativeSetClientTestDc
 import uniffi.monogram_mtproto.setContactJoinedSilent as nativeSetContactJoinedSilent
 import uniffi.monogram_mtproto.setInitConnectionInfo as nativeSetInitConnectionInfo
 import uniffi.monogram_mtproto.setProxy as nativeSetProxy
 import uniffi.monogram_mtproto.setTransportMode as nativeSetTransportMode
 import uniffi.monogram_mtproto.setTyping as nativeSetTyping
+import uniffi.monogram_mtproto.setVisibleUpdateDialog as nativeSetVisibleUpdateDialog
 import uniffi.monogram_mtproto.signIn as nativeSignIn
 import uniffi.monogram_mtproto.startUpdates as nativeStartUpdates
 import uniffi.monogram_mtproto.summarizeMessageText as nativeSummarizeMessageText
@@ -171,6 +174,7 @@ import uniffi.monogram_mtproto.toggleTodoCompleted as nativeToggleTodoCompleted
 import uniffi.monogram_mtproto.translateMessageTexts as nativeTranslateMessageTexts
 import uniffi.monogram_mtproto.translateTexts as nativeTranslateTexts
 import uniffi.monogram_mtproto.unblockUser as nativeUnblockUser
+import uniffi.monogram_mtproto.uniffiEnsureInitialized
 import uniffi.monogram_mtproto.unregisterDevice as nativeUnregisterDevice
 import uniffi.monogram_mtproto.updateAiTextTone as nativeUpdateAiTextTone
 import uniffi.monogram_mtproto.updateFolder as nativeUpdateFolder
@@ -471,6 +475,20 @@ object MtprotoNativeUniFfi : MtprotoNative {
         handle: Long,
         order: List<Int>,
     ) = nativeUpdateFolderOrder(handle.toULong(), order)
+
+    override fun archiveChat(
+        handle: Long,
+        chatId: Long,
+        archived: Boolean,
+    ) = nativeArchiveChat(handle.toULong(), chatId, archived)
+
+    override fun getArchiveSettings(handle: Long): ArchiveSettingsDto =
+        nativeGetArchiveSettings(handle.toULong())
+
+    override fun setArchiveSettings(
+        handle: Long,
+        settings: ArchiveSettingsDto,
+    ): ArchiveSettingsDto = nativeSetArchiveSettings(handle.toULong(), settings)
 
     override fun getHistory(
         handle: Long,

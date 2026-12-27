@@ -2,6 +2,7 @@ package org.monogram.mtproto
 
 import uniffi.monogram_mtproto.AiTextResultDto
 import uniffi.monogram_mtproto.AiTextToneDto
+import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.AuthCodeSent
 import uniffi.monogram_mtproto.AuthSignedIn
 import uniffi.monogram_mtproto.BotCallbackAnswerDto
@@ -286,6 +287,24 @@ interface MtprotoNative {
         handle: Long,
         order: List<Int>,
     ): Unit = throw MtprotoException.Message("folder order requires native rebuild")
+
+    /** Moves a dialog into (`archived = true`, folder 1) or out of the archive. */
+    @Throws(MtprotoException::class)
+    fun archiveChat(
+        handle: Long,
+        chatId: Long,
+        archived: Boolean,
+    ): Unit = throw MtprotoException.Message("archive chat requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getArchiveSettings(handle: Long): ArchiveSettingsDto =
+        throw MtprotoException.Message("archive settings require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setArchiveSettings(
+        handle: Long,
+        settings: ArchiveSettingsDto,
+    ): ArchiveSettingsDto = throw MtprotoException.Message("archive settings require native rebuild")
 
     @Throws(MtprotoException::class)
     fun getHistory(

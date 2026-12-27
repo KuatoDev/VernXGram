@@ -1092,3 +1092,10 @@ pub struct TextToolsConfigDto {
     /// `enabled` | `alternative` | `system` | `disabled`.
     pub translations_auto_enabled: String,
 }
+
+#[derive(uniffi::Record)]
+pub struct ArchiveSettingsDto {
+    pub keep_archived_unmuted: bool,
+    pub keep_archived_folders: bool,
+    pub archive_and_mute_new_noncontact_peers: bool,
+}

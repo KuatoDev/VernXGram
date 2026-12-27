@@ -482,4 +482,23 @@
     <string name="settings_text_tools_invalid_url">Kimlik bilgileri, sorgu veya parça içermeyen bir HTTPS temel URL girin.</string>
     <string name="settings_text_tools_saved">Sağlayıcı kaydedildi</string>
     <string name="settings_text_tools_save_error">Sağlayıcı kaydedilemedi. Tekrar deneyin.</string>
+    <string name="settings_archive">Arşiv Ayarları</string>
+    <string name="settings_archive_sub">Arşivde tutma, otomatik arşivleme ve yerel seçenekler</string>
+    <string name="settings_archive_section_unmuted">Sessize alınmamış sohbetler</string>
+    <string name="settings_archive_keep_unmuted">Her zaman arşivde tut</string>
+    <string name="settings_archive_keep_unmuted_sub">Sessize alınmamış arşivlenmiş sohbetler yeni mesajlarda arşivde kalır</string>
+    <string name="settings_archive_section_folders">Klasörlerdeki sohbetler</string>
+    <string name="settings_archive_keep_folders_sub">Bir klasöre ait arşivlenmiş sohbetler yeni mesajlarda arşivde kalır</string>
+    <string name="settings_archive_section_noncontacts">Kişi olmayanlardan yeni sohbetler</string>
+    <string name="settings_archive_autoarchive">Arşivle ve Sessize Al</string>
+    <string name="settings_archive_autoarchive_sub">Kişilerinizde olmayan kişilerden gelen yeni sohbetler, gruplar ve kanallar otomatik olarak arşivlenir ve sessize alınır</string>
+    <string name="settings_archive_autoarchive_premium_sub">Telegram Premium gerekir</string>
+    <string name="settings_archive_section_local">Bu cihazda</string>
+    <string name="settings_archive_hide">Arşivi gizle</string>
+    <string name="settings_archive_hide_sub">Arşivlenmiş sohbetler sohbet listesinde görünmez. Açmak için bir klasör sekmesine basılı tutun</string>
+    <string name="settings_archive_no_unarchive_swipe">Kaydırarak arşivden çıkarma</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Arşivlenmiş bir sohbeti kaydırmak onu ana listeye geri getirmez</string>
+    <string name="settings_archive_failed">Arşiv ayarları kaydedilemedi: %1$s</string>
+    <string name="settings_archive_loading">Arşiv ayarları yükleniyor…</string>
+    <string name="settings_archive_keep_folders">Her zaman arşivde tut</string>
 </resources>

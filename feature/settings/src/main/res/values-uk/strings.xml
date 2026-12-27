@@ -484,4 +484,23 @@
     <string name="settings_text_tools_invalid_url">Введіть базову HTTPS-адресу без даних входу, параметрів запиту та фрагмента.</string>
     <string name="settings_text_tools_saved">Постачальника збережено</string>
     <string name="settings_text_tools_save_error">Не вдалося зберегти постачальника. Спробуйте знову.</string>
+    <string name="settings_archive">Налаштування архіву</string>
+    <string name="settings_archive_sub">Зберігати в архіві, автоархів і локальні параметри</string>
+    <string name="settings_archive_section_unmuted">Чати без вимкненого звуку</string>
+    <string name="settings_archive_keep_unmuted">Завжди зберігати в архіві</string>
+    <string name="settings_archive_keep_unmuted_sub">Архівовані чати без вимкненого звуку залишаються в архіві при нових повідомленнях</string>
+    <string name="settings_archive_section_folders">Чати з папок</string>
+    <string name="settings_archive_keep_folders_sub">Архівовані чати з папок залишаються в архіві при нових повідомленнях</string>
+    <string name="settings_archive_section_noncontacts">Нові чати від неконтактів</string>
+    <string name="settings_archive_autoarchive">Архівувати та вимкнути звук</string>
+    <string name="settings_archive_autoarchive_sub">Нові чати, групи та канали від людей не з контактів автоматично архівуються та вимикають звук</string>
+    <string name="settings_archive_autoarchive_premium_sub">Потрібен Telegram Premium</string>
+    <string name="settings_archive_section_local">На цьому пристрої</string>
+    <string name="settings_archive_hide">Приховувати архів</string>
+    <string name="settings_archive_hide_sub">Архівовані чати не показуються у списку чатів. Утримуйте вкладку папки, щоб відкрити їх</string>
+    <string name="settings_archive_no_unarchive_swipe">Не прибирати з архіву свайпом</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Свайп по архівованому чату не повертає його до основного списку</string>
+    <string name="settings_archive_failed">Не вдалося зберегти налаштування архіву: %1$s</string>
+    <string name="settings_archive_loading">Завантаження налаштувань архіву…</string>
+    <string name="settings_archive_keep_folders">Завжди зберігати в архіві</string>
 </resources>

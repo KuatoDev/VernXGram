@@ -79,4 +79,6 @@
     <string name="chats_preview_story">ストーリー</string>
     <string name="chats_preview_live_stream">ライブ配信</string>
     <string name="chats_load_more">さらに読み込む</string>
+    <string name="chats_archive_action">アーカイブ</string>
+    <string name="chats_unarchive_action">アーカイブ解除</string>
 </resources>

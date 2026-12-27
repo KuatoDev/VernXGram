@@ -481,4 +481,23 @@
     <string name="settings_text_tools_invalid_url">認証情報、クエリ、フラグメントを含まない HTTPS ベース URL を入力してください。</string>
     <string name="settings_text_tools_saved">プロバイダーを保存しました</string>
     <string name="settings_text_tools_save_error">プロバイダーを保存できませんでした。再試行してください。</string>
+    <string name="settings_archive">アーカイブ設定</string>
+    <string name="settings_archive_sub">アーカイブ保持、自動アーカイブ、ローカル設定</string>
+    <string name="settings_archive_section_unmuted">ミュートされていないチャット</string>
+    <string name="settings_archive_keep_unmuted">常にアーカイブに保持</string>
+    <string name="settings_archive_keep_unmuted_sub">新しいメッセージが届いても、ミュートされていないアーカイブ済みチャットはアーカイブに残ります</string>
+    <string name="settings_archive_section_folders">フォルダーのチャット</string>
+    <string name="settings_archive_keep_folders_sub">フォルダーに属するアーカイブ済みチャットは、新しいメッセージが届いてもアーカイブに残ります</string>
+    <string name="settings_archive_section_noncontacts">連絡先以外からの新しいチャット</string>
+    <string name="settings_archive_autoarchive">アーカイブしてミュート</string>
+    <string name="settings_archive_autoarchive_sub">連絡先にいない人からの新しいチャット、グループ、チャンネルは自動的にアーカイブされミュートされます</string>
+    <string name="settings_archive_autoarchive_premium_sub">Telegram Premium が必要です</string>
+    <string name="settings_archive_section_local">このデバイス</string>
+    <string name="settings_archive_hide">アーカイブを非表示</string>
+    <string name="settings_archive_hide_sub">アーカイブ済みチャットはチャットリストに表示されません。開くにはフォルダータブを長押ししてください</string>
+    <string name="settings_archive_no_unarchive_swipe">スワイプでアーカイブ解除しない</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">アーカイブ済みチャットをスワイプしてもメインリストに戻りません</string>
+    <string name="settings_archive_failed">アーカイブ設定を保存できませんでした: %1$s</string>
+    <string name="settings_archive_loading">アーカイブ設定を読み込み中…</string>
+    <string name="settings_archive_keep_folders">常にアーカイブに保持</string>
 </resources>

@@ -482,4 +482,23 @@
     <string name="settings_text_tools_invalid_url">Enter an HTTPS base URL without credentials, a query, or a fragment.</string>
     <string name="settings_text_tools_saved">Provider saved</string>
     <string name="settings_text_tools_save_error">Could not save the provider. Try again.</string>
+    <string name="settings_archive">Archive Settings</string>
+    <string name="settings_archive_sub">Keep archived, auto-archive and local options</string>
+    <string name="settings_archive_section_unmuted">Unmuted chats</string>
+    <string name="settings_archive_keep_unmuted">Always keep archived</string>
+    <string name="settings_archive_keep_unmuted_sub">Unmuted archived chats stay in the archive when new messages arrive</string>
+    <string name="settings_archive_section_folders">Chats from folders</string>
+    <string name="settings_archive_keep_folders_sub">Archived chats that belong to a folder stay in the archive when new messages arrive</string>
+    <string name="settings_archive_section_noncontacts">New chats from non-contacts</string>
+    <string name="settings_archive_autoarchive">Archive and Mute</string>
+    <string name="settings_archive_autoarchive_sub">New chats, groups and channels from people who are not in your contacts are archived and muted automatically</string>
+    <string name="settings_archive_autoarchive_premium_sub">Requires Telegram Premium</string>
+    <string name="settings_archive_section_local">On this device</string>
+    <string name="settings_archive_hide">Hide archive</string>
+    <string name="settings_archive_hide_sub">Archived chats do not appear in the chat list. Long-press a folder tab to open them</string>
+    <string name="settings_archive_no_unarchive_swipe">Do not unarchive by swipe</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Swiping an archived chat does not move it back to the main list</string>
+    <string name="settings_archive_failed">Could not save archive settings: %1$s</string>
+    <string name="settings_archive_loading">Loading archive settings…</string>
+    <string name="settings_archive_keep_folders">Always keep archived</string>
 </resources>

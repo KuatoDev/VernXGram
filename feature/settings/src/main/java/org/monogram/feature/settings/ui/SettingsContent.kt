@@ -228,6 +228,10 @@ fun SettingsContent(
         SettingsPage.Folders -> {
             folders?.title ?: stringResource(R.string.settings_folders)
         }
+
+        SettingsPage.Archive -> {
+            stringResource(R.string.settings_archive)
+        }
     }
 
     Scaffold(
@@ -653,6 +657,15 @@ fun SettingsContent(
                         SettingsPage.Folders -> {
                             folders?.content(innerPadding)
                         }
+
+                        SettingsPage.Archive -> {
+                            SettingsPageList(innerPadding) {
+                                archiveSettingsItems(
+                                    component,
+                                    isPremium = profile?.isPremium == true,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -826,6 +839,7 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Devices -> "devices"
     SettingsPage.DeviceScanner -> "device-scanner"
     SettingsPage.Folders -> "folders"
+    SettingsPage.Archive -> "archive"
     SettingsPage.Data -> "data"
     SettingsPage.Proxy -> "proxy"
     SettingsPage.DebugStats -> "debug-stats"

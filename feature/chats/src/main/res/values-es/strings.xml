@@ -81,4 +81,6 @@
     <string name="chats_preview_story">Historia</string>
     <string name="chats_preview_live_stream">Transmisión en vivo</string>
     <string name="chats_load_more">Cargar más</string>
+    <string name="chats_archive_action">Archivar</string>
+    <string name="chats_unarchive_action">Desarchivar</string>
 </resources>

@@ -85,4 +85,6 @@
     <string name="chats_preview_story">Історія</string>
     <string name="chats_preview_live_stream">Пряма трансляція</string>
     <string name="chats_load_more">Завантажити ще</string>
+    <string name="chats_archive_action">Архівувати</string>
+    <string name="chats_unarchive_action">Розархівувати</string>
 </resources>

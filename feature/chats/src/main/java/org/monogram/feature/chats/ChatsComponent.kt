@@ -65,6 +65,11 @@ class ChatsComponent(
 
     fun onMarkRead(chatIds: List<PeerId>) = store.accept(ChatsStore.Intent.MarkRead(chatIds))
 
+    fun onSetArchived(
+        chatId: PeerId,
+        archived: Boolean,
+    ) = store.accept(ChatsStore.Intent.SetArchived(chatId, archived))
+
     fun onMarkUnread(
         chatId: PeerId,
         unread: Boolean,

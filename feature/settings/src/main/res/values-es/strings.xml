@@ -482,4 +482,23 @@
     <string name="settings_text_tools_invalid_url">Introduce una URL base HTTPS sin credenciales, consulta ni fragmento.</string>
     <string name="settings_text_tools_saved">Proveedor guardado</string>
     <string name="settings_text_tools_save_error">No se pudo guardar el proveedor. Inténtalo de nuevo.</string>
+    <string name="settings_archive">Ajustes de archivados</string>
+    <string name="settings_archive_sub">Mantener archivados, archivo automático y opciones locales</string>
+    <string name="settings_archive_section_unmuted">Chats sin silenciar</string>
+    <string name="settings_archive_keep_unmuted">Mantener siempre archivados</string>
+    <string name="settings_archive_keep_unmuted_sub">Los chats archivados sin silenciar permanecen en el archivo cuando llegan mensajes nuevos</string>
+    <string name="settings_archive_section_folders">Chats de carpetas</string>
+    <string name="settings_archive_keep_folders_sub">Los chats archivados que pertenecen a una carpeta permanecen en el archivo cuando llegan mensajes nuevos</string>
+    <string name="settings_archive_section_noncontacts">Chats nuevos de no contactos</string>
+    <string name="settings_archive_autoarchive">Archivar y silenciar</string>
+    <string name="settings_archive_autoarchive_sub">Los chats, grupos y canales nuevos de personas que no están en tus contactos se archivan y silencian automáticamente</string>
+    <string name="settings_archive_autoarchive_premium_sub">Requiere Telegram Premium</string>
+    <string name="settings_archive_section_local">En este dispositivo</string>
+    <string name="settings_archive_hide">Ocultar archivo</string>
+    <string name="settings_archive_hide_sub">Los chats archivados no aparecen en la lista de chats. Mantén pulsada una pestaña de carpeta para abrirlos</string>
+    <string name="settings_archive_no_unarchive_swipe">No desarchivar al deslizar</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Deslizar un chat archivado no lo devuelve a la lista principal</string>
+    <string name="settings_archive_failed">No se pudieron guardar los ajustes de archivados: %1$s</string>
+    <string name="settings_archive_loading">Cargando ajustes de archivados…</string>
+    <string name="settings_archive_keep_folders">Mantener siempre archivados</string>
 </resources>

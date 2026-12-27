@@ -63,6 +63,10 @@ data class AppearanceState(
     val showMutedCounter: Boolean = false,
     val foldersAtBottom: Boolean = false,
     val showAllChats: Boolean = true,
+    /** Local archive options (Nagram-style): hide the archive row from the chat list. */
+    val hideArchive: Boolean = false,
+    /** Swipe in the archive list must not unarchive. */
+    val doNotUnarchiveBySwipe: Boolean = false,
     val previewLines: Int = 2,
     val showChatAvatars: Boolean = true,
     val openProfileOnAvatarTap: Boolean = true,
@@ -113,6 +117,8 @@ object AppearanceSettings {
     private const val KEY_MUTED_COUNTER = "show_muted_counter"
     private const val KEY_FOLDERS_AT_BOTTOM = "folders_at_bottom"
     private const val KEY_SHOW_ALL_CHATS = "show_all_chats"
+    private const val KEY_HIDE_ARCHIVE = "hide_archive"
+    private const val KEY_DO_NOT_UNARCHIVE_BY_SWIPE = "do_not_unarchive_by_swipe"
     private const val KEY_MESSAGE_TEXT_SIZE = "message_text_size"
     private const val KEY_LINE_SPACING = "line_spacing"
     private const val KEY_LETTER_SPACING = "letter_spacing"
@@ -149,6 +155,8 @@ object AppearanceSettings {
             showMutedCounter = prefs.getBoolean(KEY_MUTED_COUNTER, false),
             foldersAtBottom = prefs.getBoolean(KEY_FOLDERS_AT_BOTTOM, false),
             showAllChats = prefs.getBoolean(KEY_SHOW_ALL_CHATS, true),
+            hideArchive = prefs.getBoolean(KEY_HIDE_ARCHIVE, false),
+            doNotUnarchiveBySwipe = prefs.getBoolean(KEY_DO_NOT_UNARCHIVE_BY_SWIPE, false),
             previewLines = parsePreviewLines(
                 prefs.getInt(
                     KEY_PREVIEW_LINES,
@@ -237,6 +245,16 @@ object AppearanceSettings {
         persist()
     }
 
+    fun setHideArchive(enabled: Boolean) {
+        mutable.update { it.copy(hideArchive = enabled) }
+        persist()
+    }
+
+    fun setDoNotUnarchiveBySwipe(enabled: Boolean) {
+        mutable.update { it.copy(doNotUnarchiveBySwipe = enabled) }
+        persist()
+    }
+
     fun setPreviewLines(lines: Int) {
         mutable.update { it.copy(previewLines = parsePreviewLines(lines)) }
         persist()
@@ -322,6 +340,8 @@ object AppearanceSettings {
                 .putBoolean(KEY_MUTED_COUNTER, current.showMutedCounter)
                 .putBoolean(KEY_FOLDERS_AT_BOTTOM, current.foldersAtBottom)
                 .putBoolean(KEY_SHOW_ALL_CHATS, current.showAllChats)
+                .putBoolean(KEY_HIDE_ARCHIVE, current.hideArchive)
+                .putBoolean(KEY_DO_NOT_UNARCHIVE_BY_SWIPE, current.doNotUnarchiveBySwipe)
                 .putInt(KEY_PREVIEW_LINES, current.previewLines)
                 .putBoolean(KEY_CHAT_AVATARS, current.showChatAvatars)
                 .putBoolean(KEY_PROFILE_ON_AVATAR_TAP, current.openProfileOnAvatarTap)

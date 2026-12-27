@@ -482,4 +482,23 @@
     <string name="settings_text_tools_invalid_url">Insira uma URL base HTTPS sem credenciais, consulta ou fragmento.</string>
     <string name="settings_text_tools_saved">Provedor salvo</string>
     <string name="settings_text_tools_save_error">Não foi possível salvar o provedor. Tente novamente.</string>
+    <string name="settings_archive">Configurações de arquivamento</string>
+    <string name="settings_archive_sub">Manter arquivados, arquivamento automático e opções locais</string>
+    <string name="settings_archive_section_unmuted">Conversas não silenciadas</string>
+    <string name="settings_archive_keep_unmuted">Sempre manter arquivadas</string>
+    <string name="settings_archive_keep_unmuted_sub">Conversas arquivadas não silenciadas permanecem no arquivo quando chegam novas mensagens</string>
+    <string name="settings_archive_section_folders">Conversas de pastas</string>
+    <string name="settings_archive_keep_folders_sub">Conversas arquivadas que pertencem a uma pasta permanecem no arquivo quando chegam novas mensagens</string>
+    <string name="settings_archive_section_noncontacts">Novas conversas de não contatos</string>
+    <string name="settings_archive_autoarchive">Arquivar e silenciar</string>
+    <string name="settings_archive_autoarchive_sub">Novas conversas, grupos e canais de pessoas que não estão nos seus contatos são arquivados e silenciados automaticamente</string>
+    <string name="settings_archive_autoarchive_premium_sub">Requer Telegram Premium</string>
+    <string name="settings_archive_section_local">Neste dispositivo</string>
+    <string name="settings_archive_hide">Ocultar arquivo</string>
+    <string name="settings_archive_hide_sub">Conversas arquivadas não aparecem na lista de conversas. Pressione e segure uma aba de pasta para abri-las</string>
+    <string name="settings_archive_no_unarchive_swipe">Não desarquivar ao deslizar</string>
+    <string name="settings_archive_no_unarchive_swipe_sub">Deslizar uma conversa arquivada não a devolve à lista principal</string>
+    <string name="settings_archive_failed">Não foi possível salvar as configurações de arquivamento: %1$s</string>
+    <string name="settings_archive_loading">Carregando configurações de arquivamento…</string>
+    <string name="settings_archive_keep_folders">Sempre manter arquivadas</string>
 </resources>

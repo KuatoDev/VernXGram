@@ -696,6 +696,10 @@ internal class ChatsExecutor(
             is ChatsStore.Intent.MarkRead -> {
                 markRead(intent.chatIds)
             }
+
+            is ChatsStore.Intent.SetArchived -> {
+                setArchived(intent.chatId, intent.archived)
+            }
         }
     }
 
@@ -848,6 +852,20 @@ internal class ChatsExecutor(
             old.isChannel == new.isChannel && old.isGroup == new.isGroup && old.isContact == new.isContact &&
             old.isBot == new.isBot && old.left == new.left && old.archived == new.archived &&
             old.isMigratedServicePlaceholder() == new.isMigratedServicePlaceholder()
+
+    private fun setArchived(
+        chatId: PeerId,
+        archived: Boolean,
+    ) {
+        scope.launch {
+            when (val result = client.setChatArchived(chatId, archived)) {
+                // The folder-peers update moves the row between the lists.
+                is Outcome.Ok -> Unit
+
+                is Outcome.Err -> AppLog.warn("chats", result.telegramError.logLine())
+            }
+        }
+    }
 
     private fun markUnread(
         chatId: PeerId,
