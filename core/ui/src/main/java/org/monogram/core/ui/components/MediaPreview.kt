@@ -102,6 +102,11 @@ fun MediaPreviewViewer(
     onRetry: (() -> Unit)? = null,
     stateKey: String = uri?.toString() ?: file?.absolutePath.orEmpty(),
     asDialog: Boolean = true,
+    // Chat the media came from, when it came from a message. The item joins
+    // the shared playback session, and every locked-chat gate keys off this;
+    // leaving it null for message media would let locked video reach PiP.
+    // Non-message media (avatar, instant view) stays null.
+    sourceChatId: Long? = null,
 ) {
     val context = LocalContext.current
     val ready = file?.takeIf { it.exists() && it.length() > 0L }
@@ -137,6 +142,7 @@ fun MediaPreviewViewer(
         loop,
         loading,
         failed,
+        sourceChatId,
     ) {
         MediaViewerItem(
             id = stateKey,
@@ -148,6 +154,7 @@ fun MediaPreviewViewer(
             loading = loading,
             failed = failed,
             forceLoop = loop,
+            sourceChatId = sourceChatId,
         )
     }
     val album = remember(item) { MediaAlbumState(listOf(item), 0) }

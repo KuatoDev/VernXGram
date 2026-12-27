@@ -288,6 +288,7 @@ internal fun ProfileMediaViewer(
         onRetry = { attempt++ },
         stateKey = "${message.id.chatId.value}:${message.id.id}",
         onDismiss = onDismiss,
+        sourceChatId = message.id.chatId.value,
     )
 }
 

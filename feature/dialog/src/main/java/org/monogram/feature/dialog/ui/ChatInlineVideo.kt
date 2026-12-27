@@ -67,6 +67,7 @@ internal fun ChatInlineVideo(
             durationSeconds = message.mediaDuration,
             aspectRatio = mediaAspectRatio(message.mediaWidth, message.mediaHeight),
             fileSize = message.fileSize,
+            sourceChatId = message.id.chatId.value,
         )
     }
 

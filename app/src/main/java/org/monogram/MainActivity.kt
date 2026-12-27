@@ -119,6 +119,16 @@ open class MainActivity : ComponentActivity() {
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         inPictureInPicture = isInPictureInPictureMode
+        if (isInPictureInPictureMode && ChatLock.requiresSecureWindow()) {
+            // PiP never stops the activity, so onStop would not relock the
+            // vault: tapping the PiP window would return to unlocked locked
+            // chats with no authentication. Relock on entry instead. The
+            // playing video is from an ordinary chat (enter() refuses locked
+            // queues), so it keeps playing; stopLockedPlayback only drops a
+            // locked queue if one somehow got in.
+            ChatLock.relock()
+            MediaPlaybackHolder.peek()?.stopLockedPlayback()
+        }
         MediaPlaybackHolder.peek()?.attachSurface(
             if (isInPictureInPictureMode) {
                 MediaSurface.PIP
