@@ -193,6 +193,10 @@ internal sealed interface Msg {
 
     data object SearchCleared : Msg
 
+    data class Preview(
+        val value: ChatsStore.ChatPreview?,
+    ) : Msg
+
     data class SearchPage(
         val people: List<SearchPeer>,
         val chats: List<SearchPeer>,

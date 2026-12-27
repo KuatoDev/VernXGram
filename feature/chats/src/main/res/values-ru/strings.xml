@@ -85,4 +85,11 @@
     <string name="chats_preview_story">История</string>
     <string name="chats_preview_live_stream">Прямая трансляция</string>
     <string name="chats_load_more">Загрузить ещё</string>
+    <string name="chats_preview_action">Предпросмотр</string>
+    <string name="chats_preview_loading">Загрузка предпросмотра</string>
+    <string name="chats_preview_empty">Сообщений пока нет</string>
+    <string name="chats_preview_failed">Не удалось загрузить предпросмотр</string>
+    <string name="chats_preview_retry">Повторить</string>
+    <string name="chats_preview_open">Открыть чат</string>
+    <string name="chats_preview_message">Сообщение</string>
 </resources>

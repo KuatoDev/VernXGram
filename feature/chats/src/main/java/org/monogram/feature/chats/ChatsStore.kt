@@ -55,7 +55,21 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         data class MarkRead(
             val chatIds: List<PeerId>,
         ) : Intent
+
+        /** Loads recent history for the preview sheet; never marks the chat read. */
+        data class PreviewChat(
+            val chat: Chat,
+        ) : Intent
+
+        data object DismissPreview : Intent
     }
+
+    data class ChatPreview(
+        val chat: Chat,
+        val messages: List<Message> = emptyList(),
+        val loading: Boolean = true,
+        val error: TelegramError? = null,
+    )
 
     data class FolderActivation(
         val folderId: Int,
@@ -89,6 +103,7 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         val cachedBadgeRows: List<Chat> = emptyList(),
         val folderBadgeCatalogRows: List<Chat> = emptyList(),
         val folderBadgeCatalogComplete: Boolean? = null,
+        val preview: ChatPreview? = null,
     ) {
         internal fun chat(id: PeerId): Chat? =
             chats.firstOrNull { it.id == id }

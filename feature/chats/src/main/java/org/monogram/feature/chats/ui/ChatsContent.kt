@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -227,6 +228,7 @@ fun ChatsContent(
         if (selectingRecipient) {
             folderMenu = null
             rowMenu = null
+            component.onDismissPreview()
         }
     }
     var folderScroll by rememberSaveable(stateSaver = FolderScrollSaver) {
@@ -294,6 +296,8 @@ fun ChatsContent(
     val stableDismissFolderMenu = remember { { folderMenu = null } }
     val stableDismissRowMenu = remember { { rowMenu = null } }
     val stableRowMenu: (Chat) -> Unit = remember { { chat -> rowMenu = chat } }
+    val previewState = rememberUpdatedState(component::onPreviewChat)
+    val stablePreview: (Chat) -> Unit = remember { { chat -> previewState.value(chat) } }
     val markFolderReadState =
         rememberUpdatedState<(List<PeerId>) -> Unit> { ids ->
             folderMenu = null
@@ -381,6 +385,7 @@ fun ChatsContent(
     val markReadLabel = stringResource(R.string.chats_mark_read)
     val markAllReadLabel = stringResource(R.string.chats_mark_all_read)
     val markUnreadLabel = stringResource(R.string.chats_mark_unread)
+    val previewLabel = stringResource(R.string.chats_preview_action)
     val manageFoldersLabel = stringResource(R.string.chats_folder_manage)
     val searchPeopleLabel = stringResource(R.string.chats_search_people)
     val searchGlobalChatsLabel = stringResource(R.string.chats_search_global_chats)
@@ -768,6 +773,8 @@ fun ChatsContent(
                                 enableIdlePaging = listActive,
                                 markReadLabel = markReadLabel,
                                 markUnreadLabel = markUnreadLabel,
+                                previewLabel = previewLabel,
+                                onPreviewChat = stablePreview,
                                 foldersAtBottom = foldersAtBottom && showFolderChips,
                                 searchPeople = state.searchPeople,
                                 searchChats = state.searchChats,
@@ -875,6 +882,8 @@ fun ChatsContent(
                                     onFolderUnderfilled = component::onFolderUnderfilled,
                                     markReadLabel = markReadLabel,
                                     markUnreadLabel = markUnreadLabel,
+                                    previewLabel = previewLabel,
+                                    onPreviewChat = stablePreview,
                                     foldersAtBottom = foldersAtBottom && showFolderChips,
                                     searchPeople = state.searchPeople,
                                     searchChats = state.searchChats,
@@ -917,19 +926,38 @@ fun ChatsContent(
             }
         }
     }
+    state.preview?.let { preview ->
+        ChatPreviewSheet(
+            preview = preview,
+            texts = texts,
+            onDismiss = component::onDismissPreview,
+            onRetry = { component.onPreviewChat(preview.chat) },
+            onOpenChat = {
+                component.onDismissPreview()
+                component.onChatClick(preview.chat.id)
+            },
+        )
+    }
 }
 
-/** Per-chat long-press actions. Telegram offers exactly one of mark read / mark unread. */
+/** Per-chat long-press actions: preview without marking read, plus mark read / mark unread. */
 @Composable
 internal fun ChatRowMenu(
     unread: Boolean,
     markReadLabel: String,
     markUnreadLabel: String,
+    previewLabel: String,
+    onPreview: () -> Unit,
     onMarkRead: () -> Unit,
     onMarkUnread: () -> Unit,
 ) {
     AppMenuSurface {
         AppMenuGroup {
+            AppMenuItem(
+                text = previewLabel,
+                icon = Icons.Outlined.Visibility,
+                onClick = onPreview,
+            )
             if (unread) {
                 AppMenuItem(
                     text = markReadLabel,

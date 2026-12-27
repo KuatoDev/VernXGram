@@ -81,4 +81,11 @@
     <string name="chats_preview_story">Պատմություն</string>
     <string name="chats_preview_live_stream">Ուղիղ հեռարձակում</string>
     <string name="chats_load_more">Բեռնել ավելին</string>
+    <string name="chats_preview_action">Նախադիտում</string>
+    <string name="chats_preview_loading">Նախադիտումը բեռնվում է</string>
+    <string name="chats_preview_empty">Դեռ հաղորդագրություններ չկան</string>
+    <string name="chats_preview_failed">Չհաջողվեց բեռնել նախադիտումը</string>
+    <string name="chats_preview_retry">Կրկնել կրկին</string>
+    <string name="chats_preview_open">Բացել զրույցը</string>
+    <string name="chats_preview_message">Հաղորդագրություն</string>
 </resources>

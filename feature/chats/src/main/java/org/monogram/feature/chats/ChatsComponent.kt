@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
+import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
@@ -83,6 +84,10 @@ class ChatsComponent(
         folderId: Int,
         remainingPages: Int,
     ) = store.accept(ChatsStore.Intent.FolderUnderfilled(folderId, remainingPages))
+
+    fun onPreviewChat(chat: Chat) = store.accept(ChatsStore.Intent.PreviewChat(chat))
+
+    fun onDismissPreview() = store.accept(ChatsStore.Intent.DismissPreview)
 
     fun onChatPress(
         id: PeerId,

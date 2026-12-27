@@ -64,6 +64,7 @@ import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private const val PREVIEW_MESSAGE_LIMIT = 30
 private const val FOLDER_DISCOVERY_ATTEMPTS = 8
 private const val TITLE_RECOVERY_BATCH_SIZE = 8
 private const val TYPING_SENDER_NAME_CACHE_LIMIT = 256
@@ -696,6 +697,16 @@ internal class ChatsExecutor(
             is ChatsStore.Intent.MarkRead -> {
                 markRead(intent.chatIds)
             }
+
+            is ChatsStore.Intent.PreviewChat -> {
+                loadPreview(intent.chat)
+            }
+
+            ChatsStore.Intent.DismissPreview -> {
+                previewJob?.cancel()
+                previewJob = null
+                dispatch(Msg.Preview(null))
+            }
         }
     }
 
@@ -848,6 +859,49 @@ internal class ChatsExecutor(
             old.isChannel == new.isChannel && old.isGroup == new.isGroup && old.isContact == new.isContact &&
             old.isBot == new.isBot && old.left == new.left && old.archived == new.archived &&
             old.isMigratedServicePlaceholder() == new.isMigratedServicePlaceholder()
+
+    private var previewJob: Job? = null
+
+    /**
+     * Recent history for the long-press preview sheet. `getHistory` only reads: the dialog's
+     * read receipt is the separate `readHistory` call, which preview never makes, and the
+     * chat is not opened, so unread state stays exactly as it was.
+     */
+    private fun loadPreview(chat: Chat) {
+        previewJob?.cancel()
+        dispatch(Msg.Preview(ChatsStore.ChatPreview(chat = chat)))
+        previewJob =
+            scope.launch {
+                when (val result = client.getHistory(chat.id, PREVIEW_MESSAGE_LIMIT)) {
+                    is Outcome.Ok -> {
+                        ensureActive()
+                        dispatch(
+                            Msg.Preview(
+                                ChatsStore.ChatPreview(
+                                    chat = chat,
+                                    messages = previewMessages(result.value),
+                                    loading = false,
+                                ),
+                            ),
+                        )
+                    }
+
+                    is Outcome.Err -> {
+                        ensureActive()
+                        AppLog.warn("chats", "preview failed chat=${chat.id.value}")
+                        dispatch(
+                            Msg.Preview(
+                                ChatsStore.ChatPreview(
+                                    chat = chat,
+                                    loading = false,
+                                    error = result.telegramError,
+                                ),
+                            ),
+                        )
+                    }
+                }
+            }
+    }
 
     private fun markUnread(
         chatId: PeerId,

@@ -216,6 +216,10 @@ internal object ChatsReducer : Reducer<ChatsStore.State, Msg> {
                 )
             }
 
+            is Msg.Preview -> {
+                if (preview == msg.value) this else copy(preview = msg.value)
+            }
+
             is Msg.SearchPage -> {
                 copy(
                     searchPeople =
