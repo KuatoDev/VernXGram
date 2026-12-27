@@ -696,6 +696,8 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_monogram_mtproto_checksum_func_accept_call(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_accept_login_token(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_acknowledge_update_batch(
@@ -718,6 +720,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_clear_active_dialog(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_clear_history(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_clear_proxy(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_client_api_id(
@@ -727,6 +731,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_client_uses_test_dc(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_close_poll(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_confirm_call(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_connect(
     ): Int
@@ -773,6 +779,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_destroy_vpx_decoder(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_destroy_waveform(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_discard_call(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_download_chunk_kib(
     ): Int
@@ -821,6 +829,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_get_archive_settings(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_call_config(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_chats(
     ): Int
@@ -968,6 +978,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_read_reactions(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_received_call(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_register_device(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_register_passkey(
@@ -982,6 +994,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_request_background_update_difference(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_request_call(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_resend_auth_code(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_reset_notify_settings(
@@ -989,6 +1003,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_resolve_username(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_revoke_device_session(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_call_debug(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_save_cloud_draft(
     ): Int
@@ -1001,6 +1017,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_search_messages_page(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_auth_code(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_call_signaling_data(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_checklist_with_options(
     ): Int
@@ -1041,6 +1059,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_media_with_options(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_archive_settings(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_call_rating(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_client_test_dc(
     ): Int
@@ -1498,9 +1518,9 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media_with_options(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_monogram_mtproto_fn_func_set_call_rating(`handle`: Long,`callId`: Long,`accessHash`: Long,`userInitiative`: Byte,`rating`: Int,`comment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_archive_settings(`handle`: Long,`settings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_call_rating(`handle`: Long,`callId`: Long,`accessHash`: Long,`userInitiative`: Byte,`rating`: Int,`comment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_client_test_dc(`handle`: Long,`test`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -1695,6 +1715,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_monogram_mtproto_checksum_func_accept_call() and 0xFFFF) != 10936) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_accept_login_token() and 0xFFFF) != 4219) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1728,6 +1751,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_clear_active_dialog() and 0xFFFF) != 35684) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_clear_history() and 0xFFFF) != 41486) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_clear_proxy() and 0xFFFF) != 9892) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1741,6 +1767,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_close_poll() and 0xFFFF) != 48549) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_confirm_call() and 0xFFFF) != 51070) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_connect() and 0xFFFF) != 33063) {
@@ -1810,6 +1839,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_destroy_waveform() and 0xFFFF) != 61308) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_discard_call() and 0xFFFF) != 21908) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_download_chunk_kib() and 0xFFFF) != 41354) {
@@ -1882,6 +1914,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer() and 0xFFFF) != 36176) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_call_config() and 0xFFFF) != 58210) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_chats() and 0xFFFF) != 2402) {
@@ -2103,6 +2138,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_read_reactions() and 0xFFFF) != 29510) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_received_call() and 0xFFFF) != 56027) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_register_device() and 0xFFFF) != 43379) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2124,6 +2162,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_request_background_update_difference() and 0xFFFF) != 58694) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_request_call() and 0xFFFF) != 23568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_resend_auth_code() and 0xFFFF) != 22197) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2134,6 +2175,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_revoke_device_session() and 0xFFFF) != 17378) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_call_debug() and 0xFFFF) != 29387) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_save_cloud_draft() and 0xFFFF) != 18174) {
@@ -2152,6 +2196,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_auth_code() and 0xFFFF) != 8829) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_call_signaling_data() and 0xFFFF) != 21246) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_checklist_with_options() and 0xFFFF) != 33412) {
@@ -2212,6 +2259,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_archive_settings() and 0xFFFF) != 18503) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_call_rating() and 0xFFFF) != 8604) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_client_test_dc() and 0xFFFF) != 26005) {
@@ -5664,6 +5714,9 @@ public object FfiConverterTypePasskeyLoginOptionsDto: FfiConverterRustBuffer<Pas
 
 
 data class PhoneCallDto (
+    /**
+     * `empty` | `waiting` | `requested` | `accepted` | `active` | `discarded`.
+     */
     var `state`: kotlin.String
     ,
     var `id`: kotlin.Long
@@ -5696,6 +5749,9 @@ data class PhoneCallDto (
     ,
     var `receiveDate`: kotlin.Int?
     ,
+    /**
+     * `missed` | `disconnect` | `hangup` | `busy` | `migrate_conference_call`, empty when absent.
+     */
     var `discardReason`: kotlin.String
     ,
     var `duration`: kotlin.Int?
@@ -8939,9 +8995,6 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
 /**
  * @suppress
  */
-/**
- * @suppress
- */
 public object FfiConverterOptionalTypeCallProtocolDto: FfiConverterRustBuffer<CallProtocolDto?> {
     override fun read(buf: ByteBuffer): CallProtocolDto? {
         if (buf.get().toInt() == 0) {
@@ -8971,6 +9024,9 @@ public object FfiConverterOptionalTypeCallProtocolDto: FfiConverterRustBuffer<Ca
 
 
 
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeCloudDraft: FfiConverterRustBuffer<CloudDraft?> {
     override fun read(buf: ByteBuffer): CloudDraft? {
         if (buf.get().toInt() == 0) {
@@ -9195,9 +9251,6 @@ public object FfiConverterOptionalTypeMessageDto: FfiConverterRustBuffer<Message
 /**
  * @suppress
  */
-/**
- * @suppress
- */
 public object FfiConverterOptionalTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto?> {
     override fun read(buf: ByteBuffer): PhoneCallDto? {
         if (buf.get().toInt() == 0) {
@@ -9227,6 +9280,9 @@ public object FfiConverterOptionalTypePhoneCallDto: FfiConverterRustBuffer<Phone
 
 
 
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeReplyTargetDto: FfiConverterRustBuffer<ReplyTargetDto?> {
     override fun read(buf: ByteBuffer): ReplyTargetDto? {
         if (buf.get().toInt() == 0) {
@@ -9711,9 +9767,6 @@ public object FfiConverterSequenceTypeAiTextToneDto: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
-/**
- * @suppress
- */
 public object FfiConverterSequenceTypeCallConnectionDto: FfiConverterRustBuffer<List<CallConnectionDto>> {
     override fun read(buf: ByteBuffer): List<CallConnectionDto> {
         val len = buf.getInt()
@@ -9739,6 +9792,9 @@ public object FfiConverterSequenceTypeCallConnectionDto: FfiConverterRustBuffer<
 
 
 
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeChannelCursorDto: FfiConverterRustBuffer<List<ChannelCursorDto>> {
     override fun read(buf: ByteBuffer): List<ChannelCursorDto> {
         val len = buf.getInt()
@@ -10488,8 +10544,6 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         }
     }
 }
-
-
     @Throws(MtprotoException::class) fun `acceptCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `gB`: kotlin.ByteArray, `protocol`: CallProtocolDto): PhoneCallDto {
             return FfiConverterTypePhoneCallDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -10642,6 +10696,13 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+        /**
+         * Clears the whole history up to `max_id` in one call. The server may
+         * answer with a nonzero offset (`more`), which requires repeating the
+         * same boundary until it reports completion.
+         * https://core.telegram.org/method/messages.deleteHistory
+         * https://core.telegram.org/method/channels.deleteHistory
+         */
     @Throws(MtprotoException::class) fun `clearHistory`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `maxId`: kotlin.Int, `revoke`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11012,6 +11073,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
 
 
+
+    @Throws(MtprotoException::class) fun `discardCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `video`: kotlin.Boolean, `duration`: kotlin.Int, `reason`: kotlin.String, `connectionId`: kotlin.Long): PhoneCallDto? {
+            return FfiConverterOptionalTypePhoneCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`video`),
+        FfiConverterInt.lower(`duration`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterLong.lower(`connectionId`),_status)
+}
+    )
+    }
+
  fun `downloadChunkKib`(): kotlin.Int {
             return FfiConverterInt.lift(
     uniffiRustCall() { _status ->
@@ -11028,24 +11107,6 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     UniffiLib.uniffi_monogram_mtproto_fn_func_download_concurrency(
 
         _status)
-}
-    )
-    }
-
-
-    @Throws(MtprotoException::class) fun `discardCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `video`: kotlin.Boolean, `duration`: kotlin.Int, `reason`: kotlin.String, `connectionId`: kotlin.Long): PhoneCallDto? {
-            return FfiConverterOptionalTypePhoneCallDto.lift(
-    uniffiRustCallWithError(MtprotoException) { _status ->
-    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_call(
-
-
-        FfiConverterULong.lower(`handle`),
-        FfiConverterLong.lower(`callId`),
-        FfiConverterLong.lower(`accessHash`),
-        FfiConverterBoolean.lower(`video`),
-        FfiConverterInt.lower(`duration`),
-        FfiConverterString.lower(`reason`),
-        FfiConverterLong.lower(`connectionId`),_status)
 }
     )
     }
@@ -13025,6 +13086,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `setArchiveSettings`(`handle`: kotlin.ULong, `settings`: ArchiveSettingsDto): ArchiveSettingsDto {
+            return FfiConverterTypeArchiveSettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_archive_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeArchiveSettingsDto.lower(`settings`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `setCallRating`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `userInitiative`: kotlin.Boolean, `rating`: kotlin.Int, `comment`: kotlin.String): PhoneCallDto? {
             return FfiConverterOptionalTypePhoneCallDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13037,15 +13111,6 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterBoolean.lower(`userInitiative`),
         FfiConverterInt.lower(`rating`),
         FfiConverterString.lower(`comment`),_status)
-}
-    )
-    }
-
-
-    @Throws(MtprotoException::class) fun `setArchiveSettings`(`handle`: kotlin.ULong, `settings`: ArchiveSettingsDto): ArchiveSettingsDto {
-            return FfiConverterTypeArchiveSettingsDto.lift(
-    UniffiLib.uniffi_monogram_mtproto_fn_func_set_archive_settings(
-        FfiConverterTypeArchiveSettingsDto.lower(`settings`),_status)
 }
     )
     }
