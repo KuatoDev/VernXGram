@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_incoming_voice">Incoming voice call</string>
+    <string name="call_incoming_video">Incoming video call</string>
+    <string name="call_outgoing">Calling…</string>
+    <string name="call_connecting">Connecting…</string>
+    <string name="call_ended">Call ended</string>
+    <string name="call_failed">Call failed</string>
+    <string name="call_accept">Answer</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_end">End call</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_unmute">Unmute</string>
+    <string name="call_speaker">Speaker</string>
+    <string name="call_earpiece">Earpiece</string>
+    <string name="call_bluetooth">Bluetooth</string>
+    <string name="call_route">Audio output</string>
+    <string name="call_video_on">Turn camera on</string>
+    <string name="call_video_off">Turn camera off</string>
+    <string name="call_switch_camera">Switch camera</string>
+    <string name="call_unknown_peer">Unknown user</string>
+    <string name="call_emoji_hint">Compare these emoji with your peer to verify the call is secure</string>
+    <string name="call_permission_mic">Microphone permission is needed for calls</string>
+    <string name="call_permission_camera">Camera permission is needed for video calls</string>
+    <string name="call_permission_denied">Permission denied. Grant it in system settings to use calls.</string>
+    <string name="call_open_settings">Open settings</string>
+    <string name="call_full_screen_permission">Allow full-screen incoming call alerts</string>
+    <string name="call_notification_channel">Calls</string>
+    <string name="call_ongoing">Ongoing call</string>
+    <string name="call_remote_muted">Peer muted the microphone</string>
+    <string name="call_close">Close</string>
+    <string name="call_retry">Retry</string>
+</resources>

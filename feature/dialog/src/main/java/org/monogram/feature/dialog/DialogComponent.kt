@@ -75,6 +75,7 @@ class DialogComponent(
     private val onReplaceDialog: ((PeerId, Int, Int) -> Unit)? = null,
     private val onRequestForward: ((List<Message>) -> Unit)? = null,
     private val onOpenScheduledQueue: () -> Unit = {},
+    private val onStartCallRequest: (PeerId, Boolean) -> Unit = { _, _ -> },
     val showBackButton: Boolean = true,
     private val onResumeLiveLocation: (suspend (MessageId) -> Boolean)? = null,
     private val onStopLiveLocation: (suspend (MessageId) -> Boolean)? = null,
@@ -606,6 +607,8 @@ class DialogComponent(
     fun onOpenScheduledQueue() = onOpenScheduledQueue.invoke()
 
     fun onOpenProfile() = onOpenProfile.invoke(chatId)
+
+    fun onStartCall(video: Boolean) = onStartCallRequest.invoke(chatId, video)
 
     fun onOpenPeer(peerId: PeerId) = onOpenProfile.invoke(peerId)
 

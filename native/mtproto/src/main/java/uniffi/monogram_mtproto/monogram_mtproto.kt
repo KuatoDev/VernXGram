@@ -738,6 +738,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_contacts_search(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_call_dh(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_client(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_encrypted_client(
@@ -771,6 +773,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_delete_passkey(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_scheduled_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_synced_contacts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_derive_call_key(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_destroy_call_dh(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_destroy_client(
     ): Int
@@ -830,6 +838,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_bot_commands(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_call_config(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_chats(
@@ -840,7 +850,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_common_chats(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_contacts(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_device_sessions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_dh_config(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_discussion_message(
     ): Int
@@ -1198,6 +1212,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_contacts_search(`handle`: Long,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_create_call_dh(`g`: Int,`p`: RustBuffer.ByValue,`serverRandom`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_client(`apiId`: Int,`apiHash`: RustBuffer.ByValue,`sessionPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_encrypted_client(`apiId`: Int,`apiHash`: RustBuffer.ByValue,`sessionPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1231,6 +1247,12 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_delete_passkey(`handle`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_delete_scheduled_messages(`handle`: Long,`chatId`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_synced_contacts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_derive_call_key(`sessionId`: Long,`peerPublic`: RustBuffer.ByValue,`expectedPublicHash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_destroy_call_dh(`sessionId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_destroy_client(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -1290,6 +1312,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_callback_answer(`handle`: Long,`chatId`: Long,`messageId`: Int,`dataHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_bot_commands(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_call_config(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_chats(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1300,7 +1324,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_common_chats(`handle`: Long,`userId`: Long,`maxId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_contacts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_device_sessions(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_dh_config(`handle`: Long,`version`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_discussion_message(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1778,6 +1806,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_contacts_search() and 0xFFFF) != 47716) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_call_dh() and 0xFFFF) != 31774) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_client() and 0xFFFF) != 12667) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1827,6 +1858,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_delete_scheduled_messages() and 0xFFFF) != 54578) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_synced_contacts() and 0xFFFF) != 14430) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_derive_call_key() and 0xFFFF) != 32568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_destroy_call_dh() and 0xFFFF) != 3849) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_destroy_client() and 0xFFFF) != 9968) {
@@ -1916,6 +1956,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer() and 0xFFFF) != 36176) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_commands() and 0xFFFF) != 50870) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_call_config() and 0xFFFF) != 58210) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1931,7 +1974,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_common_chats() and 0xFFFF) != 43261) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_contacts() and 0xFFFF) != 40744) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_device_sessions() and 0xFFFF) != 40643) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_dh_config() and 0xFFFF) != 13428) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_discussion_message() and 0xFFFF) != 11564) {
@@ -3062,6 +3111,47 @@ public object FfiConverterTypeBotCallbackAnswerDto: FfiConverterRustBuffer<BotCa
 
 
 
+/**
+ * One `botCommand` from `userFull.bot_info.commands`.
+ */
+data class BotCommandDto (
+    var `command`: kotlin.String
+    ,
+    var `description`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBotCommandDto: FfiConverterRustBuffer<BotCommandDto> {
+    override fun read(buf: ByteBuffer): BotCommandDto {
+        return BotCommandDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BotCommandDto) = (
+            FfiConverterString.allocationSize(value.`command`) +
+            FfiConverterString.allocationSize(value.`description`)
+    )
+
+    override fun write(value: BotCommandDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`command`, buf)
+            FfiConverterString.write(value.`description`, buf)
+    }
+}
+
+
+
 data class CallConnectionDto (
     var `id`: kotlin.Long
     ,
@@ -3135,6 +3225,96 @@ public object FfiConverterTypeCallConnectionDto: FfiConverterRustBuffer<CallConn
             FfiConverterByteArray.write(value.`peerTag`, buf)
             FfiConverterString.write(value.`username`, buf)
             FfiConverterString.write(value.`password`, buf)
+    }
+}
+
+
+
+/**
+ * One DH exponent held in Rust; only the public value crosses to Kotlin.
+ */
+data class CallDhSessionDto (
+    var `sessionId`: kotlin.ULong
+    ,
+    var `publicValue`: kotlin.ByteArray
+    ,
+    /**
+     * SHA-256 of `public_value` (`g_a_hash` for the call initiator).
+     */
+    var `publicHash`: kotlin.ByteArray
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallDhSessionDto: FfiConverterRustBuffer<CallDhSessionDto> {
+    override fun read(buf: ByteBuffer): CallDhSessionDto {
+        return CallDhSessionDto(
+            FfiConverterULong.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallDhSessionDto) = (
+            FfiConverterULong.allocationSize(value.`sessionId`) +
+            FfiConverterByteArray.allocationSize(value.`publicValue`) +
+            FfiConverterByteArray.allocationSize(value.`publicHash`)
+    )
+
+    override fun write(value: CallDhSessionDto, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`sessionId`, buf)
+            FfiConverterByteArray.write(value.`publicValue`, buf)
+            FfiConverterByteArray.write(value.`publicHash`, buf)
+    }
+}
+
+
+
+/**
+ * Derived 256-byte call key plus its `key_fingerprint`.
+ */
+data class CallKeyDto (
+    var `key`: kotlin.ByteArray
+    ,
+    var `keyFingerprint`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallKeyDto: FfiConverterRustBuffer<CallKeyDto> {
+    override fun read(buf: ByteBuffer): CallKeyDto {
+        return CallKeyDto(
+            FfiConverterByteArray.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallKeyDto) = (
+            FfiConverterByteArray.allocationSize(value.`key`) +
+            FfiConverterLong.allocationSize(value.`keyFingerprint`)
+    )
+
+    override fun write(value: CallKeyDto, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`key`, buf)
+            FfiConverterLong.write(value.`keyFingerprint`, buf)
     }
 }
 
@@ -4072,6 +4252,63 @@ public object FfiConverterTypeDeviceSessionDto: FfiConverterRustBuffer<DeviceSes
             FfiConverterString.write(value.`ip`, buf)
             FfiConverterString.write(value.`country`, buf)
             FfiConverterString.write(value.`region`, buf)
+    }
+}
+
+
+
+/**
+ * `messages.getDhConfig` result. When `not_modified`, `g`/`p` are empty and
+ * the caller reuses its cached parameters with the fresh `random`.
+ */
+data class DhConfigDto (
+    var `notModified`: kotlin.Boolean
+    ,
+    var `g`: kotlin.Int
+    ,
+    var `p`: kotlin.ByteArray
+    ,
+    var `version`: kotlin.Int
+    ,
+    var `random`: kotlin.ByteArray
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDhConfigDto: FfiConverterRustBuffer<DhConfigDto> {
+    override fun read(buf: ByteBuffer): DhConfigDto {
+        return DhConfigDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DhConfigDto) = (
+            FfiConverterBoolean.allocationSize(value.`notModified`) +
+            FfiConverterInt.allocationSize(value.`g`) +
+            FfiConverterByteArray.allocationSize(value.`p`) +
+            FfiConverterInt.allocationSize(value.`version`) +
+            FfiConverterByteArray.allocationSize(value.`random`)
+    )
+
+    override fun write(value: DhConfigDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`notModified`, buf)
+            FfiConverterInt.write(value.`g`, buf)
+            FfiConverterByteArray.write(value.`p`, buf)
+            FfiConverterInt.write(value.`version`, buf)
+            FfiConverterByteArray.write(value.`random`, buf)
     }
 }
 
@@ -5725,6 +5962,8 @@ data class PhoneCallDto (
     ,
     var `video`: kotlin.Boolean
     ,
+    var `conferenceSupported`: kotlin.Boolean
+    ,
     var `date`: kotlin.Int
     ,
     var `adminId`: kotlin.Long
@@ -5781,6 +6020,7 @@ public object FfiConverterTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto>
             FfiConverterLong.read(buf),
             FfiConverterLong.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterInt.read(buf),
             FfiConverterLong.read(buf),
             FfiConverterLong.read(buf),
@@ -5806,6 +6046,7 @@ public object FfiConverterTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto>
             FfiConverterLong.allocationSize(value.`id`) +
             FfiConverterLong.allocationSize(value.`accessHash`) +
             FfiConverterBoolean.allocationSize(value.`video`) +
+            FfiConverterBoolean.allocationSize(value.`conferenceSupported`) +
             FfiConverterInt.allocationSize(value.`date`) +
             FfiConverterLong.allocationSize(value.`adminId`) +
             FfiConverterLong.allocationSize(value.`participantId`) +
@@ -5830,6 +6071,7 @@ public object FfiConverterTypePhoneCallDto: FfiConverterRustBuffer<PhoneCallDto>
             FfiConverterLong.write(value.`id`, buf)
             FfiConverterLong.write(value.`accessHash`, buf)
             FfiConverterBoolean.write(value.`video`, buf)
+            FfiConverterBoolean.write(value.`conferenceSupported`, buf)
             FfiConverterInt.write(value.`date`, buf)
             FfiConverterLong.write(value.`adminId`, buf)
             FfiConverterLong.write(value.`participantId`, buf)
@@ -8166,6 +8408,25 @@ sealed class UpdateEventDto {
         companion object
     }
 
+    data class PhoneCallChanged(
+        val `call`: uniffi.monogram_mtproto.PhoneCallDto) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
+    data class PhoneCallSignalingData(
+        val `phoneCallId`: kotlin.Long,
+        val `data`: kotlin.ByteArray) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
 
 
 
@@ -8281,6 +8542,13 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
                 )
             28 -> UpdateEventDto.FolderOrderChanged(
                 FfiConverterSequenceInt.read(buf),
+                )
+            29 -> UpdateEventDto.PhoneCallChanged(
+                FfiConverterTypePhoneCallDto.read(buf),
+                )
+            30 -> UpdateEventDto.PhoneCallSignalingData(
+                FfiConverterLong.read(buf),
+                FfiConverterByteArray.read(buf),
                 )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
@@ -8502,6 +8770,21 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
                 + FfiConverterSequenceInt.allocationSize(value.`order`)
             )
         }
+        is UpdateEventDto.PhoneCallChanged -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypePhoneCallDto.allocationSize(value.`call`)
+            )
+        }
+        is UpdateEventDto.PhoneCallSignalingData -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterLong.allocationSize(value.`phoneCallId`)
+                + FfiConverterByteArray.allocationSize(value.`data`)
+            )
+        }
     }
 
     override fun write(value: UpdateEventDto, buf: ByteBuffer) {
@@ -8663,6 +8946,17 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
             is UpdateEventDto.FolderOrderChanged -> {
                 buf.putInt(28)
                 FfiConverterSequenceInt.write(value.`order`, buf)
+                Unit
+            }
+            is UpdateEventDto.PhoneCallChanged -> {
+                buf.putInt(29)
+                FfiConverterTypePhoneCallDto.write(value.`call`, buf)
+                Unit
+            }
+            is UpdateEventDto.PhoneCallSignalingData -> {
+                buf.putInt(30)
+                FfiConverterLong.write(value.`phoneCallId`, buf)
+                FfiConverterByteArray.write(value.`data`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -9767,6 +10061,34 @@ public object FfiConverterSequenceTypeAiTextToneDto: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeBotCommandDto: FfiConverterRustBuffer<List<BotCommandDto>> {
+    override fun read(buf: ByteBuffer): List<BotCommandDto> {
+        val len = buf.getInt()
+        return List<BotCommandDto>(len) {
+            FfiConverterTypeBotCommandDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BotCommandDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBotCommandDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BotCommandDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBotCommandDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCallConnectionDto: FfiConverterRustBuffer<List<CallConnectionDto>> {
     override fun read(buf: ByteBuffer): List<CallConnectionDto> {
         val len = buf.getInt()
@@ -10814,6 +11136,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     )
     }
 
+
+    @Throws(MtprotoException::class) fun `createCallDh`(`g`: kotlin.Int, `p`: kotlin.ByteArray, `serverRandom`: kotlin.ByteArray): CallDhSessionDto {
+            return FfiConverterTypeCallDhSessionDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_call_dh(
+
+
+        FfiConverterInt.lower(`g`),
+        FfiConverterByteArray.lower(`p`),
+        FfiConverterByteArray.lower(`serverRandom`),_status)
+}
+    )
+    }
+
  fun `createClient`(`apiId`: kotlin.Int, `apiHash`: kotlin.String, `sessionPath`: kotlin.String): kotlin.ULong {
             return FfiConverterULong.lift(
     uniffiRustCall() { _status ->
@@ -11030,6 +11366,41 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterULong.lower(`handle`),
         FfiConverterLong.lower(`chatId`),
         FfiConverterSequenceInt.lower(`ids`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deleteSyncedContacts`(`handle`: kotlin.ULong)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_synced_contacts(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deriveCallKey`(`sessionId`: kotlin.ULong, `peerPublic`: kotlin.ByteArray, `expectedPublicHash`: kotlin.ByteArray?): CallKeyDto {
+            return FfiConverterTypeCallKeyDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_derive_call_key(
+
+
+        FfiConverterULong.lower(`sessionId`),
+        FfiConverterByteArray.lower(`peerPublic`),
+        FfiConverterOptionalByteArray.lower(`expectedPublicHash`),_status)
+}
+    )
+    }
+
+ fun `destroyCallDh`(`sessionId`: kotlin.ULong)
+        =
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_destroy_call_dh(
+
+
+        FfiConverterULong.lower(`sessionId`),_status)
 }
 
 
@@ -11432,6 +11803,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getBotCommands`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): List<BotCommandDto> {
+            return FfiConverterSequenceTypeBotCommandDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_bot_commands(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getCallConfig`(`handle`: kotlin.ULong): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11498,6 +11882,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getContacts`(`handle`: kotlin.ULong): List<SearchPeerDto> {
+            return FfiConverterSequenceTypeSearchPeerDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_contacts(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getDeviceSessions`(`handle`: kotlin.ULong): List<DeviceSessionDto> {
             return FfiConverterSequenceTypeDeviceSessionDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11505,6 +11901,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getDhConfig`(`handle`: kotlin.ULong, `version`: kotlin.Int): DhConfigDto {
+            return FfiConverterTypeDhConfigDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_dh_config(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`version`),_status)
 }
     )
     }

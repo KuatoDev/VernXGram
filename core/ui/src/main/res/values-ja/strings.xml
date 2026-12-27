@@ -273,4 +273,6 @@
     <string name="service_gram_transfer">%1$sさんがGramを送金しました</string>
     <string name="service_ton_connect">%2$sからのTON Connectリクエスト</string>
     <string name="service_paid_token_used">有料メッセージのトークンが使用されました</string>
+    <string name="call_voice_action">音声通話</string>
+    <string name="call_video_action">ビデオ通話</string>
 </resources>

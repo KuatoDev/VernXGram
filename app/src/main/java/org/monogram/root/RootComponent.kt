@@ -1,5 +1,7 @@
 package org.monogram.root
 
+import android.content.Context
+
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -48,6 +50,13 @@ import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.ImageCache
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.feature.auth.AuthComponent
+import org.monogram.feature.call.CallComponent
+import org.monogram.feature.call.CallController
+import org.monogram.feature.call.CallSession
+import org.monogram.feature.call.CallState
+import org.monogram.feature.call.isLive
+import org.monogram.feature.call.isVideo
+import org.monogram.feature.call.peerIdOrNull
 import org.monogram.feature.chats.AccountMenuItem
 import org.monogram.feature.chats.ChatsComponent
 import org.monogram.feature.dialog.DialogComponent
@@ -101,8 +110,22 @@ class RootComponent(
     private val loadAccountDetails: suspend (Long, suspend (SettingsAccountDetails) -> Unit) -> Unit = { _, _ -> },
     private val onSwitchAccount: suspend (Long) -> Unit = {},
     private val onRemoveAccount: suspend (Long) -> Unit = {},
+    appContext: Context? = null,
 ) : ComponentContext by componentContext {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    // One call session per account root; bubbles never ring or place calls.
+    private val callSession: CallSession? = if (appContext != null && bubbleChatId == null) {
+        CallSession(
+            context = appContext,
+            controller = CallController(appContext, client, scope),
+            client = client,
+            sessionStore = sessionStore,
+            mediaRepository = mediaRepository,
+        )
+    } else {
+        null
+    }
     private val accountMenu =
         MutableStateFlow<List<AccountMenuItem>?>(
             if (loadAccountMenuItems == null || accountUserIds.isEmpty()) emptyList() else null,
@@ -281,6 +304,43 @@ class RootComponent(
         }
     }
 
+    /** Voice/video call button from a chat header or profile. */
+    fun startCall(peer: PeerId, video: Boolean) {
+        val session = callSession ?: return
+        if (stack.value.active.configuration.isAuthArea()) return
+        if (session.controller.state.value.isLive()) {
+            openCallScreen()
+            return
+        }
+        navigation.navigate { configurations ->
+            // Drop a finished call screen still in the stack so the new
+            // component auto-starts this call instead of showing the old end.
+            configurations.filterNot { it is Config.Call } +
+                Config.Call(peer.value, video = video, outgoing = true)
+        }
+    }
+
+    /** Brings the live call screen forward (notification/full-screen intent). */
+    fun openCallScreen() {
+        val session = callSession ?: return
+        if (stack.value.active.configuration.isAuthArea()) return
+        val state = session.controller.state.value
+        val peer = state.peerIdOrNull() ?: return
+        if (!state.isLive()) return
+        val outgoing = when (state) {
+            is CallState.Outgoing -> true
+            is CallState.Connecting -> state.outgoing
+            is CallState.Active -> state.outgoing
+            else -> false
+        }
+        navigation.navigate { configurations ->
+            uniqueStack(
+                configurations,
+                Config.Call(peer.value, video = state.isVideo(), outgoing = outgoing),
+            )
+        }
+    }
+
     fun openProxy() {
         navigation.navigate { configurations -> uniqueStack(configurations, Config.Proxy) }
     }
@@ -447,6 +507,15 @@ class RootComponent(
                 }
             }
         }
+        if (stack.value.items.any { it.configuration is Config.Call }) {
+            // A call screen restored after process death has no live call
+            // behind it; the incoming-call collector reopens it if a real
+            // call arrives.
+            navigation.navigate { configurations ->
+                configurations.filterNot { it is Config.Call }
+                    .ifEmpty { listOf(if (startOnHome) Config.Home else Config.Auth) }
+            }
+        }
         restoringSignedOutStack = false
         if (startOnHome && stack.value.active.configuration is Config.Auth) {
             navigation.replaceAll(Config.Home)
@@ -479,7 +548,19 @@ class RootComponent(
         }
         lifecycle.doOnDestroy {
             liveLocations?.setForeground(this@RootComponent, false)
+            callSession?.detach()
             scope.cancel()
+        }
+        callSession?.let { session ->
+            scope.launch {
+                session.controller.state.collect { state ->
+                    if (state is CallState.Incoming &&
+                        !stack.value.active.configuration.isAuthArea()
+                    ) {
+                        openCallScreen()
+                    }
+                }
+            }
         }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             client.sessionLost().collect { expireSession() }
@@ -490,6 +571,11 @@ class RootComponent(
         scope.launch {
             client.updates().collect { update ->
                 if (expiringSession) return@collect
+                if (update is MtprotoUpdate.PhoneCallChanged ||
+                    update is MtprotoUpdate.PhoneCallSignalingData
+                ) {
+                    callSession?.controller?.onUpdate(update)
+                }
                 try {
                     when (update) {
                         is MtprotoUpdate.SyncState -> {
@@ -679,6 +765,7 @@ class RootComponent(
     private suspend fun expireSession() {
         if (expiringSession) return
         expiringSession = true
+        callSession?.endCall()
         clearDialogMemory(client)
         stopAudioMessagePlayback()
         onAccountWorkStop()
@@ -863,6 +950,7 @@ class RootComponent(
                     ),
                     showBackButton = config.chatId != bubbleChatId || config.threadTopMsgId != 0,
                     onOpenProfile = ::openProfile,
+                    onStartCallRequest = ::startCall,
                     onOpenChat = { peer, jump, threadTop ->
                         // Discussion-group comments open a different chat than
                         // the channel on screen; it may be locked on its own.
@@ -939,8 +1027,31 @@ class RootComponent(
                         onBack = { navigation.pop() },
                         onOpenChat = ::openChatFromProfile,
                         onOpenProfile = ::openProfile,
+                        onStartCallRequest = ::startCall,
                     ),
                 )
+            }
+
+            is Config.Call -> {
+                val session = callSession
+                if (session == null) {
+                    Child.Proxy
+                } else {
+                    Child.Call(
+                        CallComponent(
+                            componentContext = context,
+                            session = session,
+                            peerId = PeerId(config.peerId),
+                            video = config.video,
+                            outgoing = config.outgoing,
+                            onClose = {
+                                if (stack.value.active.configuration is Config.Call) {
+                                    navigation.pop()
+                                }
+                            },
+                        ),
+                    )
+                }
             }
 
             is Config.Settings -> {
@@ -975,6 +1086,7 @@ class RootComponent(
                         onSwitchAccount = onSwitchAccount,
                         onBeforeLogout = {
                             expiringSession = true
+                            callSession?.endCall()
                             clearDialogMemory(client)
                             stopAudioMessagePlayback()
                             onAccountWorkStop()
@@ -1033,6 +1145,10 @@ class RootComponent(
             val component: ProfileComponent,
         ) : Child()
 
+        class Call(
+            val component: CallComponent,
+        ) : Child()
+
         class Settings(
             val folders: FoldersComponent,
             createComponent: () -> SettingsComponent,
@@ -1078,6 +1194,13 @@ class RootComponent(
         @Serializable
         data class Profile(
             val peerId: Long,
+        ) : Config
+
+        @Serializable
+        data class Call(
+            val peerId: Long,
+            val video: Boolean = false,
+            val outgoing: Boolean = false,
         ) : Config
 
         @Serializable

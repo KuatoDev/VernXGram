@@ -3,6 +3,7 @@ package org.monogram.network.bridge.updates
 import org.monogram.core.common.AppLog
 import org.monogram.core.models.PeerId
 import org.monogram.network.bridge.MtprotoUpdate
+import org.monogram.network.bridge.calls.toModel as toCallModel
 import org.monogram.network.bridge.chat.toChatModels
 import uniffi.monogram_mtproto.UpdateEventDto
 import org.monogram.network.bridge.message.toModel as toDraftModel
@@ -174,6 +175,14 @@ internal fun UpdateEventDto.toMtprotoUpdates(): List<MtprotoUpdate> = when (val 
 
     is UpdateEventDto.SyncState -> {
         listOf(MtprotoUpdate.SyncState(event.isSyncing))
+    }
+
+    is UpdateEventDto.PhoneCallChanged -> {
+        listOf(MtprotoUpdate.PhoneCallChanged(event.call.toCallModel()))
+    }
+
+    is UpdateEventDto.PhoneCallSignalingData -> {
+        listOf(MtprotoUpdate.PhoneCallSignalingData(event.phoneCallId, event.data))
     }
 }
 

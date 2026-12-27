@@ -1,10 +1,16 @@
 package org.monogram.network.bridge.calls
 
 import org.monogram.core.models.CallConnection
+import org.monogram.core.models.CallDhSession
+import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
+import org.monogram.core.models.DhConfig
 import org.monogram.core.models.PhoneCall
 import org.monogram.core.models.PhoneCallState
+import uniffi.monogram_mtproto.CallDhSessionDto
+import uniffi.monogram_mtproto.CallKeyDto
 import uniffi.monogram_mtproto.CallProtocolDto
+import uniffi.monogram_mtproto.DhConfigDto
 import uniffi.monogram_mtproto.PhoneCallDto
 
 internal fun CallProtocol.toDto() = CallProtocolDto(
@@ -28,6 +34,7 @@ internal fun PhoneCallDto.toModel() = PhoneCall(
     id = id,
     accessHash = accessHash,
     video = video,
+    conferenceSupported = conferenceSupported,
     date = date,
     adminId = adminId,
     participantId = participantId,
@@ -66,4 +73,23 @@ internal fun PhoneCallDto.toModel() = PhoneCall(
     needRating = needRating,
     needDebug = needDebug,
     customParametersJson = customParametersJson,
+)
+
+internal fun DhConfigDto.toModel() = DhConfig(
+    notModified = notModified,
+    g = g,
+    p = p,
+    version = version,
+    random = random,
+)
+
+internal fun CallDhSessionDto.toModel() = CallDhSession(
+    sessionId = sessionId.toLong(),
+    publicValue = publicValue,
+    publicHash = publicHash,
+)
+
+internal fun CallKeyDto.toModel() = CallKey(
+    key = key,
+    keyFingerprint = keyFingerprint,
 )

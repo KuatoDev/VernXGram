@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_incoming_voice">Prichádzajúci hlasový hovor</string>
+    <string name="call_incoming_video">Prichádzajúci videohovor</string>
+    <string name="call_outgoing">Volám…</string>
+    <string name="call_connecting">Pripájam…</string>
+    <string name="call_ended">Hovor ukončený</string>
+    <string name="call_failed">Hovor zlyhal</string>
+    <string name="call_accept">Prijať</string>
+    <string name="call_decline">Odmietnuť</string>
+    <string name="call_end">Ukončiť hovor</string>
+    <string name="call_mute">Stlmiť</string>
+    <string name="call_unmute">Zrušiť stlmenie</string>
+    <string name="call_speaker">Reproduktor</string>
+    <string name="call_earpiece">Slúchadlo</string>
+    <string name="call_bluetooth">Bluetooth</string>
+    <string name="call_route">Výstup zvuku</string>
+    <string name="call_video_on">Zapnúť kameru</string>
+    <string name="call_video_off">Vypnúť kameru</string>
+    <string name="call_switch_camera">Prepnúť kameru</string>
+    <string name="call_unknown_peer">Neznámy používateľ</string>
+    <string name="call_emoji_hint">Porovnajte tieto emoji s partnerom a overte, že hovor je bezpečný</string>
+    <string name="call_permission_mic">Na hovory je potrebné povolenie mikrofónu</string>
+    <string name="call_permission_camera">Na videohovory je potrebné povolenie kamery</string>
+    <string name="call_permission_denied">Povolenie zamietnuté. Udeľte ho v systémových nastaveniach, aby ste mohli používať hovory.</string>
+    <string name="call_open_settings">Otvoriť nastavenia</string>
+    <string name="call_full_screen_permission">Povoliť upozornenia na prichádzajúci hovor na celú obrazovku</string>
+    <string name="call_notification_channel">Hovory</string>
+    <string name="call_ongoing">Prebiehajúci hovor</string>
+    <string name="call_remote_muted">Partner stlmil mikrofón</string>
+    <string name="call_close">Zavrieť</string>
+    <string name="call_retry">Skúsiť znova</string>
+</resources>

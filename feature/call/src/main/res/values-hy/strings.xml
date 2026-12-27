@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_incoming_voice">Մուտքային ձայնային զանգ</string>
+    <string name="call_incoming_video">Մուտքային տեսազանգ</string>
+    <string name="call_outgoing">Զանգահարում է…</string>
+    <string name="call_connecting">Միանում է…</string>
+    <string name="call_ended">Զանգն ավարտվեց</string>
+    <string name="call_failed">Զանգը ձախողվեց</string>
+    <string name="call_accept">Պատասխանել</string>
+    <string name="call_decline">Մերժել</string>
+    <string name="call_end">Ավարտել զանգը</string>
+    <string name="call_mute">Անջատել ձայնը</string>
+    <string name="call_unmute">Միացնել ձայնը</string>
+    <string name="call_speaker">Բարձրախոս</string>
+    <string name="call_earpiece">Լսափող</string>
+    <string name="call_bluetooth">Bluetooth</string>
+    <string name="call_route">Ձայնի ելք</string>
+    <string name="call_video_on">Միացնել տեսախցիկը</string>
+    <string name="call_video_off">Անջատել տեսախցիկը</string>
+    <string name="call_switch_camera">Փոխել տեսախցիկը</string>
+    <string name="call_unknown_peer">Անհայտ օգտատեր</string>
+    <string name="call_emoji_hint">Համեմատեք այս էմոջիները զրուցակցի հետ՝ զանգի անվտանգությունը ստուգելու համար</string>
+    <string name="call_permission_mic">Զանգերի համար անհրաժեշտ է խոսափողի թույլտվություն</string>
+    <string name="call_permission_camera">Տեսազանգերի համար անհրաժեշտ է տեսախցիկի թույլտվություն</string>
+    <string name="call_permission_denied">Թույլտվությունը մերժվել է։ Տվեք այն համակարգի կարգավորումներում՝ զանգեր օգտագործելու համար։</string>
+    <string name="call_open_settings">Բացել կարգավորումները</string>
+    <string name="call_full_screen_permission">Թույլ տալ մուտքային զանգի ամբողջ էկրանով ծանուցումները</string>
+    <string name="call_notification_channel">Զանգեր</string>
+    <string name="call_ongoing">Ընթացիկ զանգ</string>
+    <string name="call_remote_muted">Զրուցակիցն անջատել է խոսափողը</string>
+    <string name="call_close">Փակել</string>
+    <string name="call_retry">Փորձել կրկին</string>
+</resources>

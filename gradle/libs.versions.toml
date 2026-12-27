@@ -33,6 +33,7 @@ playServicesBase = "18.11.0"
 desugar-jdk = "2.1.5"
 libphonenumber = "9.0.40"
 camera = "1.6.2"
+webrtc = "150.7871.10"
 
 benchmark = "1.5.0"
 profileinstaller = "1.4.1"
@@ -106,6 +107,7 @@ firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging
 play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
 unifiedpush-connector = { group = "org.unifiedpush.android", name = "connector", version.ref = "unifiedpush" }
 libphonenumber = { group = "com.googlecode.libphonenumber", name = "libphonenumber", version.ref = "libphonenumber" }
+webrtc-android = { group = "io.github.webrtc-sdk", name = "android", version.ref = "webrtc" }
 
 androidx-benchmark-macro = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }

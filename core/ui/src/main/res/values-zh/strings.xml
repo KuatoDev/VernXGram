@@ -273,4 +273,6 @@
     <string name="service_gram_transfer">%1$s 转账了 Grams</string>
     <string name="service_ton_connect">来自 %2$s 的 TON Connect 请求</string>
     <string name="service_paid_token_used">已使用付费消息令牌</string>
+    <string name="call_voice_action">语音通话</string>
+    <string name="call_video_action">视频通话</string>
 </resources>

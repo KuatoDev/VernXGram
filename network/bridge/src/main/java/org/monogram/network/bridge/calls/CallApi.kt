@@ -1,8 +1,13 @@
 package org.monogram.network.bridge.calls
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.CallDhSession
 import org.monogram.core.models.CallDiscardReason
+import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
+import org.monogram.core.models.DhConfig
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.PhoneCall
 import org.monogram.network.bridge.session.SessionCore
@@ -168,5 +173,39 @@ internal class CallApi(
         return core.rpcWrite("save call debug failed") { handle ->
             core.native.saveCallDebug(handle, callId, accessHash, debugJson)
         }
+    }
+
+    override suspend fun getDhConfig(version: Int): Outcome<DhConfig> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("get dh config failed") { handle ->
+            core.native.getDhConfig(handle, version).toModel()
+        }
+    }
+
+    override suspend fun createCallDh(
+        g: Int,
+        p: ByteArray,
+        serverRandom: ByteArray,
+    ): Outcome<CallDhSession> = core.rpcResult("create call dh failed", degradeHome = false) {
+        withContext(Dispatchers.Default) {
+            core.native.createCallDh(g, p, serverRandom).toModel()
+        }
+    }
+
+    override suspend fun deriveCallKey(
+        sessionId: Long,
+        peerPublic: ByteArray,
+        expectedPublicHash: ByteArray?,
+    ): Outcome<CallKey> = core.rpcResult("derive call key failed", degradeHome = false) {
+        withContext(Dispatchers.Default) {
+            core.native.deriveCallKey(sessionId, peerPublic, expectedPublicHash).toModel()
+        }
+    }
+
+    override suspend fun destroyCallDh(sessionId: Long) {
+        core.native.destroyCallDh(sessionId)
     }
 }

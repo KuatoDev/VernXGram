@@ -2150,3 +2150,31 @@ pub fn save_call_debug(
 ) -> Result<bool, MtprotoError> {
     crate::calls::save_call_debug(handle, call_id, access_hash, debug_json)
 }
+
+#[uniffi::export]
+pub fn get_dh_config(handle: u64, version: i32) -> Result<crate::DhConfigDto, MtprotoError> {
+    crate::call_dh::get_dh_config(handle, version)
+}
+
+#[uniffi::export]
+pub fn create_call_dh(
+    g: i32,
+    p: Vec<u8>,
+    server_random: Vec<u8>,
+) -> Result<crate::CallDhSessionDto, MtprotoError> {
+    crate::call_dh::create_call_dh(g, p, server_random)
+}
+
+#[uniffi::export]
+pub fn derive_call_key(
+    session_id: u64,
+    peer_public: Vec<u8>,
+    expected_public_hash: Option<Vec<u8>>,
+) -> Result<crate::CallKeyDto, MtprotoError> {
+    crate::call_dh::derive_call_key(session_id, peer_public, expected_public_hash)
+}
+
+#[uniffi::export]
+pub fn destroy_call_dh(session_id: u64) {
+    crate::call_dh::destroy_call_dh(session_id)
+}

@@ -1,8 +1,11 @@
 package org.monogram.network.bridge.calls
 
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.CallDhSession
 import org.monogram.core.models.CallDiscardReason
+import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
+import org.monogram.core.models.DhConfig
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.PhoneCall
 
@@ -66,4 +69,27 @@ interface CallOps {
         accessHash: Long,
         debugJson: String,
     ): Outcome<Boolean> = Outcome.Err("Call signaling unavailable")
+
+    /** Pass the cached config version, or 0 when nothing is cached. */
+    suspend fun getDhConfig(version: Int): Outcome<DhConfig> =
+        Outcome.Err("Call DH unavailable")
+
+    /** Exponent stays native; send [CallDhSession.publicHash] as `g_a_hash` or the public value as `g_b`. */
+    suspend fun createCallDh(
+        g: Int,
+        p: ByteArray,
+        serverRandom: ByteArray,
+    ): Outcome<CallDhSession> = Outcome.Err("Call DH unavailable")
+
+    /**
+     * Consumes the session even on failure. The acceptor passes the received
+     * `g_a_hash` as [expectedPublicHash]; the initiator passes null for `g_b`.
+     */
+    suspend fun deriveCallKey(
+        sessionId: Long,
+        peerPublic: ByteArray,
+        expectedPublicHash: ByteArray?,
+    ): Outcome<CallKey> = Outcome.Err("Call DH unavailable")
+
+    suspend fun destroyCallDh(sessionId: Long) = Unit
 }

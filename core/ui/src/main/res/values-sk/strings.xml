@@ -324,4 +324,6 @@
     <string name="service_gram_transfer">%1$s previedol(a) Grams</string>
     <string name="service_ton_connect">Žiadosť TON Connect od %2$s</string>
     <string name="service_paid_token_used">Použitý token platenej správy</string>
+    <string name="call_voice_action">Hlasový hovor</string>
+    <string name="call_video_action">Videohovor</string>
 </resources>

@@ -308,6 +308,25 @@ interface MtprotoNative {
         debugJson: String,
     ): Boolean = error("Call signaling unavailable")
 
+    fun getDhConfig(
+        handle: Long,
+        version: Int,
+    ): uniffi.monogram_mtproto.DhConfigDto = error("Call DH unavailable")
+
+    fun createCallDh(
+        g: Int,
+        p: ByteArray,
+        serverRandom: ByteArray,
+    ): uniffi.monogram_mtproto.CallDhSessionDto = error("Call DH unavailable")
+
+    fun deriveCallKey(
+        sessionId: Long,
+        peerPublic: ByteArray,
+        expectedPublicHash: ByteArray?,
+    ): uniffi.monogram_mtproto.CallKeyDto = error("Call DH unavailable")
+
+    fun destroyCallDh(sessionId: Long) = Unit
+
     fun downloadWallpaper(
         handle: Long,
         id: Long,

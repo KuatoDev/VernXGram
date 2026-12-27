@@ -534,6 +534,22 @@ object MtprotoNativeUniFfi : MtprotoNative {
         debugJson: String,
     ) = uniffi.monogram_mtproto.saveCallDebug(handle.toULong(), callId, accessHash, debugJson)
 
+    override fun getDhConfig(handle: Long, version: Int) =
+        uniffi.monogram_mtproto.getDhConfig(handle.toULong(), version)
+
+    override fun createCallDh(g: Int, p: ByteArray, serverRandom: ByteArray) =
+        uniffi.monogram_mtproto.createCallDh(g, p, serverRandom)
+
+    override fun deriveCallKey(
+        sessionId: Long,
+        peerPublic: ByteArray,
+        expectedPublicHash: ByteArray?,
+    ) = uniffi.monogram_mtproto.deriveCallKey(sessionId.toULong(), peerPublic, expectedPublicHash)
+
+    override fun destroyCallDh(sessionId: Long) =
+        uniffi.monogram_mtproto.destroyCallDh(sessionId.toULong())
+
+
     override fun downloadWallpaper(
         handle: Long,
         id: Long,

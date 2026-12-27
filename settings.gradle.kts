@@ -46,6 +46,7 @@ include(":feature:dialog")
 include(":feature:folders")
 include(":feature:profile")
 include(":feature:settings")
+include(":feature:call")
 
 include(":network:http")
 include(":network:bridge")

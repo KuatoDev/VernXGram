@@ -290,4 +290,6 @@
     <string name="service_gram_transfer">%1$s-ը փոխանցել է Grams</string>
     <string name="service_ton_connect">TON Connect հարցում %2$s-ից</string>
     <string name="service_paid_token_used">Օգտագործվել է վճարովի հաղորդագրության թոքենը</string>
+    <string name="call_voice_action">Ձայնային զանգ</string>
+    <string name="call_video_action">Տեսազանգ</string>
 </resources>

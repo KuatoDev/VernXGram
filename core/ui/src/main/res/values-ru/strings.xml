@@ -324,4 +324,6 @@
     <string name="service_gram_transfer">%1$s перевёл(ла) Grams</string>
     <string name="service_ton_connect">Запрос TON Connect от %2$s</string>
     <string name="service_paid_token_used">Использован токен платного сообщения</string>
+    <string name="call_voice_action">Голосовой вызов</string>
+    <string name="call_video_action">Видеовызов</string>
 </resources>

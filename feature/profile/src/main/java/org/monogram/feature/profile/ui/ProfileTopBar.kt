@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -29,6 +31,9 @@ internal fun ProfileTopBar(
     atTop: Boolean,
     title: String?,
     onBack: () -> Unit,
+    showCallActions: Boolean = false,
+    onVoiceCall: () -> Unit = {},
+    onVideoCall: () -> Unit = {},
 ) {
     val enterFade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val enterScale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -63,6 +68,26 @@ internal fun ProfileTopBar(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = stringResource(R.string.profile_back),
                 )
+            }
+        },
+        actions = {
+            if (showCallActions) {
+                IconButton(onClick = onVoiceCall) {
+                    Icon(
+                        imageVector = Icons.Outlined.Call,
+                        contentDescription = stringResource(
+                            org.monogram.core.ui.R.string.call_voice_action,
+                        ),
+                    )
+                }
+                IconButton(onClick = onVideoCall) {
+                    Icon(
+                        imageVector = Icons.Outlined.Videocam,
+                        contentDescription = stringResource(
+                            org.monogram.core.ui.R.string.call_video_action,
+                        ),
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

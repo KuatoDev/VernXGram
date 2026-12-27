@@ -48,6 +48,7 @@ import org.monogram.core.ui.media.MediaViewerPipStage
 import org.monogram.core.ui.media.MediaViewerSharedRoot
 import org.monogram.core.ui.media.PictureInPictureController
 import org.monogram.core.ui.theme.MonogramTheme
+import org.monogram.feature.call.CallSession
 import org.monogram.push.NotificationAccountRoute
 import org.monogram.push.NotificationPresenter
 import org.monogram.push.notificationAccountRoute
@@ -322,6 +323,7 @@ open class MainActivity : ComponentActivity() {
                         app.removeAccount(userId)
                         recreate()
                     },
+                    appContext = applicationContext,
                 )
             accountSwitchUserId = null
             accountSwitchDestination = null
@@ -536,6 +538,10 @@ open class MainActivity : ComponentActivity() {
                 }
             }
             notificationIntentHandled = true
+        }
+        if (intent.action == CallSession.ACTION_OPEN_CALL) {
+            root.openCallScreen()
+            return
         }
         if (intent.action == NotificationPresenter.ACTION_OPEN_CHAT) {
             val chatId = intent.getLongExtra(NotificationPresenter.EXTRA_CHAT_ID, 0L)

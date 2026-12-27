@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -294,6 +296,28 @@ internal fun DialogTopBar(
                             Icon(
                                 Icons.Outlined.Schedule,
                                 stringResource(R.string.dialog_scheduled_messages),
+                            )
+                        }
+                    }
+                    // 1:1 calls only: a real user peer, never a bot, group,
+                    // channel, forum topic, or Saved Messages.
+                    if (state.chatId.value > 0 && !state.isSelf && !state.isBot &&
+                        !state.isGroup && !state.isChannel && !state.inForumTopic
+                    ) {
+                        IconButton(onClick = { component.onStartCall(video = false) }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Call,
+                                contentDescription = stringResource(
+                                    org.monogram.core.ui.R.string.call_voice_action,
+                                ),
+                            )
+                        }
+                        IconButton(onClick = { component.onStartCall(video = true) }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Videocam,
+                                contentDescription = stringResource(
+                                    org.monogram.core.ui.R.string.call_video_action,
+                                ),
                             )
                         }
                     }

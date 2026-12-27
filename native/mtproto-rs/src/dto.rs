@@ -706,6 +706,13 @@ pub enum UpdateEventDto {
     FolderOrderChanged {
         order: Vec<i32>,
     },
+    PhoneCallChanged {
+        call: PhoneCallDto,
+    },
+    PhoneCallSignalingData {
+        phone_call_id: i64,
+        data: Vec<u8>,
+    },
 }
 
 pub type ChannelCursorDto = mono_proto_types::dto::ChannelCursorDto;
@@ -1100,7 +1107,9 @@ pub struct TextToolsConfigDto {
     pub translations_auto_enabled: String,
 }
 
-#[derive(uniffi::Record)]
+pub type CallProtocolDto = mono_proto_types::calls::CallProtocolDto;
+
+#[uniffi::remote(Record)]
 pub struct CallProtocolDto {
     pub udp_p2p: bool,
     pub udp_reflector: bool,
@@ -1109,7 +1118,9 @@ pub struct CallProtocolDto {
     pub library_versions: Vec<String>,
 }
 
-#[derive(uniffi::Record)]
+pub type CallConnectionDto = mono_proto_types::calls::CallConnectionDto;
+
+#[uniffi::remote(Record)]
 pub struct CallConnectionDto {
     pub id: i64,
     pub ip: String,
@@ -1123,13 +1134,16 @@ pub struct CallConnectionDto {
     pub password: String,
 }
 
-#[derive(uniffi::Record)]
+pub type PhoneCallDto = mono_proto_types::calls::PhoneCallDto;
+
+#[uniffi::remote(Record)]
 pub struct PhoneCallDto {
     /// `empty` | `waiting` | `requested` | `accepted` | `active` | `discarded`.
     pub state: String,
     pub id: i64,
     pub access_hash: i64,
     pub video: bool,
+    pub conference_supported: bool,
     pub date: i32,
     pub admin_id: i64,
     pub participant_id: i64,
@@ -1148,6 +1162,33 @@ pub struct PhoneCallDto {
     pub need_rating: bool,
     pub need_debug: bool,
     pub custom_parameters_json: Option<String>,
+}
+
+/// `messages.getDhConfig` result. When `not_modified`, `g`/`p` are empty and
+/// the caller reuses its cached parameters with the fresh `random`.
+#[derive(uniffi::Record)]
+pub struct DhConfigDto {
+    pub not_modified: bool,
+    pub g: i32,
+    pub p: Vec<u8>,
+    pub version: i32,
+    pub random: Vec<u8>,
+}
+
+/// One DH exponent held in Rust; only the public value crosses to Kotlin.
+#[derive(uniffi::Record)]
+pub struct CallDhSessionDto {
+    pub session_id: u64,
+    pub public_value: Vec<u8>,
+    /// SHA-256 of `public_value` (`g_a_hash` for the call initiator).
+    pub public_hash: Vec<u8>,
+}
+
+/// Derived 256-byte call key plus its `key_fingerprint`.
+#[derive(uniffi::Record)]
+pub struct CallKeyDto {
+    pub key: Vec<u8>,
+    pub key_fingerprint: i64,
 }
 
 #[derive(uniffi::Record)]

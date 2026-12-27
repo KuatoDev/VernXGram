@@ -290,4 +290,6 @@
     <string name="service_gram_transfer">%1$s Gram gönderdi</string>
     <string name="service_ton_connect">%2$s tarafından TON Connect isteği</string>
     <string name="service_paid_token_used">Ücretli mesaj belirteci kullanıldı</string>
+    <string name="call_voice_action">Sesli arama</string>
+    <string name="call_video_action">Görüntülü arama</string>
 </resources>

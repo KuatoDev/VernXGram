@@ -173,6 +173,13 @@ android {
             matchingFallbacks += listOf("release")
         }
     }
+    packaging {
+        jniLibs {
+            // ARM-only app (see ABI splits above): never package x86/x86_64
+            // native libraries, e.g. WebRTC's libjingle_peerconnection_so.so.
+            excludes += listOf("lib/x86/**", "lib/x86_64/**")
+        }
+    }
     bundle {
         abi {
             enableSplit = true
@@ -251,6 +258,7 @@ dependencies {
     implementation(project(":feature:folders"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:call"))
     implementation(project(":network:http"))
     implementation(project(":network:bridge"))
     implementation(project(":native:mtproto"))

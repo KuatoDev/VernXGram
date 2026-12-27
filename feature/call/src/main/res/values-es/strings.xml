@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_incoming_voice">Llamada de voz entrante</string>
+    <string name="call_incoming_video">Videollamada entrante</string>
+    <string name="call_outgoing">Llamando…</string>
+    <string name="call_connecting">Conectando…</string>
+    <string name="call_ended">Llamada finalizada</string>
+    <string name="call_failed">La llamada falló</string>
+    <string name="call_accept">Responder</string>
+    <string name="call_decline">Rechazar</string>
+    <string name="call_end">Finalizar llamada</string>
+    <string name="call_mute">Silenciar</string>
+    <string name="call_unmute">Activar sonido</string>
+    <string name="call_speaker">Altavoz</string>
+    <string name="call_earpiece">Auricular</string>
+    <string name="call_bluetooth">Bluetooth</string>
+    <string name="call_route">Salida de audio</string>
+    <string name="call_video_on">Activar cámara</string>
+    <string name="call_video_off">Desactivar cámara</string>
+    <string name="call_switch_camera">Cambiar cámara</string>
+    <string name="call_unknown_peer">Usuario desconocido</string>
+    <string name="call_emoji_hint">Compara estos emoji con tu interlocutor para verificar que la llamada es segura</string>
+    <string name="call_permission_mic">Se necesita permiso de micrófono para las llamadas</string>
+    <string name="call_permission_camera">Se necesita permiso de cámara para las videollamadas</string>
+    <string name="call_permission_denied">Permiso denegado. Concédelo en los ajustes del sistema para usar las llamadas.</string>
+    <string name="call_open_settings">Abrir ajustes</string>
+    <string name="call_full_screen_permission">Permitir alertas de llamada entrante a pantalla completa</string>
+    <string name="call_notification_channel">Llamadas</string>
+    <string name="call_ongoing">Llamada en curso</string>
+    <string name="call_remote_muted">El interlocutor silenció el micrófono</string>
+    <string name="call_close">Cerrar</string>
+    <string name="call_retry">Reintentar</string>
+</resources>

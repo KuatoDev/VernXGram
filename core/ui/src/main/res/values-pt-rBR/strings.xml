@@ -290,4 +290,6 @@
     <string name="service_gram_transfer">%1$s transferiu Grams</string>
     <string name="service_ton_connect">Solicitação TON Connect de %2$s</string>
     <string name="service_paid_token_used">Token de mensagem paga usado</string>
+    <string name="call_voice_action">Chamada de voz</string>
+    <string name="call_video_action">Chamada de vídeo</string>
 </resources>

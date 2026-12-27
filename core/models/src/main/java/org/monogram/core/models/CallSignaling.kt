@@ -42,6 +42,7 @@ class PhoneCall(
     val id: Long,
     val accessHash: Long,
     val video: Boolean,
+    val conferenceSupported: Boolean,
     val date: Int,
     val adminId: Long,
     val participantId: Long,
@@ -59,4 +60,26 @@ class PhoneCall(
     val needRating: Boolean,
     val needDebug: Boolean,
     val customParametersJson: String?,
+)
+
+/** `messages.getDhConfig` result; [notModified] means reuse cached [g]/[p]. */
+class DhConfig(
+    val notModified: Boolean,
+    val g: Int,
+    val p: ByteArray,
+    val version: Int,
+    val random: ByteArray,
+)
+
+/** DH exponent held natively; [publicHash] is SHA-256 of [publicValue]. */
+class CallDhSession(
+    val sessionId: Long,
+    val publicValue: ByteArray,
+    val publicHash: ByteArray,
+)
+
+/** Derived 256-byte call key. Zero [key] after handing it to the media stack. */
+class CallKey(
+    val key: ByteArray,
+    val keyFingerprint: Long,
 )

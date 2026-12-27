@@ -9,6 +9,7 @@ import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
 import org.monogram.core.models.OutgoingMessageResult
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.PhoneCall
 import org.monogram.core.models.ScheduledMessage
 import org.monogram.network.bridge.calls.CallOps
 import org.monogram.network.bridge.chat.ChatOps
@@ -210,6 +211,17 @@ sealed class MtprotoUpdate {
     data class UnreadReactionsDelta(
         val chatId: PeerId,
         val delta: Int,
+    ) : MtprotoUpdate()
+
+    /** Live-only `updatePhoneCall`; never persisted or replayed. */
+    class PhoneCallChanged(
+        val call: PhoneCall,
+    ) : MtprotoUpdate()
+
+    /** Live-only `updatePhoneCallSignalingData` for the active call. */
+    class PhoneCallSignalingData(
+        val phoneCallId: Long,
+        val data: ByteArray,
     ) : MtprotoUpdate()
 
     /** Catch-up edge from the native client. Not a banner; collectors may ignore it. */

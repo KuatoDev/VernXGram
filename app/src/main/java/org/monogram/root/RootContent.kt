@@ -119,6 +119,7 @@ import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.scheduled.ScheduledQueueContent
 import org.monogram.feature.dialog.ui.AudioMessagePlaybackScope
 import org.monogram.feature.dialog.ui.DialogContent
+import org.monogram.feature.call.ui.CallScreen
 import org.monogram.feature.profile.ui.ProfileContent
 import org.monogram.feature.settings.ui.ProxySettingsContent
 import org.monogram.feature.settings.ui.SettingsContent
@@ -509,7 +510,7 @@ private fun RootPlaybackContent(
                                     prioritizeChildren = { true },
                                 ) {
                                     !expanded && when (component.stack.value.active.instance) {
-                                        is RootComponent.Child.Dialog, is RootComponent.Child.Profile, is RootComponent.Child.ScheduledQueue, is RootComponent.Child.Settings, is RootComponent.Child.Proxy -> true
+                                        is RootComponent.Child.Dialog, is RootComponent.Child.Profile, is RootComponent.Child.Call, is RootComponent.Child.ScheduledQueue, is RootComponent.Child.Settings, is RootComponent.Child.Proxy -> true
                                         else -> false
                                     }
                                 },
@@ -615,6 +616,10 @@ private fun RootPlaybackContent(
 
                                 is RootComponent.Child.Profile -> {
                                     ProfileContent(instance.component)
+                                }
+
+                                is RootComponent.Child.Call -> {
+                                    CallScreen(instance.component)
                                 }
 
                                 is RootComponent.Child.Settings -> {

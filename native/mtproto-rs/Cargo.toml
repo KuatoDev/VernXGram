@@ -25,6 +25,9 @@ serde_json = "1"
 flate2 = { version = "1", default-features = false, features = ["zlib-rs", "runtime_detection"] }
 tlottie = { path = "../../vendor/tlottie", default-features = false, features = ["cpu", "std"] }
 mono-proto-client = { path = "../../vendor/mono-rs/crates/mono-proto-client", version = "0.1.0" }
+mono-proto-crypto = { path = "../../vendor/mono-rs/crates/mono-proto-crypto", version = "0.1.0" }
+num-bigint = "0.5"
+num-traits = "0.2"
 mono-proto = { path = "../../vendor/mono-rs/crates/mono-proto", version = "0.2.0" }
 mono-proto-media = { path = "../../vendor/mono-rs/crates/mono-proto-media", version = "0.1.0" }
 mono-proto-messages = { path = "../../vendor/mono-rs/crates/mono-proto-messages", version = "0.1.0" }

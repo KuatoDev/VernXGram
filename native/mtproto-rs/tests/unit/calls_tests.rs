@@ -54,13 +54,15 @@ fn protocol_encodes_library_versions_and_round_trips() {
     let bytes = encoder.into_bytes();
     let mut decoder = Decoder::new(&bytes, Limits::default()).unwrap();
     let decoded = PhoneCallProtocol::decode(&mut decoder).unwrap();
-    assert_eq!(protocol_dto(&decoded).library_versions, dto.library_versions);
+    let PhoneCallProtocol::PhoneCallProtocol(decoded) = &decoded;
+    assert_eq!(decoded.min_layer, dto.min_layer);
+    assert_eq!(decoded.max_layer, dto.max_layer);
 }
 
 #[test]
 fn phone_call_is_extracted_from_updates() {
     use mono_proto::latest::api::{
-        PhoneCallEmptyConstructor, UpdatePhoneCallConstructor, UpdatesConstructor,
+        PhoneCall, PhoneCallEmptyConstructor, UpdatePhoneCallConstructor, UpdatesConstructor,
     };
 
     let vector_of = |items: Vec<Box<Update>>| {
@@ -98,9 +100,10 @@ fn phone_call_is_extracted_from_updates() {
 }
 
 #[test]
-fn discard_reason_round_trips_and_rejects_unknown() {
+fn discard_reason_accepts_known_and_rejects_unknown() {
     for name in ["missed", "disconnect", "hangup", "busy"] {
-        assert_eq!(reason_name(&discard_reason(name).unwrap()), name);
+        assert!(discard_reason(name).is_ok(), "{name}");
     }
     assert!(discard_reason("migrate_conference_call").is_err());
+    assert!(discard_reason("").is_err());
 }

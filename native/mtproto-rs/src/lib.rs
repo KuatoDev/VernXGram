@@ -7,6 +7,7 @@
 
 mod api_invoke;
 mod bot_menu;
+mod call_dh;
 mod calls;
 mod contacts;
 mod dto;

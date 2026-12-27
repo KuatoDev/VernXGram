@@ -135,6 +135,13 @@ fun ProfileContent(
                 atTop = atTop,
                 title = profile?.title,
                 onBack = component::onBack,
+                // 1:1 calls only: a real user peer, never a bot, group,
+                // channel, or the own profile.
+                showCallActions = profile != null && profile.id.value > 0 &&
+                    !profile.isSelf && !profile.isBot &&
+                    profile.kind !in setOf("chat", "group", "channel"),
+                onVoiceCall = { component.onStartCall(video = false) },
+                onVideoCall = { component.onStartCall(video = true) },
             )
         },
     ) { inner ->

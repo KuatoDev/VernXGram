@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_incoming_voice">Chamada de voz recebida</string>
+    <string name="call_incoming_video">Chamada de vídeo recebida</string>
+    <string name="call_outgoing">Chamando…</string>
+    <string name="call_connecting">Conectando…</string>
+    <string name="call_ended">Chamada encerrada</string>
+    <string name="call_failed">A chamada falhou</string>
+    <string name="call_accept">Atender</string>
+    <string name="call_decline">Recusar</string>
+    <string name="call_end">Encerrar chamada</string>
+    <string name="call_mute">Silenciar</string>
+    <string name="call_unmute">Ativar som</string>
+    <string name="call_speaker">Alto-falante</string>
+    <string name="call_earpiece">Fone de ouvido</string>
+    <string name="call_bluetooth">Bluetooth</string>
+    <string name="call_route">Saída de áudio</string>
+    <string name="call_video_on">Ativar câmera</string>
+    <string name="call_video_off">Desativar câmera</string>
+    <string name="call_switch_camera">Alternar câmera</string>
+    <string name="call_unknown_peer">Usuário desconhecido</string>
+    <string name="call_emoji_hint">Compare estes emojis com a outra pessoa para verificar se a chamada é segura</string>
+    <string name="call_permission_mic">A permissão do microfone é necessária para chamadas</string>
+    <string name="call_permission_camera">A permissão da câmera é necessária para chamadas de vídeo</string>
+    <string name="call_permission_denied">Permissão negada. Conceda nas configurações do sistema para usar chamadas.</string>
+    <string name="call_open_settings">Abrir configurações</string>
+    <string name="call_full_screen_permission">Permitir alertas de chamada recebida em tela cheia</string>
+    <string name="call_notification_channel">Chamadas</string>
+    <string name="call_ongoing">Chamada em andamento</string>
+    <string name="call_remote_muted">A outra pessoa silenciou o microfone</string>
+    <string name="call_close">Fechar</string>
+    <string name="call_retry">Tentar novamente</string>
+</resources>

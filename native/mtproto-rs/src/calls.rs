@@ -1,17 +1,17 @@
 //! Telegram `phone.*` call signaling (https://core.telegram.org/api/calls).
 //!
-//! Signaling only: the DH exponent and the media stack (tgcalls/WebRTC) own
-//! `g_a_hash`, `g_b`, `g_a` and the auth key, so those values cross this
-//! boundary as bytes instead of being derived here. Nothing in this module
-//! logs call keys, connection passwords, or signaling payloads.
+//! Signaling only: DH key exchange lives in `call_dh`, the media stack
+//! (tgcalls/WebRTC) owns the derived key, and `g_a_hash`/`g_b`/`g_a` cross
+//! this boundary as bytes. Nothing in this module logs call keys, connection
+//! passwords, or signaling payloads.
 
 use mono_proto::latest::api::{
     Bool, DataJson, DataJsonConstructor, InputPhoneCall, InputPhoneCallConstructor, InputUser,
-    InputUserConstructor, PhoneAcceptCallRequest, PhoneCall, PhoneCallDiscardReason,
+    InputUserConstructor, PhoneAcceptCallRequest, PhoneCallDiscardReason,
     PhoneCallDiscardReasonBusyConstructor, PhoneCallDiscardReasonDisconnectConstructor,
     PhoneCallDiscardReasonHangupConstructor, PhoneCallDiscardReasonMissedConstructor,
     PhoneCallProtocol, PhoneCallProtocolConstructor, PhoneConfirmCallRequest,
-    PhoneConnection, PhoneDiscardCallRequest, PhoneGetCallConfigRequest, PhonePhoneCall,
+    PhoneDiscardCallRequest, PhoneGetCallConfigRequest, PhonePhoneCall,
     PhoneReceivedCallRequest, PhoneRequestCallRequest, PhoneSaveCallDebugRequest,
     PhoneSendSignalingDataRequest, PhoneSetCallRatingRequest, True, TrueConstructor, Update,
     Updates, Vector, VectorConstructor,
@@ -19,9 +19,10 @@ use mono_proto::latest::api::{
 use mono_proto_client::access::{ensure_ready, with_client_mut};
 use mono_proto_client::session::call_with_migrate;
 use mono_proto_runtime::api_invoke::invoke_api;
-use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items, vector_items};
+use mono_proto_types::calls::phone_call_dto;
+use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
 
-use crate::{CallConnectionDto, CallProtocolDto, MtprotoError, PhoneCallDto};
+use crate::{CallProtocolDto, MtprotoError, PhoneCallDto};
 
 const GA_HASH_LEN: usize = 32;
 const DH_VALUE_LEN: usize = 256;
@@ -105,153 +106,6 @@ fn discard_reason(name: &str) -> Result<Box<PhoneCallDiscardReason>, MtprotoErro
         }
     };
     Ok(Box::new(reason))
-}
-
-fn reason_name(reason: &PhoneCallDiscardReason) -> String {
-    match reason {
-        PhoneCallDiscardReason::PhoneCallDiscardReasonMissed(_) => "missed",
-        PhoneCallDiscardReason::PhoneCallDiscardReasonDisconnect(_) => "disconnect",
-        PhoneCallDiscardReason::PhoneCallDiscardReasonHangup(_) => "hangup",
-        PhoneCallDiscardReason::PhoneCallDiscardReasonBusy(_) => "busy",
-        PhoneCallDiscardReason::PhoneCallDiscardReasonMigrateConferenceCall(_) => {
-            "migrate_conference_call"
-        }
-    }
-    .to_owned()
-}
-
-fn protocol_dto(value: &PhoneCallProtocol) -> CallProtocolDto {
-    let PhoneCallProtocol::PhoneCallProtocol(body) = value;
-    CallProtocolDto {
-        udp_p2p: body.udp_p2p.is_some(),
-        udp_reflector: body.udp_reflector.is_some(),
-        min_layer: body.min_layer,
-        max_layer: body.max_layer,
-        library_versions: vector_items(&body.library_versions).to_vec(),
-    }
-}
-
-fn connection_dto(value: &PhoneConnection) -> CallConnectionDto {
-    match value {
-        PhoneConnection::PhoneConnection(body) => CallConnectionDto {
-            id: body.id,
-            ip: body.ip.clone(),
-            ipv6: body.ipv6.clone(),
-            port: body.port,
-            tcp: body.tcp.is_some(),
-            turn: false,
-            stun: false,
-            peer_tag: body.peer_tag.clone(),
-            username: String::new(),
-            password: String::new(),
-        },
-        PhoneConnection::PhoneConnectionWebrtc(body) => CallConnectionDto {
-            id: body.id,
-            ip: body.ip.clone(),
-            ipv6: body.ipv6.clone(),
-            port: body.port,
-            tcp: false,
-            turn: body.turn.is_some(),
-            stun: body.stun.is_some(),
-            peer_tag: Vec::new(),
-            username: body.username.clone(),
-            password: body.password.clone(),
-        },
-    }
-}
-
-fn empty_dto(state: &str, id: i64) -> PhoneCallDto {
-    PhoneCallDto {
-        state: state.to_owned(),
-        id,
-        access_hash: 0,
-        video: false,
-        date: 0,
-        admin_id: 0,
-        participant_id: 0,
-        g_a_hash: Vec::new(),
-        g_b: Vec::new(),
-        g_a_or_b: Vec::new(),
-        key_fingerprint: 0,
-        protocol: None,
-        connections: Vec::new(),
-        p2p_allowed: false,
-        start_date: 0,
-        receive_date: None,
-        discard_reason: String::new(),
-        duration: None,
-        need_rating: false,
-        need_debug: false,
-        custom_parameters_json: None,
-    }
-}
-
-fn phone_call_dto(value: &PhoneCall) -> PhoneCallDto {
-    match value {
-        PhoneCall::PhoneCallEmpty(body) => empty_dto("empty", body.id),
-        PhoneCall::PhoneCallWaiting(body) => PhoneCallDto {
-            video: body.video.is_some(),
-            access_hash: body.access_hash,
-            date: body.date,
-            admin_id: body.admin_id,
-            participant_id: body.participant_id,
-            protocol: Some(protocol_dto(&body.protocol)),
-            receive_date: body.receive_date,
-            ..empty_dto("waiting", body.id)
-        },
-        PhoneCall::PhoneCallRequested(body) => PhoneCallDto {
-            video: body.video.is_some(),
-            access_hash: body.access_hash,
-            date: body.date,
-            admin_id: body.admin_id,
-            participant_id: body.participant_id,
-            g_a_hash: body.g_a_hash.clone(),
-            protocol: Some(protocol_dto(&body.protocol)),
-            ..empty_dto("requested", body.id)
-        },
-        PhoneCall::PhoneCallAccepted(body) => PhoneCallDto {
-            video: body.video.is_some(),
-            access_hash: body.access_hash,
-            date: body.date,
-            admin_id: body.admin_id,
-            participant_id: body.participant_id,
-            g_b: body.g_b.clone(),
-            protocol: Some(protocol_dto(&body.protocol)),
-            ..empty_dto("accepted", body.id)
-        },
-        PhoneCall::PhoneCall(body) => PhoneCallDto {
-            video: body.video.is_some(),
-            access_hash: body.access_hash,
-            date: body.date,
-            admin_id: body.admin_id,
-            participant_id: body.participant_id,
-            g_a_or_b: body.g_a_or_b.clone(),
-            key_fingerprint: body.key_fingerprint,
-            protocol: Some(protocol_dto(&body.protocol)),
-            connections: vector_boxed_items(&body.connections)
-                .map(connection_dto)
-                .collect(),
-            p2p_allowed: body.p2p_allowed.is_some(),
-            start_date: body.start_date,
-            custom_parameters_json: body.custom_parameters.as_ref().map(|json| {
-                let DataJson::DataJson(json) = json.as_ref();
-                json.data.clone()
-            }),
-            ..empty_dto("active", body.id)
-        },
-        PhoneCall::PhoneCallDiscarded(body) => PhoneCallDto {
-            video: body.video.is_some(),
-            discard_reason: body
-                .reason
-                .as_ref()
-                .map(|reason| reason_name(reason))
-                .unwrap_or_default(),
-            duration: body.duration,
-            need_rating: body.need_rating.is_some(),
-            need_debug: body.need_debug.is_some(),
-            ..empty_dto("discarded", body.id)
-        },
-    }
 }
 
 fn bool_result(value: Bool) -> bool {
