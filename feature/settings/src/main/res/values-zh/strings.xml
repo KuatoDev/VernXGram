@@ -498,6 +498,8 @@
     <string name="settings_archive_no_unarchive_swipe">滑动不取消归档</string>
     <string name="settings_archive_no_unarchive_swipe_sub">滑动已归档聊天不会将其移回主列表</string>
     <string name="settings_archive_failed">无法保存归档设置：%1$s</string>
+    <string name="settings_archive_load_failed">无法加载归档设置：%1$s</string>
+    <string name="settings_archive_retry">重试</string>
     <string name="settings_archive_loading">正在加载归档设置…</string>
     <string name="settings_archive_keep_folders">始终保持归档</string>
 </resources>

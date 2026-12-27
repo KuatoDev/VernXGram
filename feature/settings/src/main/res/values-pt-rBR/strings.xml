@@ -499,6 +499,8 @@
     <string name="settings_archive_no_unarchive_swipe">Não desarquivar ao deslizar</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Deslizar uma conversa arquivada não a devolve à lista principal</string>
     <string name="settings_archive_failed">Não foi possível salvar as configurações de arquivamento: %1$s</string>
+    <string name="settings_archive_load_failed">Não foi possível carregar as configurações de arquivamento: %1$s</string>
+    <string name="settings_archive_retry">Tentar de novo</string>
     <string name="settings_archive_loading">Carregando configurações de arquivamento…</string>
     <string name="settings_archive_keep_folders">Sempre manter arquivadas</string>
 </resources>

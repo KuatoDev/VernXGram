@@ -501,6 +501,8 @@
     <string name="settings_archive_no_unarchive_swipe">Не прибирати з архіву свайпом</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Свайп по архівованому чату не повертає його до основного списку</string>
     <string name="settings_archive_failed">Не вдалося зберегти налаштування архіву: %1$s</string>
+    <string name="settings_archive_load_failed">Не вдалося завантажити налаштування архіву: %1$s</string>
+    <string name="settings_archive_retry">Повторити</string>
     <string name="settings_archive_loading">Завантаження налаштувань архіву…</string>
     <string name="settings_archive_keep_folders">Завжди зберігати в архіві</string>
 </resources>

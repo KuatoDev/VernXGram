@@ -499,6 +499,8 @@
     <string name="settings_archive_no_unarchive_swipe">Do not unarchive by swipe</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Swiping an archived chat does not move it back to the main list</string>
     <string name="settings_archive_failed">Could not save archive settings: %1$s</string>
+    <string name="settings_archive_load_failed">Could not load archive settings: %1$s</string>
+    <string name="settings_archive_retry">Retry</string>
     <string name="settings_archive_loading">Loading archive settings…</string>
     <string name="settings_archive_keep_folders">Always keep archived</string>
 </resources>

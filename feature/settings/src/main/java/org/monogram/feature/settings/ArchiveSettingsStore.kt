@@ -26,9 +26,14 @@ interface ArchiveSettingsStore : Store<ArchiveSettingsStore.Intent, ArchiveSetti
         val settings: ArchiveSettings? = null,
         /** The folders option only exists while the account has a custom folder. */
         val hasFolders: Boolean = false,
+        /** Folder presence could not be loaded; the page offers a retry. */
+        val foldersLoadFailed: Boolean = false,
         val loading: Boolean = false,
         val saving: Boolean = false,
+        /** A save failed; the toggle was reverted. */
         val error: TelegramError? = null,
+        /** Settings or folders failed to load; the page offers a retry. */
+        val loadError: TelegramError? = null,
     )
 }
 
@@ -62,20 +67,26 @@ internal class ArchiveSettingsStoreFactory(
 
         private fun refresh() {
             if (state().loading) return
-            dispatch(state().copy(loading = true, error = null))
+            dispatch(state().copy(loading = true, error = null, loadError = null))
             scope.launch {
                 when (val result = client.getArchiveSettings()) {
                     is Outcome.Ok -> dispatch(state().copy(settings = result.value))
-                    is Outcome.Err -> dispatch(state().copy(error = result.telegramError))
+                    is Outcome.Err -> dispatch(state().copy(loadError = result.telegramError))
                 }
                 when (val folders = client.getFolders()) {
                     is Outcome.Ok -> dispatch(
                         state().copy(
                             hasFolders = folders.value.any { it.id != 0 && it.id != ARCHIVE_FOLDER_ID },
+                            foldersLoadFailed = false,
                         ),
                     )
 
-                    is Outcome.Err -> Unit
+                    is Outcome.Err -> dispatch(
+                        state().copy(
+                            foldersLoadFailed = true,
+                            loadError = state().loadError ?: folders.telegramError,
+                        ),
+                    )
                 }
                 dispatch(state().copy(loading = false))
             }

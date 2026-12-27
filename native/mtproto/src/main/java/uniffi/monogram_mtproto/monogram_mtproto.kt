@@ -708,6 +708,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_append_todo_items(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_archive_chat(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_bind_request_control(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_cancel_request_control(
@@ -815,6 +817,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_generate_qr_code(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_all_stickers(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_archive_settings(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer(
     ): Int
@@ -1036,6 +1040,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_media_with_options(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_archive_settings(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_client_test_dc(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_contact_joined_silent(
@@ -1141,6 +1147,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_api_layer(uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun uniffi_monogram_mtproto_fn_func_append_todo_items(`handle`: Long,`chatId`: Long,`messageId`: Int,`firstId`: Int,`titles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_archive_chat(`handle`: Long,`chatId`: Long,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_bind_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
@@ -1249,6 +1257,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_generate_qr_code(`text`: RustBuffer.ByValue,`size`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_all_stickers(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_archive_settings(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_callback_answer(`handle`: Long,`chatId`: Long,`messageId`: Int,`dataHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1470,6 +1480,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media_with_options(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_archive_settings(`handle`: Long,`settings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_client_test_dc(`handle`: Long,`test`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_contact_joined_silent(`handle`: Long,`silent`: Byte,uniffi_out_err: UniffiRustCallStatus,
@@ -1681,6 +1693,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_append_todo_items() and 0xFFFF) != 40508) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_archive_chat() and 0xFFFF) != 24693) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_bind_request_control() and 0xFFFF) != 25628) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1841,6 +1856,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_all_stickers() and 0xFFFF) != 28474) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_archive_settings() and 0xFFFF) != 33131) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer() and 0xFFFF) != 36176) {
@@ -2171,6 +2189,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_media_with_options() and 0xFFFF) != 51953) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_archive_settings() and 0xFFFF) != 18503) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_client_test_dc() and 0xFFFF) != 26005) {
@@ -2789,6 +2810,49 @@ public object FfiConverterTypeAiTextToneDto: FfiConverterRustBuffer<AiTextToneDt
             FfiConverterLong.write(value.`emojiId`, buf)
             FfiConverterBoolean.write(value.`creator`, buf)
             FfiConverterOptionalString.write(value.`prompt`, buf)
+    }
+}
+
+
+
+data class ArchiveSettingsDto (
+    var `keepArchivedUnmuted`: kotlin.Boolean
+    ,
+    var `keepArchivedFolders`: kotlin.Boolean
+    ,
+    var `archiveAndMuteNewNoncontactPeers`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeArchiveSettingsDto: FfiConverterRustBuffer<ArchiveSettingsDto> {
+    override fun read(buf: ByteBuffer): ArchiveSettingsDto {
+        return ArchiveSettingsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ArchiveSettingsDto) = (
+            FfiConverterBoolean.allocationSize(value.`keepArchivedUnmuted`) +
+            FfiConverterBoolean.allocationSize(value.`keepArchivedFolders`) +
+            FfiConverterBoolean.allocationSize(value.`archiveAndMuteNewNoncontactPeers`)
+    )
+
+    override fun write(value: ArchiveSettingsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`keepArchivedUnmuted`, buf)
+            FfiConverterBoolean.write(value.`keepArchivedFolders`, buf)
+            FfiConverterBoolean.write(value.`archiveAndMuteNewNoncontactPeers`, buf)
     }
 }
 
@@ -10125,6 +10189,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
 
 
+
+    @Throws(MtprotoException::class) fun `archiveChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `archived`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_archive_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`archived`),_status)
+}
+
+
  fun `bindRequestControl`(`id`: kotlin.ULong): kotlin.ULong {
             return FfiConverterULong.lift(
     uniffiRustCall() { _status ->
@@ -10819,6 +10896,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterLong.lower(`hash`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getArchiveSettings`(`handle`: kotlin.ULong): ArchiveSettingsDto {
+            return FfiConverterTypeArchiveSettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_archive_settings(
+
+
+        FfiConverterULong.lower(`handle`),_status)
 }
     )
     }
@@ -12415,6 +12504,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterInt.lower(`topMsgId`),
         FfiConverterOptionalString.lower(`entitiesJson`),
         FfiConverterTypeSendOptions.lower(`options`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `setArchiveSettings`(`handle`: kotlin.ULong, `settings`: ArchiveSettingsDto): ArchiveSettingsDto {
+            return FfiConverterTypeArchiveSettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_archive_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeArchiveSettingsDto.lower(`settings`),_status)
 }
     )
     }

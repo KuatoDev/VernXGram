@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +79,9 @@ private fun ArchiveSettingsBody(
         )
     }
     SectionHeader(stringResource(R.string.settings_archive_section_noncontacts))
+    // Telegram also unlocks this through the app config flag
+    // `autoarchive_available`, which this client does not fetch, so the gate
+    // here is Premium only. An already-enabled value can still be turned off.
     val autoArchive = settings?.archiveAndMuteNewNoncontactPeers == true
     ArchiveToggle(
         icon = Icons.Outlined.PersonOff,
@@ -125,7 +129,25 @@ private fun ArchiveSettingsBody(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
-    if (settings == null && state.error == null) {
+    state.loadError?.let { error ->
+        Text(
+            text = stringResource(R.string.settings_archive_load_failed, error.message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+    }
+    if ((state.loadError != null || state.foldersLoadFailed) && !state.loading) {
+        TextButton(
+            onClick = {
+                component.onArchiveSettings(ArchiveSettingsStore.Intent.Refresh)
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+        ) {
+            Text(stringResource(R.string.settings_archive_retry))
+        }
+    }
+    if (settings == null && state.loadError == null) {
         Text(
             text = stringResource(R.string.settings_archive_loading),
             style = MaterialTheme.typography.bodyMedium,

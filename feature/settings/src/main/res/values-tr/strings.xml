@@ -499,6 +499,8 @@
     <string name="settings_archive_no_unarchive_swipe">Kaydırarak arşivden çıkarma</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Arşivlenmiş bir sohbeti kaydırmak onu ana listeye geri getirmez</string>
     <string name="settings_archive_failed">Arşiv ayarları kaydedilemedi: %1$s</string>
+    <string name="settings_archive_load_failed">Arşiv ayarları yüklenemedi: %1$s</string>
+    <string name="settings_archive_retry">Yeniden dene</string>
     <string name="settings_archive_loading">Arşiv ayarları yükleniyor…</string>
     <string name="settings_archive_keep_folders">Her zaman arşivde tut</string>
 </resources>

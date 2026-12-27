@@ -859,11 +859,41 @@ internal class ChatsExecutor(
     ) {
         scope.launch {
             when (val result = client.setChatArchived(chatId, archived)) {
-                // The folder-peers update moves the row between the lists.
-                is Outcome.Ok -> Unit
+                is Outcome.Ok -> applyArchivedEcho(chatId, archived)
 
                 is Outcome.Err -> AppLog.warn("chats", result.telegramError.logLine())
             }
+        }
+    }
+
+    /**
+     * The archive RPC answers without a row and its folder-peers update arrives
+     * as an unconsumed `dialog_refresh` event, so a confirmed move is echoed
+     * locally: flip the known row and republish, which moves it between the
+     * main and archive lists. A later server row merges over this state.
+     */
+    private suspend fun applyArchivedEcho(
+        chatId: PeerId,
+        archived: Boolean,
+    ) {
+        val updated =
+            listPublicationMutex.withLock {
+                val current = knownChat(chatId) ?: return@withLock null
+                if (current.archived == archived) return@withLock null
+                val row = current.copy(archived = archived)
+                val listed = allListed()
+                if (listed.any { it.id == chatId }) {
+                    republishListedLocked(
+                        listed.map { if (it.id == chatId) row else it },
+                        fromCache = state().fromCache,
+                        keep = paintKeep(),
+                    )
+                }
+                row
+            }
+        if (updated != null) {
+            badgeUpdate(chatId) { it.copy(archived = archived) }
+            warmup?.upsertChats(listOf(updated))
         }
     }
 

@@ -499,6 +499,8 @@
     <string name="settings_archive_no_unarchive_swipe">Չհանել արխիվից սահեցմամբ</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Արխիվացված չաթը սահեցնելը այն չի վերադարձնում հիմնական ցանկ</string>
     <string name="settings_archive_failed">Չհաջողվեց պահպանել արխիվի կարգավորումները՝ %1$s</string>
+    <string name="settings_archive_load_failed">Չհաջողվեց բեռնել արխիվի կարգավորումները՝ %1$s</string>
+    <string name="settings_archive_retry">Կրկնել</string>
     <string name="settings_archive_loading">Արխիվի կարգավորումները բեռնվում են…</string>
     <string name="settings_archive_keep_folders">Միշտ պահել արխիվում</string>
 </resources>

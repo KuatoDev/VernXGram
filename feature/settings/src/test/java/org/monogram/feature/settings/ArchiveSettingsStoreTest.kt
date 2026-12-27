@@ -89,8 +89,30 @@ class ArchiveSettingsStoreTest {
         }
     }
 
+    @Test
+    fun failedFoldersLoadIsNamedAndRetryRecovers() = runTest {
+        val client = Client(failFoldersOnce = true)
+        val store = ArchiveSettingsStoreFactory(DefaultStoreFactory(), client).create()
+        try {
+            store.accept(ArchiveSettingsStore.Intent.Refresh)
+            advanceUntilIdle()
+            assertTrue(store.state.foldersLoadFailed)
+            assertNotNull(store.state.loadError)
+            assertFalse(store.state.hasFolders)
+
+            store.accept(ArchiveSettingsStore.Intent.Refresh)
+            advanceUntilIdle()
+            assertFalse(store.state.foldersLoadFailed)
+            assertEquals(null, store.state.loadError)
+            assertTrue(store.state.hasFolders)
+        } finally {
+            store.dispose()
+        }
+    }
+
     private class Client(
         private val failSave: Boolean = false,
+        private var failFoldersOnce: Boolean = false,
     ) : ChatOps {
         var saved: ArchiveSettings? = null
 
@@ -102,8 +124,13 @@ class ArchiveSettingsStoreTest {
             offsetPeerId: Long,
         ): Outcome<List<Chat>> = Outcome.Ok(emptyList())
 
-        override suspend fun getFolders(): Outcome<List<Folder>> =
-            Outcome.Ok(listOf(Folder(id = 0, title = "All"), Folder(id = 2, title = "Work")))
+        override suspend fun getFolders(): Outcome<List<Folder>> {
+            if (failFoldersOnce) {
+                failFoldersOnce = false
+                return Outcome.Err("offline")
+            }
+            return Outcome.Ok(listOf(Folder(id = 0, title = "All"), Folder(id = 2, title = "Work")))
+        }
 
         override suspend fun readHistory(
             chatId: PeerId,

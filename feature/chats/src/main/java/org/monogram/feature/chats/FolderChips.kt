@@ -52,6 +52,10 @@ internal fun folderChipItems(
             }
         }
     return when {
+        // Without any folder tab there is nothing to long-press for the
+        // folder/archive menu, so the All chats tab stays even when the
+        // account hides it next to custom folders.
+        chips.isEmpty() -> listOf(all)
         !showAllChats -> chips
         chips.any { it.isAll } -> chips
         else -> listOf(all) + chips
@@ -123,5 +127,9 @@ internal class FolderBadgeCounter {
     }
 }
 
-/** Hide the chat-list folder row when the account has no custom folders. */
-fun showsFolderChipRow(items: List<FolderChipItem>): Boolean = items.any { !it.isAll }
+/**
+ * The folder tab row always shows while a tab exists: long-pressing a tab
+ * opens the folder list with Archived Chats, which must stay reachable with
+ * no custom folders and with the archive row hidden.
+ */
+fun showsFolderChipRow(items: List<FolderChipItem>): Boolean = items.isNotEmpty()

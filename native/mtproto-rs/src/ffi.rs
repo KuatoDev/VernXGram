@@ -503,12 +503,12 @@ fn fetch_global_privacy_settings(
     use mono_proto::latest::api::{
         AccountGetGlobalPrivacySettingsRequest, GlobalPrivacySettings,
     };
-    let response: Box<GlobalPrivacySettings> = mono_proto_runtime::api_invoke::invoke_api(
+    let response: GlobalPrivacySettings = mono_proto_runtime::api_invoke::invoke_api(
         &mut state.snapshot,
         state.api_id,
         AccountGetGlobalPrivacySettingsRequest {},
     )?;
-    match *response {
+    match response {
         GlobalPrivacySettings::GlobalPrivacySettings(settings) => Ok(settings),
     }
 }
@@ -549,7 +549,7 @@ pub fn set_archive_settings(
                 | u32::from(settings.archive_and_mute_new_noncontact_peers)
                 | (u32::from(settings.keep_archived_unmuted) << 1)
                 | (u32::from(settings.keep_archived_folders) << 2);
-            let response: Box<GlobalPrivacySettings> =
+            let response: GlobalPrivacySettings =
                 mono_proto_runtime::api_invoke::invoke_api(
                     &mut state.snapshot,
                     state.api_id,
@@ -557,7 +557,7 @@ pub fn set_archive_settings(
                         settings: Box::new(GlobalPrivacySettings::GlobalPrivacySettings(current)),
                     },
                 )?;
-            match *response {
+            match response {
                 GlobalPrivacySettings::GlobalPrivacySettings(saved) => {
                     Ok(archive_settings_dto(&saved))
                 }

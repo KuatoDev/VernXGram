@@ -500,6 +500,8 @@
     <string name="settings_archive_no_unarchive_swipe">Neodstraňovať z archívu potiahnutím</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Potiahnutie archivovanej konverzácie ju nevráti do hlavného zoznamu</string>
     <string name="settings_archive_failed">Nastavenia archívu sa nepodarilo uložiť: %1$s</string>
+    <string name="settings_archive_load_failed">Nastavenia archívu sa nepodarilo načítať: %1$s</string>
+    <string name="settings_archive_retry">Znova</string>
     <string name="settings_archive_loading">Načítavajú sa nastavenia archívu…</string>
     <string name="settings_archive_keep_folders">Vždy ponechať v archíve</string>
 </resources>

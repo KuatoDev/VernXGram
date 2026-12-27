@@ -344,10 +344,10 @@ internal fun ChatsLazyList(
         ) { id ->
             val chat = chats.chat(id) ?: return@items
             ArchiveSwipeRow(
-                archived = archive,
+                archived = chat.archived,
                 enabled = !selectingRecipient && !searching &&
-                    !(archive && doNotUnarchiveBySwipe),
-                onSwipe = { onSetArchived(chat.id, !archive) },
+                    !(chat.archived && doNotUnarchiveBySwipe),
+                onSwipe = { onSetArchived(chat.id, !chat.archived) },
             ) {
             ChatListItem(
                 chat = chat,
@@ -531,9 +531,9 @@ internal fun ChatListItem(
 }
 
 /**
- * Swipe a chat row to archive it, or to unarchive it inside the archive list.
- * The row itself moves when the folder-peers update lands, so the swipe never
- * dismisses locally.
+ * Swipe a chat row to archive it, or to unarchive an archived row. The swipe
+ * never dismisses locally; the row moves when the confirmed move is echoed
+ * into the list state, and stays put when the server rejects it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

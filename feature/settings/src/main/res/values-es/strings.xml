@@ -499,6 +499,8 @@
     <string name="settings_archive_no_unarchive_swipe">No desarchivar al deslizar</string>
     <string name="settings_archive_no_unarchive_swipe_sub">Deslizar un chat archivado no lo devuelve a la lista principal</string>
     <string name="settings_archive_failed">No se pudieron guardar los ajustes de archivados: %1$s</string>
+    <string name="settings_archive_load_failed">No se pudieron cargar los ajustes de archivados: %1$s</string>
+    <string name="settings_archive_retry">Reintentar</string>
     <string name="settings_archive_loading">Cargando ajustes de archivados…</string>
     <string name="settings_archive_keep_folders">Mantener siempre archivados</string>
 </resources>
