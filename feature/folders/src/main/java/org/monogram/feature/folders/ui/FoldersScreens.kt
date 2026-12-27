@@ -501,21 +501,14 @@ fun FoldersEditorScreen(
     ) {
         item(key = "name-heading") { SectionHeader(stringResource(R.string.folders_name)) }
         item(key = "name-fields") {
-            SettingsCard(position = ItemPosition.STANDALONE) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedTextField(
-                        value = folder.title,
-                        onValueChange = { onChange(folder.copy(title = it)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.folders_name)) },
-                        singleLine = true,
-                        shape = MaterialTheme.shapes.extraLarge,
-                    )
-                }
-            }
+            OutlinedTextField(
+                value = folder.title,
+                onValueChange = { onChange(folder.copy(title = it)) },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.folders_name)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+            )
         }
         // Visible entry for the same picker the folder long-press menu opens, so the
         // icon can be changed from the editor without discovering the long press.

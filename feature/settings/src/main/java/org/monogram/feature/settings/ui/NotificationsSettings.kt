@@ -2,7 +2,9 @@ package org.monogram.feature.settings.ui
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +45,8 @@ import org.monogram.core.common.push.PushProviderMode
 import org.monogram.core.common.push.showsUnifiedPushSettings
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
+import org.monogram.core.ui.components.SettingsCard
+import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsTile
 import org.monogram.feature.settings.NotificationsStore
 import org.monogram.feature.settings.R
@@ -67,7 +71,7 @@ private fun LazyListScope.notificationDeliveryItems(
             title = stringResource(R.string.settings_notifications_provider),
             subtitle = stringResource(providerLabel(state.providerMode)),
             iconColor = MaterialTheme.colorScheme.primary,
-            position = if (showUnifiedPush || needsRetry) ItemPosition.TOP else ItemPosition.STANDALONE,
+            position = ItemPosition.TOP,
             onClick = {
                 val next = when (state.providerMode) {
                     PushProviderMode.Auto -> PushProviderMode.ForceFcm
@@ -86,7 +90,7 @@ private fun LazyListScope.notificationDeliveryItems(
                 title = stringResource(R.string.settings_notifications_retry),
                 subtitle = state.debug.lastRegister,
                 iconColor = MaterialTheme.colorScheme.error,
-                position = if (showUnifiedPush) ItemPosition.MIDDLE else ItemPosition.BOTTOM,
+                position = ItemPosition.MIDDLE,
                 onClick = { component.onNotification(NotificationsStore.Intent.Reregister) },
             )
         }
@@ -163,7 +167,7 @@ private fun LazyListScope.notificationDeliveryItems(
             }
         }
     }
-    noMutedRow(component, state, if (showUnifiedPush) ItemPosition.MIDDLE else ItemPosition.TOP)
+    noMutedRow(component, state, ItemPosition.MIDDLE)
     item {
         SettingsTile(
             icon = Icons.Outlined.Notifications,
@@ -234,7 +238,7 @@ internal fun LazyListScope.notificationsItems(
     globalRow(component, "users", R.string.settings_notifications_private, state.users, now, 0, 2, onOpenCategory)
     globalRow(component, "chats", R.string.settings_notifications_groups, state.chats, now, 1, 2, onOpenCategory)
     globalRow(component, "broadcasts", R.string.settings_notifications_channels, state.broadcasts, now, 2, 2, onOpenCategory)
-    switchRow(component, "stories", R.string.settings_notifications_stories, state.stories, ItemPosition.TOP)
+    switchRow(component, "stories", R.string.settings_notifications_stories, state.stories, ItemPosition.MIDDLE)
     switchValueRow(
         titleRes = R.string.settings_notifications_stories_popup,
         checked = state.storiesPopup,
@@ -263,41 +267,46 @@ internal fun LazyListScope.notificationsItems(
             onClick = onOpenExceptions,
         )
     }
-    if (state.folders.isNotEmpty()) {
-        item { SectionHeader(stringResource(R.string.settings_notifications_folders)) }
-        state.folders.forEachIndexed { index, folder ->
-            val muted = folder.id in state.mutedFolders
-            item {
-                SettingsTile(
+    state.folders.forEach { folder ->
+        val muted = folder.id in state.mutedFolders
+        val prefs = state.folderPrefs[folder.id] ?: NotificationsStore.FolderPrefs()
+        val key = "folder_${folder.id}"
+        item(key = "folder-header-${folder.id}") { SectionHeader(folder.title) }
+        item(key = "folder-${folder.id}") {
+            SettingsCard(position = ItemPosition.STANDALONE) {
+                SettingsCardRow(
                     icon = Icons.Outlined.Folder,
-                    title = folder.title,
-                    subtitle = if (muted) stringResource(R.string.settings_notifications_folder_muted) else stringResource(R.string.settings_notifications_folder_on),
+                    title = stringResource(R.string.settings_notifications_provider),
+                    subtitle = if (muted) {
+                        stringResource(R.string.settings_notifications_folder_muted)
+                    } else {
+                        stringResource(R.string.settings_notifications_folder_on)
+                    },
                     iconColor = MaterialTheme.colorScheme.tertiary,
-                    position = ItemPosition.TOP,
-                    onClick = { component.onNotification(NotificationsStore.Intent.ToggleFolder(folder.id, !muted)) },
-                    trailingContent = { Switch(checked = !muted, onCheckedChange = { component.onNotification(NotificationsStore.Intent.ToggleFolder(folder.id, !it)) }) },
+                    toggle = !muted,
+                    onToggle = {
+                        component.onNotification(NotificationsStore.Intent.ToggleFolder(folder.id, !it))
+                    },
+                )
+                FolderCardDivider()
+                FolderPrefRow(
+                    titleRes = R.string.settings_notifications_vibrate,
+                    checked = prefs.vibrate,
+                    onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryVibrate(key, it)) },
+                )
+                FolderCardDivider()
+                FolderPrefRow(
+                    titleRes = R.string.settings_notifications_led,
+                    checked = prefs.led,
+                    onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryLed(key, it)) },
+                )
+                FolderCardDivider()
+                FolderPrefRow(
+                    titleRes = R.string.settings_notifications_popup,
+                    checked = prefs.popup,
+                    onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryPopup(key, it)) },
                 )
             }
-            val prefs = state.folderPrefs[folder.id] ?: NotificationsStore.FolderPrefs()
-            val key = "folder_${folder.id}"
-            switchValueRow(
-                titleRes = R.string.settings_notifications_vibrate,
-                checked = prefs.vibrate,
-                position = ItemPosition.MIDDLE,
-                onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryVibrate(key, it)) },
-            )
-            switchValueRow(
-                titleRes = R.string.settings_notifications_led,
-                checked = prefs.led,
-                position = ItemPosition.MIDDLE,
-                onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryLed(key, it)) },
-            )
-            switchValueRow(
-                titleRes = R.string.settings_notifications_popup,
-                checked = prefs.popup,
-                position = ItemPosition.BOTTOM,
-                onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryPopup(key, it)) },
-            )
         }
     }
     item { SectionHeader(stringResource(R.string.settings_notifications_calls)) }
@@ -681,6 +690,32 @@ private fun LazyListScope.switchValueRow(
             trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         )
     }
+}
+
+@Composable
+private fun FolderCardDivider() {
+    Box(
+        modifier = Modifier
+            .padding(start = 72.dp)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+    )
+}
+
+@Composable
+private fun FolderPrefRow(
+    titleRes: Int,
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    SettingsCardRow(
+        icon = Icons.Outlined.Notifications,
+        title = stringResource(titleRes),
+        iconColor = MaterialTheme.colorScheme.primary,
+        toggle = checked,
+        onToggle = onToggle,
+    )
 }
 
 private fun LazyListScope.switchRow(

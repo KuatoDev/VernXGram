@@ -95,55 +95,55 @@ fun SettingsCard(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (position == ItemPosition.MIDDLE || position == ItemPosition.BOTTOM) {
-            Box(
-                modifier = Modifier
-                    .padding(start = DividerInset)
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            )
-        }
-        Surface(
-            color = container,
-            contentColor = contentColor,
-            shape = shape,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .alpha(if (enabled) 1f else 0.5f)
-                .then(
-                    when {
-                        onLongClick != null && enabled -> {
-                            Modifier.combinedClickable(
-                                onClick = { onClick?.invoke() },
-                                onLongClick = onLongClick,
-                                onLongClickLabel = onLongClickLabel,
-                            )
-                        }
+    Surface(
+        color = container,
+        contentColor = contentColor,
+        shape = shape,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .alpha(if (enabled) 1f else 0.5f)
+            .then(
+                when {
+                    onLongClick != null && enabled -> {
+                        Modifier.combinedClickable(
+                            onClick = { onClick?.invoke() },
+                            onLongClick = onLongClick,
+                            onLongClickLabel = onLongClickLabel,
+                        )
+                    }
 
-                        onClick != null && enabled -> {
-                            Modifier.clickable(onClick = onClick)
-                        }
+                    onClick != null && enabled -> {
+                        Modifier.clickable(onClick = onClick)
+                    }
 
-                        else -> {
-                            Modifier
-                        }
-                    },
-                )
-                .then(
-                    if (selected != null) {
-                        Modifier.semantics {
-                            this.selected = selected
-                        }
-                    } else {
+                    else -> {
                         Modifier
-                    },
-                ),
-        ) {
-            CompositionLocalProvider(LocalContentColor provides contentColor) {
-                Column(content = content)
+                    }
+                },
+            )
+            .then(
+                if (selected != null) {
+                    Modifier.semantics {
+                        this.selected = selected
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            Column {
+                if (position == ItemPosition.MIDDLE || position == ItemPosition.BOTTOM) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = DividerInset)
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                    )
+                }
+                content()
             }
         }
     }
