@@ -496,4 +496,9 @@
     <string name="settings_text_tools_invalid_url">Kimlik bilgileri, sorgu veya parça içermeyen bir HTTPS temel URL girin.</string>
     <string name="settings_text_tools_saved">Sağlayıcı kaydedildi</string>
     <string name="settings_text_tools_save_error">Sağlayıcı kaydedilemedi. Tekrar deneyin.</string>
+    <string name="settings_telegram_theme">Telegram teması</string>
+    <string name="settings_telegram_theme_sub">Bir .attheme dosyası içe aktarın ve renklerini uygulayın</string>
+    <string name="settings_telegram_theme_active">%1$s uygulanıyor. Değiştirmek için dokunun.</string>
+    <string name="settings_telegram_theme_failed">Bu dosya okunabilir bir Telegram teması değil.</string>
+    <string name="settings_telegram_theme_remove">İçe aktarılan temayı kaldır</string>
 </resources>

@@ -495,4 +495,9 @@
     <string name="settings_text_tools_invalid_url">認証情報、クエリ、フラグメントを含まない HTTPS ベース URL を入力してください。</string>
     <string name="settings_text_tools_saved">プロバイダーを保存しました</string>
     <string name="settings_text_tools_save_error">プロバイダーを保存できませんでした。再試行してください。</string>
+    <string name="settings_telegram_theme">Telegramテーマ</string>
+    <string name="settings_telegram_theme_sub">.atthemeファイルをインポートして色を適用</string>
+    <string name="settings_telegram_theme_active">%1$sが適用されています。タップして置き換えます。</string>
+    <string name="settings_telegram_theme_failed">そのファイルは読み取り可能なTelegramテーマではありません。</string>
+    <string name="settings_telegram_theme_remove">インポートしたテーマを削除</string>
 </resources>

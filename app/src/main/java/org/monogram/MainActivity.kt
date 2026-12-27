@@ -315,6 +315,7 @@ open class MainActivity : ComponentActivity() {
                         fontWeightDelta = appearance.fontWeightDelta,
                         fontWidth = appearance.fontWidth,
                         fontRoundness = appearance.fontRoundness,
+                        importedTheme = appearance.importedTheme,
                     ) {
                         val pip = remember { pictureInPicture }
                         CompositionLocalProvider(

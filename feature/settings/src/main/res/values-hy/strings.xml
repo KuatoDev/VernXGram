@@ -496,4 +496,9 @@
     <string name="settings_text_tools_invalid_url">Մուտքագրեք HTTPS հիմնական URL՝ առանց մուտքի տվյալների, հարցման կամ հատվածի։</string>
     <string name="settings_text_tools_saved">Մատակարարը պահպանված է</string>
     <string name="settings_text_tools_save_error">Չհաջողվեց պահպանել մատակարարին։ Կրկին փորձեք։</string>
+    <string name="settings_telegram_theme">Telegram-ի թեմա</string>
+    <string name="settings_telegram_theme_sub">Ներմուծեք .attheme ֆայլ և կիրառեք դրա գույները</string>
+    <string name="settings_telegram_theme_active">«%1$s»-ը կիրառված է։ Հպեք՝ փոխարինելու համար։</string>
+    <string name="settings_telegram_theme_failed">Այդ ֆայլը ընթերցելի Telegram-ի թեմա չէ։</string>
+    <string name="settings_telegram_theme_remove">Հեռացնել ներմուծված թեման</string>
 </resources>

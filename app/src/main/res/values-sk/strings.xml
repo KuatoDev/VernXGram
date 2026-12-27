@@ -82,4 +82,9 @@
     <string name="onboarding_allowed">Povolené</string>
     <string name="onboarding_permissions_note">Poloha a fotoaparát sa vyžadujú len vtedy, keď zdieľate svoju polohu alebo skenujete QR kód.</string>
     <string name="onboarding_cd_back">Späť</string>
+    <string name="theme_link_title">Téma Telegramu</string>
+    <string name="theme_link_body">Tento odkaz smeruje na tému Telegramu „%1$s“. Monogram zatiaľ nevie sťahovať témy cez odkaz. Ak máte súbor témy (.attheme), importujte ho a použijú sa jeho farby.</string>
+    <string name="theme_link_import_file">Importovať súbor témy</string>
+    <string name="theme_link_import_failed">Tento súbor nie je čitateľná téma Telegramu.</string>
+    <string name="theme_link_close">Zavrieť</string>
 </resources>

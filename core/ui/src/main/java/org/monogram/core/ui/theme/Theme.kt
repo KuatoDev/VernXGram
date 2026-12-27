@@ -112,11 +112,16 @@ fun MonogramTheme(
     fontWeightDelta: Int = 0,
     fontWidth: Int = 100,
     fontRoundness: Int = 0,
+    importedTheme: ImportedTheme? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val targetScheme = remember(darkTheme, dynamicColor, accentPreset) {
+    val effectiveDark = importedTheme?.dark ?: darkTheme
+    val targetScheme = remember(darkTheme, dynamicColor, accentPreset, importedTheme) {
         when {
+            importedTheme != null ->
+                (if (importedTheme.dark) DarkColorScheme else LightColorScheme)
+                    .withTelegramTheme(importedTheme)
             dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }
@@ -134,8 +139,8 @@ fun MonogramTheme(
         SideEffect {
             val window = (view.context as Activity).window
             val insets = WindowCompat.getInsetsController(window, view)
-            insets.isAppearanceLightStatusBars = !darkTheme
-            insets.isAppearanceLightNavigationBars = !darkTheme
+            insets.isAppearanceLightStatusBars = !effectiveDark
+            insets.isAppearanceLightNavigationBars = !effectiveDark
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 window.isNavigationBarContrastEnforced = false
             }

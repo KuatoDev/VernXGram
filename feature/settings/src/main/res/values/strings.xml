@@ -496,4 +496,9 @@
     <string name="settings_text_tools_invalid_url">Enter an HTTPS base URL without credentials, a query, or a fragment.</string>
     <string name="settings_text_tools_saved">Provider saved</string>
     <string name="settings_text_tools_save_error">Could not save the provider. Try again.</string>
+    <string name="settings_telegram_theme">Telegram theme</string>
+    <string name="settings_telegram_theme_sub">Import an .attheme file and apply its colors</string>
+    <string name="settings_telegram_theme_active">%1$s is applied. Tap to replace it.</string>
+    <string name="settings_telegram_theme_failed">That file is not a readable Telegram theme.</string>
+    <string name="settings_telegram_theme_remove">Remove imported theme</string>
 </resources>

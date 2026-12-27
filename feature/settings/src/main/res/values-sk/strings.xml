@@ -497,4 +497,9 @@
     <string name="settings_text_tools_invalid_url">Zadajte základnú adresu HTTPS bez prihlasovacích údajov, dopytu alebo fragmentu.</string>
     <string name="settings_text_tools_saved">Poskytovateľ bol uložený</string>
     <string name="settings_text_tools_save_error">Poskytovateľa sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="settings_telegram_theme">Téma Telegramu</string>
+    <string name="settings_telegram_theme_sub">Importujte súbor .attheme a použite jeho farby</string>
+    <string name="settings_telegram_theme_active">Téma %1$s je použitá. Klepnite na nahradenie.</string>
+    <string name="settings_telegram_theme_failed">Tento súbor nie je čitateľná téma Telegramu.</string>
+    <string name="settings_telegram_theme_remove">Odstrániť importovanú tému</string>
 </resources>

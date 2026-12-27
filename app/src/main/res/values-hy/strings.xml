@@ -80,4 +80,9 @@
     <string name="onboarding_allowed">Թույլատրված է</string>
     <string name="onboarding_permissions_note">Գտնվելու վայրը և տեսախցիկը պահանջվում են միայն այն ժամանակ, երբ կիսում եք ձեր գտնվելու վայրը կամ սկանավորում եք QR կոդ։</string>
     <string name="onboarding_cd_back">Հետ</string>
+    <string name="theme_link_title">Telegram-ի թեմա</string>
+    <string name="theme_link_body">Այս հղումը տանում է «%1$s» Telegram-ի թեմային։ Monogram-ը դեռ չի կարող թեմաներ ներբեռնել հղումով։ Եթե ունեք թեմայի ֆայլը (.attheme), ներմուծեք այն՝ գույները կիրառելու համար։</string>
+    <string name="theme_link_import_file">Ներմուծել թեմայի ֆայլը</string>
+    <string name="theme_link_import_failed">Այդ ֆայլը ընթերցելի Telegram-ի թեմա չէ։</string>
+    <string name="theme_link_close">Փակել</string>
 </resources>

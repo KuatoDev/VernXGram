@@ -82,4 +82,9 @@
     <string name="onboarding_allowed">Дозволено</string>
     <string name="onboarding_permissions_note">Геолокація та камера запитуються лише коли ви ділитеся місцем розташування або скануєте QR-код.</string>
     <string name="onboarding_cd_back">Назад</string>
+    <string name="theme_link_title">Тема Telegram</string>
+    <string name="theme_link_body">Це посилання веде на тему Telegram «%1$s». Monogram поки не вміє завантажувати теми за посиланням. Якщо у вас є файл теми (.attheme), імпортуйте його, щоб застосувати кольори.</string>
+    <string name="theme_link_import_file">Імпортувати файл теми</string>
+    <string name="theme_link_import_failed">Цей файл не є читабельною темою Telegram.</string>
+    <string name="theme_link_close">Закрити</string>
 </resources>

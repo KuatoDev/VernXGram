@@ -496,4 +496,9 @@
     <string name="settings_text_tools_invalid_url">Insira uma URL base HTTPS sem credenciais, consulta ou fragmento.</string>
     <string name="settings_text_tools_saved">Provedor salvo</string>
     <string name="settings_text_tools_save_error">Não foi possível salvar o provedor. Tente novamente.</string>
+    <string name="settings_telegram_theme">Tema do Telegram</string>
+    <string name="settings_telegram_theme_sub">Importe um arquivo .attheme e aplique as cores</string>
+    <string name="settings_telegram_theme_active">%1$s está aplicado. Toque para substituir.</string>
+    <string name="settings_telegram_theme_failed">Esse arquivo não é um tema do Telegram legível.</string>
+    <string name="settings_telegram_theme_remove">Remover tema importado</string>
 </resources>

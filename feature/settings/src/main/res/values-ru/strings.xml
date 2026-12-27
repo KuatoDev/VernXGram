@@ -498,4 +498,9 @@
     <string name="settings_text_tools_invalid_url">Введите базовый HTTPS-адрес без данных входа, параметров запроса и фрагмента.</string>
     <string name="settings_text_tools_saved">Поставщик сохранён</string>
     <string name="settings_text_tools_save_error">Не удалось сохранить поставщика. Повторите попытку.</string>
+    <string name="settings_telegram_theme">Тема Telegram</string>
+    <string name="settings_telegram_theme_sub">Импортируйте файл .attheme и примените его цвета</string>
+    <string name="settings_telegram_theme_active">Применена тема «%1$s». Нажмите, чтобы заменить.</string>
+    <string name="settings_telegram_theme_failed">Этот файл не является читаемой темой Telegram.</string>
+    <string name="settings_telegram_theme_remove">Убрать импортированную тему</string>
 </resources>
