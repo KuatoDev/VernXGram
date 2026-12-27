@@ -65,7 +65,7 @@ class ContactSyncStoreTest {
             },
         ).create()
         try {
-            store.accept(ContactSyncStore.Intent.Sync(specs(250)))
+            store.accept(ContactSyncStore.Intent.Sync(specs(250), accountId = 42L))
             advanceUntilIdle()
             assertEquals(listOf(100, 100, 50), batches)
             assertFalse(store.state.syncing)
@@ -101,7 +101,7 @@ class ContactSyncStoreTest {
             },
         ).create()
         try {
-            store.accept(ContactSyncStore.Intent.Sync(specs(150)))
+            store.accept(ContactSyncStore.Intent.Sync(specs(150), accountId = 42L))
             advanceUntilIdle()
             assertEquals(2, calls)
             assertFalse(store.state.syncing)
@@ -121,7 +121,7 @@ class ContactSyncStoreTest {
             client { error("must not be called") },
         ).create()
         try {
-            store.accept(ContactSyncStore.Intent.Sync(emptyList()))
+            store.accept(ContactSyncStore.Intent.Sync(emptyList(), accountId = 42L))
             advanceUntilIdle()
             assertFalse(store.state.syncing)
             assertEquals(0, store.state.sent)
@@ -129,6 +129,75 @@ class ContactSyncStoreTest {
         } finally {
             store.dispose()
         }
+    }
+
+    @Test
+    fun stopDuringSyncSendsNoFurtherBatchesAndDoesNotComplete() = runTest {
+        var calls = 0
+        lateinit var store: ContactSyncStore
+        store = ContactSyncStoreFactory(
+            DefaultStoreFactory(),
+            client { contacts ->
+                calls++
+                // The user turns sync off while the first batch is in flight.
+                if (calls == 1) store.accept(ContactSyncStore.Intent.Stop)
+                Outcome.Ok(
+                    ContactImportResult(
+                        imported = contacts.map {
+                            ContactImportMatch(it.clientId, PeerId(it.clientId))
+                        },
+                        retryClientIds = emptyList(),
+                        popular = emptyList(),
+                    ),
+                )
+            },
+        ).create()
+        try {
+            store.accept(ContactSyncStore.Intent.Sync(specs(250), accountId = 42L))
+            advanceUntilIdle()
+            assertEquals(1, calls)
+            assertFalse(store.state.syncing)
+            assertEquals(0L, store.state.completedAtMillis)
+            assertEquals(null, store.state.error)
+
+            // Turning sync back on runs a fresh sync to completion.
+            store.accept(ContactSyncStore.Intent.Sync(specs(10), accountId = 42L))
+            advanceUntilIdle()
+            assertEquals(2, calls)
+            assertEquals(10, store.state.sent)
+            assertTrue(store.state.completedAtMillis > 0L)
+        } finally {
+            store.dispose()
+        }
+    }
+
+    @Test
+    fun syncWithoutAccountNeverCallsTelegram() = runTest {
+        val store = ContactSyncStoreFactory(
+            DefaultStoreFactory(),
+            client { error("must not be called") },
+        ).create()
+        try {
+            store.accept(ContactSyncStore.Intent.Sync(specs(10), accountId = 0L))
+            advanceUntilIdle()
+            assertFalse(store.state.syncing)
+            assertEquals(0L, store.state.completedAtMillis)
+        } finally {
+            store.dispose()
+        }
+    }
+
+    @Test
+    fun preferenceKeysAreScopedPerAccount() {
+        assertEquals("enabled_42", ContactSyncPreferences.key(42L, "enabled"))
+        assertTrue(
+            ContactSyncPreferences.key(42L, "enabled") !=
+                ContactSyncPreferences.key(43L, "enabled"),
+        )
+        assertTrue(
+            ContactSyncPreferences.key(42L, "last_at") !=
+                ContactSyncPreferences.key(43L, "last_at"),
+        )
     }
 
     @Test

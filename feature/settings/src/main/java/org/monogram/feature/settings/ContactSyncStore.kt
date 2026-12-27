@@ -5,6 +5,7 @@ import com.arkivanov.mvikotlin.core.store.Reducer
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.telegram.TelegramError
@@ -42,59 +43,67 @@ fun contactImportSpecs(
 }
 
 /**
- * Local contact-sync switch and last completed sync. Off by default: nothing
- * is read from the address book or sent to Telegram until the user turns the
- * switch on and grants the contacts permission.
+ * Per-account contact-sync switch and last completed sync. Off by default for
+ * every account: nothing is read from the address book or sent to Telegram
+ * until the user turns the switch on for that account and grants the contacts
+ * permission. Opting in on one account never enables another, and the old
+ * account-less keys are ignored rather than attributed to whichever account
+ * happens to be active.
  */
 object ContactSyncPreferences {
     private const val PREFERENCES = "contact_sync"
-    private const val KEY_ENABLED = "enabled"
-    private const val KEY_LAST_AT = "last_at"
-    private const val KEY_LAST_SENT = "last_sent"
-    private const val KEY_LAST_MATCHED = "last_matched"
-    private const val KEY_LAST_RETRY = "last_retry"
 
     data class LastSync(val atMillis: Long, val sent: Int, val matched: Int, val retry: Int)
 
-    fun isEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .getBoolean(KEY_ENABLED, false)
+    internal fun key(accountId: Long, field: String): String = "${field}_$accountId"
 
-    fun setEnabled(context: Context, enabled: Boolean) {
+    fun isEnabled(context: Context, accountId: Long): Boolean =
+        accountId > 0L && context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            .getBoolean(key(accountId, "enabled"), false)
+
+    fun setEnabled(context: Context, accountId: Long, enabled: Boolean) {
+        if (accountId <= 0L) return
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_ENABLED, enabled).apply()
+            .edit().putBoolean(key(accountId, "enabled"), enabled).apply()
     }
 
-    fun lastSync(context: Context): LastSync? {
+    fun lastSync(context: Context, accountId: Long): LastSync? {
+        if (accountId <= 0L) return null
         val prefs = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-        val at = prefs.getLong(KEY_LAST_AT, 0L)
+        val at = prefs.getLong(key(accountId, "last_at"), 0L)
         if (at <= 0L) return null
         return LastSync(
             atMillis = at,
-            sent = prefs.getInt(KEY_LAST_SENT, 0),
-            matched = prefs.getInt(KEY_LAST_MATCHED, 0),
-            retry = prefs.getInt(KEY_LAST_RETRY, 0),
+            sent = prefs.getInt(key(accountId, "last_sent"), 0),
+            matched = prefs.getInt(key(accountId, "last_matched"), 0),
+            retry = prefs.getInt(key(accountId, "last_retry"), 0),
         )
     }
 
-    fun saveLastSync(context: Context, last: LastSync) {
+    fun saveLastSync(context: Context, accountId: Long, last: LastSync) {
+        if (accountId <= 0L) return
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
-            .putLong(KEY_LAST_AT, last.atMillis)
-            .putInt(KEY_LAST_SENT, last.sent)
-            .putInt(KEY_LAST_MATCHED, last.matched)
-            .putInt(KEY_LAST_RETRY, last.retry)
+            .putLong(key(accountId, "last_at"), last.atMillis)
+            .putInt(key(accountId, "last_sent"), last.sent)
+            .putInt(key(accountId, "last_matched"), last.matched)
+            .putInt(key(accountId, "last_retry"), last.retry)
             .apply()
     }
 }
 
 interface ContactSyncStore : Store<ContactSyncStore.Intent, ContactSyncStore.State, Nothing> {
     sealed interface Intent {
-        /** Import already-read, already-normalized device contacts. */
-        data class Sync(val contacts: List<ContactImportSpec>) : Intent
+        /** Import already-read, already-normalized device contacts for [accountId]. */
+        data class Sync(val contacts: List<ContactImportSpec>, val accountId: Long) : Intent
+
+        /** The user turned sync off: stop before the next batch is sent. */
+        data object Stop : Intent
     }
 
     data class State(
         val syncing: Boolean = false,
+        /** Account the current or last sync belongs to; 0 before any sync. */
+        val accountId: Long = 0L,
         val sent: Int = 0,
         val matched: Int = 0,
         val retry: Int = 0,
@@ -118,18 +127,49 @@ internal class ContactSyncStoreFactory(
 
     private inner class Executor :
         CoroutineExecutor<ContactSyncStore.Intent, Nothing, ContactSyncStore.State, ContactSyncStore.State, Nothing>() {
+        // Bumped on every Sync and Stop. A batch loop whose generation no
+        // longer matches sends nothing further and dispatches nothing, even
+        // if the in-flight import ignores cancellation and returns later.
+        private var generation = 0
+        private var job: Job? = null
+
         override fun executeIntent(intent: ContactSyncStore.Intent) {
-            if (state().syncing) return
+            when (intent) {
+                is ContactSyncStore.Intent.Stop -> {
+                    generation++
+                    job?.cancel()
+                    job = null
+                    if (state().syncing || state().error != null) {
+                        dispatch(state().copy(syncing = false, error = null))
+                    }
+                }
+
+                is ContactSyncStore.Intent.Sync -> sync(intent)
+            }
+        }
+
+        private fun sync(intent: ContactSyncStore.Intent.Sync) {
+            if (state().syncing || intent.accountId <= 0L) return
+            val gen = ++generation
             dispatch(
-                state().copy(syncing = true, sent = 0, matched = 0, retry = 0, error = null),
+                state().copy(
+                    syncing = true,
+                    accountId = intent.accountId,
+                    sent = 0,
+                    matched = 0,
+                    retry = 0,
+                    error = null,
+                ),
             )
-            scope.launch {
+            job = scope.launch {
                 var sent = 0
                 var matched = 0
                 var retry = 0
                 for (batch in intent.contacts.chunked(BATCH_SIZE)) {
+                    if (gen != generation) return@launch
                     when (val result = client.importContacts(batch)) {
                         is Outcome.Ok -> {
+                            if (gen != generation) return@launch
                             sent += batch.size
                             matched += result.value.imported.size
                             retry += result.value.retryClientIds.size
@@ -139,6 +179,7 @@ internal class ContactSyncStoreFactory(
                         }
 
                         is Outcome.Err -> {
+                            if (gen != generation) return@launch
                             dispatch(
                                 state().copy(
                                     syncing = false,
@@ -152,6 +193,7 @@ internal class ContactSyncStoreFactory(
                         }
                     }
                 }
+                if (gen != generation) return@launch
                 dispatch(
                     state().copy(
                         syncing = false,

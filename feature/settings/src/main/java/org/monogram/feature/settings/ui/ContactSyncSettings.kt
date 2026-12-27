@@ -56,6 +56,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.CountryManager
@@ -107,19 +108,30 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
     val state by component.contactSync.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var enabled by remember { mutableStateOf(ContactSyncPreferences.isEnabled(context)) }
+    // Opt-in and history belong to the active account only. An account that
+    // never opted in starts off and gets the explanation dialog again.
+    val accountId = component.activeAccountUserId?.takeIf { it > 0L }
+    var enabled by remember(accountId) {
+        mutableStateOf(accountId != null && ContactSyncPreferences.isEnabled(context, accountId))
+    }
     var granted by remember { mutableStateOf(hasContactsPermission(context)) }
-    var showExplanation by rememberSaveable { mutableStateOf(false) }
-    var permissionDenied by rememberSaveable { mutableStateOf(false) }
-    var reading by remember { mutableStateOf(false) }
-    var readFailed by rememberSaveable { mutableStateOf(false) }
-    var lastSync by remember { mutableStateOf(ContactSyncPreferences.lastSync(context)) }
+    var showExplanation by rememberSaveable(accountId) { mutableStateOf(false) }
+    var permissionDenied by rememberSaveable(accountId) { mutableStateOf(false) }
+    var reading by remember(accountId) { mutableStateOf(false) }
+    var readFailed by rememberSaveable(accountId) { mutableStateOf(false) }
+    var lastSync by remember(accountId) {
+        mutableStateOf(accountId?.let { ContactSyncPreferences.lastSync(context, it) })
+    }
+    var readJob by remember(accountId) { mutableStateOf<Job?>(null) }
+    var readGeneration by remember(accountId) { mutableStateOf(0) }
 
     fun runSync() {
-        if (reading || state.syncing || !hasContactsPermission(context)) return
+        val syncAccountId = accountId ?: return
+        if (!enabled || reading || state.syncing || !hasContactsPermission(context)) return
         reading = true
         readFailed = false
-        scope.launch {
+        val generation = ++readGeneration
+        readJob = scope.launch {
             try {
                 val iso = CountryManager.resolveIso(
                     CountryManager.simIso(context),
@@ -128,22 +140,44 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 val specs = contactImportSpecs(readDeviceContacts(context)) { number ->
                     CountryManager.normalizeToE164(number, iso)
                 }
-                component.onContactSync(ContactSyncStore.Intent.Sync(specs))
+                // The switch may have been turned off, or the account
+                // changed, while the address book was being read.
+                if (generation == readGeneration &&
+                    component.activeAccountUserId == syncAccountId &&
+                    ContactSyncPreferences.isEnabled(context, syncAccountId)
+                ) {
+                    component.onContactSync(
+                        ContactSyncStore.Intent.Sync(specs, syncAccountId),
+                    )
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                readFailed = true
+                if (generation == readGeneration) readFailed = true
             } finally {
-                reading = false
+                if (generation == readGeneration) reading = false
             }
         }
     }
 
     fun enableAndSync() {
-        ContactSyncPreferences.setEnabled(context, true)
+        val syncAccountId = accountId ?: return
+        ContactSyncPreferences.setEnabled(context, syncAccountId, true)
         enabled = true
         permissionDenied = false
         runSync()
+    }
+
+    fun disable() {
+        accountId?.let { ContactSyncPreferences.setEnabled(context, it, false) }
+        enabled = false
+        permissionDenied = false
+        readFailed = false
+        readGeneration++
+        readJob?.cancel()
+        readJob = null
+        reading = false
+        component.onContactSync(ContactSyncStore.Intent.Stop)
     }
 
     val permission = rememberLauncherForActivityResult(
@@ -153,18 +187,22 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
         if (result) enableAndSync() else permissionDenied = true
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(accountId) {
         if (enabled && granted) runSync()
     }
-    LaunchedEffect(state.completedAtMillis) {
-        if (state.completedAtMillis > 0L) {
+    LaunchedEffect(state.completedAtMillis, state.accountId, accountId) {
+        // Only the account that ran the sync records it; a completion left
+        // in state by another account is never written into this one.
+        if (state.completedAtMillis > 0L && accountId != null &&
+            state.accountId == accountId
+        ) {
             val completed = ContactSyncPreferences.LastSync(
                 atMillis = state.completedAtMillis,
                 sent = state.sent,
                 matched = state.matched,
                 retry = state.retry,
             )
-            ContactSyncPreferences.saveLastSync(context, completed)
+            ContactSyncPreferences.saveLastSync(context, accountId, completed)
             lastSync = completed
         }
     }
@@ -243,26 +281,29 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 position = ItemPosition.STANDALONE,
                 onClick = {
                     if (enabled) {
-                        ContactSyncPreferences.setEnabled(context, false)
-                        enabled = false
-                    } else {
+                        disable()
+                    } else if (accountId != null) {
                         showExplanation = true
                     }
                 },
                 trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
             )
         }
-        if (reading || state.syncing) item(key = "progress") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
-                Text(
-                    stringResource(R.string.settings_contacts_syncing),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        if (enabled && (reading || (state.syncing && state.accountId == accountId))) {
+            item(key = "progress") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        stringResource(R.string.settings_contacts_syncing),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-        state.error?.let { error ->
+        // No error banner, and no Retry, while sync is off or the error
+        // belongs to another account.
+        state.error?.takeIf { enabled && state.accountId == accountId }?.let { error ->
             item(key = "error") {
                 Box(Modifier.clip(MaterialTheme.shapes.large)) {
                     AppStatusBanner(
@@ -301,7 +342,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 }
             }
         }
-        if (readFailed) item(key = "read-failed") {
+        if (enabled && readFailed) item(key = "read-failed") {
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
