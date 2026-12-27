@@ -152,6 +152,12 @@ android {
             buildConfigField("int", "TELEGRAM_API_ID", "1")
             buildConfigField("String", "TELEGRAM_API_HASH", "\"benchmark-offline\"")
         }
+        create("play") {
+            initWith(getByName("release"))
+            // Google Play delivers updates itself; the play manifest overlay removes the
+            // package-install permissions and AppUpdate disables the in-app updater.
+            matchingFallbacks += listOf("release")
+        }
         create("beta") {
             initWith(getByName("release"))
             // Release behavior without R8: Kotlin/Java stays unminified so stack traces
@@ -160,6 +166,17 @@ android {
                 enable = false
             }
             matchingFallbacks += listOf("release")
+        }
+    }
+    bundle {
+        abi {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        language {
+            enableSplit = true
         }
     }
     compileOptions {
@@ -172,7 +189,7 @@ android {
         buildConfig = true
     }
     sourceSets.getByName("androidTest").assets.directories.add("../core/database/schemas")
-    listOf("debug", "release", "beta").forEach { name ->
+    listOf("debug", "release", "beta", "play").forEach { name ->
         sourceSets.getByName(name).kotlin.directories.add("src/prod/java")
     }
 }
