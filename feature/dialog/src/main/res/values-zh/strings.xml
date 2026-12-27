@@ -181,6 +181,10 @@
     <string name="dialog_delete_confirm">删除这条消息？</string>
     <string name="dialog_delete_for_everyone">为所有人删除</string>
     <string name="dialog_delete_for_me">仅为我删除</string>
+    <string name="dialog_more_options">更多选项</string>
+    <string name="dialog_clear_history">清除历史记录</string>
+    <string name="dialog_clear_history_confirm">删除所有消息？</string>
+    <string name="dialog_clear_history_body">此聊天中的所有消息都将被删除。此操作无法撤销。</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="other">删除 %1$d 条消息？</item>
     </plurals>

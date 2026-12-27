@@ -285,6 +285,10 @@ interface MessageOps {
     ): Outcome<Message>
 
     suspend fun deleteMessage(chatId: PeerId, messageId: Int, revoke: Boolean): Outcome<Unit>
+
+    /** Deletes all history up to [maxId] in one server operation; [revoke] deletes for everyone where supported. */
+    suspend fun clearHistory(chatId: PeerId, maxId: Int, revoke: Boolean): Outcome<Unit> =
+        Outcome.Err("clear history unavailable")
     suspend fun forwardMessage(
         fromChatId: PeerId,
         messageId: Int,

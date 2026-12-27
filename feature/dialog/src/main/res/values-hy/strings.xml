@@ -184,6 +184,10 @@
     <string name="dialog_delete_confirm">Ջնջե՞լ այս հաղորդագրությունը</string>
     <string name="dialog_delete_for_everyone">Ջնջել բոլորի համար</string>
     <string name="dialog_delete_for_me">Ջնջել ինձ համար</string>
+    <string name="dialog_more_options">Ավելի շատ տարբերակներ</string>
+    <string name="dialog_clear_history">Մաքրել պատմությունը</string>
+    <string name="dialog_clear_history_confirm">Ջնջե՞լ բոլոր հաղորդագրությունները</string>
+    <string name="dialog_clear_history_body">Այս չատի բոլոր հաղորդագրությունները կջնջվեն։ Այս գործողությունը հնարավոր չէ հետարկել։</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Ջնջե՞լ %1$d հաղորդագրություն</item>
         <item quantity="other">Ջնջե՞լ %1$d հաղորդագրություն</item>

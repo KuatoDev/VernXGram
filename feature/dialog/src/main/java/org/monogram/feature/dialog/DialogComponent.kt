@@ -482,6 +482,8 @@ class DialogComponent(
         revoke: Boolean,
     ) = store.accept(DialogStore.Intent.Delete(messageId, revoke))
 
+    fun onClearHistory(revoke: Boolean) = store.accept(DialogStore.Intent.ClearHistory(revoke))
+
     fun onForwardPick(message: Message) = onForwardMessages(listOf(message))
 
     fun onForwardMessages(messages: List<Message>) {

@@ -43,6 +43,23 @@ internal fun deleteOffer(
     return DeleteOffer(forMe = true, forEveryone = forEveryone)
 }
 
+/**
+ * Who a whole-history clear can delete for. Revoke (for everyone) exists for
+ * private chats and for channel/megagroup admins; groups, bots and Saved
+ * Messages clear only for the current user. A topic or comment thread gets
+ * no offer: its history is the whole chat's.
+ */
+internal fun clearHistoryOffer(state: DialogStore.State): DeleteOffer {
+    if (state.threadTopId > 0) return DeleteOffer(forMe = false, forEveryone = false)
+    if (channelDelete(state)) {
+        return DeleteOffer(forMe = true, forEveryone = state.canDeleteOthers)
+    }
+    if (state.isSelf || state.isBot || state.isGroup) {
+        return DeleteOffer(forMe = true, forEveryone = false)
+    }
+    return DeleteOffer(forMe = true, forEveryone = true)
+}
+
 internal fun canDeleteMessage(state: DialogStore.State, message: Message): Boolean {
     if (message.pending || message.id.id <= 0) return false
     if (!channelDelete(state)) return true

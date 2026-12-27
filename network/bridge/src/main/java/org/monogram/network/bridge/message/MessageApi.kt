@@ -1013,6 +1013,22 @@ internal class MessageApi(
         }
     }
 
+    override suspend fun clearHistory(
+        chatId: PeerId,
+        maxId: Int,
+        revoke: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        AppLog.api("clearHistory", "start")
+        return core.rpcWrite("clearHistory failed") { activeHandle ->
+            core.native.clearHistory(activeHandle, chatId.value, maxId, revoke)
+            AppLog.api("clearHistory", "ok maxId=$maxId")
+        }
+    }
+
     override suspend fun toggleTodoCompleted(
         chatId: PeerId,
         messageId: Int,

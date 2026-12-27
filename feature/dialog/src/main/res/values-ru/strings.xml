@@ -240,6 +240,10 @@
     <string name="dialog_delete_confirm">Удалить это сообщение?</string>
     <string name="dialog_delete_for_everyone">Удалить для всех</string>
     <string name="dialog_delete_for_me">Удалить у меня</string>
+    <string name="dialog_more_options">Другие действия</string>
+    <string name="dialog_clear_history">Очистить историю</string>
+    <string name="dialog_clear_history_confirm">Удалить все сообщения?</string>
+    <string name="dialog_clear_history_body">Все сообщения в этом чате будут удалены. Это действие нельзя отменить.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Удалить %1$d сообщение?</item>
         <item quantity="few">Удалить %1$d сообщения?</item>

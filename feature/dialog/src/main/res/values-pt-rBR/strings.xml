@@ -184,6 +184,10 @@
     <string name="dialog_delete_confirm">Excluir esta mensagem?</string>
     <string name="dialog_delete_for_everyone">Excluir para todos</string>
     <string name="dialog_delete_for_me">Excluir para mim</string>
+    <string name="dialog_more_options">Mais opções</string>
+    <string name="dialog_clear_history">Limpar histórico</string>
+    <string name="dialog_clear_history_confirm">Excluir todas as mensagens?</string>
+    <string name="dialog_clear_history_body">Todas as mensagens desta conversa serão excluídas. Isso não pode ser desfeito.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Excluir %1$d mensagem?</item>
         <item quantity="other">Excluir %1$d mensagens?</item>

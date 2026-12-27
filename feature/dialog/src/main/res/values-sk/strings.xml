@@ -190,6 +190,10 @@
     <string name="dialog_delete_confirm">Odstrániť túto správu?</string>
     <string name="dialog_delete_for_everyone">Odstrániť pre všetkých</string>
     <string name="dialog_delete_for_me">Odstrániť pre mňa</string>
+    <string name="dialog_more_options">Ďalšie možnosti</string>
+    <string name="dialog_clear_history">Vymazať históriu</string>
+    <string name="dialog_clear_history_confirm">Odstrániť všetky správy?</string>
+    <string name="dialog_clear_history_body">Všetky správy v tomto chate budú odstránené. Túto akciu nemožno vrátiť späť.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Odstrániť %1$d správu?</item>
         <item quantity="few">Odstrániť %1$d správy?</item>

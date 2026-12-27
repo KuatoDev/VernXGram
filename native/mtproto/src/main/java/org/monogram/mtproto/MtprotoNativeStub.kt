@@ -226,6 +226,15 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun clearHistory(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ) {
+        nativeUnavailable()
+    }
+
     override fun forwardMessages(
         handle: Long,
         fromChatId: Long,

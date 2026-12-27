@@ -691,6 +691,10 @@ internal class DialogExecutor(
                 delete(intent.messageId, intent.revoke)
             }
 
+            is DialogStore.Intent.ClearHistory -> {
+                clearHistory(intent.revoke)
+            }
+
             is DialogStore.Intent.ForwardPick -> {
                 openForward(intent.message)
             }

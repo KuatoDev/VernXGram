@@ -143,6 +143,11 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val revoke: Boolean,
         ) : Intent
 
+        /** Delete every message in this chat; [revoke] deletes for everyone where supported. */
+        data class ClearHistory(
+            val revoke: Boolean,
+        ) : Intent
+
         data class ForwardPick(
             val message: Message,
         ) : Intent
@@ -455,6 +460,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val blockedByMe: Boolean = false,
         val canForward: Boolean = true,
         val canDeleteOthers: Boolean = false,
+        val clearingHistory: Boolean = false,
         val canManageTopics: Boolean = false,
         val searchQuery: String = "",
         val searching: Boolean = false,
