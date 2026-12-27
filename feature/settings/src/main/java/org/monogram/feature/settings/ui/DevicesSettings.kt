@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,13 +37,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.models.DeviceSession
+import org.monogram.core.ui.components.AppAlertDialog
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsTile
 import org.monogram.core.ui.components.listItemMotion
-import org.monogram.core.ui.loading.MonogramLinearProgress
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.feature.settings.DevicesStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -136,7 +136,7 @@ internal fun DevicesSettingsContent(
                 }
             }
             if (state.loading) item(key = "loading") {
-                MonogramLinearProgress(modifier = listItemMotion().fillMaxWidth())
+                SettingsCircularLoading(modifier = listItemMotion(), centered = true)
             }
             state.error?.let { error ->
                 item(key = "error") {
@@ -237,12 +237,12 @@ internal fun DevicesSettingsContent(
         }
     }
     revokeHash?.let { hash ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { revokeHash = null },
             title = { Text(stringResource(R.string.settings_devices_terminate)) },
             text = { Text(stringResource(R.string.settings_devices_terminate_confirm)) },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = {
                         revokeHash = null
                         onIntent(DevicesStore.Intent.Revoke(hash))
@@ -252,7 +252,7 @@ internal fun DevicesSettingsContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { revokeHash = null }) {
+                AppearanceSecondaryButton(onClick = { revokeHash = null }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },

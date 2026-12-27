@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledIconButton
@@ -78,6 +80,8 @@ fun MonogramBusyButton(
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     shape: Shape = ButtonDefaults.shape,
     shapes: ButtonShapes? = null,
+    border: BorderStroke? = null,
+    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     status: String? = null,
     content: @Composable RowScope.() -> Unit,
@@ -104,6 +108,8 @@ fun MonogramBusyButton(
             modifier = modifier,
             enabled = enabled && !busy,
             colors = colors,
+            elevation = elevation,
+            border = border,
             contentPadding = contentPadding,
             content = body,
         )
@@ -114,6 +120,8 @@ fun MonogramBusyButton(
             enabled = enabled && !busy,
             shape = shape,
             colors = colors,
+            elevation = elevation,
+            border = border,
             contentPadding = contentPadding,
             content = body,
         )
@@ -130,6 +138,8 @@ fun MonogramBusyButton(
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     shape: Shape = ButtonDefaults.shape,
     shapes: ButtonShapes? = null,
+    border: BorderStroke? = null,
+    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
     status: String? = null,
 ) {
     MonogramBusyButton(
@@ -140,6 +150,8 @@ fun MonogramBusyButton(
         colors = colors,
         shape = shape,
         shapes = shapes,
+        border = border,
+        elevation = elevation,
         status = status,
     ) {
         Text(text = text)

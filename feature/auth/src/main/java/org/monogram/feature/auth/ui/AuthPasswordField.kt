@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,6 +27,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import org.monogram.core.ui.AppearanceMode
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.core.ui.theme.MonogramTheme
 import org.monogram.feature.auth.AuthStore
 import org.monogram.feature.auth.R
@@ -46,6 +50,7 @@ internal fun AuthPasswordField(
     val toggle = stringResource(
         if (visible) R.string.auth_hide_password else R.string.auth_show_password,
     )
+    val tokens = LocalAppearanceTokens.current
     val pasteLabel = stringResource(R.string.auth_paste_password)
     OutlinedTextField(
         value = value,
@@ -98,6 +103,23 @@ internal fun AuthPasswordField(
         ),
         keyboardActions = KeyboardActions(onDone = { onImeAction() }),
         enabled = enabled,
+        colors = if (tokens.mode == AppearanceMode.MaterialDesign3) {
+            OutlinedTextFieldDefaults.colors()
+        } else {
+            OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = tokens.accent,
+                unfocusedBorderColor = if (tokens.borderWidth > 0.dp) {
+                    tokens.borderColor
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+                errorBorderColor = MaterialTheme.colorScheme.error,
+                focusedLabelColor = tokens.accent,
+                cursorColor = tokens.accent,
+                focusedContainerColor = tokens.surfaceWithAlpha,
+                unfocusedContainerColor = tokens.surfaceWithAlpha,
+            )
+        },
     )
 }
 

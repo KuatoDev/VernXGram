@@ -1,6 +1,7 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,6 +71,9 @@ import org.monogram.core.ui.components.AppModalSheet
 import org.monogram.core.ui.components.MonogramPlaceholder
 import org.monogram.core.ui.components.SheetPanelHost
 import org.monogram.core.ui.loading.MonogramLoading
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceBorder
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.dialog.ComposerPanels
 import org.monogram.feature.dialog.EmojiPanelLayout
 import org.monogram.feature.dialog.GifMosaicRow
@@ -154,6 +157,7 @@ internal fun EmojiStickerGifPanel(
             ComposerPanels.TAB_GIFS to stringResource(R.string.dialog_saved_gifs),
         )
         val selected = tabs.indexOfFirst { it.first == tab }.coerceAtLeast(0)
+        val appearanceTokens = LocalAppearanceTokens.current
         val container = MaterialTheme.colorScheme.surfaceContainerLow
         val screenHeight = LocalConfiguration.current.screenHeightDp.dp
         val panelHeight = (screenHeight * 0.52f).coerceIn(
@@ -256,17 +260,35 @@ internal fun EmojiStickerGifPanel(
                         .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                         .widthIn(min = 220.dp, max = 360.dp)
                         .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                        .height(48.dp)
+                        .appearanceSurface(
+                            tokens = appearanceTokens,
+                            shape = appearanceTokens.pillShape,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                .copy(
+                                    alpha = if (appearanceTokens.isMaterial) {
+                                        0.92f
+                                    } else {
+                                        appearanceTokens.surfaceAlpha
+                                    },
+                                ),
+                            elevated = true,
+                        ),
+                    shape = appearanceTokens.pillShape,
+                    color = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     tonalElevation = 0.dp,
-                    shadowElevation = 2.dp,
+                    // MD3 keeps its stock elevation; other modes use the inset ring.
+                    shadowElevation = if (appearanceTokens.isMaterial) 2.dp else 0.dp,
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(4.dp),
+                            // The outer pill's ring and border sit inside its bounds;
+                            // the tab chips start past them so the selected chip's
+                            // border never coincides with the outer border. MD3 has
+                            // no ring, so its 4.dp padding is unchanged.
+                            .padding(4.dp + appearanceTokens.shadowInset),
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         tabs.forEachIndexed { index, item ->
@@ -276,17 +298,35 @@ internal fun EmojiStickerGifPanel(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .then(
+                                        if (isSelected) {
+                                            Modifier.border(
+                                                width = appearanceTokens.selectedBorderWidth,
+                                                color = appearanceTokens.accent,
+                                                shape = appearanceTokens.pillShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
                                     .semantics { contentDescription = item.second },
-                                shape = RoundedCornerShape(22.dp),
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
-                                } else {
-                                    Color.Transparent
+                                shape = appearanceTokens.pillShape,
+                                color = when {
+                                    !isSelected -> Color.Transparent
+                                    appearanceTokens.isMaterial ->
+                                        MaterialTheme.colorScheme.primaryContainer
+                                            .copy(alpha = 0.88f)
+
+                                    else -> appearanceTokens.selectedContainer(
+                                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    )
                                 },
-                                contentColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                contentColor = when {
+                                    !isSelected -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    appearanceTokens.isMaterial ->
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+
+                                    else -> appearanceTokens.onSurface
                                 },
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -523,7 +563,7 @@ private fun EmojiPreviewRow(
             ) {
                 MonogramPlaceholder(
                     modifier = Modifier.size(PickerMetrics.ChipSize.dp),
-                    shape = MaterialTheme.shapes.medium,
+                    shape = LocalAppearanceTokens.current.pillShape,
                 )
             }
         }
@@ -873,22 +913,37 @@ private fun PreviewButton(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val appearanceTokens = LocalAppearanceTokens.current
+    val previewShape = appearanceTokens.pillShape
     Surface(
         onClick = onClick,
         modifier = Modifier
             .size(PickerMetrics.ChipSize.dp)
+            .then(
+                if (selected) {
+                    Modifier.border(
+                        width = appearanceTokens.selectedBorderWidth,
+                        color = appearanceTokens.accent,
+                        shape = previewShape,
+                    )
+                } else {
+                    Modifier.appearanceBorder(appearanceTokens, previewShape)
+                },
+            )
             .semantics { contentDescription = description },
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surface
+        shape = previewShape,
+        color = when {
+            !selected -> MaterialTheme.colorScheme.surface
+            appearanceTokens.isMaterial -> MaterialTheme.colorScheme.secondaryContainer
+            else -> appearanceTokens.selectedContainer(MaterialTheme.colorScheme.surface)
         },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+        contentColor = when {
+            !selected -> MaterialTheme.colorScheme.onSurfaceVariant
+            appearanceTokens.isMaterial -> MaterialTheme.colorScheme.onSecondaryContainer
+            else -> appearanceTokens.onSurface
         },
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Box(contentAlignment = Alignment.Center) { content() }
     }

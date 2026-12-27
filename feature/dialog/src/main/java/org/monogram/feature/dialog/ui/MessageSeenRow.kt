@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,7 @@ import org.monogram.core.ui.menu.AppMenuItem
 import org.monogram.core.ui.menu.AppMenuMotion
 import org.monogram.core.ui.menu.AppMenuSurface
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.DialogTime
 import org.monogram.feature.dialog.R
 import org.monogram.network.http.MediaRepository
@@ -144,7 +146,7 @@ internal fun peerListInitialFilter(
     return reactionChoiceKey(reaction.emoticon, reaction.documentId)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun PeerListSheet(
     kind: String?,
@@ -163,6 +165,7 @@ internal fun PeerListSheet(
     )
     val yesterday = stringResource(R.string.dialog_yesterday)
     val allLabel = stringResource(R.string.dialog_peer_list_all)
+    val appearanceTokens = LocalAppearanceTokens.current
     val chips = peerListFilterChips(users.orEmpty(), kind, poll)
     var selectedKey by rememberSaveable(kind, initialFilter) {
         mutableStateOf(initialFilter?.takeIf { it.isNotBlank() } ?: PEER_LIST_FILTER_ALL)
@@ -192,6 +195,11 @@ internal fun PeerListSheet(
                             )
                         },
                         leadingIcon = chipLeading(chip),
+                        shapes = FilterChipDefaults.shapes(
+                            shape = appearanceTokens.pillShape,
+                            selectedShape = appearanceTokens.pillShape,
+                            pressedShape = appearanceTokens.pillShape,
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,

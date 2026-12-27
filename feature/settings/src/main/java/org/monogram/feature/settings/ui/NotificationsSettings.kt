@@ -24,13 +24,12 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,11 +42,15 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.common.push.PeerNotificationMode
 import org.monogram.core.common.push.PushProviderMode
 import org.monogram.core.common.push.showsUnifiedPushSettings
+import org.monogram.core.ui.components.AppAlertDialog
+import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsTile
+import org.monogram.core.ui.components.appearanceSwitchColors
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.NotificationsStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -141,7 +144,7 @@ private fun LazyListScope.notificationDeliveryItems(
                 },
             )
             if (open) {
-                AlertDialog(
+                AppAlertDialog(
                     onDismissRequest = { open = false },
                     title = { Text(stringResource(R.string.settings_notifications_gateway)) },
                     text = {
@@ -153,13 +156,13 @@ private fun LazyListScope.notificationDeliveryItems(
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = {
+                        AppearanceSecondaryButton(onClick = {
                             component.onNotification(NotificationsStore.Intent.SetGateway(draft.trim()))
                             open = false
                         }) { Text(stringResource(R.string.settings_save)) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { open = false }) {
+                        AppearanceSecondaryButton(onClick = { open = false }) {
                             Text(stringResource(android.R.string.cancel))
                         }
                     },
@@ -177,7 +180,7 @@ private fun LazyListScope.notificationDeliveryItems(
             position = ItemPosition.BOTTOM,
             onClick = { component.onNotification(NotificationsStore.Intent.SetBubbles(!state.bubbles)) },
             trailingContent = {
-                Switch(checked = state.bubbles, onCheckedChange = null)
+                Switch(checked = state.bubbles, onCheckedChange = null, colors = appearanceSwitchColors())
             },
         )
     }
@@ -217,7 +220,7 @@ private fun LazyListScope.noMutedRow(
             position = position,
             onClick = { component.onNotification(NotificationsStore.Intent.SetNoMuted(!state.noMuted)) },
             trailingContent = {
-                Switch(checked = state.noMuted, onCheckedChange = null)
+                Switch(checked = state.noMuted, onCheckedChange = null, colors = appearanceSwitchColors())
             },
         )
     }
@@ -666,6 +669,7 @@ private fun LazyListScope.globalRow(
             onClick = { onOpenCategory(kind) },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = enabled,
                     onCheckedChange = { component.onNotification(NotificationsStore.Intent.ToggleGlobal(kind, it)) },
                 )
@@ -687,7 +691,7 @@ private fun LazyListScope.switchValueRow(
             iconColor = MaterialTheme.colorScheme.primary,
             position = position,
             onClick = { onToggle(!checked) },
-            trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+            trailingContent = { Switch(checked = checked, onCheckedChange = null, colors = appearanceSwitchColors()) },
         )
     }
 }
@@ -734,7 +738,7 @@ private fun LazyListScope.switchRow(
             position = position,
             onClick = { component.onNotification(NotificationsStore.Intent.ToggleInApp(key, !checked)) },
             trailingContent = {
-                Switch(checked = checked, onCheckedChange = null)
+                Switch(checked = checked, onCheckedChange = null, colors = appearanceSwitchColors())
             },
         )
     }
@@ -802,7 +806,7 @@ internal fun NotificationChatModeDialog(
     val mode = state.peerModes[chatId] ?: PeerNotificationMode.Default
     val now = (System.currentTimeMillis() / 1000L).toInt()
     val selectedMute = selectedMuteChoice(mode.muteUntil, now)
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
         text = {
@@ -842,6 +846,26 @@ internal fun NotificationChatModeDialog(
                     CHAT_MUTE_CHOICES.forEachIndexed { index, choice ->
                         FilterChip(
                             selected = index == selectedMute,
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = index == selectedMute,
+                                borderColor = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                                LocalAppearanceTokens.current.borderColor
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                                selectedBorderColor = LocalAppearanceTokens.current.accent,
+                                borderWidth = maxOf(LocalAppearanceTokens.current.borderWidth, 1.dp),
+                                selectedBorderWidth =
+                                    LocalAppearanceTokens.current.selectedBorderWidth,
+                            ),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor =
+                                    LocalAppearanceTokens.current.selectedContainer(
+                                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ),
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                             onClick = {
                                 component.onNotification(
                                     NotificationsStore.Intent.SetPeerMode(
@@ -857,10 +881,7 @@ internal fun NotificationChatModeDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_notifications_chat_done)) }
-        },
-        dismissButton = {
-            TextButton(
+            AppearanceSecondaryButton(
                 onClick = {
                     component.onNotification(NotificationsStore.Intent.ClearPeerMode(chatId))
                     component.onNotification(NotificationsStore.Intent.ResetException(chatId))
@@ -881,7 +902,7 @@ private fun modeSwitch(labelRes: Int, checked: Boolean, onCheckedChange: (Boolea
         Text(stringResource(labelRes), modifier = Modifier
             .weight(1f)
             .padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, colors = appearanceSwitchColors())
     }
 }
 

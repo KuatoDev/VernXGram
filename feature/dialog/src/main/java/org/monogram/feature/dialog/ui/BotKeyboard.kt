@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +27,9 @@ import org.monogram.core.models.ReplyButton
 import org.monogram.core.models.ReplyButtonType
 import org.monogram.core.models.ReplyMarkup
 import org.monogram.core.models.ReplyMarkupKind
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceBorder
+import org.monogram.core.ui.theme.appearanceSurface
 
 @Composable
 internal fun BotKeyboardGrid(
@@ -35,6 +39,7 @@ internal fun BotKeyboardGrid(
     compact: Boolean = markup.kind == ReplyMarkupKind.Inline,
 ) {
     if (markup.rows.isEmpty()) return
+    val appearanceTokens = LocalAppearanceTokens.current
     val minHeight = if (compact) 40.dp else 48.dp
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -51,9 +56,14 @@ internal fun BotKeyboardGrid(
                     FilledTonalButton(
                         onClick = { onClick(button) },
                         enabled = enabled,
+                        shape = appearanceTokens.pillShape,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = minHeight)
+                            .appearanceBorder(
+                                appearanceTokens,
+                                appearanceTokens.pillShape,
+                            )
                             .semantics { contentDescription = button.text },
                     ) {
                         Text(
@@ -78,10 +88,20 @@ internal fun BotCommandMenu(
     modifier: Modifier = Modifier,
 ) {
     if (commands.isEmpty()) return
+    val appearanceTokens = LocalAppearanceTokens.current
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+            .fillMaxWidth()
+            .appearanceSurface(
+                tokens = appearanceTokens,
+                shape = MaterialTheme.shapes.large,
+                containerColor = appearanceTokens.surfaceContainerWithAlpha,
+                elevated = true,
+            ),
+        color = Color.Transparent,
         shape = MaterialTheme.shapes.large,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -92,7 +112,11 @@ internal fun BotCommandMenu(
                 if (index > 0) {
                     HorizontalDivider(
                         modifier = Modifier.padding(start = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant,
+                        color = if (appearanceTokens.borderWidth > 0.dp) {
+                            appearanceTokens.borderColor
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
                     )
                 }
                 Column(
@@ -105,7 +129,7 @@ internal fun BotCommandMenu(
                     Text(
                         text = "/${command.command}",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = appearanceTokens.accent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

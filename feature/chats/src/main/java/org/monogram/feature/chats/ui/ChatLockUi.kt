@@ -50,7 +50,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.ChatLock
+import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.components.ChatRowMetrics
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.chats.R
 
 /** Entry row for the locked-chats vault. Shows no count, names or previews. */
@@ -60,6 +63,8 @@ internal fun LockedChatsRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
     Row(
         modifier =
             modifier
@@ -68,8 +73,22 @@ internal fun LockedChatsRow(
                 .padding(
                     horizontal = ChatRowMetrics.SideInset,
                     vertical = ChatRowMetrics.ContainerPaddingV,
-                ).clip(RoundedCornerShape(ChatRowMetrics.Corner))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                ).then(
+                    if (material) {
+                        Modifier
+                            .clip(RoundedCornerShape(ChatRowMetrics.Corner))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    } else {
+                        Modifier
+                            .clip(RoundedCornerShape(tokens.cornerRadius))
+                            .appearanceSurface(
+                                tokens = tokens,
+                                shape = RoundedCornerShape(tokens.cornerRadius),
+                                containerColor = tokens.surfaceContainerWithAlpha,
+                                elevated = tokens.mode == AppearanceMode.Neumorphism,
+                            )
+                    },
+                )
                 .clickable(onClick = onClick)
                 .padding(
                     horizontal = ChatRowMetrics.ContentPaddingH,
@@ -82,7 +101,13 @@ internal fun LockedChatsRow(
                 Modifier
                     .size(ChatRowAvatarSize)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .background(
+                        if (material) {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        } else {
+                            tokens.surfaceContainerHigh.copy(alpha = tokens.surfaceAlpha)
+                        },
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

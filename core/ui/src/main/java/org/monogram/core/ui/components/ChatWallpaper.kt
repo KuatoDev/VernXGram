@@ -12,6 +12,7 @@ import coil.compose.AsyncImage
 import java.io.File
 import org.monogram.core.ui.GeneratedWallpaperStyle
 import org.monogram.core.ui.WallpaperMode
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -26,6 +27,11 @@ fun ChatWallpaper(
     generatedStyle: GeneratedWallpaperStyle = GeneratedWallpaperStyle.Gradient,
 ) {
     val dimming by animateFloatAsState(dim.coerceIn(0f, 0.8f), label = "wallpaper-dim")
+    val tokens = LocalAppearanceTokens.current
+    if (tokens.flatBackground) {
+        Box(modifier.background(tokens.background))
+        return
+    }
     Box(modifier.background(MaterialTheme.colorScheme.surface)) {
         Crossfade(
             targetState = Triple(mode, path, generatedStyle),

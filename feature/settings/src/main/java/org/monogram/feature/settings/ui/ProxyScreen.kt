@@ -2,12 +2,12 @@ package org.monogram.feature.settings.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,7 +44,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -56,15 +55,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,11 +92,13 @@ import org.monogram.core.common.Outcome
 import org.monogram.core.ui.components.AppModalSheet
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsCard
-import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.loading.MonogramLoadingContained
-import org.monogram.core.ui.loading.MonogramLoadingHeroSize
-import org.monogram.core.ui.loading.MonogramLoadingInlineSize
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.media.mediaViewerMotionEnabled
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceSelectorOutline
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.StoredProxy
 import org.monogram.network.bridge.MtprotoTransportMode
@@ -187,7 +187,7 @@ internal fun ProxyScreen(
                 Modifier.fillMaxSize().padding(inner),
                 contentAlignment = Alignment.Center,
             ) {
-                MonogramLoading(size = MonogramLoadingHeroSize)
+                SettingsCircularLoading(size = 48.dp)
             }
             return@Scaffold
         }
@@ -229,7 +229,7 @@ internal fun ProxyScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (profiles.isNotEmpty()) {
-                    TextButton(
+                    AppearanceSecondaryButton(
                         onClick = onCheckAll,
                         enabled = profiles.any { it.profileKey() !in checking },
                     ) {
@@ -366,10 +366,18 @@ private fun ProxyStatus(
         failed -> stringResource(R.string.settings_proxy_unavailable)
         else -> stringResource(R.string.settings_proxy_not_checked)
     }
+    val tokens = LocalAppearanceTokens.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .appearanceGroupBorder(
+                tokens,
+                ItemPosition.STANDALONE,
+                cornerRadius = tokens.floatingCornerRadius,
+            )
+            .appearanceElevation(tokens, MaterialTheme.shapes.extraLarge),
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -404,12 +412,12 @@ private fun ProxyStatus(
                 )
             }
             if (busy) {
-                MonogramLoadingContained(
+                SettingsCircularLoading(
                     size = 48.dp,
                     status = stringResource(R.string.settings_proxy_checking),
                 )
             } else if (onDisable != null) {
-                TextButton(onClick = onDisable, enabled = disableEnabled) {
+                AppearanceSecondaryButton(onClick = onDisable, enabled = disableEnabled) {
                     Text(stringResource(R.string.settings_proxy_disable))
                 }
             }
@@ -437,7 +445,7 @@ private fun ProxyRow(
         append(proxyPingLabel(profile, checking))
     }
     val subtitleColor = if (active) {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        MaterialTheme.colorScheme.onSurfaceVariant
     } else if (!checking && profile.latencyMs == null && profile.consecutiveFailures > 0) {
         MaterialTheme.colorScheme.error
     } else {
@@ -459,6 +467,7 @@ private fun ProxyRow(
                 Icon(
                     Icons.Outlined.Check,
                     contentDescription = null,
+                    tint = LocalAppearanceTokens.current.accent,
                     modifier = Modifier.size(24.dp).alpha(if (active) 1f else 0f),
                 )
                 Spacer(Modifier.width(12.dp))
@@ -480,8 +489,8 @@ private fun ProxyRow(
             }
             if (checking) {
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    MonogramLoading(
-                        size = MonogramLoadingInlineSize,
+                    SettingsCircularLoading(
+                        size = 20.dp,
                         status = stringResource(R.string.settings_proxy_checking),
                     )
                 }
@@ -571,9 +580,9 @@ private fun ProxyEditor(
                 ) {
                     Text(stringResource(R.string.settings_proxy_remove))
                 }
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = { confirmDelete = false },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.settings_proxy_cancel))
                 }
@@ -758,8 +767,9 @@ private fun ProxyEditor(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),
         ) {
             if (saving) {
-                MonogramLoading(
-                    size = MonogramLoadingInlineSize,
+                SettingsCircularLoading(
+                    size = 20.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     status = stringResource(R.string.settings_proxy_checking),
                 )
             } else {
@@ -767,15 +777,13 @@ private fun ProxyEditor(
             }
         }
         if (editing) {
-            TextButton(
+            AppearanceSecondaryButton(
                 onClick = { confirmDelete = true },
                 enabled = !saving,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth(),
+                contentColor = MaterialTheme.colorScheme.error,
             ) {
-                Text(
-                    stringResource(R.string.settings_proxy_remove),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Text(stringResource(R.string.settings_proxy_remove))
             }
         }
     }
@@ -799,9 +807,10 @@ private fun ProxyChoiceGroup(
     onSelect: (Int) -> Unit,
     enabled: (Int) -> Boolean = { true },
 ) {
+    val tokens = LocalAppearanceTokens.current
     Row(
         Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         labels.forEachIndexed { index, label ->
@@ -813,16 +822,17 @@ private fun ProxyChoiceGroup(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
+                    .appearanceSelectorOutline(tokens, selected == index, enabled = itemEnabled)
                     .semantics { role = Role.RadioButton },
-                shapes = when {
-                    labels.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight)
-                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    index == labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
+                shapes =
+                    ToggleButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
                 colors = ToggleButtonDefaults.colors(
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContainerColor = tokens.selectedContainer(
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                    checkedContentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             ) {

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,13 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,15 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.monogram.core.common.telegram.TelegramError
-import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.R
 import org.monogram.core.ui.loading.MonogramLinearProgress
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceSurface
 
 enum class AppSyncStatus {
     Hidden,
@@ -163,18 +165,34 @@ fun AppStatusBanner(
         exit = fadeOut() + shrinkVertically(clip = false),
     ) {
         val scheme = MaterialTheme.colorScheme
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = if (failed) scheme.errorContainer else scheme.surfaceContainerHigh,
-            contentColor = if (failed) scheme.onErrorContainer else scheme.onSurface,
+        val tokens = LocalAppearanceTokens.current
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .appearanceSurface(
+                    tokens = tokens,
+                    shape = RectangleShape,
+                    containerColor = if (failed) {
+                        scheme.errorContainer
+                    } else {
+                        scheme.surfaceContainerHigh
+                    },
+                    elevated = false,
+                ),
         ) {
+            CompositionLocalProvider(
+                LocalContentColor provides if (failed) {
+                    scheme.onErrorContainer
+                } else {
+                    scheme.onSurface
+                },
+            ) {
             Column {
                 if (progress) {
-                    MonogramLinearProgress(
-                        modifier = Modifier.fillMaxWidth(),
-                        height = 3.dp,
+                    SettingsCircularLoading(
+                        modifier = Modifier.padding(top = 12.dp),
+                        centered = true,
                         color = if (failed) scheme.error else scheme.primary,
-                        trackColor = scheme.surfaceContainerHighest,
                     )
                 }
                 Row(
@@ -192,17 +210,15 @@ fun AppStatusBanner(
                         modifier = Modifier.weight(1f),
                     )
                     if (failed && onRetry != null) {
-                        TextButton(
+                        AppearanceSecondaryButton(
                             onClick = onRetry,
-                            shapes = ExpressiveDefaults.buttonShapesFor(ButtonDefaults.MinHeight),
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = scheme.onErrorContainer,
-                            ),
+                            contentColor = scheme.onErrorContainer,
                         ) {
                             Text(stringResource(R.string.status_retry))
                         }
                     }
                 }
+            }
             }
         }
     }

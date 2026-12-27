@@ -61,8 +61,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -109,6 +116,11 @@ import org.monogram.core.ui.menu.AppMenuSurface
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.AppearanceShadowStyle
+import org.monogram.core.ui.theme.AppearanceTokens
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceBorder
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.dialog.InlineTranslation
 import org.monogram.feature.dialog.R
 import org.monogram.feature.dialog.isNonVisualAlbum
@@ -119,6 +131,98 @@ import java.text.DateFormat.getDateInstance
 import java.util.Locale
 
 private class BubbleOffsetRef(var value: Offset = Offset.Zero)
+
+/**
+ * Mode surface for a photo, video, GIF or album bubble. The media reaches the bubble
+ * edge, so a surface drawn behind it would be covered by the media and a container
+ * fill drawn over it would cover the photo. Only the inset ring band and the single
+ * border inside it are drawn over the media perimeter; the photo itself stays
+ * uncovered. MD3 has no ring and no border, so it draws nothing.
+ */
+private fun Modifier.mediaBubbleAppearance(
+    tokens: AppearanceTokens,
+    shape: Shape,
+): Modifier {
+    if (tokens.shadowInset <= 0.dp && tokens.borderWidth <= 0.dp) return this
+    return drawWithContent {
+        drawContent()
+        val ring = tokens.shadowInset.toPx()
+
+        fun band(inset: Float, width: Float, color: Color) {
+            translate(left = inset, top = inset) {
+                drawOutline(
+                    outline = shape.createOutline(
+                        Size(
+                            (size.width - inset * 2f).coerceAtLeast(0f),
+                            (size.height - inset * 2f).coerceAtLeast(0f),
+                        ),
+                        layoutDirection,
+                        this,
+                    ),
+                    color = color,
+                    style = Stroke(width = width),
+                )
+            }
+        }
+
+        if (ring > 0f) {
+            when (tokens.shadowStyle) {
+                AppearanceShadowStyle.Material -> Unit
+                AppearanceShadowStyle.Glass -> {
+                    band(ring / 2f, ring, tokens.shadowColor)
+                    clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height / 2f) {
+                        band(ring / 2f, ring, tokens.highlightColor)
+                    }
+                }
+
+                AppearanceShadowStyle.Neumorphic -> {
+                    val brush = Brush.linearGradient(
+                        colorStops = arrayOf(
+                            0f to tokens.highlightColor,
+                            0.5f to tokens.surface,
+                            1f to tokens.shadowColor,
+                        ),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    )
+                    translate(left = ring / 2f, top = ring / 2f) {
+                        drawOutline(
+                            outline = shape.createOutline(
+                                Size(
+                                    (size.width - ring).coerceAtLeast(0f),
+                                    (size.height - ring).coerceAtLeast(0f),
+                                ),
+                                layoutDirection,
+                                this,
+                            ),
+                            brush = brush,
+                            style = Stroke(width = ring),
+                        )
+                    }
+                }
+
+                AppearanceShadowStyle.NeonGlow -> {
+                    val steps = 4
+                    band(ring / 2f, ring, tokens.shadowColor.copy(alpha = 0.08f))
+                    for (step in 0 until steps) {
+                        band(
+                            inset = ring * (step + 0.5f) / steps,
+                            width = ring / steps,
+                            color = tokens.shadowColor.copy(alpha = 0.10f + 0.16f * step),
+                        )
+                    }
+                }
+
+                AppearanceShadowStyle.CenteredDropColor ->
+                    band(ring / 2f, ring, tokens.shadowColor)
+            }
+        }
+        if (tokens.borderWidth > 0.dp) {
+            val stroke = tokens.borderWidth.toPx()
+            band(ring + stroke / 2f, stroke, tokens.borderColor)
+        }
+    }
+}
 
 @OptIn(
     ExperimentalFoundationApi::class,
@@ -307,8 +411,14 @@ fun MessageBubble(
     } else {
         null
     }
-    val shape = remember(outgoing, joinsMessageAbove, joinsMessageBelow) {
-        messageShape(outgoing, joinsMessageAbove, joinsMessageBelow)
+    val appearanceTokens = LocalAppearanceTokens.current
+    val shape = remember(outgoing, joinsMessageAbove, joinsMessageBelow, appearanceTokens.cornerRadius) {
+        messageShape(
+            outgoing,
+            joinsMessageAbove,
+            joinsMessageBelow,
+            cornerRadius = appearanceTokens.cornerRadius + 2.dp,
+        )
     }
     val container = if (outgoing) {
         MaterialTheme.colorScheme.primaryContainer
@@ -378,10 +488,30 @@ fun MessageBubble(
                         .then(if (stickerOnly) Modifier else Modifier.clip(shape))
                         .then(mediaFrameWidth?.let { Modifier.width(it) } ?: Modifier)
                         .then(
-                            if (stickerOnly || mediaOnlyBubble) {
-                                Modifier
-                            } else {
-                                Modifier.background(container)
+                            when {
+                                stickerOnly -> Modifier
+                                edgeVisualMedia -> Modifier
+                                    .then(
+                                        if (mediaOnlyBubble) {
+                                            Modifier
+                                        } else {
+                                            Modifier.background(
+                                                container.copy(
+                                                    alpha = appearanceTokens.surfaceAlpha,
+                                                ),
+                                            )
+                                        },
+                                    )
+                                    .mediaBubbleAppearance(appearanceTokens, shape)
+
+                                else -> Modifier.appearanceSurface(
+                                    tokens = appearanceTokens,
+                                    shape = shape,
+                                    containerColor = container.copy(
+                                        alpha = appearanceTokens.surfaceAlpha,
+                                    ),
+                                    elevated = true,
+                                )
                             },
                         )
                         .then(
@@ -869,6 +999,10 @@ fun MessageBubble(
                                         .fillMaxWidth()
                                         .clip(MaterialTheme.shapes.large)
                                         .background(MaterialTheme.colorScheme.secondaryContainer)
+                                        .appearanceBorder(
+                                            appearanceTokens,
+                                            MaterialTheme.shapes.large,
+                                        )
                                         .heightIn(min = 48.dp)
                                         .clickable(enabled = !checklistBusy) {
                                             val nextId =

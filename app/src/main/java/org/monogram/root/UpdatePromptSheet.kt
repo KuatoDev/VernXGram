@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -26,7 +25,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,7 +45,15 @@ import org.monogram.core.models.AppUpdate
 import org.monogram.core.models.AppUpdateInfo
 import org.monogram.core.models.AppUpdateState
 import org.monogram.core.ui.AppUpdateSettings
+import org.monogram.core.ui.components.AppAlertDialog
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.components.AppModalSheet
+import org.monogram.core.ui.components.ItemPosition
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.settings.AppUpdateController
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -73,11 +79,8 @@ fun UpdatePromptSheet(
         if (state is AppUpdateState.Available || state is AppUpdateState.Error) hidden = true
     }
     if (wide) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = dismiss,
-            modifier = Modifier,
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = null,
             text = {
                 UpdatePromptBody(
@@ -224,7 +227,16 @@ private fun UpdatePromptBody(
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 24.dp)
+                    .appearanceGroupBorder(
+                        LocalAppearanceTokens.current,
+                        ItemPosition.STANDALONE,
+                        cornerRadius = LocalAppearanceTokens.current.menuCornerRadius,
+                    )
+                    .appearanceElevation(
+                        LocalAppearanceTokens.current,
+                        MaterialTheme.shapes.medium,
+                    ),
             ) {
                 Text(
                     text = stringResource(R.string.update_prompt_error),
@@ -236,22 +248,15 @@ private fun UpdatePromptBody(
         Spacer(Modifier.height(24.dp))
         if (installing) {
             Spacer(Modifier.height(16.dp))
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            )
+            SettingsCircularLoading(centered = true)
         }
         when {
             downloading != null -> {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = onHide,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .heightIn(min = 48.dp),
+                        .padding(horizontal = 24.dp),
                 ) {
                     Text(stringResource(R.string.update_prompt_hide), style = MaterialTheme.typography.labelLarge)
                 }
@@ -264,7 +269,15 @@ private fun UpdatePromptBody(
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(percent = 50),
+                    border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                        androidx.compose.foundation.BorderStroke(
+                            LocalAppearanceTokens.current.borderWidth,
+                            LocalAppearanceTokens.current.borderColor,
+                        )
+                    } else {
+                        null
+                    },
                 ) {
                     Text(stringResource(R.string.update_prompt_install), style = MaterialTheme.typography.labelLarge)
                 }
@@ -305,15 +318,21 @@ private fun ActionColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(percent = 50),
+            border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                androidx.compose.foundation.BorderStroke(
+                    LocalAppearanceTokens.current.borderWidth,
+                    LocalAppearanceTokens.current.borderColor,
+                )
+            } else {
+                null
+            },
         ) {
             Text(primaryLabel, style = MaterialTheme.typography.labelLarge)
         }
-        TextButton(
+        AppearanceSecondaryButton(
             onClick = onSkip,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.update_prompt_skip), style = MaterialTheme.typography.labelLarge)
         }
@@ -326,7 +345,12 @@ private fun HeroIcon(ready: Boolean) {
         modifier = Modifier
             .size(56.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .appearanceOutline(
+                LocalAppearanceTokens.current.borderWidth,
+                LocalAppearanceTokens.current.borderColor,
+                999.dp,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -346,6 +370,11 @@ private fun MetaChip(label: String) {
         shape = MaterialTheme.shapes.extraSmall,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
+        modifier = Modifier.appearanceOutline(
+            LocalAppearanceTokens.current.borderWidth,
+            LocalAppearanceTokens.current.borderColor,
+            LocalAppearanceTokens.current.extraSmallCornerRadius,
+        ),
     ) {
         Text(
             text = label,

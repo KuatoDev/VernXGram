@@ -1,7 +1,9 @@
 package org.monogram.feature.chats.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -82,6 +84,7 @@ import org.monogram.core.models.Presence
 import org.monogram.core.models.chatListMediaLabel
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.models.unpackTypingNames
+import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.components.ChatRowMetrics
 import org.monogram.core.ui.components.EmojiStatusMark
 import org.monogram.core.ui.components.MediaScrollGate
@@ -103,6 +106,8 @@ import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
 import org.monogram.core.ui.serviceMessageCatalog
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.chats.ChatPreviewMedia
 import org.monogram.feature.chats.R
 import org.monogram.feature.chats.chatPreviewMedia
@@ -235,6 +240,8 @@ internal fun ArchiveRow(
     modifier: Modifier = Modifier,
 ) {
     val unreadTotal = unmuted + mutedUnread
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
     Row(
         modifier =
             modifier
@@ -243,8 +250,22 @@ internal fun ArchiveRow(
                 .padding(
                     horizontal = ChatRowSideInset,
                     vertical = ChatRowMetrics.ContainerPaddingV,
-                ).clip(ChatRowShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                ).then(
+                    if (material) {
+                        Modifier
+                            .clip(ChatRowShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    } else {
+                        Modifier
+                            .clip(RoundedCornerShape(tokens.cornerRadius))
+                            .appearanceSurface(
+                                tokens = tokens,
+                                shape = RoundedCornerShape(tokens.cornerRadius),
+                                containerColor = tokens.surfaceContainerWithAlpha,
+                                elevated = tokens.mode == AppearanceMode.Neumorphism,
+                            )
+                    },
+                )
                 .clickable(onClick = onClick)
                 .padding(
                     horizontal = ChatRowMetrics.ContentPaddingH,
@@ -257,7 +278,13 @@ internal fun ArchiveRow(
                 Modifier
                     .size(ChatRowAvatarSize)
                     .clip(ArchiveAvatarShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    .background(
+                        if (material) {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        } else {
+                            tokens.surfaceContainerHigh.copy(alpha = tokens.surfaceAlpha)
+                        },
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -672,6 +699,9 @@ private fun ChatRowContainer(
             }
         }
     }
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
+    val rowShape = RoundedCornerShape(tokens.cornerRadius)
     val clickModifier =
         if (selectingRecipient) {
             Modifier.toggleable(
@@ -695,16 +725,33 @@ private fun ChatRowContainer(
                 .padding(
                     horizontal = ChatRowSideInset,
                     vertical = ChatRowMetrics.ContainerPaddingV,
-                ).clip(RoundedCornerShape(ChatRowCorner))
-                .background(
-                    if (selected) {
-                        if (selectingRecipient) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        }
-                    } else {
-                        Color.Transparent
+                ).then(
+                    when {
+                        material -> Modifier
+                            .clip(RoundedCornerShape(ChatRowCorner))
+                            .background(
+                                if (selected) {
+                                    if (selectingRecipient) {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                    }
+                                } else {
+                                    Color.Transparent
+                                },
+                            )
+                        selected -> Modifier
+                            .clip(rowShape)
+                            .background(tokens.selectedTint, rowShape)
+                            .border(tokens.selectedBorderWidth, tokens.accent, rowShape)
+                        else -> Modifier
+                            .clip(rowShape)
+                            .appearanceSurface(
+                                tokens = tokens,
+                                shape = rowShape,
+                                containerColor = tokens.surfaceWithAlpha,
+                                elevated = tokens.mode == AppearanceMode.Neumorphism,
+                            )
                     },
                 ).then(clickModifier)
                 .semantics { if (!selectingRecipient) this.selected = selected }
@@ -884,10 +931,20 @@ private fun ChatTimeLabel(
         )
         return
     }
+    val tokens = LocalAppearanceTokens.current
     Surface(
-        shape = PinnedChipShape,
+        shape = if (tokens.mode == AppearanceMode.MaterialDesign3) {
+            PinnedChipShape
+        } else {
+            RoundedCornerShape(minOf(tokens.cornerRadius, 8.dp))
+        },
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        border = if (tokens.borderWidth > 0.dp) {
+            BorderStroke(minOf(tokens.borderWidth, 1.dp), tokens.borderColor)
+        } else {
+            null
+        },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -917,7 +974,7 @@ internal fun OnlineDot(modifier: Modifier = Modifier) {
             modifier
                 .size(12.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface)
+                .background(LocalAppearanceTokens.current.surface)
                 .padding(2.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary),

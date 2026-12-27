@@ -46,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +75,8 @@ import org.monogram.core.ui.components.uiLabel
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.AppearanceTokens
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.DialogStore
 import org.monogram.feature.dialog.R
@@ -97,6 +101,7 @@ internal fun DialogTopBar(
     onForwardSelectedMessages: () -> Unit,
     onDeleteSelectedMessages: () -> Unit,
 ) {
+    val appearanceTokens = LocalAppearanceTokens.current
     val hasScheduledMessages by component.hasScheduledMessages.collectAsStateWithLifecycle(
         initialValue = false,
     )
@@ -106,6 +111,7 @@ internal fun DialogTopBar(
     }
     if (selectedMessageCount > 0) {
         TopAppBar(
+            modifier = Modifier.appearanceEdgeBorder(appearanceTokens, top = false),
             windowInsets = WindowInsets.statusBars,
             title = {
                 Text(
@@ -154,7 +160,7 @@ internal fun DialogTopBar(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = appearanceTokens.surfaceContainerWithAlpha,
             ),
         )
         return
@@ -169,6 +175,7 @@ internal fun DialogTopBar(
         var showDownloads by remember { mutableStateOf(false) }
         Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
+                modifier = Modifier.appearanceEdgeBorder(appearanceTokens, top = false),
                 windowInsets = WindowInsets.statusBars,
                 title = {
                     Row(
@@ -397,7 +404,7 @@ internal fun DialogTopBar(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = appearanceTokens.surfaceContainerWithAlpha,
                 ),
             )
             if (!showSearch) {
@@ -509,4 +516,23 @@ private fun DialogStatusLine(
             }
         }
     }
+}
+
+internal fun Modifier.appearanceEdgeBorder(
+    tokens: AppearanceTokens,
+    top: Boolean,
+): Modifier = if (tokens.borderWidth > 0.dp) {
+    drawWithContent {
+        drawContent()
+        val stroke = tokens.borderWidth.toPx()
+        val y = if (top) stroke / 2 else size.height - stroke / 2
+        drawLine(
+            color = tokens.borderColor,
+            start = Offset(0f, y),
+            end = Offset(size.width, y),
+            strokeWidth = stroke,
+        )
+    }
+} else {
+    this
 }

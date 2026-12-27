@@ -1,5 +1,6 @@
 package org.monogram.feature.chats.ui
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Unarchive
@@ -281,7 +282,11 @@ internal fun ChatsLazyList(
                     unmuted = archivedUnmuted,
                     mutedUnread = archivedMuted,
                     onClick = onOpenArchive,
-                    modifier = Modifier,
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(durationMillis = 220),
+                        fadeOutSpec = tween(durationMillis = 120),
+                        placementSpec = null,
+                    ),
                 )
             }
         }
@@ -290,6 +295,14 @@ internal fun ChatsLazyList(
                 LockedChatsRow(
                     sessionUnlocked = lockedSessionUnlocked,
                     onClick = onOpenLockedChats,
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(
+                            durationMillis = 220,
+                            delayMillis = if (showArchiveRow) 25 else 0,
+                        ),
+                        fadeOutSpec = tween(durationMillis = 120),
+                        placementSpec = null,
+                    ),
                 )
             }
         }
@@ -308,17 +321,28 @@ internal fun ChatsLazyList(
                 )
             }
         }
-        items(
+        itemsIndexed(
             items = paneIds,
-            key = { it },
-            contentType = { "chat-row" },
-        ) { id ->
-            val chat = chats.chat(id) ?: return@items
+            key = { _, id -> id },
+            contentType = { _, _ -> "chat-row" },
+        ) { index, id ->
+            val chat = chats.chat(id) ?: return@itemsIndexed
             ArchiveSwipeRow(
                 archived = chat.archived,
                 enabled = !selectingRecipient && !searching &&
                     !(chat.archived && doNotUnarchiveBySwipe),
                 onSwipe = { onSetArchived(chat.id, !chat.archived) },
+                modifier = Modifier.animateItem(
+                    fadeInSpec = tween(
+                        durationMillis = 220,
+                        // Continues the archive/locked stagger instead of
+                        // restarting at zero; capped so delay plus duration
+                        // stays within 600ms and never drops back.
+                        delayMillis = (leading + index).coerceAtMost(15) * 25,
+                    ),
+                    fadeOutSpec = tween(durationMillis = 120),
+                    placementSpec = null,
+                ),
             ) {
             ChatListItem(
                 chat = chat,
@@ -574,10 +598,13 @@ private fun ArchiveSwipeRow(
     archived: Boolean,
     enabled: Boolean,
     onSwipe: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     if (!enabled) {
-        content()
+        Box(modifier = modifier) {
+            content()
+        }
         return
     }
     val dismissState = rememberSwipeToDismissBoxState(
@@ -595,6 +622,7 @@ private fun ArchiveSwipeRow(
         }
     }
     SwipeToDismissBox(
+        modifier = modifier,
         state = dismissState,
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = true,

@@ -1,5 +1,6 @@
 package org.monogram.feature.folders.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -41,10 +42,11 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -71,6 +74,7 @@ import org.monogram.core.common.ChatLock
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.PeerId
+import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.FolderIconSettings
@@ -80,12 +84,16 @@ import org.monogram.core.ui.components.FolderIconPickerSheet
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.MonogramPlaceholder
 import org.monogram.core.ui.components.SearchField
+import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
-import org.monogram.core.ui.components.SettingsGroupCorner
 import org.monogram.core.ui.components.SettingsGroupGap
 import org.monogram.core.ui.components.SettingsTile
 import org.monogram.core.ui.components.listItemMotion
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceOutline
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.folders.FoldersStore
 import org.monogram.feature.folders.R
 
@@ -185,6 +193,7 @@ fun FoldersListScreen(
                                     Switch(
                                         checked = appearance.showAllChats,
                                         onCheckedChange = { AppearanceSettings.setShowAllChats(it) },
+                                        colors = appearanceSwitchColors(),
                                     )
                                 }
                             }
@@ -328,6 +337,7 @@ private fun FolderRow(
 
 @Composable
 private fun FoldersSkeleton() {
+    val tokens = LocalAppearanceTokens.current
     val description = stringResource(R.string.folders_loading)
     Column(
         modifier =
@@ -339,10 +349,15 @@ private fun FoldersSkeleton() {
             text = stringResource(R.string.folders_list_heading),
             modifier = Modifier.fillMaxWidth(),
         )
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(SettingsGroupCorner),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .appearanceSurface(
+                    tokens = tokens,
+                    shape = RoundedCornerShape(tokens.cardCornerRadius),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                )
+                .clip(RoundedCornerShape(tokens.cardCornerRadius)),
         ) {
             Column {
                 repeat(4) { index ->
@@ -372,12 +387,12 @@ private fun FoldersSkeleton() {
                         Column(modifier = Modifier.weight(1f)) {
                             MonogramPlaceholder(
                                 modifier = Modifier.fillMaxWidth(0.44f).height(14.dp),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = MaterialTheme.shapes.extraSmall,
                             )
                             Spacer(Modifier.height(6.dp))
                             MonogramPlaceholder(
                                 modifier = Modifier.fillMaxWidth(0.22f).height(11.dp),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = MaterialTheme.shapes.extraSmall,
                             )
                         }
                     }
@@ -434,6 +449,7 @@ fun FoldersEditorScreen(
             accountUserId?.let { FolderIconSettings.iconFor(it, folder.id) } ?: FolderIcon.Forum
         }
     var folderIconPickerOpen by rememberSaveable(folder.id) { mutableStateOf(false) }
+    val tokens = LocalAppearanceTokens.current
     var includeQuery by rememberSaveable { mutableStateOf("") }
     val excludeQueryState = rememberSaveable { mutableStateOf("") }
     var excludeQuery by excludeQueryState
@@ -508,6 +524,23 @@ fun FoldersEditorScreen(
                 placeholder = { Text(stringResource(R.string.folders_name)) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge,
+                colors = if (tokens.mode == AppearanceMode.MaterialDesign3) {
+                    OutlinedTextFieldDefaults.colors()
+                } else {
+                    OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = tokens.accent,
+                        unfocusedBorderColor = if (tokens.borderWidth > 0.dp) {
+                            tokens.borderColor
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                        errorBorderColor = MaterialTheme.colorScheme.error,
+                        focusedLabelColor = tokens.accent,
+                        cursorColor = tokens.accent,
+                        focusedContainerColor = tokens.surfaceWithAlpha,
+                        unfocusedContainerColor = tokens.surfaceWithAlpha,
+                    )
+                },
             )
         }
         // Visible entry for the same picker the folder long-press menu opens, so the
@@ -545,12 +578,60 @@ fun FoldersEditorScreen(
                         FilterChip(
                             selected = chip.selected,
                             onClick = chip.onToggle,
+                            modifier = Modifier.appearanceElevation(
+                                tokens,
+                                RoundedCornerShape(tokens.itemCornerRadius),
+                            ),
                             label = { Text(chip.label) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = if (chip.selected) Icons.Outlined.Check else chip.icon,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            colors = if (tokens.mode == AppearanceMode.MaterialDesign3 &&
+                                !chip.selected
+                            ) {
+                                FilterChipDefaults.filterChipColors()
+                            } else if (tokens.mode == AppearanceMode.MaterialDesign3) {
+                                FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = tokens.selectedTint,
+                                    selectedLabelColor = tokens.onSurface,
+                                    selectedLeadingIconColor = tokens.accent,
+                                )
+                            } else {
+                                FilterChipDefaults.filterChipColors(
+                                    containerColor = tokens.surfaceContainerWithAlpha,
+                                    labelColor = tokens.onSurfaceVariant,
+                                    iconColor = tokens.onSurfaceVariant,
+                                    selectedContainerColor = tokens.selectedTint,
+                                    selectedLabelColor = tokens.onSurface,
+                                    selectedLeadingIconColor = tokens.accent,
+                                )
+                            },
+                            border = if (tokens.mode == AppearanceMode.MaterialDesign3 &&
+                                !chip.selected
+                            ) {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = false,
+                                )
+                            } else if (tokens.mode == AppearanceMode.MaterialDesign3) {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = true,
+                                    selectedBorderColor = tokens.accent,
+                                    selectedBorderWidth = tokens.selectedBorderWidth,
+                                )
+                            } else {
+                                FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = chip.selected,
+                                    borderColor = tokens.borderColor,
+                                    selectedBorderColor = tokens.accent,
+                                    borderWidth = tokens.borderWidth,
+                                    selectedBorderWidth = tokens.selectedBorderWidth,
                                 )
                             },
                         )
@@ -635,7 +716,19 @@ fun FoldersEditorScreen(
                 Spacer(Modifier.height(16.dp))
                 TextButton(
                     onClick = { onDelete(folder) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .appearanceOutline(
+                            tokens.borderWidth,
+                            tokens.borderColor,
+                            tokens.pillCornerRadius,
+                        )
+                        .appearanceElevation(tokens, tokens.pillShape),
+                    border = if (tokens.borderWidth > 0.dp) {
+                        BorderStroke(tokens.borderWidth, tokens.borderColor)
+                    } else {
+                        null
+                    },
                 ) {
                     Text(
                         text = stringResource(R.string.folders_delete),
@@ -681,7 +774,11 @@ private fun FolderSwitchRow(
         position = position,
         onClick = { onToggle(!checked) },
         trailingContent = {
-            Switch(checked = checked, onCheckedChange = onToggle)
+            Switch(
+                checked = checked,
+                onCheckedChange = onToggle,
+                colors = appearanceSwitchColors(),
+            )
         },
     )
 }

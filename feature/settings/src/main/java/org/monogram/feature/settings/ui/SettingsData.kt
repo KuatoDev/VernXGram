@@ -2,8 +2,9 @@
 
 package org.monogram.feature.settings.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -46,7 +46,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,13 +71,18 @@ import org.monogram.core.ui.components.PeerAvatar
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
-import org.monogram.core.ui.components.SettingsGroupCorner
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.loading.MonogramLoadingInlineSize
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.components.appearanceSwitchColors
+import org.monogram.core.ui.components.settingsGroupShape
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsStore
 import org.monogram.feature.settings.selectableCacheKinds
@@ -89,16 +93,6 @@ import org.monogram.network.http.MediaPriority
 import org.monogram.network.http.MediaRepository
 import java.util.Locale
 
-private val StorageRowTopShape = RoundedCornerShape(
-    topStart = SettingsGroupCorner,
-    topEnd = SettingsGroupCorner,
-)
-private val StorageRowMiddleShape = RoundedCornerShape(0.dp)
-private val StorageRowBottomShape = RoundedCornerShape(
-    bottomStart = SettingsGroupCorner,
-    bottomEnd = SettingsGroupCorner,
-)
-private val StorageRowStandaloneShape = RoundedCornerShape(SettingsGroupCorner)
 
 @Composable
 private fun storageCategoryIcon(kind: String): ImageVector =
@@ -153,19 +147,26 @@ private fun ChatStorageRow(
                 }
             },
         )
+    val tokens = LocalAppearanceTokens.current
+    val shape = settingsGroupShape(tokens, position)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape =
-            when (position) {
-                ItemPosition.TOP -> StorageRowTopShape
-                ItemPosition.MIDDLE -> StorageRowMiddleShape
-                ItemPosition.BOTTOM -> StorageRowBottomShape
-                ItemPosition.STANDALONE -> StorageRowStandaloneShape
-            },
+        shape = shape,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .alpha(if (enabled) 1f else 0.5f)
+                .appearanceGroupBorder(tokens, position)
+                .appearanceElevation(
+                    tokens,
+                    shape,
+                    topEdge = position == ItemPosition.TOP ||
+                        position == ItemPosition.STANDALONE,
+                    bottomEdge = position == ItemPosition.BOTTOM ||
+                        position == ItemPosition.STANDALONE,
+                    topCornerRadius = tokens.cardCornerRadius,
+                    bottomCornerRadius = tokens.cardCornerRadius,
+                )
                 .clickable(enabled = enabled, onClick = onClick),
     ) {
         Row(
@@ -235,8 +236,17 @@ internal fun LazyListScope.dataItems(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .appearanceSurface(
+                        LocalAppearanceTokens.current,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    )
                     .clip(MaterialTheme.shapes.extraLarge)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .appearanceGroupBorder(
+                        LocalAppearanceTokens.current,
+                        ItemPosition.STANDALONE,
+                        cornerRadius = LocalAppearanceTokens.current.floatingCornerRadius,
+                    )
                     .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -272,16 +282,26 @@ internal fun LazyListScope.dataItems(
             Button(
                 onClick = onClear,
                 enabled = !loading && selectableCacheKinds(cacheByKind).isNotEmpty(),
-                shapes = ButtonDefaults.shapes(),
+                shape = RoundedCornerShape(percent = 50),
+                border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                    BorderStroke(
+                        LocalAppearanceTokens.current.borderWidth,
+                        LocalAppearanceTokens.current.borderColor,
+                    )
+                } else {
+                    null
+                },
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp),
             ) {
-                MonogramLoading(
-                    visible = loading,
-                    size = MonogramLoadingInlineSize,
-                )
+                if (loading) {
+                    SettingsCircularLoading(
+                        size = 20.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
                 if (!loading) {
                     Icon(Icons.Outlined.DeleteSweep, contentDescription = null)
                 }
@@ -468,6 +488,7 @@ internal fun LazyListScope.dataItems(
             onClick = { DownloadSettings.setAutoplayGifs(!download.autoplayGifs) },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = download.autoplayGifs,
                     onCheckedChange = DownloadSettings::setAutoplayGifs,
                 )
@@ -484,6 +505,7 @@ internal fun LazyListScope.dataItems(
             onClick = { DownloadSettings.setAutoplayVideos(!download.autoplayVideos) },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = download.autoplayVideos,
                     onCheckedChange = DownloadSettings::setAutoplayVideos,
                 )
@@ -548,7 +570,13 @@ internal fun CacheLimitPickerDialog(
                                 onClick = { onSelect(limit) },
                             ),
                         trailingContent = {
-                            RadioButton(selected = checked, onClick = null)
+                            RadioButton(
+                                selected = checked,
+                                onClick = null,
+                                colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                    selectedColor = LocalAppearanceTokens.current.accent,
+                                ),
+                            )
                         },
                     )
                 }
@@ -611,7 +639,14 @@ internal fun CacheClearDialog(
                                 onValueChange = { onToggle(kind) },
                             ),
                         trailingContent = {
-                            Checkbox(checked = checked, onCheckedChange = null)
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = null,
+                                colors = androidx.compose.material3.CheckboxDefaults.colors(
+                                    checkedColor = LocalAppearanceTokens.current.accent,
+                                    checkmarkColor = LocalAppearanceTokens.current.onAccent,
+                                ),
+                            )
                         },
                     )
                 }
@@ -635,13 +670,24 @@ internal fun CacheClearDialog(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+            AppearanceSecondaryButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            ) {
                 Text(stringResource(R.string.settings_cancel))
             }
             Button(
                 onClick = onConfirm,
                 enabled = selectedBytes > 0L,
-                shapes = ButtonDefaults.shapes(),
+                shape = RoundedCornerShape(percent = 50),
+                border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                    BorderStroke(
+                        LocalAppearanceTokens.current.borderWidth,
+                        LocalAppearanceTokens.current.borderColor,
+                    )
+                } else {
+                    null
+                },
                 modifier =
                     Modifier
                         .weight(1f)
@@ -681,12 +727,23 @@ internal fun CacheChatClearSheet(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+            AppearanceSecondaryButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            ) {
                 Text(stringResource(R.string.settings_cancel))
             }
             Button(
                 onClick = onConfirm,
-                shapes = ButtonDefaults.shapes(),
+                shape = RoundedCornerShape(percent = 50),
+                border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                    BorderStroke(
+                        LocalAppearanceTokens.current.borderWidth,
+                        LocalAppearanceTokens.current.borderColor,
+                    )
+                } else {
+                    null
+                },
                 modifier =
                     Modifier
                         .weight(1f)

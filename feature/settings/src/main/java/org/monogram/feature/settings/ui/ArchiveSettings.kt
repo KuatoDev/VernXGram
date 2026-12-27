@@ -1,6 +1,7 @@
 package org.monogram.feature.settings.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,9 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsTile
+import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.feature.settings.ArchiveSettingsStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -138,11 +140,11 @@ private fun ArchiveSettingsBody(
         )
     }
     if ((state.loadError != null || state.foldersLoadFailed) && !state.loading) {
-        TextButton(
+        AppearanceSecondaryButton(
             onClick = {
                 component.onArchiveSettings(ArchiveSettingsStore.Intent.Refresh)
             },
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         ) {
             Text(stringResource(R.string.settings_archive_retry))
         }
@@ -178,6 +180,7 @@ private fun ArchiveToggle(
         enabled = enabled,
         trailingContent = {
             Switch(
+                colors = appearanceSwitchColors(),
                 checked = checked,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 enabled = enabled,

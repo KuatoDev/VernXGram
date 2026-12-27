@@ -1,9 +1,10 @@
 package org.monogram.feature.settings.ui
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,15 +12,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -29,35 +33,35 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import org.monogram.core.ui.AppearanceSettings
-import org.monogram.core.ui.GeneratedWallpaperStyle
-import org.monogram.core.ui.WallpaperMode
-import org.monogram.core.ui.theme.scaledToMessageSize
-import org.monogram.core.ui.components.ChatWallpaper
-import org.monogram.core.ui.components.GeneratedChatWallpaper
-import org.monogram.core.ui.components.ItemPosition
-import org.monogram.core.ui.components.SettingsTile as SettingsRow
-import org.monogram.feature.settings.R
-import org.monogram.feature.settings.SettingsComponent
-import org.monogram.feature.settings.importWallpaper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.monogram.core.ui.loading.MonogramLinearProgress
-import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.loading.MonogramLoadingListSize
-import org.monogram.core.ui.loading.MonogramBusyButton
-import org.monogram.core.ui.loading.MonogramStateSwap
-import androidx.compose.foundation.background
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.GeneratedWallpaperStyle
+import org.monogram.core.ui.WallpaperMode
+import org.monogram.core.ui.components.AppModalSheet
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.ChatWallpaper
+import org.monogram.core.ui.components.GeneratedChatWallpaper
+import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
+import org.monogram.core.ui.components.SettingsTile as SettingsRow
+import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.components.SettingsTile
-import androidx.compose.material3.SheetValue
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.loading.MonogramBusyButton
+import org.monogram.core.ui.loading.MonogramStateSwap
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceOutline
+import org.monogram.core.ui.theme.appearanceSelectorOutline
+import org.monogram.core.ui.theme.scaledToMessageSize
+import org.monogram.feature.settings.R
+import org.monogram.feature.settings.SettingsComponent
+import org.monogram.feature.settings.importWallpaper
 
 @Composable
 internal fun WallpaperPreview(
@@ -84,7 +88,11 @@ internal fun WallpaperPreview(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(0.82f),
+                modifier = Modifier.fillMaxWidth(0.82f).appearanceOutline(
+                    LocalAppearanceTokens.current.borderWidth,
+                    LocalAppearanceTokens.current.borderColor,
+                    LocalAppearanceTokens.current.floatingCornerRadius,
+                ),
                 color = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = MaterialTheme.shapes.extraLarge,
@@ -97,7 +105,11 @@ internal fun WallpaperPreview(
                 )
             }
             Surface(
-                modifier = Modifier.align(Alignment.End),
+                modifier = Modifier.align(Alignment.End).appearanceOutline(
+                    LocalAppearanceTokens.current.borderWidth,
+                    LocalAppearanceTokens.current.borderColor,
+                    LocalAppearanceTokens.current.menuCornerRadius,
+                ),
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = MaterialTheme.shapes.medium,
@@ -280,11 +292,9 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
 
             item { Spacer(Modifier.height(4.dp)) }
             item {
-                MonogramLinearProgress(
-                    visible = busy,
-                    modifier = Modifier.fillMaxWidth(),
-                    height = 3.dp,
-                )
+                if (busy) {
+                    SettingsCircularLoading(centered = true)
+                }
                 if (error) {
                     Text(
                         text = stringResource(R.string.settings_wallpaper_error),
@@ -295,7 +305,22 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                 }
             }
         }
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        Surface(
+            color = LocalAppearanceTokens.current.floatingColor(MaterialTheme.colorScheme.surface),
+            modifier = Modifier
+                .appearanceGroupBorder(
+                    LocalAppearanceTokens.current,
+                    ItemPosition.TOP,
+                    cornerRadius = 0.dp,
+                )
+                .appearanceElevation(
+                    LocalAppearanceTokens.current,
+                    androidx.compose.ui.graphics.RectangleShape,
+                    bottomEdge = false,
+                    topCornerRadius = 0.dp,
+                    bottomCornerRadius = 0.dp,
+                ),
+        ) {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -310,7 +335,15 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                     busy = busy,
                     enabled = mode != WallpaperMode.Image || previewPath != null,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
+                    border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                        androidx.compose.foundation.BorderStroke(
+                            LocalAppearanceTokens.current.borderWidth,
+                            LocalAppearanceTokens.current.borderColor,
+                        )
+                    } else {
+                        null
+                    },
                 ) {
                     Text(stringResource(R.string.settings_wallpaper_apply))
                 }
@@ -354,7 +387,6 @@ private fun NavigationRow(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Unit, onSelect: (java.io.File) -> Unit) {
     val state by component.wallpapers.collectAsStateWithLifecycle()
@@ -363,22 +395,30 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
         component.onOpenWallpapers(context.cacheDir)
         onDispose { component.onCloseWallpapers() }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)) {
+    val tokens = LocalAppearanceTokens.current
+    AppModalSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(.9f).padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.settings_wallpaper_telegram),
-                    style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, stringResource(R.string.settings_back)) }
-            }
-            MonogramLinearProgress(
-                visible = state.loading,
+            Text(
+                stringResource(R.string.settings_wallpaper_telegram),
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.fillMaxWidth(),
-                height = 3.dp,
             )
+            if (state.loading) {
+                SettingsCircularLoading(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    centered = true,
+                )
+            }
             if (state.error) {
                 Text(stringResource(R.string.settings_wallpaper_catalog_error), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = component::onRetryWallpapers) { Text(stringResource(R.string.settings_wallpaper_retry)) }
+                AppearanceSecondaryButton(
+                    onClick = component::onRetryWallpapers,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.settings_wallpaper_retry)) }
             }
             if (!state.loading && !state.error && state.wallpapers.isEmpty()) {
                 Text(stringResource(R.string.settings_wallpaper_empty), Modifier.padding(vertical = 24.dp))
@@ -393,7 +433,13 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
                     val label = stringResource(R.string.settings_wallpaper_item, index + 1)
                     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth().aspectRatio(.58f)
-                            .clip(MaterialTheme.shapes.medium)
+                            .clip(MaterialTheme.shapes.large)
+                            .appearanceGroupBorder(
+                                tokens,
+                                ItemPosition.STANDALONE,
+                                cornerRadius = tokens.largeCornerRadius,
+                            )
+                            .appearanceElevation(tokens, MaterialTheme.shapes.large)
                             .clickable(enabled = file != null, onClickLabel = label) { file?.let(onSelect) }) {
                         Box(contentAlignment = Alignment.Center) {
                             MonogramStateSwap(
@@ -417,7 +463,7 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
                                 "failed" -> IconButton(onClick = { component.onPreviewWallpaper(wallpaper) }) {
                                     Icon(Icons.Outlined.Refresh, stringResource(R.string.settings_wallpaper_retry))
                                 }
-                                else -> MonogramLoading(size = MonogramLoadingListSize)
+                                else -> SettingsCircularLoading()
                             } }
                         }
                     }
@@ -456,16 +502,10 @@ private fun GeneratedStylePicker(
                         .fillMaxWidth()
                         .aspectRatio(0.72f)
                         .clip(MaterialTheme.shapes.large)
-                        .then(
-                            if (isSelected) {
-                                Modifier.border(
-                                    width = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = MaterialTheme.shapes.large,
-                                )
-                            } else {
-                                Modifier
-                            },
+                        .appearanceSelectorOutline(
+                            LocalAppearanceTokens.current,
+                            isSelected,
+                            cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
                         )
                         .clickable(enabled = enabled, onClickLabel = label) { onSelect(style) }
                         .semantics {
@@ -479,7 +519,7 @@ private fun GeneratedStylePicker(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
+                        LocalAppearanceTokens.current.accent
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },

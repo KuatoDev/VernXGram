@@ -28,11 +28,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -76,6 +77,9 @@ import androidx.core.view.WindowCompat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.applyPopupBlurBehind
+import org.monogram.core.ui.theme.appearanceElevation
 
 private const val DISMISS_FRACTION = 0.35f
 private const val OVERSHOOT_RESISTANCE = 0.35f
@@ -112,6 +116,7 @@ fun AppModalSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
+    val tokens = LocalAppearanceTokens.current
     val view = LocalView.current
     val windowBounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         (view.context.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager).currentWindowMetrics.bounds
@@ -300,6 +305,7 @@ fun AppModalSheet(
                 .clipToBounds(),
         ) {
             TransparentPopupSystemBars()
+            SideEffect { applyPopupBlurBehind(popupView, tokens.frostedBlurSupported) }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -321,6 +327,14 @@ fun AppModalSheet(
                     ),
             )
             val capped = maxWidth != Dp.Unspecified
+            val sheetShape = if (capped) {
+                RoundedCornerShape(tokens.floatingCornerRadius)
+            } else {
+                RoundedCornerShape(
+                    topStart = tokens.floatingCornerRadius,
+                    topEnd = tokens.floatingCornerRadius,
+                )
+            }
             Surface(
                 modifier = Modifier
                     .align(if (capped) Alignment.BottomEnd else Alignment.BottomCenter)
@@ -340,20 +354,26 @@ fun AppModalSheet(
                             )
                         if (fadeSheet) alpha = progress.value.coerceIn(0f, 1f)
                     }
+                    .appearanceGroupBorder(
+                        tokens,
+                        if (capped) ItemPosition.STANDALONE else ItemPosition.TOP,
+                        cornerRadius = tokens.floatingCornerRadius,
+                    )
+                    .appearanceElevation(
+                        tokens,
+                        sheetShape,
+                        topEdge = true,
+                        bottomEdge = capped,
+                    )
                     .clickable(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
                         onClick = {},
                     )
-                    .windowInsetsPadding(WindowInsets.statusBars)
                     .then(modifier),
-                color = containerColor,
+                color = tokens.floatingColor(containerColor),
                 contentColor = contentColor,
-                shape = if (capped) {
-                    RoundedCornerShape(28.dp)
-                } else {
-                    RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-                },
+                shape = sheetShape,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
             ) {
@@ -361,10 +381,18 @@ fun AppModalSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .nestedScroll(nestedScroll)
-                        .then(
-                            if (padNavigationBars) Modifier.navigationBarsPadding() else Modifier,
+                        // One union inset: ime already covers the navigation bar area,
+                        // so stacking both paddings leaves a gap above the keyboard.
+                        .windowInsetsPadding(
+                            when {
+                                padNavigationBars && padIme ->
+                                    WindowInsets.ime.union(WindowInsets.navigationBars)
+
+                                padNavigationBars -> WindowInsets.navigationBars
+                                padIme -> WindowInsets.ime
+                                else -> WindowInsets(0, 0, 0, 0)
+                            },
                         )
-                        .then(if (padIme) Modifier.imePadding() else Modifier)
                         .clipToBounds(),
                 ) {
                     if (showDragHandle) {
@@ -385,7 +413,7 @@ fun AppModalSheet(
                                     .size(width = 36.dp, height = 4.dp)
                                     .clip(RoundedCornerShape(2.dp))
                                     .background(
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                                        tokens.onSurfaceVariant.copy(alpha = 0.4f),
                                     ),
                             )
                         }

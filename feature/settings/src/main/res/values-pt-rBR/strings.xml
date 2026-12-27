@@ -206,6 +206,12 @@
     <string name="settings_ask">Fazer uma pergunta</string>
     <string name="settings_ask_sub">telegram.org/support</string>
     <string name="settings_theme">Tema de cores</string>
+    <string name="settings_appearance_mode">Aparência</string>
+    <string name="settings_appearance_material_design_3">Material Design 3</string>
+    <string name="settings_appearance_glassmorphism">Glassmorphism</string>
+    <string name="settings_appearance_neumorphism">Neumorphism</string>
+    <string name="settings_appearance_cyberpunk_neon">Cyberpunk Neon</string>
+    <string name="settings_appearance_neo_brutalism">Neo Brutalism</string>
     <string name="settings_accent">Cor de destaque</string>
     <string name="settings_accent_monogram">VernXgram</string>
     <string name="settings_accent_sakura">Sakura</string>

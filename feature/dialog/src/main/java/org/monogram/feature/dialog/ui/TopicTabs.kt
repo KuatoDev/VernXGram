@@ -1,6 +1,7 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +50,7 @@ import org.monogram.core.models.ForumIo
 import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.ForumTopicsView
 import org.monogram.core.ui.components.UnreadBadge
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.R
 
 /** Overflow menu switching this chat between the topic list and topic tabs. */
@@ -124,10 +127,11 @@ internal fun TopicTabStrip(
         }
     }
     if (tabs.isEmpty()) return
+    val appearanceTokens = LocalAppearanceTokens.current
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(appearanceTokens.surfaceContainerWithAlpha),
         state = listState,
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -164,9 +168,23 @@ private fun TopicTab(
             append(unreadLabel)
         }
     }
+    val appearanceTokens = LocalAppearanceTokens.current
     Column(
         modifier = Modifier
             .widthIn(max = 180.dp)
+            .clip(appearanceTokens.pillShape)
+            .background(if (selected) appearanceTokens.selectedTint else Color.Transparent)
+            .then(
+                if (selected) {
+                    Modifier.border(
+                        width = appearanceTokens.selectedBorderWidth,
+                        color = appearanceTokens.accent,
+                        shape = appearanceTokens.pillShape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clickable(onClick = onClick)
             .semantics {
                 contentDescription = description
@@ -192,7 +210,7 @@ private fun TopicTab(
                 text = topic.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.primary
+                    appearanceTokens.accent
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -209,8 +227,11 @@ private fun TopicTab(
                 .height(3.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(
+                    // The selected tab is already marked by its tint and accent
+                    // border; an accent underline would be a second line marker.
+                    // The track stays for unselected tabs and keeps the height.
                     if (selected) {
-                        MaterialTheme.colorScheme.primary
+                        Color.Transparent
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
                     },

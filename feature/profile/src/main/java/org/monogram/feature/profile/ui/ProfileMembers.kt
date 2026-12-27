@@ -1,6 +1,7 @@
 package org.monogram.feature.profile.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +28,8 @@ import org.monogram.core.ui.components.isPeerOnline
 import org.monogram.core.ui.components.peerStatusLabel
 import org.monogram.core.ui.components.rememberPeerStatusNow
 import org.monogram.core.ui.rememberCacheGeneration
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
 import org.monogram.feature.profile.ProfileComponent
@@ -169,9 +171,14 @@ private fun MemberRow(
         }
         memberBadge(member)?.let { badge ->
             Spacer(Modifier.width(8.dp))
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+            val tokens = LocalAppearanceTokens.current
+            Box(
+                modifier = Modifier.appearanceSurface(
+                    tokens = tokens,
+                    shape = MaterialTheme.shapes.small,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    elevated = false,
+                ),
             ) {
                 Text(
                     text = badge,

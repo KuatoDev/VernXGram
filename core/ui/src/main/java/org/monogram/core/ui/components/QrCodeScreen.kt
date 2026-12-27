@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceBorder
 
 @Composable
 fun QrCodeScreen(
@@ -44,6 +46,7 @@ fun QrCodeScreen(
     descriptionAlignment: TextAlign = TextAlign.Start,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalAppearanceTokens.current
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val contentGap = (maxHeight * 0.13f).coerceIn(32.dp, 112.dp)
@@ -57,20 +60,29 @@ fun QrCodeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.fillMaxWidth().height(72.dp)) {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        modifier = Modifier.align(Alignment.CenterStart).size(44.dp),
-                        shape = CircleShape,
-                        colors =
-                            IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = backDescription,
-                        )
+                    Box(modifier = Modifier.align(Alignment.CenterStart).size(44.dp)) {
+                        FilledTonalIconButton(
+                            onClick = onBack,
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            colors =
+                                IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = backDescription,
+                            )
+                        }
+                        if (tokens.borderWidth > 0.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .appearanceBorder(tokens, CircleShape),
+                            )
+                        }
                     }
                     Icon(
                         icon,

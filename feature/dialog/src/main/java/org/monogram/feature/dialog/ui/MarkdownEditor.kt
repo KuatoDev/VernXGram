@@ -54,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -103,6 +104,7 @@ import org.monogram.core.models.toggleComposerEntity
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.components.SettingsChoice
 import org.monogram.core.ui.components.SettingsChoiceGroup
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.R
 
 internal fun shouldShowFullScreenEditor(
@@ -448,10 +450,16 @@ internal fun MarkdownEditorScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (markdownAvailable) {
+                            val appearanceTokens = LocalAppearanceTokens.current
                             FilterChip(
                                 selected = markdownEnabled,
                                 onClick = { onMarkdownEnabled(!markdownEnabled) },
                                 label = { Text(stringResource(R.string.dialog_markdown_editor)) },
+                                shapes = FilterChipDefaults.shapes(
+                                    shape = appearanceTokens.pillShape,
+                                    selectedShape = appearanceTokens.pillShape,
+                                    pressedShape = appearanceTokens.pillShape,
+                                ),
                                 leadingIcon = {
                                     Icon(
                                         Icons.Outlined.Code, null, Modifier.size(18.dp)

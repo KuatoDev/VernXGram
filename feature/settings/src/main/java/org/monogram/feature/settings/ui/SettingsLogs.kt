@@ -51,6 +51,7 @@ import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugLogKind
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.components.SearchField
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.R
 import java.io.File
 import java.text.SimpleDateFormat
@@ -151,12 +152,31 @@ internal fun SettingsLogs(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items(logFilters, key = { it.name }) { filter ->
+                    val tokens = LocalAppearanceTokens.current
                     FilterChip(
                         selected = kind == filter.kind,
                         onClick = { onKind(filter.kind) },
                         label = { Text(stringResource(filter.label)) },
                         modifier = Modifier.testTag("logs-filter-${filter.name}"),
                         shapes = FilterChipDefaults.shapes(),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = kind == filter.kind,
+                            borderColor = if (tokens.borderWidth > 0.dp) {
+                                tokens.borderColor
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            selectedBorderColor = tokens.accent,
+                            borderWidth = maxOf(tokens.borderWidth, 1.dp),
+                            selectedBorderWidth = tokens.selectedBorderWidth,
+                        ),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = tokens.selectedContainer(
+                                MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ),
+                            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                     )
                 }
             }

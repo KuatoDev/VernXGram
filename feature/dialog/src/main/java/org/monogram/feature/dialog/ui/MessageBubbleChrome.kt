@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.monogram.core.models.Message
 import org.monogram.core.ui.components.OutgoingStatusMark
@@ -105,8 +106,8 @@ internal fun messageShape(
     outgoing: Boolean,
     joinsMessageAbove: Boolean,
     joinsMessageBelow: Boolean,
+    cornerRadius: Dp = 18.dp,
 ): RoundedCornerShape {
-    val cornerRadius = 18.dp
     val smallCorner = 4.dp
     val tailCorner = 2.dp
     return if (outgoing) {

@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,8 @@ import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
@@ -68,6 +71,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.monogram.core.ui.components.PeerAvatar
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceBorder
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.call.AudioRoute
 import org.monogram.feature.call.CallComponent
 import org.monogram.feature.call.CallState
@@ -181,10 +188,22 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
     val active = state as? CallState.Active
     val showRemoteVideo =
         active != null && engine.remoteVideoState == SignalingMessage.VideoState.ACTIVE
+    val tokens = LocalAppearanceTokens.current
+    val callButtonBorder = if (tokens.borderWidth > 0.dp) {
+        BorderStroke(tokens.borderWidth, tokens.borderColor)
+    } else {
+        null
+    }
+    val callOutlinedBorder = callButtonBorder
+        ?: ButtonDefaults.outlinedButtonBorder(enabled = true)
+    val callButtonModifier = Modifier
+        .fillMaxWidth()
+        .appearanceOutline(tokens.borderWidth, tokens.borderColor, tokens.pillCornerRadius)
+        .appearanceElevation(tokens, tokens.pillShape)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(tokens.surface),
     ) {
         if (showRemoteVideo) {
             VideoRenderer(
@@ -249,37 +268,52 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     // Retry re-asks; a denied outgoing call is never a
                     // dead end with only a settings detour.
                     deniedAction?.let { action ->
-                        Button(onClick = {
-                            val video = when (action) {
-                                PendingPermissionAction.EnableVideo -> true
-                                PendingPermissionAction.StartOutgoing -> component.video
-                                PendingPermissionAction.Accept ->
-                                    (state as? CallState.Incoming)?.video == true
+                        Button(
+                            onClick = {
+                                val video = when (action) {
+                                    PendingPermissionAction.EnableVideo -> true
+                                    PendingPermissionAction.StartOutgoing -> component.video
+                                    PendingPermissionAction.Accept ->
+                                        (state as? CallState.Incoming)?.video == true
 
-                                PendingPermissionAction.BluetoothRoute -> false
-                            }
-                            requestThen(action, video)
-                        }) {
+                                    PendingPermissionAction.BluetoothRoute -> false
+                                }
+                                requestThen(action, video)
+                            },
+                            modifier = callButtonModifier,
+                            border = callButtonBorder,
+                        ) {
                             Text(stringResource(R.string.call_retry))
                         }
                     }
-                    OutlinedButton(onClick = {
-                        val intent = Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", context.packageName, null),
-                        )
-                        runCatching { context.startActivity(intent) }
-                    }) {
+                    OutlinedButton(
+                        modifier = callButtonModifier,
+                        onClick = {
+                            val intent = Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null),
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                        border = callOutlinedBorder,
+                    ) {
                         Text(stringResource(R.string.call_open_settings))
                     }
                     if (state is CallState.Idle || state is CallState.Ended ||
                         state is CallState.Failed
                     ) {
-                        OutlinedButton(onClick = component::close) {
+                        OutlinedButton(
+                            onClick = component::close,
+                            modifier = callButtonModifier,
+                            border = callOutlinedBorder,
+                        ) {
                             Text(stringResource(R.string.call_close))
                         }
                     }
@@ -300,13 +334,17 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                 }
                 if (manager?.canUseFullScreenIntent() == false) {
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = {
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                            Uri.fromParts("package", context.packageName, null),
-                        )
-                        runCatching { context.startActivity(intent) }
-                    }) {
+                    OutlinedButton(
+                        modifier = callButtonModifier,
+                        onClick = {
+                            val intent = Intent(
+                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                Uri.fromParts("package", context.packageName, null),
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                        border = callOutlinedBorder,
+                    ) {
                         Text(stringResource(R.string.call_full_screen_permission))
                     }
                 }
@@ -339,17 +377,29 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(24.dp))
         }
         if (active != null && engine.videoEnabled) {
-            VideoRenderer(
-                attach = { component.controller.engine.attachLocalRenderer(it) },
-                detach = { component.controller.engine.attachLocalRenderer(null) },
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
                     .padding(16.dp)
                     .width(108.dp)
-                    .height(144.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-            )
+                    .height(144.dp),
+            ) {
+                VideoRenderer(
+                    attach = { component.controller.engine.attachLocalRenderer(it) },
+                    detach = { component.controller.engine.attachLocalRenderer(null) },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(tokens.cornerRadius)),
+                )
+                if (tokens.borderWidth > 0.dp) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .appearanceBorder(tokens, RoundedCornerShape(tokens.cornerRadius)),
+                    )
+                }
+            }
         }
     }
 }
@@ -414,6 +464,7 @@ private fun CallControls(
     onEnableVideo: () -> Unit,
     onSelectRoute: (AudioRoute) -> Unit,
 ) {
+    val tokens = LocalAppearanceTokens.current
     when (state) {
         is CallState.Incoming -> {
             Row(
@@ -438,7 +489,22 @@ private fun CallControls(
         }
 
         is CallState.Ended, is CallState.Failed -> {
-            Button(onClick = component::close) {
+            Button(
+                onClick = component::close,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .appearanceOutline(
+                        tokens.borderWidth,
+                        tokens.borderColor,
+                        tokens.pillCornerRadius,
+                    )
+                    .appearanceElevation(tokens, tokens.pillShape),
+                border = if (tokens.borderWidth > 0.dp) {
+                    BorderStroke(tokens.borderWidth, tokens.borderColor)
+                } else {
+                    null
+                },
+            ) {
                 Text(stringResource(R.string.call_close))
             }
         }
@@ -457,11 +523,16 @@ private fun CallControls(
                             if (muted) R.string.call_unmute else R.string.call_mute,
                         ),
                         container = if (muted) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            tokens.selectedTint
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
-                        content = MaterialTheme.colorScheme.onSurfaceVariant,
+                        content = if (muted) {
+                            tokens.accent
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        selected = muted,
                         onClick = { component.setMuted(!muted) },
                     )
                     AudioRouteButton(
@@ -478,11 +549,16 @@ private fun CallControls(
                             if (videoEnabled) R.string.call_video_off else R.string.call_video_on,
                         ),
                         container = if (videoEnabled) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            tokens.selectedTint
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
-                        content = MaterialTheme.colorScheme.onSurfaceVariant,
+                        content = if (videoEnabled) {
+                            tokens.accent
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        selected = videoEnabled,
                         onClick = {
                             if (videoEnabled) {
                                 component.setVideoEnabled(false)
@@ -516,6 +592,7 @@ private fun CallControls(
 @Composable
 private fun AudioRouteButton(route: AudioRoute, onSelect: (AudioRoute) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val tokens = LocalAppearanceTokens.current
     Box {
         CallActionButton(
             icon = when (route) {
@@ -527,12 +604,35 @@ private fun AudioRouteButton(route: AudioRoute, onSelect: (AudioRoute) -> Unit) 
             container = if (route == AudioRoute.EARPIECE) {
                 MaterialTheme.colorScheme.surfaceVariant
             } else {
-                MaterialTheme.colorScheme.primaryContainer
+                tokens.selectedTint
             },
-            content = MaterialTheme.colorScheme.onSurfaceVariant,
+            content = if (route == AudioRoute.EARPIECE) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                tokens.accent
+            },
+            selected = route != AudioRoute.EARPIECE,
             onClick = { expanded = true },
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .clip(RoundedCornerShape(tokens.menuCornerRadius))
+                .appearanceOutline(
+                    tokens.borderWidth,
+                    tokens.borderColor,
+                    tokens.menuCornerRadius,
+                )
+                .appearanceElevation(
+                    tokens,
+                    RoundedCornerShape(tokens.menuCornerRadius),
+                ),
+            shape = RoundedCornerShape(tokens.menuCornerRadius),
+            containerColor = tokens.floatingColor(tokens.surfaceContainer),
+            tonalElevation = if (tokens.isMaterial) 3.dp else 0.dp,
+            shadowElevation = if (tokens.isMaterial) 3.dp else 0.dp,
+        ) {
             RouteItem(
                 icon = Icons.Outlined.Hearing,
                 label = stringResource(R.string.call_earpiece),
@@ -568,7 +668,33 @@ private fun RouteItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val tokens = LocalAppearanceTokens.current
+    val itemShape = RoundedCornerShape(tokens.itemCornerRadius)
     DropdownMenuItem(
+        modifier = Modifier
+            .clip(itemShape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .background(tokens.selectedTint, itemShape)
+                        .appearanceOutline(
+                            width = tokens.selectedBorderWidth,
+                            color = tokens.accent,
+                            cornerRadius = tokens.itemCornerRadius,
+                        )
+                } else {
+                    Modifier
+                },
+            ),
+        colors = MenuDefaults.itemColors(
+            textColor = tokens.onSurface,
+            leadingIconColor = if (selected) {
+                tokens.accent
+            } else {
+                tokens.onSurfaceVariant
+            },
+            trailingIconColor = tokens.accent,
+        ),
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon = if (selected) {
@@ -586,18 +712,46 @@ private fun CallActionButton(
     description: String,
     container: Color,
     content: Color,
+    selected: Boolean = false,
     onClick: () -> Unit,
 ) {
-    FilledIconButton(
-        onClick = onClick,
-        modifier = Modifier.size(64.dp),
-        shape = CircleShape,
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = container,
-            contentColor = content,
-        ),
-    ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(28.dp))
+    val tokens = LocalAppearanceTokens.current
+    Box(modifier = Modifier.size(64.dp)) {
+        FilledIconButton(
+            onClick = onClick,
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .appearanceElevation(tokens, CircleShape),
+            shape = CircleShape,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = container,
+                contentColor = content,
+            ),
+        ) {
+            Icon(icon, contentDescription = description, modifier = Modifier.size(28.dp))
+        }
+        if (selected || !tokens.isMaterial) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .appearanceBorder(
+                        tokens.copy(
+                            borderColor = when {
+                                selected -> tokens.accent
+                                tokens.borderWidth > 0.dp -> tokens.borderColor
+                                else -> MaterialTheme.colorScheme.outlineVariant
+                            },
+                            borderWidth = if (selected) {
+                                tokens.selectedBorderWidth
+                            } else {
+                                maxOf(tokens.borderWidth, 1.dp)
+                            },
+                        ),
+                        CircleShape,
+                    ),
+            )
+        }
     }
 }
 

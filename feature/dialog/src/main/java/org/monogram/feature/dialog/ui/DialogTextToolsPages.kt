@@ -57,6 +57,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -110,6 +111,7 @@ import org.monogram.core.ui.components.LanguagePickerSheet
 import org.monogram.core.ui.components.languageDisplayName
 import org.monogram.core.ui.loading.MonogramLoading
 import org.monogram.core.ui.loading.MonogramLoadingInlineSize
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.AiComposerState
 import org.monogram.feature.dialog.AiTextTab
 import org.monogram.feature.dialog.DialogComponent
@@ -249,6 +251,7 @@ private fun TranslationBarActions(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun DialogTextToolsPages(
     component: DialogComponent,
@@ -260,6 +263,7 @@ internal fun DialogTextToolsPages(
     val editorSlot by component.editorSlot.subscribeAsState()
     if ((editorSlot.child != null) != inEditor) return
     val tools = state.textTools
+    val appearanceTokens = LocalAppearanceTokens.current
     val motion = MaterialTheme.motionScheme
     val slot by component.textToolsSlot.subscribeAsState()
     tools.messageResult?.takeIf { !inEditor && slot.child == null }?.let { result ->
@@ -301,6 +305,11 @@ internal fun DialogTextToolsPages(
                                         )
                                     },
                                     label = { Text(tone.title) },
+                                    shapes = FilterChipDefaults.shapes(
+                                        shape = appearanceTokens.pillShape,
+                                        selectedShape = appearanceTokens.pillShape,
+                                        pressedShape = appearanceTokens.pillShape,
+                                    ),
                                 )
                             }
                         }
@@ -317,10 +326,24 @@ internal fun DialogTextToolsPages(
                         label = {
                             Text(stringResource(if (result.summary) R.string.dialog_tools_summary_result else R.string.dialog_tools_result))
                         },
+                        shapes = FilterChipDefaults.shapes(
+                            shape = appearanceTokens.pillShape,
+                            selectedShape = appearanceTokens.pillShape,
+                            pressedShape = appearanceTokens.pillShape,
+                        ),
                     )
-                    FilterChip(selected = showOriginal, onClick = { showOriginal = true }, label = {
-                        Text(stringResource(R.string.dialog_tools_original))
-                    })
+                    FilterChip(
+                        selected = showOriginal,
+                        onClick = { showOriginal = true },
+                        label = {
+                            Text(stringResource(R.string.dialog_tools_original))
+                        },
+                        shapes = FilterChipDefaults.shapes(
+                            shape = appearanceTokens.pillShape,
+                            selectedShape = appearanceTokens.pillShape,
+                            pressedShape = appearanceTokens.pillShape,
+                        ),
+                    )
                 }
                 AnimatedContent(
                     targetState = showOriginal,

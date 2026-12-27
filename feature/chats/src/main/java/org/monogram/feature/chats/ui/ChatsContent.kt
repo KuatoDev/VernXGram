@@ -16,6 +16,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -131,6 +134,7 @@ import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.isHiddenInternalChat
 import org.monogram.core.models.peerAvatarCacheKey
+import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.FolderIcon
@@ -148,6 +152,7 @@ import org.monogram.core.ui.components.FolderFloatingTabBarHeight
 import org.monogram.core.ui.components.FolderIconPickerSheet
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.components.UnreadCountRow
+import org.monogram.core.ui.components.floatingTabContainerColor
 import org.monogram.core.ui.components.isPeerOnline
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.core.ui.media.showsMiniPlayer
@@ -160,6 +165,8 @@ import org.monogram.core.ui.perf.perfSpan
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.chats.ChatsComponent
 import org.monogram.feature.chats.DeleteChatKind
 import org.monogram.feature.chats.FolderBadgeCounter
@@ -774,7 +781,13 @@ fun ChatsContent(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 if (selectingRecipient) {
-                    androidx.compose.material3.TopAppBar(
+                    val tokens = LocalAppearanceTokens.current
+                    Box {
+                        androidx.compose.material3.TopAppBar(
+                            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                                containerColor = tokens.surfaceWithAlpha,
+                                scrolledContainerColor = tokens.surfaceWithAlpha,
+                            ),
                         title = {
                             Text(
                                 text = stringResource(R.string.chats_share_recipient),
@@ -805,7 +818,17 @@ fun ChatsContent(
                                 )
                             }
                         },
-                    )
+                        )
+                        if (tokens.borderWidth > 0.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .height(tokens.borderWidth)
+                                    .background(tokens.borderColor),
+                            )
+                        }
+                    }
                 } else {
                     val rawAccounts by component.accountMenuItems.collectAsStateWithLifecycle()
                     val fallbackResources = androidx.compose.ui.platform.LocalResources.current
@@ -896,15 +919,30 @@ fun ChatsContent(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
-                    SearchField(
-                        query = state.query,
-                        onQueryChanged = component::onQueryChanged,
-                        placeholder = stringResource(R.string.chats_search),
-                        closeLabel = stringResource(R.string.chats_search_close),
-                        focusRequester = searchFocus,
-                        busy = state.searchLoading && !state.searchLoadingMore,
-                        busyLabel = stringResource(R.string.chats_loading),
-                    )
+                    val tokens = LocalAppearanceTokens.current
+                    Box {
+                        SearchField(
+                            query = state.query,
+                            onQueryChanged = component::onQueryChanged,
+                            placeholder = stringResource(R.string.chats_search),
+                            closeLabel = stringResource(R.string.chats_search_close),
+                            focusRequester = searchFocus,
+                            busy = state.searchLoading && !state.searchLoadingMore,
+                            busyLabel = stringResource(R.string.chats_loading),
+                        )
+                        if (tokens.borderWidth > 0.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                                    .border(
+                                        width = tokens.borderWidth,
+                                        color = tokens.borderColor,
+                                        shape = MaterialTheme.shapes.extraLarge,
+                                    ),
+                            )
+                        }
+                    }
                 }
                 AppStatusBanner(
                     sync = rememberPagingProgress(state.loadingMore && state.query.isBlank()),
@@ -1242,34 +1280,86 @@ fun ChatsContent(
                                 scaleOut(animationSpec = tween(150), targetScale = 0.8f),
                             modifier = Modifier.align(Alignment.BottomEnd),
                         ) {
-                            FloatingActionButton(
-                                onClick = { contactsOpen = true },
-                                shape = CircleShape,
-                                // Same surface as the floating folder bar/pill
-                                // beside it: same container color and the same
-                                // 6.dp tonal/shadow elevation, so the rendered
-                                // surface matches exactly. The icon takes the
-                                // primary tint the pill's folder icon uses.
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.primary,
-                                elevation = FloatingActionButtonDefaults.elevation(
-                                    defaultElevation = 6.dp,
-                                    pressedElevation = 6.dp,
-                                    focusedElevation = 6.dp,
-                                    hoveredElevation = 6.dp,
-                                ),
-                                modifier = Modifier
-                                    .navigationBarsPadding()
-                                    .padding(end = 16.dp, bottom = fabBottom)
-                                    // Diameter pinned to the floating bar/pill
-                                    // height; the Material3 default is not
-                                    // relied on for the shared top/bottom edge.
-                                    .size(FolderFloatingTabBarHeight),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = stringResource(R.string.chats_new_message),
-                                )
+                            val tokens = LocalAppearanceTokens.current
+                            val material = tokens.mode == AppearanceMode.MaterialDesign3
+                            if (material) {
+                                FloatingActionButton(
+                                    onClick = { contactsOpen = true },
+                                    shape = CircleShape,
+                                    // Same surface as the floating folder
+                                    // bar/pill beside it: same container
+                                    // color and the same 6.dp tonal/shadow
+                                    // elevation, so the rendered surface
+                                    // matches exactly. The icon takes the
+                                    // primary tint the pill's folder icon
+                                    // uses.
+                                    containerColor = tokens.floatingTabContainerColor,
+                                    contentColor = tokens.accent,
+                                    elevation = FloatingActionButtonDefaults.elevation(
+                                        defaultElevation = 6.dp,
+                                        pressedElevation = 6.dp,
+                                        focusedElevation = 6.dp,
+                                        hoveredElevation = 6.dp,
+                                    ),
+                                    modifier = Modifier
+                                        .navigationBarsPadding()
+                                        .padding(end = 16.dp, bottom = fabBottom)
+                                        // Diameter pinned to the floating
+                                        // bar/pill height; the Material3
+                                        // default is not relied on for the
+                                        // shared top/bottom edge.
+                                        .size(FolderFloatingTabBarHeight),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Edit,
+                                        contentDescription = stringResource(
+                                            R.string.chats_new_message,
+                                        ),
+                                    )
+                                }
+                            } else {
+                                // Same inset-ring surface as the floating
+                                // bar/pill: 56.dp bounds, ring and border
+                                // inside them, and the FAB itself shrinks
+                                // to the visual diameter so its ripple
+                                // never covers the ring.
+                                Box(
+                                    modifier = Modifier
+                                        .navigationBarsPadding()
+                                        .padding(end = 16.dp, bottom = fabBottom)
+                                        .size(FolderFloatingTabBarHeight)
+                                        .appearanceSurface(
+                                            tokens = tokens,
+                                            shape = CircleShape,
+                                            containerColor = tokens.floatingTabContainerColor,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    FloatingActionButton(
+                                        onClick = { contactsOpen = true },
+                                        shape = CircleShape,
+                                        containerColor =
+                                            androidx.compose.ui.graphics.Color.Transparent,
+                                        contentColor = tokens.accent,
+                                        elevation = FloatingActionButtonDefaults.elevation(
+                                            defaultElevation = 0.dp,
+                                            pressedElevation = 0.dp,
+                                            focusedElevation = 0.dp,
+                                            hoveredElevation = 0.dp,
+                                        ),
+                                        modifier = Modifier.size(
+                                            FolderFloatingTabBarHeight -
+                                                tokens.shadowInset * 2,
+                                        ),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Edit,
+                                            contentDescription = stringResource(
+                                                R.string.chats_new_message,
+                                            ),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -1707,17 +1797,38 @@ private fun CompactFolderPill(
     onLongClick: (() -> Unit)?,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
     Surface(
+        modifier = if (material) {
+            Modifier
+        } else {
+            Modifier.appearanceSurface(
+                tokens = tokens,
+                shape = CircleShape,
+                containerColor = tokens.floatingTabContainerColor,
+                elevated = true,
+            )
+        },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (material) {
+            tokens.floatingTabContainerColor
+        } else {
+            androidx.compose.ui.graphics.Color.Transparent
+        },
         // 6.dp tonal matches the compose FAB's elevation beside the pill, so
         // both surfaces render the identical color.
-        tonalElevation = 6.dp,
-        shadowElevation = 6.dp,
+        tonalElevation = if (material) 6.dp else 0.dp,
+        shadowElevation = if (material) 6.dp else 0.dp,
     ) {
         Row(
             modifier = Modifier
-                .height(FolderFloatingTabBarHeight)
+                // Inset by the ring width so the ripple stays inside the
+                // visual container; shadowInset is 0 in MD3, and the inner
+                // padding shrinks by the same amount, so content position
+                // and the 56.dp total height never move.
+                .padding(tokens.shadowInset)
+                .height(FolderFloatingTabBarHeight - tokens.shadowInset * 2)
                 .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -1727,7 +1838,7 @@ private fun CompactFolderPill(
                     onLongClick = onLongClick,
                 )
                 .semantics { contentDescription = "$pickerTitle: ${folder.label}" }
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp - tokens.shadowInset),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1735,13 +1846,13 @@ private fun CompactFolderPill(
                 folder.icon.imageVector,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = tokens.accent,
             )
             Text(
                 text = folder.label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = tokens.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 180.dp),
@@ -1757,7 +1868,7 @@ private fun CompactFolderPill(
                 Icons.Outlined.GridView,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = tokens.onSurfaceVariant,
             )
         }
     }
@@ -1880,28 +1991,38 @@ private fun FolderPickerTileRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
+    val tileShape = RoundedCornerShape(if (material) 20.dp else tokens.cornerRadius)
+    val containerColor = when {
+        selected && material -> MaterialTheme.colorScheme.primaryContainer
+        selected -> tokens.selectedTint
+        material -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> tokens.surfaceContainerHigh.copy(alpha = tokens.surfaceAlpha)
     }
-    val contentColor = if (selected) {
+    val contentColor = if (selected && material) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {
-        MaterialTheme.colorScheme.onSurface
+        tokens.onSurface
     }
     val interactionSource = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(tileShape)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(),
                 role = Role.Button,
                 onClick = onClick,
             ),
-        shape = RoundedCornerShape(20.dp),
+        shape = tileShape,
         color = containerColor,
+        border = when {
+            material -> null
+            selected -> BorderStroke(tokens.selectedBorderWidth, tokens.accent)
+            tokens.borderWidth > 0.dp -> BorderStroke(tokens.borderWidth, tokens.borderColor)
+            else -> null
+        },
     ) {
         Row(
             modifier = Modifier
@@ -2160,10 +2281,18 @@ internal fun FolderEmptyState(
                 .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val tokens = LocalAppearanceTokens.current
         Surface(
             color = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = RoundedCornerShape(32.dp),
+            shape = RoundedCornerShape(
+                if (tokens.mode == AppearanceMode.MaterialDesign3) 32.dp else tokens.cornerRadius,
+            ),
+            border = if (tokens.borderWidth > 0.dp) {
+                BorderStroke(tokens.borderWidth, tokens.borderColor)
+            } else {
+                null
+            },
             modifier =
                 Modifier
                     .size(96.dp)

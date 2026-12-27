@@ -25,15 +25,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,26 +50,33 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.common.CountryManager
+import org.monogram.core.ui.components.AppAlertDialog
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.loading.MonogramLinearProgress
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.components.appearanceSwitchColors
+import org.monogram.core.ui.components.AppearanceSecondaryButton
+import org.monogram.core.ui.components.SettingsCircularLoading
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.settings.ContactSyncPreferences
 import org.monogram.feature.settings.ContactSyncStore
 import org.monogram.feature.settings.DeviceContact
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
 import org.monogram.feature.settings.contactImportSpecs
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 private fun hasContactsPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
@@ -228,12 +232,12 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
     }
 
     if (showExplanation) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showExplanation = false },
             title = { Text(stringResource(R.string.settings_contacts_sync)) },
             text = { Text(stringResource(R.string.settings_contacts_explanation)) },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = {
                         showExplanation = false
                         if (granted) {
@@ -245,7 +249,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 ) { Text(stringResource(R.string.settings_contacts_continue)) }
             },
             dismissButton = {
-                TextButton(onClick = { showExplanation = false }) {
+                AppearanceSecondaryButton(onClick = { showExplanation = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -253,12 +257,12 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.settings_contacts_delete_synced)) },
             text = { Text(stringResource(R.string.settings_contacts_delete_confirm)) },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = {
                         showDeleteConfirm = false
                         accountId?.let {
@@ -267,13 +271,11 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                             )
                         }
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    contentColor = MaterialTheme.colorScheme.error,
                 ) { Text(stringResource(R.string.settings_contacts_delete_action)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
+                AppearanceSecondaryButton(onClick = { showDeleteConfirm = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -296,7 +298,11 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.size(80.dp),
+                    modifier = Modifier.size(80.dp).appearanceOutline(
+                        LocalAppearanceTokens.current.borderWidth,
+                        LocalAppearanceTokens.current.borderColor,
+                        999.dp,
+                    ),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -329,13 +335,19 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                         showExplanation = true
                     }
                 },
-                trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
+                trailingContent = {
+                    Switch(
+                        checked = enabled,
+                        onCheckedChange = null,
+                        colors = appearanceSwitchColors(),
+                    )
+                },
             )
         }
         if (enabled && (reading || (state.syncing && state.accountId == accountId))) {
             item(key = "progress") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
+                    SettingsCircularLoading(centered = true)
                     Text(
                         stringResource(R.string.settings_contacts_syncing),
                         style = MaterialTheme.typography.bodyMedium,
@@ -361,7 +373,14 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .appearanceGroupBorder(
+                        LocalAppearanceTokens.current,
+                        ItemPosition.STANDALONE,
+                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
+                    )
+                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -372,7 +391,8 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(
+                    AppearanceSecondaryButton(
+                        modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             context.startActivity(
                                 Intent(
@@ -389,7 +409,14 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .appearanceGroupBorder(
+                        LocalAppearanceTokens.current,
+                        ItemPosition.STANDALONE,
+                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
+                    )
+                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
             ) {
                 Text(
                     stringResource(R.string.settings_contacts_read_failed),
@@ -403,7 +430,14 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .appearanceGroupBorder(
+                        LocalAppearanceTokens.current,
+                        ItemPosition.STANDALONE,
+                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
+                    )
+                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -487,7 +521,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
         if (state.deleting && state.deleteAccountId == accountId) {
             item(key = "delete-progress") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
+                    SettingsCircularLoading(centered = true)
                     Text(
                         stringResource(R.string.settings_contacts_deleting),
                         style = MaterialTheme.typography.bodyMedium,

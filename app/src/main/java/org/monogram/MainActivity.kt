@@ -353,6 +353,7 @@ open class MainActivity : ComponentActivity() {
                         darkTheme = darkTheme,
                         dynamicColor = appearance.dynamicColor,
                         accentPreset = appearance.accentPreset,
+                        appearanceMode = appearance.appearanceMode,
                         fontWeightDelta = appearance.fontWeightDelta,
                         fontWidth = appearance.fontWidth,
                         fontRoundness = appearance.fontRoundness,

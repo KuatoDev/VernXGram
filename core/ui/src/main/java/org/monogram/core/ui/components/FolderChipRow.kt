@@ -4,7 +4,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -29,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Add
@@ -75,8 +78,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.perf.RecompositionProbe
+import org.monogram.core.ui.theme.AppearanceTokens
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceSurface
 
 /**
  * A dialog filter: an id (`null` is "All chats"), a label and unread counters.
@@ -155,12 +163,54 @@ fun FolderChipRow(
             }
             if (onManage != null) {
                 item(key = MANAGE_CHIP_KEY) {
+                    val tokens = LocalAppearanceTokens.current
                     FilterChip(
                         selected = false,
                         onClick = onManage,
+                        border = if (tokens.mode == AppearanceMode.MaterialDesign3) {
+                            FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = false,
+                            )
+                        } else {
+                            FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = false,
+                                borderColor = tokens.borderColor,
+                                selectedBorderColor = tokens.accent,
+                                borderWidth = tokens.borderWidth,
+                                selectedBorderWidth = tokens.selectedBorderWidth,
+                            )
+                        },
                         label = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                        modifier = Modifier.semantics {
-                            manageContentDescription?.let { contentDescription = it }
+                        modifier = Modifier
+                            .then(
+                                if (tokens.mode == AppearanceMode.Neumorphism) {
+                                    Modifier.appearanceElevation(
+                                        tokens,
+                                        RoundedCornerShape(tokens.itemCornerRadius),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .semantics {
+                                manageContentDescription?.let { contentDescription = it }
+                            },
+                        colors = if (tokens.mode == AppearanceMode.MaterialDesign3) {
+                            FilterChipDefaults.filterChipColors()
+                        } else {
+                            FilterChipDefaults.filterChipColors(
+                                containerColor = if (
+                                    tokens.mode == AppearanceMode.Neumorphism
+                                ) {
+                                    tokens.surfaceContainerHigh
+                                } else {
+                                    tokens.surfaceContainerWithAlpha
+                                },
+                                labelColor = tokens.onSurface,
+                                iconColor = tokens.onSurfaceVariant,
+                            )
                         },
                     )
                 }
@@ -195,6 +245,16 @@ private data class FolderTabBounds(val x: Int, val y: Int, val width: Int, val h
  */
 val FolderFloatingTabBarHeight: Dp = 56.dp
 
+val AppearanceTokens.floatingTabContainerColor: Color
+    get() = if (mode == AppearanceMode.MaterialDesign3) {
+        surfaceContainerHigh
+    } else {
+        surfaceContainerHigh.copy(alpha = surfaceAlpha)
+    }
+
+fun AppearanceTokens.floatingTabBorder(): BorderStroke? =
+    if (borderWidth > 0.dp) BorderStroke(borderWidth, borderColor) else null
+
 /**
  * The folders-at-bottom placement for up to four folders: one floating tab bar, not a row of
  * chips. All folder tabs live inside a single pill-shaped surface; the selected tab expands to
@@ -214,7 +274,9 @@ fun FolderFloatingTabBar(
 ) {
     RecompositionProbe("FolderFloatingTabBar")
     val folders = chips.items
-    val barColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
+    val barColor = tokens.floatingTabContainerColor
     val scrollState = rememberScrollState()
     val tabBounds = remember { mutableStateMapOf<Int, FolderTabBounds>() }
     var viewportWidth by remember { mutableIntStateOf(0) }
@@ -260,13 +322,30 @@ fun FolderFloatingTabBar(
     Surface(
         // Pinned, not derived from the 44.dp tabs plus 6.dp padding, so the
         // bar height stays exactly FolderFloatingTabBarHeight.
-        modifier = modifier.height(FolderFloatingTabBarHeight),
+        modifier = modifier
+            .height(FolderFloatingTabBarHeight)
+            .then(
+                if (material) {
+                    Modifier
+                } else {
+                    // Same inset-ring surface as the FAB and compact pill
+                    // beside it: the shadow/glow ring and border stay inside
+                    // the 56.dp bounds, so the visual diameter and color
+                    // match theirs exactly.
+                    Modifier.appearanceSurface(
+                        tokens = tokens,
+                        shape = CircleShape,
+                        containerColor = barColor,
+                    )
+                },
+            ),
         shape = CircleShape,
-        color = barColor,
+        color = if (material) barColor else Color.Transparent,
+        border = if (material) tokens.floatingTabBorder() else null,
         // 6.dp tonal matches the compose FAB's elevation beside the bar, so
         // both surfaces render the identical color.
-        tonalElevation = 6.dp,
-        shadowElevation = 6.dp,
+        tonalElevation = if (material) 6.dp else 0.dp,
+        shadowElevation = if (material) 6.dp else 0.dp,
     ) {
         Box(modifier = Modifier.clip(CircleShape)) {
             Box(
@@ -286,8 +365,23 @@ fun FolderFloatingTabBar(
                                 .width(with(density) { indicatorWidth.value.toDp() })
                                 .height(with(density) { selectedBounds.height.toDp() })
                                 .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
+                                    if (material) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        tokens.selectedTint
+                                    },
                                     CircleShape,
+                                )
+                                .then(
+                                    if (material) {
+                                        Modifier
+                                    } else {
+                                        Modifier.border(
+                                            tokens.selectedBorderWidth,
+                                            tokens.accent,
+                                            CircleShape,
+                                        )
+                                    },
                                 ),
                         )
                     }
@@ -328,7 +422,11 @@ fun FolderFloatingTabBar(
                         Brush.horizontalGradient(listOf(Color.Transparent, barColor))
                     }
                 }
-                Box(modifier = Modifier.matchParentSize()) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(tokens.shadowInset),
+                ) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
@@ -361,10 +459,15 @@ private fun FolderTab(
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
+    val tokens = LocalAppearanceTokens.current
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        if (tokens.mode == AppearanceMode.MaterialDesign3) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            tokens.onSurface
+        }
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        tokens.onSurfaceVariant
     }
     Row(
         modifier = Modifier
@@ -457,7 +560,7 @@ private fun FolderManageTab(
         Icon(
             Icons.Outlined.Add,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = LocalAppearanceTokens.current.onSurfaceVariant,
         )
     }
 }
@@ -480,9 +583,26 @@ private fun FolderChip(
             Modifier.onLongPressOnly { latestOnLongPress.value?.invoke(latestFolder.value) }
         }
     }
+    val tokens = LocalAppearanceTokens.current
+    val material = tokens.mode == AppearanceMode.MaterialDesign3
     FilterChip(
         selected = selected,
         onClick = { onSelect(folder.id) },
+        border = if (material) {
+            FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = selected,
+            )
+        } else {
+            FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = selected,
+                borderColor = tokens.borderColor,
+                selectedBorderColor = tokens.accent,
+                borderWidth = tokens.borderWidth,
+                selectedBorderWidth = tokens.selectedBorderWidth,
+            )
+        },
         label = {
             Text(
                 text = folder.label,
@@ -490,12 +610,33 @@ private fun FolderChip(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        modifier = longPress,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = longPress.then(
+            if (tokens.mode == AppearanceMode.Neumorphism) {
+                Modifier.appearanceElevation(tokens, RoundedCornerShape(tokens.itemCornerRadius))
+            } else {
+                Modifier
+            },
         ),
+        colors = if (material) {
+            FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        } else {
+            FilterChipDefaults.filterChipColors(
+                containerColor = if (tokens.mode == AppearanceMode.Neumorphism) {
+                    tokens.surfaceContainerHigh
+                } else {
+                    tokens.surfaceContainerWithAlpha
+                },
+                labelColor = tokens.onSurface,
+                iconColor = tokens.onSurfaceVariant,
+                selectedContainerColor = tokens.selectedTint,
+                selectedLabelColor = tokens.onSurface,
+                selectedLeadingIconColor = tokens.accent,
+            )
+        },
         leadingIcon = if (selected) {
             { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
         } else {

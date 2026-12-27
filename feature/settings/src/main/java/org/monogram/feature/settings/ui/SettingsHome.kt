@@ -53,9 +53,13 @@ import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.PeerAvatar
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsTile
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsAccountDetails
 import org.monogram.feature.settings.SettingsComponent
@@ -144,11 +148,7 @@ internal fun LazyListScope.homeItems(
                 iconColor = MaterialTheme.colorScheme.primary,
                 position = if (index == 0) ItemPosition.TOP else ItemPosition.MIDDLE,
                 selected = active,
-                titleColor = if (active) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                titleColor = MaterialTheme.colorScheme.onSurface,
                 onClick = { if (!active) component.switchAccount(userId) },
                 onLongClick = if (accountUserIds.size > 1) {
                     { onRemoveAccount(userId) }
@@ -328,6 +328,7 @@ internal fun LazyListScope.homeItems(
                 },
                 trailingContent = {
                     Switch(
+                        colors = appearanceSwitchColors(),
                         checked = beta,
                         enabled = supporter,
                         onCheckedChange = { enabled ->
@@ -549,10 +550,18 @@ private fun AccountHeader(
     avatarPoster: Painter?,
     onClick: () -> Unit,
 ) {
+    val tokens = LocalAppearanceTokens.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .appearanceGroupBorder(
+                tokens,
+                ItemPosition.STANDALONE,
+                cornerRadius = tokens.floatingCornerRadius,
+            )
+            .appearanceElevation(tokens, MaterialTheme.shapes.extraLarge),
     ) {
         ListItem(
             supportingContent = subtitle.takeIf { it.isNotBlank() }?.let {

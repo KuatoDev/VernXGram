@@ -42,14 +42,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -60,7 +63,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
+import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.PeerAvatar
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.applyPopupBlurBehind
+import org.monogram.core.ui.theme.appearanceSelectorOutline
 import java.io.File
 
 object AppMenuDefaults {
@@ -111,19 +120,28 @@ fun AppMenuSurface(
     scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val tokens = LocalAppearanceTokens.current
+    val shape = RoundedCornerShape(tokens.menuCornerRadius)
     Surface(
         modifier =
-            modifier.then(
-                if (width != null) {
-                    Modifier.width(width)
-                } else {
-                    Modifier.widthIn(AppMenuDefaults.MinWidth, AppMenuDefaults.MaxWidth)
-                },
-            ),
-        shape = AppMenuDefaults.ContainerShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp,
-        shadowElevation = 3.dp,
+            modifier
+                .then(
+                    if (width != null) {
+                        Modifier.width(width)
+                    } else {
+                        Modifier.widthIn(AppMenuDefaults.MinWidth, AppMenuDefaults.MaxWidth)
+                    },
+                )
+                .appearanceGroupBorder(
+                    tokens,
+                    ItemPosition.STANDALONE,
+                    cornerRadius = tokens.menuCornerRadius,
+                )
+                .appearanceElevation(tokens, shape),
+        shape = shape,
+        color = tokens.floatingColor(MaterialTheme.colorScheme.surfaceContainer),
+        tonalElevation = if (tokens.isMaterial) 3.dp else 0.dp,
+        shadowElevation = if (tokens.isMaterial) 3.dp else 0.dp,
     ) {
         Column(
             modifier =
@@ -151,10 +169,15 @@ fun AppMenuGroup(
 
 @Composable
 fun AppMenuDivider(modifier: Modifier = Modifier) {
+    val tokens = LocalAppearanceTokens.current
     HorizontalDivider(
         modifier = modifier.padding(vertical = 4.dp),
         thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant,
+        color = if (tokens.borderWidth > 0.dp) {
+            tokens.borderColor.copy(alpha = 0.5f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        },
     )
 }
 
@@ -191,7 +214,13 @@ fun AppMenuAvatarStack(
                 modifier =
                     Modifier
                         .offset(x = if (rtl) stackWidth - size - overlap * index else overlap * index)
-                        .border(1.5.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape),
+                        .border(
+                            1.5.dp,
+                            LocalAppearanceTokens.current.floatingColor(
+                                MaterialTheme.colorScheme.surfaceContainer,
+                            ),
+                            CircleShape,
+                        ),
             )
         }
     }
@@ -220,11 +249,13 @@ fun AppMenuItem(
     val hovered by interaction.collectIsHoveredAsState()
     val overlayAlpha = appMenuStateLayerAlpha(pressed, focused, hovered, enabled)
     val disabledAlpha = if (enabled) 1f else 0.38f
+    val tokens = LocalAppearanceTokens.current
+    val itemShape = RoundedCornerShape(tokens.itemCornerRadius)
     val labelColor =
-        when {
-            destructive -> MaterialTheme.colorScheme.error
-            selected == true -> MaterialTheme.colorScheme.onSecondaryContainer
-            else -> MaterialTheme.colorScheme.onSurface
+        if (destructive) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurface
         }.copy(alpha = disabledAlpha)
     val iconColor =
         when {
@@ -236,7 +267,14 @@ fun AppMenuItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = AppMenuDefaults.ItemMinHeight)
-                .clip(AppMenuDefaults.ItemShape)
+                .clip(itemShape)
+                .appearanceSelectorOutline(
+                    tokens,
+                    selected == true,
+                    tokens.itemCornerRadius,
+                    outlineUnselected = false,
+                    enabled = enabled,
+                )
                 .then(
                     if (selected != null) {
                         Modifier.semantics {
@@ -247,7 +285,11 @@ fun AppMenuItem(
                     },
                 )
                 .background(
-                    if (selected == true) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    if (selected == true) {
+                        tokens.selectedTint.copy(alpha = tokens.selectedTint.alpha * disabledAlpha)
+                    } else {
+                        Color.Transparent
+                    },
                 )
                 .background(
                     if (overlayAlpha > 0f) {
@@ -327,7 +369,7 @@ fun AppMenuItem(
         }
         if (trailing != null) {
             Spacer(Modifier.width(8.dp))
-            trailing()
+            Box(Modifier.alpha(disabledAlpha)) { trailing() }
         }
     }
 }
@@ -422,6 +464,9 @@ fun AppMenuPopup(
                 clippingEnabled = false,
             ),
     ) {
+        val popupView = LocalView.current
+        val tokens = LocalAppearanceTokens.current
+        SideEffect { applyPopupBlurBehind(popupView, tokens.frostedBlurSupported) }
         val origin =
             TransformOrigin(
                 pivotFractionX = if (alignToAnchorEnd) 1f else 0f,

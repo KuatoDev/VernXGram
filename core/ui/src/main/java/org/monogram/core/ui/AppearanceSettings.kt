@@ -13,6 +13,14 @@ enum class ThemePreference {
     Dark,
 }
 
+enum class AppearanceMode {
+    MaterialDesign3,
+    Glassmorphism,
+    Neumorphism,
+    CyberpunkNeon,
+    NeoBrutalism,
+}
+
 enum class WallpaperMode { Monogram, None, Image, Generated }
 
 /** Generated chat backgrounds drawn from the active (Monet/dynamic or accent) color scheme. */
@@ -66,6 +74,7 @@ internal fun restoreGeneratedWallpaperStyle(raw: String?): GeneratedWallpaperSty
 
 data class AppearanceState(
     val theme: ThemePreference = ThemePreference.System,
+    val appearanceMode: AppearanceMode = AppearanceMode.MaterialDesign3,
     val dynamicColor: Boolean = true,
     val accentPreset: AccentPreset = AccentPreset.Monogram,
     val showMutedCounter: Boolean = false,
@@ -137,6 +146,7 @@ object AppearanceSettings {
 
     private const val PREFS = "monogram_appearance"
     private const val KEY_THEME = "theme"
+    private const val KEY_APPEARANCE_MODE = "appearance_mode"
     private const val KEY_DYNAMIC = "dynamic_color"
     private const val KEY_MUTED_COUNTER = "show_muted_counter"
     private const val KEY_FOLDERS_AT_BOTTOM = "folders_at_bottom"
@@ -183,6 +193,7 @@ object AppearanceSettings {
             prefs.getString("wallpaper_path", null)?.takeIf { java.io.File(it).isFile }
         mutable.value = AppearanceState(
             theme = parseTheme(prefs.getString(KEY_THEME, null)),
+            appearanceMode = parseAppearanceMode(prefs.getString(KEY_APPEARANCE_MODE, null)),
             dynamicColor = prefs.getBoolean(KEY_DYNAMIC, true),
             accentPreset = parseAccent(prefs.getString("accent_preset", null)),
             showMutedCounter = prefs.getBoolean(KEY_MUTED_COUNTER, false),
@@ -250,6 +261,11 @@ object AppearanceSettings {
 
     fun setTheme(theme: ThemePreference) {
         mutable.update { it.copy(theme = theme) }
+        persist()
+    }
+
+    fun setAppearanceMode(mode: AppearanceMode) {
+        mutable.update { it.copy(appearanceMode = mode) }
         persist()
     }
 
@@ -411,6 +427,7 @@ object AppearanceSettings {
         val current = mutable.value
         prefs.edit {
             putString(KEY_THEME, current.theme.name)
+                .putString(KEY_APPEARANCE_MODE, current.appearanceMode.name)
                 .putBoolean(KEY_DYNAMIC, current.dynamicColor)
                 .putString("accent_preset", current.accentPreset.name)
                 .putBoolean(KEY_MUTED_COUNTER, current.showMutedCounter)
@@ -450,6 +467,10 @@ object AppearanceSettings {
             MIN_LIST_PANE_WIDTH,
             MAX_LIST_PANE_WIDTH
         )
+
+    internal fun parseAppearanceMode(raw: String?): AppearanceMode =
+        AppearanceMode.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
+            ?: AppearanceMode.MaterialDesign3
 
     internal fun parseTheme(raw: String?): ThemePreference =
         ThemePreference.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsTile
+import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.feature.settings.R
 import java.util.Locale
 import kotlin.math.abs
@@ -91,6 +93,7 @@ internal fun LazyListScope.autoDownloadItems(network: AutoDownloadNetwork, prese
             },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = preset.enabled,
                     onCheckedChange = { enabled ->
                         DownloadSettings.setPreset(network, preset.copy(enabled = enabled))
@@ -152,6 +155,7 @@ internal fun LazyListScope.autoDownloadItems(network: AutoDownloadNetwork, prese
             },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = preset.preloadVideo,
                     enabled = preset.enabled && preset.videos,
                     onCheckedChange = { enabled ->
@@ -185,6 +189,7 @@ private fun LazyListScope.mediaToggle(
             onClick = { onCheckedChange(!checked) },
             trailingContent = {
                 Switch(
+                    colors = appearanceSwitchColors(),
                     checked = checked,
                     enabled = enabled,
                     onCheckedChange = onCheckedChange,
@@ -233,6 +238,15 @@ private fun SizeLimitCard(
                 valueRange = 0f..steps.lastIndex.toFloat(),
                 steps = (steps.size - 2).coerceAtLeast(0),
                 enabled = enabled,
+                // Disabled colors match enabled: the card alpha fades it once.
+                colors = SliderDefaults.colors(
+                    disabledThumbColor = MaterialTheme.colorScheme.primary,
+                    disabledActiveTrackColor = MaterialTheme.colorScheme.primary,
+                    disabledActiveTickColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledInactiveTrackColor =
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                    disabledInactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
                 modifier = Modifier.semantics {
                     contentDescription = "$title, ${formatAutoDownloadLimit(draftBytes)}"
                 },

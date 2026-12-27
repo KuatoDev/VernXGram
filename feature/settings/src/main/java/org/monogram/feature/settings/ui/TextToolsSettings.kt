@@ -6,6 +6,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,11 +71,17 @@ import org.monogram.core.common.TextToolsProviderConfig
 import org.monogram.core.common.TextToolsProviderSettings
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.TextToolsSettings as TranslationPreferences
+import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.LanguagePickerDialog
 import org.monogram.core.ui.components.SectionHeader
-import org.monogram.core.ui.components.languageDisplayName
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
+import org.monogram.core.ui.components.appearanceGroupBorder
+import org.monogram.core.ui.components.appearanceSwitchColors
+import org.monogram.core.ui.components.languageDisplayName
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceElevation
+import org.monogram.core.ui.theme.appearanceSelectorOutline
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
 import java.net.URI
@@ -155,9 +162,26 @@ internal fun TextToolsSettings(
                 ) {
                     SectionHeader(stringResource(R.string.settings_text_tools_translation))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val tokens = LocalAppearanceTokens.current
                         Surface(
-                            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 4.dp, bottomEnd = 4.dp),
+                            shape = RoundedCornerShape(
+                                topStart = tokens.largeCornerRadius,
+                                topEnd = tokens.largeCornerRadius,
+                                bottomStart = 4.dp,
+                                bottomEnd = 4.dp,
+                            ),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier
+                                .appearanceGroupBorder(
+                                    tokens,
+                                    ItemPosition.TOP,
+                                    cornerRadius = tokens.largeCornerRadius,
+                                )
+                                .appearanceElevation(
+                                    tokens,
+                                    RoundedCornerShape(tokens.largeCornerRadius),
+                                    bottomEdge = false,
+                                ),
                         ) {
                             SettingsCardRow(
                                 icon = Icons.Outlined.Translate,
@@ -171,6 +195,18 @@ internal fun TextToolsSettings(
                         Surface(
                             shape = RoundedCornerShape(4.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier
+                                .appearanceGroupBorder(
+                                    LocalAppearanceTokens.current,
+                                    ItemPosition.MIDDLE,
+                                    cornerRadius = 4.dp,
+                                )
+                                .appearanceElevation(
+                                    LocalAppearanceTokens.current,
+                                    RoundedCornerShape(4.dp),
+                                    topEdge = false,
+                                    bottomEdge = false,
+                                ),
                         ) {
                             SettingsCardRow(
                                 icon = Icons.Outlined.Subtitles,
@@ -182,8 +218,26 @@ internal fun TextToolsSettings(
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
+                            shape = RoundedCornerShape(
+                                topStart = 4.dp,
+                                topEnd = 4.dp,
+                                bottomStart = LocalAppearanceTokens.current.largeCornerRadius,
+                                bottomEnd = LocalAppearanceTokens.current.largeCornerRadius,
+                            ),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier
+                                .appearanceGroupBorder(
+                                    LocalAppearanceTokens.current,
+                                    ItemPosition.BOTTOM,
+                                    cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
+                                )
+                                .appearanceElevation(
+                                    LocalAppearanceTokens.current,
+                                    RoundedCornerShape(
+                                        LocalAppearanceTokens.current.largeCornerRadius,
+                                    ),
+                                    topEdge = false,
+                                ),
                         ) {
                             SettingsCardRow(
                                 icon = Icons.Outlined.Language,
@@ -216,8 +270,17 @@ internal fun TextToolsSettings(
                     SectionHeader(stringResource(R.string.settings_text_tools_provider))
                     val colors = MaterialTheme.colorScheme
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(LocalAppearanceTokens.current.cardCornerRadius),
                         color = colors.surfaceContainerLow,
+                        modifier = Modifier
+                            .appearanceGroupBorder(
+                                LocalAppearanceTokens.current,
+                                ItemPosition.STANDALONE,
+                            )
+                            .appearanceElevation(
+                                LocalAppearanceTokens.current,
+                                RoundedCornerShape(LocalAppearanceTokens.current.cardCornerRadius),
+                            ),
                     ) {
                         Column(
                             Modifier
@@ -264,7 +327,7 @@ internal fun TextToolsSettings(
                                         color = colors.onSurfaceVariant,
                                     )
                                     if (showKey) {
-                                        val fieldShape = RoundedCornerShape(16.dp)
+                                        val fieldShape = MaterialTheme.shapes.medium
                                         val editable = provider == selectedProvider && loaded && !saving
                                         val showUrlError = loaded && baseUrl.isNotEmpty() && !validUrl
                                         if (showCustom) OutlinedTextField(
@@ -354,6 +417,14 @@ internal fun TextToolsSettings(
                                     enabled = canSave,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                                     shape = CircleShape,
+                                    border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
+                                        BorderStroke(
+                                            LocalAppearanceTokens.current.borderWidth,
+                                            LocalAppearanceTokens.current.borderColor,
+                                        )
+                                    } else {
+                                        null
+                                    },
                                 ) { Text(stringResource(R.string.settings_text_tools_save)) }
                             }
                             if (saveError || savedNotice) {
@@ -394,6 +465,7 @@ internal fun TextToolsSettings(
 @Composable
 private fun CheckedThumbSwitch(checked: Boolean) {
     Switch(
+        colors = appearanceSwitchColors(),
         checked = checked,
         onCheckedChange = null,
         thumbContent = if (checked) {
@@ -418,14 +490,19 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
     ) {
         options.forEachIndexed { index, (value, label) ->
             val selected = provider == value
+            val tokens = LocalAppearanceTokens.current
             val shape = RoundedCornerShape(
-                topStart = if (index == 0) 20.dp else 4.dp,
-                topEnd = if (index == 0) 20.dp else 4.dp,
-                bottomStart = if (index == options.lastIndex) 20.dp else 4.dp,
-                bottomEnd = if (index == options.lastIndex) 20.dp else 4.dp,
+                topStart = if (index == 0) tokens.largeCornerRadius else 4.dp,
+                topEnd = if (index == 0) tokens.largeCornerRadius else 4.dp,
+                bottomStart = if (index == options.lastIndex) tokens.largeCornerRadius else 4.dp,
+                bottomEnd = if (index == options.lastIndex) tokens.largeCornerRadius else 4.dp,
             )
             val containerColor by animateColorAsState(
-                if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+                if (selected) {
+                    tokens.selectedContainer(colors.surfaceContainerHigh)
+                } else {
+                    colors.surfaceContainerHigh
+                },
                 label = "Provider row color",
             )
             Row(
@@ -433,6 +510,18 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
                     .fillMaxWidth()
                     .clip(shape)
                     .background(containerColor)
+                    .appearanceSelectorOutline(
+                        tokens,
+                        selected,
+                        cornerRadius = if (index == 0) tokens.largeCornerRadius else 4.dp,
+                        outlineUnselected = false,
+                        topCornerRadius = if (index == 0) tokens.largeCornerRadius else 4.dp,
+                        bottomCornerRadius = if (index == options.lastIndex) {
+                            tokens.largeCornerRadius
+                        } else {
+                            4.dp
+                        },
+                    )
                     .selectable(selected, enabled = enabled, role = Role.RadioButton) {
                         onSelect(value)
                     }
@@ -445,13 +534,13 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
                     text = stringResource(label),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.Bold else null,
-                    color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
                 )
                 if (selected) {
                     Icon(
                         Icons.Outlined.Check,
                         contentDescription = null,
-                        tint = colors.onPrimaryContainer,
+                        tint = LocalAppearanceTokens.current.accent,
                         modifier = Modifier.size(20.dp),
                     )
                 }

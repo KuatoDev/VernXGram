@@ -26,8 +26,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +75,8 @@ import org.monogram.core.common.SponsorRegistry
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.DownloadSettings
+import org.monogram.core.ui.components.AppAlertDialog
+import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.AppBarSyncTitle
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
@@ -85,6 +85,7 @@ import org.monogram.core.ui.media.mediaViewerMotionEnabled
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
+import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.DevicesStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -262,7 +263,11 @@ fun SettingsContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = if (LocalAppearanceTokens.current.isMaterial) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            LocalAppearanceTokens.current.background
+        },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (page != SettingsPage.DeviceScanner) {
@@ -382,7 +387,11 @@ fun SettingsContent(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = if (LocalAppearanceTokens.current.isMaterial) {
+                            MaterialTheme.colorScheme.surface
+                        } else {
+                            LocalAppearanceTokens.current.background
+                        },
                     ),
                 )
             }
@@ -397,7 +406,13 @@ fun SettingsContent(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
+                        .background(
+                            if (LocalAppearanceTokens.current.isMaterial) {
+                                MaterialTheme.colorScheme.surface
+                            } else {
+                                LocalAppearanceTokens.current.background
+                            },
+                        ),
                 ) {
                     when (val visiblePage = child.instance) {
                         SettingsPage.Search -> {
@@ -736,23 +751,21 @@ fun SettingsContent(
     }
 
     if (confirmRemoveAccount != null) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmRemoveAccount = null },
             title = { Text(stringResource(R.string.settings_remove_account)) },
             text = { Text(stringResource(R.string.settings_remove_account_confirm)) },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = {
                         confirmRemoveAccount?.let(component::removeAccount)
                         confirmRemoveAccount = null
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    contentColor = MaterialTheme.colorScheme.error,
                 ) { Text(stringResource(R.string.settings_remove_account)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmRemoveAccount = null }) {
+                AppearanceSecondaryButton(onClick = { confirmRemoveAccount = null }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -760,7 +773,7 @@ fun SettingsContent(
     }
 
     if (confirmLogout || state.loggingOut) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 if (!state.loggingOut) confirmLogout = false
             },
@@ -777,12 +790,10 @@ fun SettingsContent(
                 )
             },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = { component.onLogout() },
                     enabled = !state.loggingOut,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    contentColor = MaterialTheme.colorScheme.error,
                 ) {
                     Text(
                         stringResource(
@@ -796,7 +807,7 @@ fun SettingsContent(
                 }
             },
             dismissButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = { confirmLogout = false },
                     enabled = !state.loggingOut,
                 ) {
@@ -848,25 +859,23 @@ fun SettingsContent(
     }
 
     if (confirmClearLogs) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClearLogs = false },
             title = { Text(stringResource(R.string.settings_logs_clear)) },
             text = { Text(stringResource(R.string.settings_logs_clear_confirm)) },
             confirmButton = {
-                TextButton(
+                AppearanceSecondaryButton(
                     onClick = {
                         confirmClearLogs = false
                         DebugLog.clear()
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    contentColor = MaterialTheme.colorScheme.error,
                 ) {
                     Text(stringResource(R.string.settings_logs_clear_action))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearLogs = false }) {
+                AppearanceSecondaryButton(onClick = { confirmClearLogs = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },

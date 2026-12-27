@@ -20,8 +20,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.loading.MonogramLoadingInlineSize
+import org.monogram.core.ui.theme.LocalAppearanceTokens
+import org.monogram.core.ui.theme.appearanceOutline
 
 @Composable
 fun SearchField(
@@ -42,6 +42,11 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
+            .appearanceOutline(
+                LocalAppearanceTokens.current.borderWidth,
+                LocalAppearanceTokens.current.borderColor,
+                LocalAppearanceTokens.current.floatingCornerRadius,
+            )
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
         singleLine = true,
         placeholder = { Text(placeholder) },
@@ -50,9 +55,8 @@ fun SearchField(
         keyboardActions = keyboardActions,
         trailingIcon = {
             when {
-                busy -> MonogramLoading(
-                    visible = true,
-                    size = MonogramLoadingInlineSize,
+                busy -> SettingsCircularLoading(
+                    size = 20.dp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     status = busyLabel,
                 )

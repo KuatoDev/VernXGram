@@ -27,4 +27,24 @@ class FolderIconSettingsTest {
     fun defaultIconIsForum() {
         assertEquals(FolderIcon.Forum, FolderIcon.entries.first())
     }
+
+    @Test
+    fun storedIconNamesStayStableAndCatalogStaysLarge() {
+        // Stored preferences hold entry names: the original choices must keep their
+        // names and order, and new icons may only be appended after them.
+        val original = listOf(
+            "Forum", "Chat", "ChatBubble", "Groups", "Person", "Contacts", "Favorite",
+            "Bookmark", "PushPin", "Campaign", "SmartToy", "Emoji", "Interests",
+            "Sparkles", "Palette", "Music", "Photos", "Video", "Mic", "Poll", "Tag",
+            "Folder", "Notifications", "Schedule", "Place", "Public", "Language",
+            "Code", "Science", "Casino", "Checklist", "Article", "Link", "Lock",
+            "Chart", "Quiz", "Shop", "Map", "Premium", "Email", "Gif",
+        )
+        assertEquals(original, FolderIcon.entries.take(original.size).map { it.name })
+        assertEquals(
+            FolderIcon.entries.size,
+            FolderIcon.entries.map { it.name }.toSet().size,
+        )
+        assert(FolderIcon.entries.size >= 500)
+    }
 }
