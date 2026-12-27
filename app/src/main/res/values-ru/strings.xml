@@ -82,11 +82,6 @@
     <string name="onboarding_allowed">Разрешено</string>
     <string name="onboarding_permissions_note">Геолокация и камера запрашиваются только когда вы делитесь местоположением или сканируете QR-код.</string>
     <string name="onboarding_cd_back">Назад</string>
-    <string name="theme_link_title">Тема Telegram</string>
-    <string name="theme_link_body">Эта ссылка ведёт на тему Telegram «%1$s». Monogram пока не умеет скачивать темы по ссылке. Если у вас есть файл темы (.attheme), импортируйте его, чтобы применить цвета.</string>
-    <string name="theme_link_import_file">Импортировать файл темы</string>
-    <string name="theme_link_import_failed">Этот файл не является читаемой темой Telegram.</string>
-    <string name="theme_link_close">Закрыть</string>
     <string name="widget_single_name">Ярлык чата</string>
     <string name="widget_single_description">Один чат на главном экране</string>
     <string name="widget_list_name">Чаты</string>

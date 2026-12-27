@@ -7,6 +7,7 @@
 
 mod api_invoke;
 mod calls;
+mod contacts;
 mod dto;
 mod error;
 mod ffi;

@@ -13,6 +13,7 @@ import org.monogram.core.models.ProfileMemberPage
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
 import org.monogram.core.models.ResolvedPeer
+import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
@@ -59,6 +60,9 @@ interface ProfileOps {
         query: String,
         limit: Int = 20,
     ): Outcome<ContactsSearch> = Outcome.Err("unsupported")
+
+    /** The account's saved Telegram contacts (`contacts.getContacts`), sorted by title. */
+    suspend fun getContacts(): Outcome<List<SearchPeer>> = Outcome.Err("unsupported")
 
     suspend fun searchGlobal(
         query: String,

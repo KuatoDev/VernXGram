@@ -154,12 +154,6 @@ class RootComponent(
     private var listDetailVisible = false
     private val incomingShareState = MutableStateFlow<IncomingShare?>(null)
     val incomingShare: kotlinx.coroutines.flow.StateFlow<IncomingShare?> = incomingShareState
-    private val themeLinkState = MutableStateFlow<String?>(null)
-    val themeLinkSlug: kotlinx.coroutines.flow.StateFlow<String?> = themeLinkState
-
-    fun dismissThemeLink() {
-        themeLinkState.value = null
-    }
     private var pendingIncomingShare: IncomingShare?
         get() = incomingShareState.value
         set(value) {
@@ -428,10 +422,6 @@ class RootComponent(
 
             is TelegramLink.PrivateChannel -> {
                 openFromNotification(link.chatId, link.messageId)
-            }
-
-            is TelegramLink.Theme -> {
-                themeLinkState.value = link.slug
             }
 
             is TelegramLink.Invite, is TelegramLink.Share -> {

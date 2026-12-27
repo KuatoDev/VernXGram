@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Hariç tutmak için sohbet arayın</string>
     <string name="folders_delete">Klasörü sil</string>
     <string name="folders_name">Klasör adı</string>
-    <string name="folders_emoji">Klasör emojisi</string>
     <string name="folders_include_types">Sohbet türlerini dahil et</string>
     <string name="folders_include_contacts">Kişiler</string>
     <string name="folders_include_non_contacts">Kişi olmayanlar</string>

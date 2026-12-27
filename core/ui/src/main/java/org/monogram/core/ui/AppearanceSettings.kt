@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.monogram.core.ui.theme.ImportedTheme
 
 enum class ThemePreference {
     System,
@@ -69,7 +68,6 @@ data class AppearanceState(
     val theme: ThemePreference = ThemePreference.System,
     val dynamicColor: Boolean = true,
     val accentPreset: AccentPreset = AccentPreset.Monogram,
-    val importedTheme: ImportedTheme? = null,
     val showMutedCounter: Boolean = false,
     val foldersAtBottom: Boolean = false,
     val showAllChats: Boolean = true,
@@ -178,13 +176,15 @@ object AppearanceSettings {
         val app = context.applicationContext
         appContext = app
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.contains(KEY_IMPORTED_THEME)) {
+            prefs.edit { remove(KEY_IMPORTED_THEME) }
+        }
         val wallpaperPath =
             prefs.getString("wallpaper_path", null)?.takeIf { java.io.File(it).isFile }
         mutable.value = AppearanceState(
             theme = parseTheme(prefs.getString(KEY_THEME, null)),
             dynamicColor = prefs.getBoolean(KEY_DYNAMIC, true),
             accentPreset = parseAccent(prefs.getString("accent_preset", null)),
-            importedTheme = ImportedTheme.decode(prefs.getString(KEY_IMPORTED_THEME, null)),
             showMutedCounter = prefs.getBoolean(KEY_MUTED_COUNTER, false),
             foldersAtBottom = prefs.getBoolean(KEY_FOLDERS_AT_BOTTOM, false),
             showAllChats = prefs.getBoolean(KEY_SHOW_ALL_CHATS, true),
@@ -272,29 +272,12 @@ object AppearanceSettings {
     }
 
     fun setDynamicColor(enabled: Boolean) {
-        mutable.update {
-            it.copy(dynamicColor = enabled, importedTheme = if (enabled) null else it.importedTheme)
-        }
+        mutable.update { it.copy(dynamicColor = enabled) }
         persist()
     }
 
     fun setAccentPreset(preset: AccentPreset) {
-        mutable.update { it.copy(accentPreset = preset, dynamicColor = false, importedTheme = null) }
-        persist()
-    }
-
-    fun setImportedTheme(theme: ImportedTheme?) {
-        mutable.update {
-            it.copy(
-                importedTheme = theme,
-                dynamicColor = if (theme != null) false else it.dynamicColor,
-                theme = when {
-                    theme == null -> it.theme
-                    theme.dark -> ThemePreference.Dark
-                    else -> ThemePreference.Light
-                },
-            )
-        }
+        mutable.update { it.copy(accentPreset = preset, dynamicColor = false) }
         persist()
     }
 
@@ -430,7 +413,6 @@ object AppearanceSettings {
             putString(KEY_THEME, current.theme.name)
                 .putBoolean(KEY_DYNAMIC, current.dynamicColor)
                 .putString("accent_preset", current.accentPreset.name)
-                .putString(KEY_IMPORTED_THEME, current.importedTheme?.encode())
                 .putBoolean(KEY_MUTED_COUNTER, current.showMutedCounter)
                 .putBoolean(KEY_FOLDERS_AT_BOTTOM, current.foldersAtBottom)
                 .putBoolean(KEY_SHOW_ALL_CHATS, current.showAllChats)

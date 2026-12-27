@@ -290,9 +290,4 @@
     <string name="service_gram_transfer">%1$s transferred Grams</string>
     <string name="service_ton_connect">TON Connect request from %2$s</string>
     <string name="service_paid_token_used">Paid message token used</string>
-    <string name="call_voice_call">Voice call</string>
-    <string name="call_video_call">Video call</string>
-    <string name="call_unavailable_body_voice">Monogram can\'t place Telegram voice calls yet, so the call didn\'t start. Call from another Telegram app for now.</string>
-    <string name="call_unavailable_body_video">Monogram can\'t place Telegram video calls yet, so the call didn\'t start. Call from another Telegram app for now.</string>
-    <string name="call_unavailable_close">Close</string>
 </resources>

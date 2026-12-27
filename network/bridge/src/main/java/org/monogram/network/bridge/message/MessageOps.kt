@@ -166,6 +166,10 @@ interface MessageOps {
     suspend fun importContacts(contacts: List<ContactImportSpec>): Outcome<ContactImportResult> =
         Outcome.Err("contact import unavailable")
 
+    /** `contacts.resetSaved`: remove previously imported contacts from the account. */
+    suspend fun deleteSyncedContacts(): Outcome<Unit> =
+        Outcome.Err("delete synced contacts unavailable")
+
     suspend fun sendLocationWithOptions(
         chatId: PeerId,
         place: GeoPlace,

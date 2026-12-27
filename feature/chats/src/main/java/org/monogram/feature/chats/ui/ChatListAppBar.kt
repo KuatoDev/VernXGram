@@ -70,7 +70,7 @@ import org.monogram.network.http.MediaRepository
 import java.io.File
 
 /**
- * One single-row header. At the top of the list it shows the product name (with the account's
+ * One single-row header. At the top of the list it shows the account's display name (with its
  * status emoji inline, when there is one); once the list scrolls it becomes the current folder and
  * its unread line. Search and the account avatar stay in the same trailing slot, on the same row,
  * in both states.
@@ -79,8 +79,8 @@ import java.io.File
 @Composable
 internal fun ChatsTopBar(
     atTop: Boolean,
-    brandTitle: String,
-    brandEmojiDocumentId: Long?,
+    topTitle: String,
+    titleEmojiDocumentId: Long?,
     folderTitle: String,
     folderSubtitle: String?,
     overlayTitle: String? = null,
@@ -131,8 +131,8 @@ internal fun ChatsTopBar(
     TopAppBar(
         title = {
             AppBarTitle(
-                brandTitle = brandTitle,
-                brandEmojiDocumentId = brandEmojiDocumentId,
+                topTitle = topTitle,
+                titleEmojiDocumentId = titleEmojiDocumentId,
                 folderTitle = folderTitle,
                 atTop = atTop,
                 overlayTitle = overlayTitle,
@@ -216,14 +216,14 @@ private fun barSwap(
     )
 
 /**
- * Brand title with the account's status emoji inline and small, immediately after the text; the
+ * Account name with its status emoji inline and small, immediately after the text; the
  * plain folder title once the list scrolls.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppBarTitle(
-    brandTitle: String,
-    brandEmojiDocumentId: Long?,
+    topTitle: String,
+    titleEmojiDocumentId: Long?,
     folderTitle: String,
     atTop: Boolean,
     overlayTitle: String?,
@@ -238,7 +238,7 @@ private fun AppBarTitle(
         targetState = overlayTitle to (overlayTitle == null && atTop),
         transitionSpec = { barSwap(enterFade, enterScale, exitFade, exitScale) },
         label = "appBarTitle",
-    ) { (title, showBrand) ->
+    ) { (title, showTopTitle) ->
         if (title != null) {
             val onClick = overlayTitleAction?.takeIf { title == overlayTitle }
             Text(
@@ -251,20 +251,21 @@ private fun AppBarTitle(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        } else if (showBrand) {
+        } else if (showTopTitle) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = brandTitle,
+                    text = topTitle,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (brandEmojiDocumentId != null) {
+                if (titleEmojiDocumentId != null) {
                     ChatEmojiStatus(
-                        documentId = brandEmojiDocumentId,
+                        documentId = titleEmojiDocumentId,
                         mediaRepository = mediaRepository,
                     )
                 }

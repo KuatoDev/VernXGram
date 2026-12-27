@@ -201,10 +201,6 @@
     <string name="settings_folders_add">Nový priečinok</string>
     <string name="settings_folders_refresh">Obnoviť priečinky</string>
     <string name="settings_save">Uložiť</string>
-    <string name="settings_monogram_channel">Kanál</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">Chat</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">Položiť otázku</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">Hotovo</string>
     <string name="settings_notifications_stories_popup">Vyskakovanie pre príbehy</string>
     <string name="settings_notifications_reactions_popup">Vyskakovanie pre reakcie</string>
-    <string name="settings_section_sponsors">Sponzori</string>
-    <string name="settings_sponsors">Sponzori</string>
-    <string name="settings_sponsors_count">%1$d sponzorov</string>
-    <string name="settings_sponsor_promo">Stať sa sponzorom</string>
-    <string name="settings_sponsor_promo_sub">Podporte Monogram a získajte odznak</string>
     <string name="settings_proxy">Proxy</string>
     <string name="settings_proxy_sub">Pripojiť cez proxy</string>
     <string name="settings_proxy_type">Typ proxy</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">Skúsiť znova neskôr: %1$d</string>
     <string name="settings_contacts_none">Na tomto zariadení sa nenašli žiadne kontakty s telefónnymi číslami</string>
     <string name="settings_contacts_read_failed">Kontakty z tohto zariadenia sa nepodarilo prečítať</string>
+    <string name="settings_contacts_delete_synced">Odstrániť synchronizované kontakty</string>
+    <string name="settings_contacts_delete_synced_sub">Odstrániť importované kontakty zo serverov Telegramu</string>
+    <string name="settings_contacts_delete_confirm">Kontakty importované z tohto zariadenia sa odstránia z vášho účtu Telegram. Kontakty v tomto zariadení sa neodstránia a čety nebudú ovplyvnené. Ak synchronizácia kontaktov zostane zapnutá, pri ďalšej synchronizácii sa znova importujú.</string>
+    <string name="settings_contacts_delete_action">Odstrániť</string>
+    <string name="settings_contacts_deleting">Odstraňujú sa synchronizované kontakty…</string>
+    <string name="settings_contacts_deleted">Synchronizované kontakty boli odstránené</string>
     <plurals name="settings_devices_active_count">
         <item quantity="one">%1$d aktívne zariadenie</item>
         <item quantity="few">%1$d aktívne zariadenia</item>
@@ -521,11 +518,6 @@
     <string name="settings_text_tools_invalid_url">Zadajte základnú adresu HTTPS bez prihlasovacích údajov, dopytu alebo fragmentu.</string>
     <string name="settings_text_tools_saved">Poskytovateľ bol uložený</string>
     <string name="settings_text_tools_save_error">Poskytovateľa sa nepodarilo uložiť. Skúste to znova.</string>
-    <string name="settings_telegram_theme">Téma Telegramu</string>
-    <string name="settings_telegram_theme_sub">Importujte súbor .attheme a použite jeho farby</string>
-    <string name="settings_telegram_theme_active">Téma %1$s je použitá. Klepnite na nahradenie.</string>
-    <string name="settings_telegram_theme_failed">Tento súbor nie je čitateľná téma Telegramu.</string>
-    <string name="settings_telegram_theme_remove">Odstrániť importovanú tému</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">Premium je na tomto účte aktívny</string>
     <string name="settings_premium_inactive">Bezplatný účet, Premium nie je aktívny</string>

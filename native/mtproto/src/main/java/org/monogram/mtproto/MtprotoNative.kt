@@ -592,6 +592,14 @@ interface MtprotoNative {
         contacts: List<uniffi.monogram_mtproto.ContactImportSpec>,
     ): uniffi.monogram_mtproto.ContactImportResult = throw MtprotoException.Message("contact import unavailable")
 
+    @Throws(MtprotoException::class)
+    fun deleteSyncedContacts(handle: Long): Unit =
+        throw MtprotoException.Message("delete synced contacts unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
+        throw MtprotoException.Message("get contacts unavailable")
+
     fun sendLocationWithOptions(
         handle: Long,
         chatId: Long,

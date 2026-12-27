@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Знайдіть чати, щоб виключити</string>
     <string name="folders_delete">Видалити папку</string>
     <string name="folders_name">Назва папки</string>
-    <string name="folders_emoji">Емодзі папки</string>
     <string name="folders_include_types">Типи чатів</string>
     <string name="folders_include_contacts">Контакти</string>
     <string name="folders_include_non_contacts">Не контакти</string>

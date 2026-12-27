@@ -92,6 +92,8 @@
     <string name="chats_preview_message">Mesaj</string>
     <string name="chats_archive_action">Arşivle</string>
     <string name="chats_unarchive_action">Arşivden çıkar</string>
+    <string name="chats_archive_confirm_title">Bu sohbet arşivlensin mi?</string>
+    <string name="chats_archive_confirm_text">%1$s, Arşiv\'e taşınacak.</string>
     <string name="chats_lock_chat">Sohbeti kilitle</string>
     <string name="chats_remove_lock">Kilidi kaldır</string>
     <string name="chats_locked_chats">Kilitli sohbetler</string>
@@ -109,4 +111,9 @@
     <string name="chats_lock_password_too_short">En az %1$d karakter kullan</string>
     <string name="chats_lock_passwords_differ">Şifreler uyuşmuyor</string>
     <string name="chats_lock_set_password">Şifreyi ayarla</string>
+    <string name="chats_new_message">Yeni mesaj</string>
+    <string name="chats_contacts_search">Kişi ara</string>
+    <string name="chats_contacts_empty">Henüz kişi yok</string>
+    <string name="chats_contacts_loading">Kişiler yükleniyor…</string>
+    <string name="chats_contacts_load_failed">Kişiler yüklenemedi</string>
 </resources>

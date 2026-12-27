@@ -201,10 +201,6 @@
     <string name="settings_folders_add">新しいフォルダ</string>
     <string name="settings_folders_refresh">フォルダを更新</string>
     <string name="settings_save">保存</string>
-    <string name="settings_monogram_channel">チャンネル</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">チャット</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Telegram よくある質問</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">質問する</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">完了</string>
     <string name="settings_notifications_stories_popup">ストーリーのポップアップ</string>
     <string name="settings_notifications_reactions_popup">リアクションのポップアップ</string>
-    <string name="settings_section_sponsors">スポンサー</string>
-    <string name="settings_sponsors">スポンサー</string>
-    <string name="settings_sponsors_count">スポンサー %1$d人</string>
-    <string name="settings_sponsor_promo">スポンサーになる</string>
-    <string name="settings_sponsor_promo_sub">Monogram を支援してバッジを取得</string>
     <string name="settings_proxy">プロキシ</string>
     <string name="settings_proxy_sub">プロキシ経由で接続</string>
     <string name="settings_proxy_type">プロキシの種類</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">後で再試行: %1$d</string>
     <string name="settings_contacts_none">この端末に電話番号のある連絡先が見つかりませんでした</string>
     <string name="settings_contacts_read_failed">この端末から連絡先を読み取れませんでした</string>
+    <string name="settings_contacts_delete_synced">同期済み連絡先を削除</string>
+    <string name="settings_contacts_delete_synced_sub">インポートされた連絡先をTelegramサーバーから削除</string>
+    <string name="settings_contacts_delete_confirm">この端末からインポートされた連絡先がTelegramアカウントから削除されます。この端末の連絡先は削除されず、チャットにも影響しません。連絡先の同期がオンのままだと、次回の同期で再びインポートされます。</string>
+    <string name="settings_contacts_delete_action">削除</string>
+    <string name="settings_contacts_deleting">同期済み連絡先を削除しています…</string>
+    <string name="settings_contacts_deleted">同期済み連絡先を削除しました</string>
     <plurals name="settings_devices_active_count">
         <item quantity="other">%1$d 台のアクティブなデバイス</item>
     </plurals>
@@ -519,11 +516,6 @@
     <string name="settings_text_tools_invalid_url">認証情報、クエリ、フラグメントを含まない HTTPS ベース URL を入力してください。</string>
     <string name="settings_text_tools_saved">プロバイダーを保存しました</string>
     <string name="settings_text_tools_save_error">プロバイダーを保存できませんでした。再試行してください。</string>
-    <string name="settings_telegram_theme">Telegramテーマ</string>
-    <string name="settings_telegram_theme_sub">.atthemeファイルをインポートして色を適用</string>
-    <string name="settings_telegram_theme_active">%1$sが適用されています。タップして置き換えます。</string>
-    <string name="settings_telegram_theme_failed">そのファイルは読み取り可能なTelegramテーマではありません。</string>
-    <string name="settings_telegram_theme_remove">インポートしたテーマを削除</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">このアカウントではPremiumが有効です</string>
     <string name="settings_premium_inactive">無料アカウントです。Premiumは有効ではありません</string>

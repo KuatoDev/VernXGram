@@ -862,6 +862,16 @@ pub fn import_contacts(
 }
 
 #[uniffi::export]
+pub fn delete_synced_contacts(handle: u64) -> Result<(), MtprotoError> {
+    crate::contacts::delete_synced_contacts(handle)
+}
+
+#[uniffi::export]
+pub fn get_contacts(handle: u64) -> Result<Vec<crate::SearchPeerDto>, MtprotoError> {
+    mono_proto_client::contacts::get_contacts(handle)
+}
+
+#[uniffi::export]
 pub fn send_location_with_options(
     handle: u64,
     chat_id: i64,

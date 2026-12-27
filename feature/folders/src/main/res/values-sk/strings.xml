@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Hľadajte chaty na vylúčenie</string>
     <string name="folders_delete">Odstrániť priečinok</string>
     <string name="folders_name">Názov priečinka</string>
-    <string name="folders_emoji">Emoji priečinka</string>
     <string name="folders_include_types">Typy chatov</string>
     <string name="folders_include_contacts">Kontakty</string>
     <string name="folders_include_non_contacts">Mimo kontaktov</string>

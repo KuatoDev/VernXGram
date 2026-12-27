@@ -27,6 +27,8 @@ internal fun ProfileDto.toModel(): Profile {
         kind = kind,
         title = title,
         username = username,
+        firstName = extra.firstName,
+        lastName = extra.lastName,
         about = about,
         avatarCacheKey = avatarCacheKey,
         avatarKnown = avatarKnown,

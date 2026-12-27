@@ -23,6 +23,7 @@ import org.monogram.core.models.AuthState
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
+import org.monogram.core.models.MessageId
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMember
@@ -34,6 +35,7 @@ import org.monogram.feature.profile.ui.profileMemberBadge
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.bridge.UpdatesCursor
+import org.monogram.network.bridge.message.MessagePage
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileStorePanelsTest {
@@ -128,6 +130,53 @@ class ProfileStorePanelsTest {
             )
             assertEquals(ProfilePanel.Members, store.state.selectedPanel)
             assertEquals(ProfileMember.ROLE_ADMIN, store.state.members.first().role)
+        } finally {
+            store.dispose()
+        }
+    }
+
+    @Test
+    fun selfProfileQueriesCountsAndFilesWithRealUserId() {
+        // Own profile opens with the self alias PeerId(0); only getProfile resolves it
+        // natively, so counters and shared-media search must use the real user id.
+        val file = Message(
+            id = MessageId(PeerId(777L), 1),
+            senderId = PeerId(777L),
+            text = null,
+            date = 0L,
+            outgoing = true,
+            mediaKind = "document",
+            fileName = "a.pdf",
+        )
+        val client = StubClient(
+            profile = Profile(id = PeerId(777L), kind = "user", title = "Me", isSelf = true),
+            counts = ProfileTabCounts(
+                counts = mapOf(
+                    ProfileTab.MEDIA to 0,
+                    ProfileTab.FILES to 1,
+                    ProfileTab.LINKS to 0,
+                    ProfileTab.GIFS to 0,
+                    ProfileTab.VOICE to 0,
+                    ProfileTab.MUSIC to 0,
+                ),
+            ),
+            members = null,
+            commonChats = emptyList(),
+            countsGate = null,
+            searchMessages = listOf(file),
+        )
+        val store = ProfileStoreFactory(
+            DefaultStoreFactory(),
+            client,
+            sessionStore = null,
+            peerId = PeerId(0L),
+            ioDispatcher = Dispatchers.Main,
+        ).create()
+        try {
+            assertEquals(PeerId(777L), client.countsPeer)
+            assertEquals(PeerId(777L), client.searchPeer)
+            assertEquals(listOf(file), store.state.sharedMedia[ProfileTab.FILES])
+            assertEquals(null, store.state.sharedMediaError)
         } finally {
             store.dispose()
         }
@@ -229,7 +278,10 @@ class ProfileStorePanelsTest {
         private val members: ProfileMemberPage?,
         private val commonChats: List<Chat>,
         private val countsGate: CompletableDeferred<Outcome<ProfileTabCounts>>?,
+        private val searchMessages: List<Message> = emptyList(),
     ) : MtprotoClient {
+        var countsPeer: PeerId? = null
+        var searchPeer: PeerId? = null
         override suspend fun connect() = Outcome.Ok(Unit)
         override suspend fun sendAuthCode(phone: String) = unused<AuthState.AwaitingCode>()
         override suspend fun signIn(phone: String, phoneCodeHash: String, code: String) = unused<AuthState>()
@@ -277,7 +329,23 @@ class ProfileStorePanelsTest {
         override suspend fun getProfileTabCounts(
             peerId: PeerId,
             tabs: List<ProfileTab>,
-        ) = countsGate?.await() ?: Outcome.Ok(counts)
+        ): Outcome<ProfileTabCounts> {
+            countsPeer = peerId
+            return countsGate?.await() ?: Outcome.Ok(counts)
+        }
+
+        override suspend fun searchMessagesPage(
+            chatId: PeerId,
+            query: String,
+            filter: String,
+            offsetId: Int,
+            addOffset: Int,
+            limit: Int,
+        ): Outcome<MessagePage> {
+            searchPeer = chatId
+            return Outcome.Ok(MessagePage(searchMessages, searchMessages.size))
+        }
+
         override suspend fun getProfileMembers(
             peerId: PeerId,
             filter: String,

@@ -92,6 +92,8 @@
     <string name="chats_preview_message">Հաղորդագրություն</string>
     <string name="chats_archive_action">Արխիվացնել</string>
     <string name="chats_unarchive_action">Հանել արխիվից</string>
+    <string name="chats_archive_confirm_title">Արխիվացնե՞լ այս զրույցը</string>
+    <string name="chats_archive_confirm_text">%1$s-ը կտեղափոխվի Արխիվ։</string>
     <string name="chats_lock_chat">Կողպել զրույցը</string>
     <string name="chats_remove_lock">Հեռացնել կողպեքը</string>
     <string name="chats_locked_chats">Կողպված զրույցներ</string>
@@ -109,4 +111,9 @@
     <string name="chats_lock_password_too_short">Օգտագործեք առնվազն %1$d նիշ</string>
     <string name="chats_lock_passwords_differ">Գաղտնաբառերը չեն համընկնում</string>
     <string name="chats_lock_set_password">Սահմանել գաղտնաբառը</string>
+    <string name="chats_new_message">Նոր հաղորդագրություն</string>
+    <string name="chats_contacts_search">Որոնել կոնտակտներ</string>
+    <string name="chats_contacts_empty">Դեռ կոնտակտներ չկան</string>
+    <string name="chats_contacts_loading">Կոնտակտները բեռնվում են…</string>
+    <string name="chats_contacts_load_failed">Չհաջողվեց բեռնել կոնտակտները</string>
 </resources>

@@ -925,7 +925,7 @@ internal fun OnlineDot(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun rememberChatAvatar(
+internal fun rememberChatAvatar(
     chat: Chat,
     mediaRepository: MediaRepository?,
 ): File? {
@@ -951,7 +951,7 @@ private fun rememberChatAvatar(
 }
 
 @Composable
-private fun ChatOnlineDot(
+internal fun ChatOnlineDot(
     chat: Chat,
     modifier: Modifier,
 ) {

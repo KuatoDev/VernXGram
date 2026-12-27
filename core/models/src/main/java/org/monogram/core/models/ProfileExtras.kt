@@ -30,6 +30,11 @@ data class ProfileExtra(
     /** `userFull.blocked`: this account blocked the user. */
     @SerialName("blocked")
     val blockedByMe: Boolean = false,
+    /** Raw name parts; `null` = unknown, blank = known to be unset. */
+    @SerialName("first_name")
+    val firstName: String? = null,
+    @SerialName("last_name")
+    val lastName: String? = null,
     @Transient
     val chatAccess: ChatAccess? = null,
 )
@@ -47,6 +52,8 @@ object ProfileExtras {
         emojiStatusDocumentId = profile.emojiStatusDocumentId,
         canViewParticipants = profile.canViewParticipants,
         blockedByMe = profile.blockedByMe,
+        firstName = profile.firstName,
+        lastName = profile.lastName,
     )
 
     fun applyTo(profile: Profile, extra: ProfileExtra): Profile = profile.copy(
@@ -61,6 +68,8 @@ object ProfileExtras {
         emojiStatusDocumentId = extra.emojiStatusDocumentId ?: profile.emojiStatusDocumentId,
         canViewParticipants = extra.canViewParticipants ?: profile.canViewParticipants,
         blockedByMe = extra.blockedByMe,
+        firstName = extra.firstName ?: profile.firstName,
+        lastName = extra.lastName ?: profile.lastName,
     )
 
     /** Full getProfile row: booleans from incoming, nullable fields keep prior when omitted. */
@@ -76,6 +85,8 @@ object ProfileExtras {
         emojiStatusDocumentId = incoming.emojiStatusDocumentId ?: prior.emojiStatusDocumentId,
         canViewParticipants = incoming.canViewParticipants ?: prior.canViewParticipants,
         blockedByMe = incoming.blockedByMe,
+        firstName = incoming.firstName ?: prior.firstName,
+        lastName = incoming.lastName ?: prior.lastName,
     )
 
     fun serialize(extra: ProfileExtra): String? {
@@ -92,6 +103,7 @@ object ProfileExtras {
     fun parse(json: String?): ProfileExtra {
         if (json.isNullOrBlank()) return ProfileExtra()
         val root = CompactJson.parse(json) as? Map<*, *> ?: return ProfileExtra()
+        val access = root["access"] as? Map<*, *>
         return ProfileExtra(
             phone = root.jsonString("phone")?.takeIf { it.isNotBlank() },
             membersCount = root.jsonInt("members")?.takeIf { it > 0 },
@@ -104,8 +116,19 @@ object ProfileExtras {
             emojiStatusDocumentId = root.jsonLong("emoji"),
             canViewParticipants = root.jsonBool("participants"),
             blockedByMe = root.jsonBool("blocked") == true,
-            chatAccess = (root["access"] as? Map<*, *>)?.toChatAccess(),
+            // Native puts the raw name parts inside `access`; the cached extra
+            // keeps them top-level. A present key with a null/blank value means
+            // the name is known to be unset, an absent key means unknown.
+            firstName = root.namePart("first_name", access),
+            lastName = root.namePart("last_name", access),
+            chatAccess = access?.toChatAccess(),
         )
+    }
+
+    private fun Map<*, *>.namePart(name: String, access: Map<*, *>?): String? = when {
+        containsKey(name) -> jsonString(name) ?: ""
+        access?.containsKey(name) == true -> access.jsonString(name) ?: ""
+        else -> null
     }
 
     private fun Map<*, *>.toChatAccess(): ChatAccess? {

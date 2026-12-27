@@ -90,6 +90,8 @@
     <string name="chats_preview_message">メッセージ</string>
     <string name="chats_archive_action">アーカイブ</string>
     <string name="chats_unarchive_action">アーカイブ解除</string>
+    <string name="chats_archive_confirm_title">このチャットをアーカイブしますか？</string>
+    <string name="chats_archive_confirm_text">%1$s はアーカイブに移動します。</string>
     <string name="chats_lock_chat">チャットをロック</string>
     <string name="chats_remove_lock">ロックを解除</string>
     <string name="chats_locked_chats">ロックされたチャット</string>
@@ -107,4 +109,9 @@
     <string name="chats_lock_password_too_short">%1$d 文字以上で入力してください</string>
     <string name="chats_lock_passwords_differ">パスワードが一致しません</string>
     <string name="chats_lock_set_password">パスワードを設定</string>
+    <string name="chats_new_message">新規メッセージ</string>
+    <string name="chats_contacts_search">連絡先を検索</string>
+    <string name="chats_contacts_empty">まだ連絡先がありません</string>
+    <string name="chats_contacts_loading">連絡先を読み込み中…</string>
+    <string name="chats_contacts_load_failed">連絡先を読み込めませんでした</string>
 </resources>

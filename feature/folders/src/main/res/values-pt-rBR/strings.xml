@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Busque conversas para excluir</string>
     <string name="folders_delete">Excluir pasta</string>
     <string name="folders_name">Nome da pasta</string>
-    <string name="folders_emoji">Emoji da pasta</string>
     <string name="folders_include_types">Incluir tipos de conversa</string>
     <string name="folders_include_contacts">Contatos</string>
     <string name="folders_include_non_contacts">Não contatos</string>

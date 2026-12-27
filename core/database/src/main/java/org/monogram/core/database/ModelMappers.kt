@@ -112,7 +112,6 @@ fun Chat.toEntity(): ChatEntity = ChatEntity(
 fun FolderEntity.toModel(): Folder = Folder(
     id = id,
     title = title,
-    emoticon = emoticon,
     chatIds = parsePeerIds(chatIdsCsv),
     pinnedChatIds = parsePeerIds(pinnedChatIdsCsv),
     includeContacts = includeContacts,
@@ -129,7 +128,6 @@ fun FolderEntity.toModel(): Folder = Folder(
 fun Folder.toEntity(position: Int = 0): FolderEntity = FolderEntity(
     id = id,
     title = title,
-    emoticon = emoticon,
     chatIdsCsv = peerIdsCsv(chatIds),
     pinnedChatIdsCsv = peerIdsCsv(pinnedChatIds),
     includeContacts = includeContacts,

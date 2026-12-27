@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import org.monogram.core.common.Outcome
 import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
@@ -17,6 +18,7 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.SearchPeer
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.session.ProxyConnectionStatus
 import org.monogram.network.http.MediaRepository
@@ -57,6 +59,8 @@ class ChatsComponent(
     }
 
     fun onRefresh() = store.accept(ChatsStore.Intent.Refresh)
+
+    suspend fun loadContacts(): Outcome<List<SearchPeer>> = client.getContacts()
 
     fun onLoadMore() = store.accept(ChatsStore.Intent.LoadMore)
 

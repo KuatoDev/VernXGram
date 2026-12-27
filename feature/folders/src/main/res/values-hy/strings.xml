@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Որոնեք բացառելու զրույցներ</string>
     <string name="folders_delete">Ջնջել թղթապանակը</string>
     <string name="folders_name">Թղթապանակի անուն</string>
-    <string name="folders_emoji">Թղթապանակի էմոջի</string>
     <string name="folders_include_types">Զրույցների տեսակներ</string>
     <string name="folders_include_contacts">Կոնտակտներ</string>
     <string name="folders_include_non_contacts">Ոչ կոնտակտներ</string>

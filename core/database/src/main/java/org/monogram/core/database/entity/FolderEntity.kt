@@ -7,7 +7,6 @@ import androidx.room.PrimaryKey
 data class FolderEntity(
     @PrimaryKey val id: Int,
     val title: String,
-    val emoticon: String = "",
     /** Comma-separated peer ids. */
     val chatIdsCsv: String,
     /** Comma-separated `dialogFilter.pinned_peers`. */

@@ -383,7 +383,6 @@ private const val SMALL_PEER_LIST_THRESHOLD = 4
 data class Folder(
     val id: Int,
     val title: String,
-    val emoticon: String = "",
     val chatIds: List<PeerId> = emptyList(),
     /** `dialogFilter.pinned_peers` for this folder; empty means no folder-specific pins. */
     val pinnedChatIds: List<PeerId> = emptyList(),
@@ -397,9 +396,6 @@ data class Folder(
     val excludeRead: Boolean = false,
     val excludeArchived: Boolean = false,
 ) {
-    val label: String
-        get() = if (emoticon.isBlank()) title else "$emoticon $title"
-
     val chatIdSet: Set<PeerId> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         if (chatIds.isEmpty()) emptySet() else chatIds.toHashSet()
     }
@@ -432,6 +428,9 @@ data class Profile(
     val kind: String,
     val title: String,
     val username: String? = null,
+    /** Raw account name parts; `null` = unknown, blank = known to be unset. */
+    val firstName: String? = null,
+    val lastName: String? = null,
     val about: String? = null,
     val avatarCacheKey: String? = null,
     val isSelf: Boolean = false,

@@ -98,6 +98,9 @@ interface ContactSyncStore : Store<ContactSyncStore.Intent, ContactSyncStore.Sta
 
         /** The user turned sync off: stop before the next batch is sent. */
         data object Stop : Intent
+
+        /** Remove previously imported contacts from [accountId]'s Telegram account. */
+        data class DeleteSynced(val accountId: Long) : Intent
     }
 
     data class State(
@@ -110,6 +113,12 @@ interface ContactSyncStore : Store<ContactSyncStore.Intent, ContactSyncStore.Sta
         val error: TelegramError? = null,
         /** Set only when every batch succeeded; a failed sync keeps the old value. */
         val completedAtMillis: Long = 0L,
+        val deleting: Boolean = false,
+        /** Account the current or last deletion belongs to; 0 before any deletion. */
+        val deleteAccountId: Long = 0L,
+        val deleteError: TelegramError? = null,
+        /** Set only when the deletion succeeded; a failed deletion keeps the old value. */
+        val deletedAtMillis: Long = 0L,
     )
 }
 
@@ -145,11 +154,41 @@ internal class ContactSyncStoreFactory(
                 }
 
                 is ContactSyncStore.Intent.Sync -> sync(intent)
+
+                is ContactSyncStore.Intent.DeleteSynced -> deleteSynced(intent)
+            }
+        }
+
+        private fun deleteSynced(intent: ContactSyncStore.Intent.DeleteSynced) {
+            if (state().deleting || state().syncing || intent.accountId <= 0L) return
+            dispatch(
+                state().copy(
+                    deleting = true,
+                    deleteAccountId = intent.accountId,
+                    deleteError = null,
+                ),
+            )
+            scope.launch {
+                when (val result = client.deleteSyncedContacts()) {
+                    is Outcome.Ok -> dispatch(
+                        state().copy(
+                            deleting = false,
+                            deletedAtMillis = System.currentTimeMillis(),
+                        ),
+                    )
+
+                    is Outcome.Err -> dispatch(
+                        state().copy(
+                            deleting = false,
+                            deleteError = result.telegramError,
+                        ),
+                    )
+                }
             }
         }
 
         private fun sync(intent: ContactSyncStore.Intent.Sync) {
-            if (state().syncing || intent.accountId <= 0L) return
+            if (state().syncing || state().deleting || intent.accountId <= 0L) return
             val gen = ++generation
             dispatch(
                 state().copy(

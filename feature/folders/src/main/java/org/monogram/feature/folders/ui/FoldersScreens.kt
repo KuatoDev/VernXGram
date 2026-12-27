@@ -229,7 +229,7 @@ private fun FolderRow(
         if (folder.id == 0) {
             stringResource(R.string.folders_all_chats)
         } else {
-            folder.label.ifBlank { stringResource(R.string.folders_add) }
+            folder.title.ifBlank { stringResource(R.string.folders_add) }
         }
     SettingsCard(modifier = modifier, position = ItemPosition.STANDALONE) {
         Row(
@@ -495,14 +495,6 @@ fun FoldersEditorScreen(
                         onValueChange = { onChange(folder.copy(title = it)) },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.folders_name)) },
-                        singleLine = true,
-                        shape = MaterialTheme.shapes.extraLarge,
-                    )
-                    OutlinedTextField(
-                        value = folder.emoticon,
-                        onValueChange = { onChange(folder.copy(emoticon = it.take(8))) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.folders_emoji)) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.extraLarge,
                     )

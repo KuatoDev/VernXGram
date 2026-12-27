@@ -19,7 +19,7 @@ import org.monogram.core.models.TextEntity
 class MessageMediaFieldsTest {
     @Test
     fun schemaVersionIsCurrent() {
-        assertEquals(13, DatabaseProvider.SCHEMA_VERSION)
+        assertEquals(14, DatabaseProvider.SCHEMA_VERSION)
     }
 
     @Test

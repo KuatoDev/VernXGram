@@ -22,7 +22,7 @@ object DatabaseProvider {
 
     private val instances = mutableMapOf<String, MonogramDatabase>()
 
-    const val SCHEMA_VERSION = 13
+    const val SCHEMA_VERSION = 14
 
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -90,6 +90,22 @@ object DatabaseProvider {
     val MIGRATION_12_13 = object : Migration(12, 13) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE chats ADD COLUMN accessKnown INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    // Folder emoji is removed: rebuild `folders` without the emoticon column
+    // (minSdk 24 SQLite has no DROP COLUMN). The table has no foreign keys
+    // or indices, and every other column is carried over unchanged.
+    val MIGRATION_13_14 = object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `folders_new` (`id` INTEGER NOT NULL, `title` TEXT NOT NULL, `chatIdsCsv` TEXT NOT NULL, `pinnedChatIdsCsv` TEXT NOT NULL, `includeContacts` INTEGER NOT NULL, `includeNonContacts` INTEGER NOT NULL, `includeGroups` INTEGER NOT NULL, `includeChannels` INTEGER NOT NULL, `includeBots` INTEGER NOT NULL, `excludeChatIdsCsv` TEXT NOT NULL, `excludeMuted` INTEGER NOT NULL, `excludeRead` INTEGER NOT NULL, `excludeArchived` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            db.execSQL(
+                "INSERT INTO `folders_new` (`id`, `title`, `chatIdsCsv`, `pinnedChatIdsCsv`, `includeContacts`, `includeNonContacts`, `includeGroups`, `includeChannels`, `includeBots`, `excludeChatIdsCsv`, `excludeMuted`, `excludeRead`, `excludeArchived`, `position`) SELECT `id`, `title`, `chatIdsCsv`, `pinnedChatIdsCsv`, `includeContacts`, `includeNonContacts`, `includeGroups`, `includeChannels`, `includeBots`, `excludeChatIdsCsv`, `excludeMuted`, `excludeRead`, `excludeArchived`, `position` FROM `folders`",
+            )
+            db.execSQL("DROP TABLE `folders`")
+            db.execSQL("ALTER TABLE `folders_new` RENAME TO `folders`")
         }
     }
 
@@ -407,6 +423,7 @@ object DatabaseProvider {
             MIGRATION_10_11,
             MIGRATION_11_12,
             MIGRATION_12_13,
+            MIGRATION_13_14,
         ).setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .setQueryExecutor(roomQueryExecutor).setTransactionExecutor(roomTransactionExecutor)
             .addCallback(

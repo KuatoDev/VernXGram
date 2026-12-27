@@ -324,9 +324,4 @@
     <string name="service_gram_transfer">%1$s previedol(a) Grams</string>
     <string name="service_ton_connect">Žiadosť TON Connect od %2$s</string>
     <string name="service_paid_token_used">Použitý token platenej správy</string>
-    <string name="call_voice_call">Hlasový hovor</string>
-    <string name="call_video_call">Videohovor</string>
-    <string name="call_unavailable_body_voice">Monogram zatiaľ nevie uskutočňovať hlasové hovory Telegramu, takže hovor sa nezačal. Zatiaľ volajte z inej aplikácie Telegram.</string>
-    <string name="call_unavailable_body_video">Monogram zatiaľ nevie uskutočňovať videohovory Telegramu, takže hovor sa nezačal. Zatiaľ volajte z inej aplikácie Telegram.</string>
-    <string name="call_unavailable_close">Zavrieť</string>
 </resources>

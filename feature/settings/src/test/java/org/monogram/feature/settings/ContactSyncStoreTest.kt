@@ -29,7 +29,9 @@ class ContactSyncStoreTest {
     @After fun cleanup() { Dispatchers.resetMain() }
 
     private fun client(
-        import: suspend (List<ContactImportSpec>) -> Outcome<ContactImportResult>,
+        delete: suspend () -> Outcome<Unit> = { error("delete must not be called") },
+        import: suspend (List<ContactImportSpec>) -> Outcome<ContactImportResult> =
+            { error("import must not be called") },
     ): MessageOps {
         val unused = Proxy.newProxyInstance(
             MessageOps::class.java.classLoader,
@@ -39,6 +41,8 @@ class ContactSyncStoreTest {
             override suspend fun importContacts(
                 contacts: List<ContactImportSpec>,
             ): Outcome<ContactImportResult> = import(contacts)
+
+            override suspend fun deleteSyncedContacts(): Outcome<Unit> = delete()
         }
     }
 
@@ -182,6 +186,51 @@ class ContactSyncStoreTest {
             advanceUntilIdle()
             assertFalse(store.state.syncing)
             assertEquals(0L, store.state.completedAtMillis)
+        } finally {
+            store.dispose()
+        }
+    }
+
+    @Test
+    fun deleteSyncedCompletesAndRecordsAccount() = runTest {
+        var calls = 0
+        val store = ContactSyncStoreFactory(
+            DefaultStoreFactory(),
+            client(delete = {
+                calls++
+                Outcome.Ok(Unit)
+            }),
+        ).create()
+        try {
+            store.accept(ContactSyncStore.Intent.DeleteSynced(accountId = 42L))
+            advanceUntilIdle()
+            assertEquals(1, calls)
+            assertFalse(store.state.deleting)
+            assertEquals(42L, store.state.deleteAccountId)
+            assertEquals(null, store.state.deleteError)
+            assertTrue(store.state.deletedAtMillis > 0L)
+        } finally {
+            store.dispose()
+        }
+    }
+
+    @Test
+    fun failedDeleteReportsErrorWithoutCompleting() = runTest {
+        val store = ContactSyncStoreFactory(
+            DefaultStoreFactory(),
+            client(delete = { Outcome.Err("RPC 500: INTERNAL") }),
+        ).create()
+        try {
+            store.accept(ContactSyncStore.Intent.DeleteSynced(accountId = 42L))
+            advanceUntilIdle()
+            assertFalse(store.state.deleting)
+            assertNotNull(store.state.deleteError)
+            assertEquals(0L, store.state.deletedAtMillis)
+
+            // No account never reaches Telegram.
+            store.accept(ContactSyncStore.Intent.DeleteSynced(accountId = 0L))
+            advanceUntilIdle()
+            assertEquals(42L, store.state.deleteAccountId)
         } finally {
             store.dispose()
         }

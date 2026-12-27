@@ -46,14 +46,9 @@ class TelegramLinksTest {
     }
 
     @Test
-    fun parsesThemeLinks() {
-        val https = parseTelegramLink("https://t.me/addtheme/MvawDdB44qKOL0s2")
-            as TelegramLink.Theme
-        assertEquals("MvawDdB44qKOL0s2", https.slug)
-        val tg = parseTelegramLink("tg://addtheme?slug=MvawDdB44qKOL0s2") as TelegramLink.Theme
-        assertEquals("MvawDdB44qKOL0s2", tg.slug)
-        assertNull(parseTelegramLink("https://t.me/addtheme/ab"))
-        assertNull(parseTelegramLink("https://t.me/addtheme"))
+    fun rejectsThemeLinks() {
+        assertNull(parseTelegramLink("https://t.me/addtheme/MvawDdB44qKOL0s2"))
+        assertNull(parseTelegramLink("tg://addtheme?slug=MvawDdB44qKOL0s2"))
     }
 
     @Test

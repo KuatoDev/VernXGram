@@ -156,6 +156,7 @@ internal fun ChatsLazyList(
     enableIdlePaging: Boolean = true,
     addToHomeLabel: String = "",
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
+    bottomFabClearance: Boolean = false,
 ) {
     RecompositionProbe("ChatsLazyList")
     val context = LocalContext.current
@@ -261,6 +262,7 @@ internal fun ChatsLazyList(
             PaddingValues(
                 bottom =
                     8.dp + miniPlayerPad + (if (foldersAtBottom && !archive && !searchOpen) 72.dp else 0.dp) +
+                        (if (bottomFabClearance) 72.dp else 0.dp) +
                         WindowInsets.navigationBars
                             .asPaddingValues()
                             .calculateBottomPadding(),

@@ -90,6 +90,8 @@
     <string name="chats_preview_message">消息</string>
     <string name="chats_archive_action">归档</string>
     <string name="chats_unarchive_action">取消归档</string>
+    <string name="chats_archive_confirm_title">要归档此聊天吗？</string>
+    <string name="chats_archive_confirm_text">%1$s 将移至已归档。</string>
     <string name="chats_lock_chat">锁定聊天</string>
     <string name="chats_remove_lock">移除锁定</string>
     <string name="chats_locked_chats">已锁定的聊天</string>
@@ -107,4 +109,9 @@
     <string name="chats_lock_password_too_short">至少使用 %1$d 个字符</string>
     <string name="chats_lock_passwords_differ">两次输入的密码不一致</string>
     <string name="chats_lock_set_password">设置密码</string>
+    <string name="chats_new_message">新消息</string>
+    <string name="chats_contacts_search">搜索联系人</string>
+    <string name="chats_contacts_empty">暂无联系人</string>
+    <string name="chats_contacts_loading">正在加载联系人…</string>
+    <string name="chats_contacts_load_failed">无法加载联系人</string>
 </resources>

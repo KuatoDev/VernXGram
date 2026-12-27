@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Найдите чаты, чтобы исключить</string>
     <string name="folders_delete">Удалить папку</string>
     <string name="folders_name">Название папки</string>
-    <string name="folders_emoji">Иконка папки</string>
     <string name="folders_include_types">Типы чатов</string>
     <string name="folders_include_contacts">Контакты</string>
     <string name="folders_include_non_contacts">Не контакты</string>

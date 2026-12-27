@@ -92,6 +92,8 @@
     <string name="chats_preview_message">Mensaje</string>
     <string name="chats_archive_action">Archivar</string>
     <string name="chats_unarchive_action">Desarchivar</string>
+    <string name="chats_archive_confirm_title">¿Archivar este chat?</string>
+    <string name="chats_archive_confirm_text">%1$s se moverá a Archivados.</string>
     <string name="chats_lock_chat">Bloquear chat</string>
     <string name="chats_remove_lock">Quitar bloqueo</string>
     <string name="chats_locked_chats">Chats bloqueados</string>
@@ -109,4 +111,9 @@
     <string name="chats_lock_password_too_short">Usa al menos %1$d caracteres</string>
     <string name="chats_lock_passwords_differ">Las contraseñas no coinciden</string>
     <string name="chats_lock_set_password">Guardar contraseña</string>
+    <string name="chats_new_message">Mensaje nuevo</string>
+    <string name="chats_contacts_search">Buscar contactos</string>
+    <string name="chats_contacts_empty">Aún no hay contactos</string>
+    <string name="chats_contacts_loading">Cargando contactos…</string>
+    <string name="chats_contacts_load_failed">No se pudieron cargar los contactos</string>
 </resources>

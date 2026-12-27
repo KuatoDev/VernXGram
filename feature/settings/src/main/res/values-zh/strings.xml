@@ -201,10 +201,6 @@
     <string name="settings_folders_add">新建文件夹</string>
     <string name="settings_folders_refresh">刷新文件夹</string>
     <string name="settings_save">保存</string>
-    <string name="settings_monogram_channel">频道</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">聊天</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Telegram 常见问题</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">提问</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">完成</string>
     <string name="settings_notifications_stories_popup">动态弹出通知</string>
     <string name="settings_notifications_reactions_popup">表情回应弹出通知</string>
-    <string name="settings_section_sponsors">赞助者</string>
-    <string name="settings_sponsors">赞助者</string>
-    <string name="settings_sponsors_count">%1$d 位赞助者</string>
-    <string name="settings_sponsor_promo">成为赞助者</string>
-    <string name="settings_sponsor_promo_sub">支持 Monogram 并获得徽章</string>
     <string name="settings_proxy">代理</string>
     <string name="settings_proxy_sub">通过代理连接</string>
     <string name="settings_proxy_type">代理类型</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">稍后重试：%1$d</string>
     <string name="settings_contacts_none">此设备上未找到带电话号码的联系人</string>
     <string name="settings_contacts_read_failed">无法从此设备读取联系人</string>
+    <string name="settings_contacts_delete_synced">删除已同步联系人</string>
+    <string name="settings_contacts_delete_synced_sub">从 Telegram 服务器移除已导入的联系人</string>
+    <string name="settings_contacts_delete_confirm">从此设备导入的联系人将从您的 Telegram 帐户中移除。此设备上的联系人不会被删除，聊天也不会受影响。如果联系人同步保持开启，它们将在下次同步时再次导入。</string>
+    <string name="settings_contacts_delete_action">删除</string>
+    <string name="settings_contacts_deleting">正在删除已同步联系人…</string>
+    <string name="settings_contacts_deleted">已同步联系人已删除</string>
     <plurals name="settings_devices_active_count">
         <item quantity="other">%1$d 台活动设备</item>
     </plurals>
@@ -519,11 +516,6 @@
     <string name="settings_text_tools_invalid_url">请输入 HTTPS 基础 URL，不含登录凭据、查询参数或片段。</string>
     <string name="settings_text_tools_saved">提供商已保存</string>
     <string name="settings_text_tools_save_error">无法保存提供商，请重试。</string>
-    <string name="settings_telegram_theme">Telegram 主题</string>
-    <string name="settings_telegram_theme_sub">导入 .attheme 文件并应用其颜色</string>
-    <string name="settings_telegram_theme_active">已应用 %1$s。点按可替换。</string>
-    <string name="settings_telegram_theme_failed">该文件不是可读的 Telegram 主题。</string>
-    <string name="settings_telegram_theme_remove">移除导入的主题</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">此账号已启用 Premium</string>
     <string name="settings_premium_inactive">免费账号，Premium 未启用</string>

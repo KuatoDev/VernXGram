@@ -13,16 +13,13 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.VpnKey
@@ -64,8 +61,6 @@ import org.monogram.feature.settings.SettingsAccountDetails
 import org.monogram.feature.settings.SettingsComponent
 import org.monogram.feature.settings.SettingsPage
 import java.io.File
-
-private const val SPONSOR_BOOSTY_URL = "https://boosty.to/monogram"
 
 internal fun LazyListScope.homeItems(
     component: SettingsComponent,
@@ -174,6 +169,7 @@ internal fun LazyListScope.homeItems(
             onClick = onAddAccount,
         )
     }
+    item(key = "settings-section-premium") { SectionHeader(stringResource(R.string.settings_premium)) }
     item(key = "settings-premium") {
         SettingsTile(
             icon = Icons.Outlined.WorkspacePremium,
@@ -282,59 +278,7 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
-    item(key = "settings-section-sponsors") { SectionHeader(stringResource(R.string.settings_section_sponsors)) }
-    item(key = "settings-sponsors") {
-        val uriHandler = LocalUriHandler.current
-        val selfIsSponsor = selfPeerId != null && selfPeerId in sponsorIds
-        SettingsTile(
-            icon = Icons.Outlined.Favorite,
-            title = stringResource(R.string.settings_sponsors),
-            subtitle = stringResource(R.string.settings_sponsors_count, sponsorIds.size),
-            iconColor = MaterialTheme.colorScheme.tertiary,
-            position = if (selfIsSponsor) ItemPosition.STANDALONE else ItemPosition.TOP,
-            onClick = { uriHandler.openUri(SPONSOR_BOOSTY_URL) },
-            trailingContent = { Chevron() },
-        )
-    }
-    if (selfPeerId == null || selfPeerId !in sponsorIds) {
-        item(key = "settings-sponsor-promo") {
-            val uriHandler = LocalUriHandler.current
-            SettingsTile(
-                icon = Icons.Outlined.Star,
-                title = stringResource(R.string.settings_sponsor_promo),
-                subtitle = stringResource(R.string.settings_sponsor_promo_sub),
-                iconColor = MaterialTheme.colorScheme.primary,
-                position = ItemPosition.BOTTOM,
-                onClick = { uriHandler.openUri(SPONSOR_BOOSTY_URL) },
-                trailingContent = { Chevron() },
-            )
-        }
-    }
     item(key = "settings-section-help") { SectionHeader(stringResource(R.string.settings_section_help)) }
-    item(key = "settings-channel") {
-        val uri = LocalUriHandler.current
-        SettingsTile(
-            icon = Icons.Outlined.Campaign,
-            title = stringResource(R.string.settings_monogram_channel),
-            subtitle = stringResource(R.string.settings_monogram_channel_sub),
-            iconColor = MaterialTheme.colorScheme.tertiary,
-            position = ItemPosition.TOP,
-            onClick = { uri.openUri("https://t.me/monogram_android") },
-            trailingContent = { Chevron() },
-        )
-    }
-    item(key = "settings-chat") {
-        val uri = LocalUriHandler.current
-        SettingsTile(
-            icon = Icons.AutoMirrored.Outlined.Chat,
-            title = stringResource(R.string.settings_monogram_chat),
-            subtitle = stringResource(R.string.settings_monogram_chat_sub),
-            iconColor = MaterialTheme.colorScheme.primary,
-            position = ItemPosition.MIDDLE,
-            onClick = { uri.openUri("https://t.me/monogram_discuss") },
-            trailingContent = { Chevron() },
-        )
-    }
     item(key = "settings-faq") {
         val uri = LocalUriHandler.current
         SettingsTile(
@@ -342,7 +286,7 @@ internal fun LazyListScope.homeItems(
             title = stringResource(R.string.settings_faq),
             subtitle = stringResource(R.string.settings_faq_sub),
             iconColor = MaterialTheme.colorScheme.secondary,
-            position = ItemPosition.MIDDLE,
+            position = ItemPosition.TOP,
             onClick = { uri.openUri("https://telegram.org/faq") },
             trailingContent = { Chevron() },
         )

@@ -80,11 +80,6 @@
     <string name="onboarding_allowed">Permitido</string>
     <string name="onboarding_permissions_note">La ubicación y la cámara solo se solicitan cuando compartes tu ubicación o escaneas un código QR.</string>
     <string name="onboarding_cd_back">Atrás</string>
-    <string name="theme_link_title">Tema de Telegram</string>
-    <string name="theme_link_body">Este enlace apunta al tema de Telegram "%1$s". Monogram aún no puede descargar temas por enlace. Si tienes el archivo del tema (.attheme), impórtalo para aplicar sus colores.</string>
-    <string name="theme_link_import_file">Importar archivo de tema</string>
-    <string name="theme_link_import_failed">Ese archivo no es un tema de Telegram legible.</string>
-    <string name="theme_link_close">Cerrar</string>
     <string name="widget_single_name">Acceso directo a un chat</string>
     <string name="widget_single_description">Un chat en tu pantalla de inicio</string>
     <string name="widget_list_name">Chats</string>

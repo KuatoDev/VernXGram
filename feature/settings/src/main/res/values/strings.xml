@@ -201,10 +201,6 @@
     <string name="settings_folders_add">New folder</string>
     <string name="settings_folders_refresh">Refresh folders</string>
     <string name="settings_save">Save</string>
-    <string name="settings_monogram_channel">Channel</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">Chat</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">Ask a question</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">Done</string>
     <string name="settings_notifications_stories_popup">Popup for stories</string>
     <string name="settings_notifications_reactions_popup">Popup for reactions</string>
-    <string name="settings_section_sponsors">Sponsors</string>
-    <string name="settings_sponsors">Sponsors</string>
-    <string name="settings_sponsors_count">%1$d sponsors</string>
-    <string name="settings_sponsor_promo">Become a sponsor</string>
-    <string name="settings_sponsor_promo_sub">Support Monogram and get a badge</string>
     <string name="settings_proxy">Proxy</string>
     <string name="settings_proxy_sub">Connect through a proxy</string>
     <string name="settings_proxy_type">Proxy type</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">To retry later: %1$d</string>
     <string name="settings_contacts_none">No contacts with phone numbers were found on this device</string>
     <string name="settings_contacts_read_failed">Could not read contacts from this device</string>
+    <string name="settings_contacts_delete_synced">Delete synced contacts</string>
+    <string name="settings_contacts_delete_synced_sub">Remove imported contacts from Telegram servers</string>
+    <string name="settings_contacts_delete_confirm">Contacts imported from this device will be removed from your Telegram account. Contacts on this device are not deleted, and chats are not affected. If contact sync stays on, they will be imported again on the next sync.</string>
+    <string name="settings_contacts_delete_action">Delete</string>
+    <string name="settings_contacts_deleting">Deleting synced contacts…</string>
+    <string name="settings_contacts_deleted">Synced contacts deleted</string>
     <plurals name="settings_devices_active_count">
         <item quantity="one">%1$d active device</item>
         <item quantity="other">%1$d active devices</item>
@@ -520,11 +517,6 @@
     <string name="settings_text_tools_invalid_url">Enter an HTTPS base URL without credentials, a query, or a fragment.</string>
     <string name="settings_text_tools_saved">Provider saved</string>
     <string name="settings_text_tools_save_error">Could not save the provider. Try again.</string>
-    <string name="settings_telegram_theme">Telegram theme</string>
-    <string name="settings_telegram_theme_sub">Import an .attheme file and apply its colors</string>
-    <string name="settings_telegram_theme_active">%1$s is applied. Tap to replace it.</string>
-    <string name="settings_telegram_theme_failed">That file is not a readable Telegram theme.</string>
-    <string name="settings_telegram_theme_remove">Remove imported theme</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">Premium is active on this account</string>
     <string name="settings_premium_inactive">Free account, Premium is not active</string>

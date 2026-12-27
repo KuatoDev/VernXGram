@@ -96,6 +96,8 @@
     <string name="chats_preview_message">Сообщение</string>
     <string name="chats_archive_action">В архив</string>
     <string name="chats_unarchive_action">Из архива</string>
+    <string name="chats_archive_confirm_title">Архивировать этот чат?</string>
+    <string name="chats_archive_confirm_text">«%1$s» будет перемещён в «Архив».</string>
     <string name="chats_lock_chat">Заблокировать чат</string>
     <string name="chats_remove_lock">Снять блокировку</string>
     <string name="chats_locked_chats">Заблокированные чаты</string>
@@ -113,4 +115,9 @@
     <string name="chats_lock_password_too_short">Минимум %1$d символов</string>
     <string name="chats_lock_passwords_differ">Пароли не совпадают</string>
     <string name="chats_lock_set_password">Установить пароль</string>
+    <string name="chats_new_message">Новое сообщение</string>
+    <string name="chats_contacts_search">Поиск контактов</string>
+    <string name="chats_contacts_empty">Пока нет контактов</string>
+    <string name="chats_contacts_loading">Загрузка контактов…</string>
+    <string name="chats_contacts_load_failed">Не удалось загрузить контакты</string>
 </resources>

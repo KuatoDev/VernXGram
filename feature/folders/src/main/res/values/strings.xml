@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">Search chats to exclude</string>
     <string name="folders_delete">Delete folder</string>
     <string name="folders_name">Folder name</string>
-    <string name="folders_emoji">Folder emoji</string>
     <string name="folders_include_types">Include chat types</string>
     <string name="folders_include_contacts">Contacts</string>
     <string name="folders_include_non_contacts">Non-contacts</string>

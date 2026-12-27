@@ -201,10 +201,6 @@
     <string name="settings_folders_add">Yeni klasör</string>
     <string name="settings_folders_refresh">Klasörleri yenile</string>
     <string name="settings_save">Kaydet</string>
-    <string name="settings_monogram_channel">Kanal</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">Sohbet</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Telegram SSS</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">Soru sor</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">Tamam</string>
     <string name="settings_notifications_stories_popup">Hikayeler için açılır</string>
     <string name="settings_notifications_reactions_popup">Tepkiler için açılır</string>
-    <string name="settings_section_sponsors">Sponsorlar</string>
-    <string name="settings_sponsors">Sponsorlar</string>
-    <string name="settings_sponsors_count">%1$d sponsor</string>
-    <string name="settings_sponsor_promo">Sponsor ol</string>
-    <string name="settings_sponsor_promo_sub">Monogram\'ı destekleyin ve rozet kazanın</string>
     <string name="settings_proxy">Proxy</string>
     <string name="settings_proxy_sub">Proxy üzerinden bağlan</string>
     <string name="settings_proxy_type">Proxy türü</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">Daha sonra yeniden denenecek: %1$d</string>
     <string name="settings_contacts_none">Bu cihazda telefon numarası olan kişi bulunamadı</string>
     <string name="settings_contacts_read_failed">Bu cihazdan kişiler okunamadı</string>
+    <string name="settings_contacts_delete_synced">Senkronize edilmiş kişileri sil</string>
+    <string name="settings_contacts_delete_synced_sub">İçe aktarılan kişileri Telegram sunucularından kaldır</string>
+    <string name="settings_contacts_delete_confirm">Bu cihazdan içe aktarılan kişiler Telegram hesabınızdan kaldırılacak. Bu cihazdaki kişiler silinmez ve sohbetler etkilenmez. Kişi senkronizasyonu açık kalırsa bir sonraki senkronizasyonda yeniden içe aktarılırlar.</string>
+    <string name="settings_contacts_delete_action">Sil</string>
+    <string name="settings_contacts_deleting">Senkronize edilmiş kişiler siliniyor…</string>
+    <string name="settings_contacts_deleted">Senkronize edilmiş kişiler silindi</string>
     <plurals name="settings_devices_active_count">
         <item quantity="one">%1$d etkin cihaz</item>
         <item quantity="other">%1$d etkin cihaz</item>
@@ -520,11 +517,6 @@
     <string name="settings_text_tools_invalid_url">Kimlik bilgileri, sorgu veya parça içermeyen bir HTTPS temel URL girin.</string>
     <string name="settings_text_tools_saved">Sağlayıcı kaydedildi</string>
     <string name="settings_text_tools_save_error">Sağlayıcı kaydedilemedi. Tekrar deneyin.</string>
-    <string name="settings_telegram_theme">Telegram teması</string>
-    <string name="settings_telegram_theme_sub">Bir .attheme dosyası içe aktarın ve renklerini uygulayın</string>
-    <string name="settings_telegram_theme_active">%1$s uygulanıyor. Değiştirmek için dokunun.</string>
-    <string name="settings_telegram_theme_failed">Bu dosya okunabilir bir Telegram teması değil.</string>
-    <string name="settings_telegram_theme_remove">İçe aktarılan temayı kaldır</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">Premium bu hesapta etkin</string>
     <string name="settings_premium_inactive">Ücretsiz hesap, Premium etkin değil</string>

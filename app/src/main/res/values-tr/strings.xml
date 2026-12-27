@@ -80,11 +80,6 @@
     <string name="onboarding_allowed">İzin verildi</string>
     <string name="onboarding_permissions_note">Konum ve kamera yalnızca konumunuzu paylaştığınızda veya QR kodu taradığınızda istenir.</string>
     <string name="onboarding_cd_back">Geri</string>
-    <string name="theme_link_title">Telegram teması</string>
-    <string name="theme_link_body">Bu bağlantı "%1$s" Telegram temasını gösteriyor. Monogram henüz bağlantıyla tema indiremiyor. Tema dosyanız (.attheme) varsa renklerini uygulamak için içe aktarın.</string>
-    <string name="theme_link_import_file">Tema dosyasını içe aktar</string>
-    <string name="theme_link_import_failed">Bu dosya okunabilir bir Telegram teması değil.</string>
-    <string name="theme_link_close">Kapat</string>
     <string name="widget_single_name">Sohbet kısayolu</string>
     <string name="widget_single_description">Ana ekranınızda tek sohbet</string>
     <string name="widget_list_name">Sohbetler</string>

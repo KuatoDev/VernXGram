@@ -36,7 +36,7 @@ internal fun folderChipItems(
         val badge = badges[folder.id]
         return FolderChipItem(
             id = folder.id,
-            label = folder.label,
+            label = folder.title,
             unread = badge?.unmuted ?: 0,
             mutedUnread = if (showMutedCounter) badge?.muted ?: 0 else 0,
             isUnreadFilter = folder.excludeRead,

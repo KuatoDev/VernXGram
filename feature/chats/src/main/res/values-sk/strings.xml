@@ -96,6 +96,8 @@
     <string name="chats_preview_message">Správa</string>
     <string name="chats_archive_action">Archivovať</string>
     <string name="chats_unarchive_action">Zrušiť archiváciu</string>
+    <string name="chats_archive_confirm_title">Archivovať tento chat?</string>
+    <string name="chats_archive_confirm_text">%1$s sa presunie do Archívu.</string>
     <string name="chats_lock_chat">Zamknúť chat</string>
     <string name="chats_remove_lock">Odstrániť zámok</string>
     <string name="chats_locked_chats">Zamknuté chaty</string>
@@ -113,4 +115,9 @@
     <string name="chats_lock_password_too_short">Použite aspoň %1$d znakov</string>
     <string name="chats_lock_passwords_differ">Heslá sa nezhodujú</string>
     <string name="chats_lock_set_password">Nastaviť heslo</string>
+    <string name="chats_new_message">Nová správa</string>
+    <string name="chats_contacts_search">Hľadať kontakty</string>
+    <string name="chats_contacts_empty">Zatiaľ žiadne kontakty</string>
+    <string name="chats_contacts_loading">Načítavajú sa kontakty…</string>
+    <string name="chats_contacts_load_failed">Kontakty sa nepodarilo načítať</string>
 </resources>

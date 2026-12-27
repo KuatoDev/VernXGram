@@ -542,6 +542,16 @@ internal class MessageApi(
         }
     }
 
+    override suspend fun deleteSyncedContacts(): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("deleteSyncedContacts failed") { handle ->
+            core.native.deleteSyncedContacts(handle)
+        }
+    }
+
     override suspend fun sendLocationWithOptions(
         chatId: PeerId,
         place: GeoPlace,

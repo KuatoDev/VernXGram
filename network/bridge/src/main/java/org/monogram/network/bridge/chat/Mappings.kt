@@ -62,7 +62,6 @@ internal fun ChatDto.toModel(pinnedOrder: Int = Int.MAX_VALUE): Chat = Chat(
 internal fun FolderDto.toModel(): Folder = Folder(
     id = id,
     title = title,
-    emoticon = emoticon,
     chatIds = chatIds.map(::PeerId),
     pinnedChatIds = pinnedChatIds.map(::PeerId),
     excludeChatIds = excludeChatIds.map(::PeerId),
@@ -89,7 +88,9 @@ internal fun Folder.toDto(): FolderDto = FolderDto(
     excludeMuted = excludeMuted,
     excludeRead = excludeRead,
     excludeArchived = excludeArchived,
-    emoticon = emoticon,
+    // Folder emoji is not a feature: always send empty so a save clears
+    // any emoticon the server auto-assigned or another client set.
+    emoticon = "",
     pinnedChatIds = pinnedChatIds.map { it.value },
 )
 

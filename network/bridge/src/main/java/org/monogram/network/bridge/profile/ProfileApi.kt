@@ -14,6 +14,7 @@ import org.monogram.core.models.ProfileMemberPage
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
 import org.monogram.core.models.ResolvedPeer
+import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
@@ -49,6 +50,16 @@ internal class ProfileApi(
         }
         return core.rpc("contactsSearch failed") { activeHandle ->
             core.native.contactsSearch(activeHandle, query, limit).toModel()
+        }
+    }
+
+    override suspend fun getContacts(): Outcome<List<SearchPeer>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getContacts failed") { activeHandle ->
+            core.native.getContacts(activeHandle).map { it.toModel() }
         }
     }
 

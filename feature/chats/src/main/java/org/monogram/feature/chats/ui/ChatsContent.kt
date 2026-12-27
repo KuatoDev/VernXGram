@@ -10,6 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -41,14 +44,17 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -110,6 +116,7 @@ import org.monogram.core.ui.components.ChatListSkeleton
 import org.monogram.core.ui.components.FolderChipItem
 import org.monogram.core.ui.components.FolderChipRow
 import org.monogram.core.ui.components.FolderChips
+import org.monogram.core.ui.components.FolderFloatingTabBar
 import org.monogram.core.ui.components.SearchField
 import org.monogram.core.ui.components.isPeerOnline
 import org.monogram.core.ui.media.MediaPlaybackHolder
@@ -221,6 +228,7 @@ fun ChatsContent(
             )
         }
     var archiveOpen by rememberSaveable { mutableStateOf(false) }
+    var contactsOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var folderMenu by remember { mutableStateOf<FolderChipItem?>(null) }
     var rowMenu by remember { mutableStateOf<Chat?>(null) }
@@ -229,6 +237,7 @@ fun ChatsContent(
     val hiddenLockedIds = if (chatLock.sessionUnlocked) emptySet() else chatLock.lockedIds
     var lockAuthOpen by remember { mutableStateOf(false) }
     var lockSetupChat by remember { mutableStateOf<Chat?>(null) }
+    var archiveConfirmChat by remember { mutableStateOf<Chat?>(null) }
     val toggleChatLock: (Chat) -> Unit = { chat ->
         when {
             chat.id.value in chatLock.lockedIds -> ChatLock.removeLock(chat.id.value)
@@ -476,6 +485,15 @@ fun ChatsContent(
     val allChatsLabel = stringResource(R.string.chats_folder_all)
     val archiveLabel = stringResource(R.string.chats_folder_archive)
     val brandLabel = stringResource(R.string.chats_brand)
+    // Account display name from the raw first/last name only, never the profile
+    // title or username; the brand label stands until a real name loads.
+    val accountName = state.self?.let { self ->
+        listOfNotNull(self.firstName, self.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" ")
+            .takeIf { it.isNotEmpty() }
+    }
     val selfOnline = isPeerOnline(state.self?.status, null)
     val selfPeerId = state.self?.id
     val openAvatarsInProfile = appearance.openProfileOnAvatarTap
@@ -511,6 +529,22 @@ fun ChatsContent(
                 .distinctBy { it.id }
                 .withoutLocked(hiddenLockedIds)
         }
+    // Every archive action (swipe and long-press menu, both panes) funnels
+    // through here: archiving asks first, unarchiving runs at once. Nothing
+    // is sent to the store until the dialog is confirmed, so cancelling
+    // leaves the chat untouched and the swiped row settles back.
+    val setArchivedState =
+        rememberUpdatedState<(PeerId, Boolean) -> Unit> { chatId, archived ->
+            if (archived) {
+                archiveConfirmChat =
+                    knownChatRows.firstOrNull { it.id == chatId }
+                        ?: Chat(id = chatId, title = "")
+            } else {
+                component.onSetArchived(chatId, false)
+            }
+        }
+    val stableSetArchived: (PeerId, Boolean) -> Unit =
+        remember { { chatId, archived -> setArchivedState.value(chatId, archived) } }
     val folderBadgeCounter = remember(component) { FolderBadgeCounter() }
     val badgeSourceRows =
         if (state.folderBadgeCatalogComplete == true) {
@@ -663,6 +697,17 @@ fun ChatsContent(
                 else -> folders.firstOrNull { it.id == homeFolderId }?.title ?: allChatsLabel
             }
         val markAllIds = remember(knownChatRows, archive) { unreadChatIds(knownChatRows, archive) }
+        // The compose FAB floats above the mini-player and, when folders sit at
+        // the bottom, above the floating tab bar (the same 72.dp reserves the
+        // list padding uses for each).
+        val fabContext = LocalContext.current
+        val fabBottom by animateDpAsState(
+            targetValue = 16.dp +
+                (if (MediaPlaybackHolder.session(fabContext).showsMiniPlayer()) 72.dp else 0.dp) +
+                (if (foldersAtBottom && showFolderChips) 72.dp else 0.dp),
+            animationSpec = tween(220),
+            label = "newMessageFabBottom",
+        )
 
         Scaffold(
             modifier = measuredModifier.fillMaxSize(),
@@ -720,8 +765,8 @@ fun ChatsContent(
                     }
                     ChatsTopBar(
                         atTop = atTop,
-                        brandTitle = if (archive) archiveLabel else brandLabel,
-                        brandEmojiDocumentId = if (archive) null else state.self?.emojiStatusDocumentId,
+                        topTitle = if (archive) archiveLabel else accountName ?: brandLabel,
+                        titleEmojiDocumentId = if (archive) null else state.self?.emojiStatusDocumentId,
                         folderTitle = folderTitle,
                         folderSubtitle = subtitle,
                         overlayTitle = overlayTitle,
@@ -910,7 +955,7 @@ fun ChatsContent(
                                 onDismissRowMenu = stableDismissRowMenu,
                                 onMarkRead = stableMarkReadOne,
                                 onMarkUnread = stableMarkUnread,
-                                    onSetArchived = component::onSetArchived,
+                                    onSetArchived = stableSetArchived,
                                     doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
                                 onClearSearch = stableQueryChanged,
                                 onLoadMore = stableLoadMore,
@@ -1029,7 +1074,7 @@ fun ChatsContent(
                                     onDismissRowMenu = stableDismissRowMenu,
                                     onMarkRead = stableMarkReadOne,
                                     onMarkUnread = stableMarkUnread,
-                                    onSetArchived = component::onSetArchived,
+                                    onSetArchived = stableSetArchived,
                                     doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
                                     onClearSearch = stableQueryChanged,
                                     onLoadMore = stableLoadMore,
@@ -1071,6 +1116,7 @@ fun ChatsContent(
                                     listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                     onOpenSearchMessage = stableOpenSearchMessage,
                                     onRetrySearch = stableRetrySearch,
+                                    bottomFabClearance = !selectingRecipient,
                                 )
                             }
                         }
@@ -1111,10 +1157,81 @@ fun ChatsContent(
                                 modifier = Modifier.align(Alignment.BottomCenter),
                             )
                         }
+                        AnimatedVisibility(
+                            visible = !archive && !searchOpen && !selectingRecipient,
+                            enter = fadeIn(animationSpec = tween(180)) +
+                                scaleIn(animationSpec = tween(180), initialScale = 0.8f),
+                            exit = fadeOut(animationSpec = tween(150)) +
+                                scaleOut(animationSpec = tween(150), targetScale = 0.8f),
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                        ) {
+                            FloatingActionButton(
+                                onClick = { contactsOpen = true },
+                                shape = CircleShape,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier
+                                    .navigationBarsPadding()
+                                    .padding(end = 16.dp, bottom = fabBottom),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = stringResource(R.string.chats_new_message),
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+    if (contactsOpen) {
+        ContactPickerSheet(
+            chats = knownChatRows,
+            selfPeerId = selfPeerId,
+            mediaRepository = component.mediaRepository,
+            showAvatar = showChatAvatars,
+            texts = texts,
+            loadContacts = component::loadContacts,
+            onDismiss = { contactsOpen = false },
+            onOpenChat = { id ->
+                contactsOpen = false
+                stableOpenChat(id)
+            },
+        )
+    }
+    archiveConfirmChat?.let { chat ->
+        val chatTitle =
+            when {
+                chat.id == selfPeerId -> texts.savedMessages
+                chat.title.isNotBlank() -> chat.title
+                else -> texts.untitled
+            }
+        AlertDialog(
+            onDismissRequest = { archiveConfirmChat = null },
+            icon = {
+                Icon(Icons.Outlined.Inventory2, contentDescription = null)
+            },
+            title = { Text(stringResource(R.string.chats_archive_confirm_title)) },
+            text = {
+                Text(stringResource(R.string.chats_archive_confirm_text, chatTitle))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        archiveConfirmChat = null
+                        component.onSetArchived(chat.id, true)
+                    },
+                ) {
+                    Text(stringResource(R.string.chats_archive_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { archiveConfirmChat = null }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
     }
     state.preview?.let { preview ->
         ChatPreviewSheet(
@@ -1219,28 +1336,22 @@ private fun FloatingFolderBar(
 ) {
     val context = LocalContext.current
     val miniPlayerPad = if (MediaPlaybackHolder.session(context).showsMiniPlayer()) 72.dp else 0.dp
-    val barColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    Surface(
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .navigationBarsPadding()
                 .padding(start = 12.dp, end = 12.dp, bottom = 12.dp + miniPlayerPad),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = barColor,
-        tonalElevation = 3.dp,
-        shadowElevation = 6.dp,
     ) {
-        Box {
-            FolderChipRow(
+        Box(modifier = Modifier.align(Alignment.Center)) {
+            FolderFloatingTabBar(
                 chips = chips,
                 selectedId = selectedId,
                 onSelect = onSelectFolder,
                 onManage = if (folderManagementEnabled) onManageFolders else null,
                 manageContentDescription = if (folderManagementEnabled) manageFoldersLabel else null,
                 onLongPress = if (folderManagementEnabled) onFolderLongPress else null,
-                edgeFadeColor = barColor,
             )
             if (folderManagementEnabled) {
                 AppMenuPopup(

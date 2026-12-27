@@ -147,6 +147,18 @@ internal class ProfileStoreFactory(
         private suspend fun resolvedStoragePeerId(): Long =
             state().profile?.id?.value?.takeIf { it != 0L } ?: resolvedCachePeerId()
 
+        /**
+         * Peer for server queries. The own profile opens with the self alias `0`, which only
+         * `getProfile` resolves natively; search and counters need the real user id (the Saved
+         * Messages peer), so resolve the alias from the loaded profile or the authorized id.
+         */
+        private suspend fun resolvedQueryPeerId(): PeerId = when {
+            peerId.value != 0L -> peerId
+            else -> state().profile?.id?.takeIf { it.value != 0L }
+                ?: sessionStore?.readAuthorizedUserId()?.takeIf { it.value != 0L }
+                ?: peerId
+        }
+
         private fun load(initial: Boolean) {
             dispatch(Msg.Error(null))
             scope.launch {
@@ -180,7 +192,18 @@ internal class ProfileStoreFactory(
                 }
                 if (cachedProfile == null) dispatch(Msg.Loading(true))
                 val profileRequest = async { client.getProfile(peerId) }
-                val countsRequest = async { loadTabCounts() }
+                var countsSkippedForSelfAlias = false
+                val countsRequest = async {
+                    val queryPeerId = resolvedQueryPeerId()
+                    // Self alias unresolved yet: wait for the profile's real id below instead
+                    // of sending a counters query the server side cannot resolve.
+                    if (queryPeerId.value == 0L) {
+                        countsSkippedForSelfAlias = true
+                        null
+                    } else {
+                        loadTabCounts(queryPeerId)
+                    }
+                }
                 val result = profileRequest.await()
                 val profile = (result as? Outcome.Ok)?.value ?: cachedProfile
                 if (profile == null) {
@@ -197,6 +220,11 @@ internal class ProfileStoreFactory(
                 // dispatches above by the time follow-up work starts.
                 // Counts run concurrently but only affect automatic panel selection.
                 val counts = countsRequest.await()
+                    ?: if (countsSkippedForSelfAlias && profile.id.value != 0L) {
+                        loadTabCounts(profile.id)
+                    } else {
+                        null
+                    }
                 if (counts != null) {
                     val storagePeerId = profile.id.value.takeIf { it != 0L } ?: resolvedCachePeerId()
                     if (storagePeerId != 0L) {
@@ -210,8 +238,8 @@ internal class ProfileStoreFactory(
             }
         }
 
-        private suspend fun loadTabCounts(): ProfileTabCounts? {
-            return when (val result = client.getProfileTabCounts(peerId)) {
+        private suspend fun loadTabCounts(queryPeerId: PeerId): ProfileTabCounts? {
+            return when (val result = client.getProfileTabCounts(queryPeerId)) {
                 is Outcome.Ok -> {
                     dispatch(Msg.TabCounts(result.value))
                     result.value
@@ -268,7 +296,7 @@ internal class ProfileStoreFactory(
             dispatch(Msg.SharedMediaError(null))
             scope.launch {
                 val result = client.searchMessagesPage(
-                    chatId = peerId,
+                    chatId = resolvedQueryPeerId(),
                     query = "",
                     filter = tab.wire,
                     offsetId = offset,
@@ -316,7 +344,7 @@ internal class ProfileStoreFactory(
             dispatch(Msg.MembersLoading(true))
             scope.launch {
                 when (val result =
-                    client.getProfileMembers(peerId, "recent", "", offset, MEMBER_PAGE_SIZE)) {
+                    client.getProfileMembers(resolvedQueryPeerId(), "recent", "", offset, MEMBER_PAGE_SIZE)) {
                     is Outcome.Ok -> {
                         val page = result.value
                         dispatch(
@@ -353,7 +381,7 @@ internal class ProfileStoreFactory(
             if (state().commonChatsLoading) return
             dispatch(Msg.CommonChatsLoading(true))
             scope.launch {
-                when (val result = client.getCommonChats(peerId, 0L, COMMON_CHATS_LIMIT)) {
+                when (val result = client.getCommonChats(resolvedQueryPeerId(), 0L, COMMON_CHATS_LIMIT)) {
                     is Outcome.Ok -> {
                         dispatch(
                             Msg.CommonChatsLoaded(

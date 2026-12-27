@@ -10,7 +10,6 @@ class FolderOrderCacheTest {
     private val folder = Folder(
         id = 4,
         title = "Work",
-        emoticon = "💼",
         chatIds = listOf(PeerId(11), PeerId(12)),
         pinnedChatIds = listOf(PeerId(11)),
         excludeChatIds = listOf(PeerId(13)),

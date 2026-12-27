@@ -23,9 +23,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -133,6 +135,10 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
     }
     var readJob by remember(accountId) { mutableStateOf<Job?>(null) }
     var readGeneration by remember(accountId) { mutableStateOf(0) }
+    var showDeleteConfirm by rememberSaveable(accountId) { mutableStateOf(false) }
+    // A deletion that finished before this screen was opened is history,
+    // not a fresh result to announce again.
+    val deleteBaseline = remember(accountId) { state.deletedAtMillis }
 
     fun runSync() {
         val syncAccountId = accountId ?: return
@@ -240,6 +246,34 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             },
             dismissButton = {
                 TextButton(onClick = { showExplanation = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.settings_contacts_delete_synced)) },
+            text = { Text(stringResource(R.string.settings_contacts_delete_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        accountId?.let {
+                            component.onContactSync(
+                                ContactSyncStore.Intent.DeleteSynced(it),
+                            )
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text(stringResource(R.string.settings_contacts_delete_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -426,7 +460,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
         if (enabled) item(key = "sync-now") {
             Button(
                 onClick = { if (granted) runSync() else showExplanation = true },
-                enabled = !reading && !state.syncing,
+                enabled = !reading && !state.syncing && !state.deleting,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp),
@@ -434,6 +468,63 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 Icon(Icons.Outlined.Sync, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_contacts_sync_now))
+            }
+        }
+        // Available with sync on or off: turning sync off stops future
+        // imports, this removes what was already imported.
+        item(key = "delete-synced") {
+            SettingsTile(
+                icon = Icons.Outlined.DeleteSweep,
+                title = stringResource(R.string.settings_contacts_delete_synced),
+                subtitle = stringResource(R.string.settings_contacts_delete_synced_sub),
+                iconColor = MaterialTheme.colorScheme.error,
+                titleColor = MaterialTheme.colorScheme.error,
+                position = ItemPosition.STANDALONE,
+                enabled = accountId != null && !reading && !state.syncing && !state.deleting,
+                onClick = { showDeleteConfirm = true },
+            )
+        }
+        if (state.deleting && state.deleteAccountId == accountId) {
+            item(key = "delete-progress") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MonogramLinearProgress(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        stringResource(R.string.settings_contacts_deleting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        state.deleteError?.takeIf { state.deleteAccountId == accountId }?.let { error ->
+            item(key = "delete-error") {
+                Box(Modifier.clip(MaterialTheme.shapes.large)) {
+                    AppStatusBanner(
+                        sync = AppSyncStatus.Hidden,
+                        error = error,
+                        onRetry = {
+                            accountId?.let {
+                                component.onContactSync(
+                                    ContactSyncStore.Intent.DeleteSynced(it),
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+        }
+        if (!state.deleting && state.deleteError == null &&
+            state.deleteAccountId == accountId &&
+            state.deletedAtMillis > deleteBaseline
+        ) {
+            item(key = "delete-done") {
+                Box(Modifier.clip(MaterialTheme.shapes.large)) {
+                    AppStatusBanner(
+                        text = stringResource(R.string.settings_contacts_deleted),
+                        failed = false,
+                        progress = false,
+                    )
+                }
             }
         }
     }

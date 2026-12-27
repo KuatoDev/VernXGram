@@ -25,8 +25,6 @@ sealed class TelegramLink {
     data class Invite(val hash: String) : TelegramLink()
 
     data class Share(val text: String) : TelegramLink()
-
-    data class Theme(val slug: String) : TelegramLink()
 }
 
 private val DEFAULT_HOSTS = setOf("t.me", "www.t.me", "telegram.me", "www.telegram.me", "telegram.dog")
@@ -124,8 +122,6 @@ private fun parseHttps(url: ParsedUrl): TelegramLink? {
             return TelegramLink.Invite(url.path[1])
         first.startsWith("+") ->
             return TelegramLink.Invite(first.removePrefix("+"))
-        first == "addtheme" && url.path.size >= 2 ->
-            return url.path[1].takeIf { isThemeSlug(it) }?.let { TelegramLink.Theme(it) }
         first == "share" -> {
             val text = url.query["url"] ?: url.query["text"] ?: return null
             return TelegramLink.Share(text)
@@ -151,16 +147,13 @@ private fun parseTg(url: ParsedUrl): TelegramLink? {
             TelegramLink.Username(domain, post, query["start"])
         }
         "join" -> query["invite"]?.let { TelegramLink.Invite(it) }
-        "addtheme" -> query["slug"]?.takeIf { isThemeSlug(it) }?.let { TelegramLink.Theme(it) }
+        "addtheme" -> null
         "msg", "share" -> (query["url"] ?: query["text"])?.let { TelegramLink.Share(it) }
         else -> {
             if (isUsername(host)) TelegramLink.Username(host) else null
         }
     }
 }
-
-private fun isThemeSlug(value: String): Boolean =
-    value.length in 4..64 && value.all { it.isLetterOrDigit() || it == '_' || it == '-' }
 
 private fun isUsername(value: String): Boolean {
     if (value.length !in 4..32) return false

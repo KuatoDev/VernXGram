@@ -794,6 +794,12 @@ object MtprotoNativeUniFfi : MtprotoNative {
         contacts: List<uniffi.monogram_mtproto.ContactImportSpec>,
     ) = uniffi.monogram_mtproto.importContacts(handle.toULong(), contacts)
 
+    override fun deleteSyncedContacts(handle: Long) =
+        uniffi.monogram_mtproto.deleteSyncedContacts(handle.toULong())
+
+    override fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
+        uniffi.monogram_mtproto.getContacts(handle.toULong())
+
     override fun sendLocationWithOptions(
         handle: Long,
         chatId: Long,

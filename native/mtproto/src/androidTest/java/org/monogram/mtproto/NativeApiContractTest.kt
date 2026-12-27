@@ -251,6 +251,8 @@ class NativeApiContractTest {
                         ),
                     )
                 },
+                { native.deleteSyncedContacts(0L) },
+                { native.getContacts(0L) },
                 {
                     native.sendLocationWithOptions(
                         0L,

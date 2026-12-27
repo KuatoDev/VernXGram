@@ -201,10 +201,6 @@
     <string name="settings_folders_add">Нова папка</string>
     <string name="settings_folders_refresh">Оновити папки</string>
     <string name="settings_save">Зберегти</string>
-    <string name="settings_monogram_channel">Канал</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">Чат</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">FAQ Telegram</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">Задати питання</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">Готово</string>
     <string name="settings_notifications_stories_popup">Спливаючі для історій</string>
     <string name="settings_notifications_reactions_popup">Спливаючі для реакцій</string>
-    <string name="settings_section_sponsors">Спонсори</string>
-    <string name="settings_sponsors">Спонсори</string>
-    <string name="settings_sponsors_count">%1$d спонсорів</string>
-    <string name="settings_sponsor_promo">Стати спонсором</string>
-    <string name="settings_sponsor_promo_sub">Підтримайте Monogram і отримайте значок</string>
     <string name="settings_proxy">Проксі</string>
     <string name="settings_proxy_sub">Підключення через проксі</string>
     <string name="settings_proxy_type">Тип проксі</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">Повторити пізніше: %1$d</string>
     <string name="settings_contacts_none">На цьому пристрої не знайдено контактів із номерами телефонів</string>
     <string name="settings_contacts_read_failed">Не вдалося прочитати контакти з цього пристрою</string>
+    <string name="settings_contacts_delete_synced">Видалити синхронізовані контакти</string>
+    <string name="settings_contacts_delete_synced_sub">Прибрати імпортовані контакти з серверів Telegram</string>
+    <string name="settings_contacts_delete_confirm">Контакти, імпортовані з цього пристрою, буде видалено з вашого облікового запису Telegram. Контакти на цьому пристрої не видаляються, чати не зачіпаються. Якщо синхронізація контактів залишиться увімкненою, вони будуть імпортовані знову під час наступної синхронізації.</string>
+    <string name="settings_contacts_delete_action">Видалити</string>
+    <string name="settings_contacts_deleting">Видалення синхронізованих контактів…</string>
+    <string name="settings_contacts_deleted">Синхронізовані контакти видалено</string>
     <plurals name="settings_devices_active_count">
         <item quantity="one">%1$d активний пристрій</item>
         <item quantity="few">%1$d активні пристрої</item>
@@ -522,11 +519,6 @@
     <string name="settings_text_tools_invalid_url">Введіть базову HTTPS-адресу без даних входу, параметрів запиту та фрагмента.</string>
     <string name="settings_text_tools_saved">Постачальника збережено</string>
     <string name="settings_text_tools_save_error">Не вдалося зберегти постачальника. Спробуйте знову.</string>
-    <string name="settings_telegram_theme">Тема Telegram</string>
-    <string name="settings_telegram_theme_sub">Імпортуйте файл .attheme і застосуйте його кольори</string>
-    <string name="settings_telegram_theme_active">Застосовано тему «%1$s». Торкніться, щоб замінити.</string>
-    <string name="settings_telegram_theme_failed">Цей файл не є читабельною темою Telegram.</string>
-    <string name="settings_telegram_theme_remove">Прибрати імпортовану тему</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">Premium активний для цього облікового запису</string>
     <string name="settings_premium_inactive">Безкоштовний обліковий запис, Premium не активний</string>

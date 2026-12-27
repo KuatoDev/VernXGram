@@ -19,7 +19,6 @@
     <string name="folders_exclude_empty">搜索要排除的聊天</string>
     <string name="folders_delete">删除文件夹</string>
     <string name="folders_name">文件夹名称</string>
-    <string name="folders_emoji">文件夹表情</string>
     <string name="folders_include_types">包含的聊天类型</string>
     <string name="folders_include_contacts">联系人</string>
     <string name="folders_include_non_contacts">非联系人</string>

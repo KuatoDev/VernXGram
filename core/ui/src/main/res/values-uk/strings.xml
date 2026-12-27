@@ -324,9 +324,4 @@
     <string name="service_gram_transfer">%1$s переказав(ла) Grams</string>
     <string name="service_ton_connect">Запит TON Connect від %2$s</string>
     <string name="service_paid_token_used">Використано токен платного повідомлення</string>
-    <string name="call_voice_call">Голосовий дзвінок</string>
-    <string name="call_video_call">Відеодзвінок</string>
-    <string name="call_unavailable_body_voice">Monogram ще не вміє здійснювати голосові дзвінки Telegram, тому дзвінок не розпочався. Поки що телефонуйте з іншого застосунку Telegram.</string>
-    <string name="call_unavailable_body_video">Monogram ще не вміє здійснювати відеодзвінки Telegram, тому дзвінок не розпочався. Поки що телефонуйте з іншого застосунку Telegram.</string>
-    <string name="call_unavailable_close">Закрити</string>
 </resources>

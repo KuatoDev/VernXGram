@@ -154,6 +154,54 @@ class ProfileExtrasTest {
     }
 
     @Test
+    fun parseNamePartsFromNativeAccessAndCachedTopLevel() {
+        val native = ProfileExtras.parse(
+            """{"access":{"first_name":"Vern","last_name":"Warsono"}}""",
+        )
+        assertEquals("Vern", native.firstName)
+        assertEquals("Warsono", native.lastName)
+        val cached = ProfileExtras.parse("""{"first_name":"Vern","last_name":""}""")
+        assertEquals("Vern", cached.firstName)
+        assertEquals("", cached.lastName)
+    }
+
+    @Test
+    fun namePartsDistinguishKnownEmptyFromUnknown() {
+        val knownEmpty = ProfileExtras.parse(
+            """{"access":{"first_name":null,"last_name":null}}""",
+        )
+        assertEquals("", knownEmpty.firstName)
+        assertEquals("", knownEmpty.lastName)
+        val unknown = ProfileExtras.parse("""{"access":{"left":false}}""")
+        assertEquals(null, unknown.firstName)
+        assertEquals(null, unknown.lastName)
+        assertEquals(null, ProfileExtras.parse("""{"members":1}""").firstName)
+    }
+
+    @Test
+    fun namePartsRoundtripThroughSerializeIncludingKnownEmpty() {
+        val extra = ProfileExtra(firstName = "Vern", lastName = "")
+        assertEquals(extra, ProfileExtras.parse(ProfileExtras.serialize(extra)))
+        assertEquals(
+            ProfileExtra(firstName = "", lastName = ""),
+            ProfileExtras.parse(
+                ProfileExtras.serialize(ProfileExtra(firstName = "", lastName = "")),
+            ),
+        )
+    }
+
+    @Test
+    fun mergeFullKnownEmptyNameClearsStaleCacheAndUnknownKeepsIt() {
+        val prior = ProfileExtra(firstName = "Old", lastName = "Name")
+        val cleared = ProfileExtras.mergeFull(prior, ProfileExtra(firstName = "", lastName = ""))
+        assertEquals("", cleared.firstName)
+        assertEquals("", cleared.lastName)
+        val kept = ProfileExtras.mergeFull(prior, ProfileExtra())
+        assertEquals("Old", kept.firstName)
+        assertEquals("Name", kept.lastName)
+    }
+
+    @Test
     fun mergeFullKeepsPriorPhoneAndAppliesIncomingPremium() {
         val merged = ProfileExtras.mergeFull(
             ProfileExtra(phone = "+1", isPremium = true, membersCount = 9),

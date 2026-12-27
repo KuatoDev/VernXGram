@@ -141,6 +141,10 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> {
+        nativeUnavailable()
+    }
+
     override fun searchGlobal(
         handle: Long,
         query: String,

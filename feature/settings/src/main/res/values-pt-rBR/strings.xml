@@ -201,10 +201,6 @@
     <string name="settings_folders_add">Nova pasta</string>
     <string name="settings_folders_refresh">Atualizar pastas</string>
     <string name="settings_save">Salvar</string>
-    <string name="settings_monogram_channel">Canal</string>
-    <string name="settings_monogram_channel_sub">@monogram_android</string>
-    <string name="settings_monogram_chat">Conversa</string>
-    <string name="settings_monogram_chat_sub">@monogram_discuss</string>
     <string name="settings_faq">Perguntas frequentes do Telegram</string>
     <string name="settings_faq_sub">telegram.org/faq</string>
     <string name="settings_ask">Fazer uma pergunta</string>
@@ -364,11 +360,6 @@
     <string name="settings_notifications_chat_done">Concluir</string>
     <string name="settings_notifications_stories_popup">Pop-up para stories</string>
     <string name="settings_notifications_reactions_popup">Pop-up para reações</string>
-    <string name="settings_section_sponsors">Patrocinadores</string>
-    <string name="settings_sponsors">Patrocinadores</string>
-    <string name="settings_sponsors_count">%1$d patrocinadores</string>
-    <string name="settings_sponsor_promo">Torne-se um patrocinador</string>
-    <string name="settings_sponsor_promo_sub">Apoie o Monogram e ganhe um selo</string>
     <string name="settings_proxy">Proxy</string>
     <string name="settings_proxy_sub">Conectar por proxy</string>
     <string name="settings_proxy_type">Tipo de proxy</string>
@@ -487,6 +478,12 @@
     <string name="settings_contacts_retry">Para tentar novamente depois: %1$d</string>
     <string name="settings_contacts_none">Nenhum contato com número de telefone foi encontrado neste dispositivo</string>
     <string name="settings_contacts_read_failed">Não foi possível ler os contatos deste dispositivo</string>
+    <string name="settings_contacts_delete_synced">Excluir contatos sincronizados</string>
+    <string name="settings_contacts_delete_synced_sub">Remover os contatos importados dos servidores do Telegram</string>
+    <string name="settings_contacts_delete_confirm">Os contatos importados deste dispositivo serão removidos da sua conta do Telegram. Os contatos deste dispositivo não são excluídos e as conversas não são afetadas. Se a sincronização de contatos continuar ativada, eles serão importados novamente na próxima sincronização.</string>
+    <string name="settings_contacts_delete_action">Excluir</string>
+    <string name="settings_contacts_deleting">Excluindo contatos sincronizados…</string>
+    <string name="settings_contacts_deleted">Contatos sincronizados excluídos</string>
     <plurals name="settings_devices_active_count">
         <item quantity="one">%1$d dispositivo ativo</item>
         <item quantity="other">%1$d dispositivos ativos</item>
@@ -520,11 +517,6 @@
     <string name="settings_text_tools_invalid_url">Insira uma URL base HTTPS sem credenciais, consulta ou fragmento.</string>
     <string name="settings_text_tools_saved">Provedor salvo</string>
     <string name="settings_text_tools_save_error">Não foi possível salvar o provedor. Tente novamente.</string>
-    <string name="settings_telegram_theme">Tema do Telegram</string>
-    <string name="settings_telegram_theme_sub">Importe um arquivo .attheme e aplique as cores</string>
-    <string name="settings_telegram_theme_active">%1$s está aplicado. Toque para substituir.</string>
-    <string name="settings_telegram_theme_failed">Esse arquivo não é um tema do Telegram legível.</string>
-    <string name="settings_telegram_theme_remove">Remover tema importado</string>
     <string name="settings_premium">Telegram Premium</string>
     <string name="settings_premium_active">O Premium está ativo nesta conta</string>
     <string name="settings_premium_inactive">Conta gratuita, o Premium não está ativo</string>
