@@ -1063,6 +1063,30 @@ pub fn delete_message(
     mono_proto_client::dispatch::delete_message(handle, chat_id, message_id, revoke)
 }
 
+/// Clears the whole history up to `max_id` in one call. The server may
+/// answer with a nonzero offset (`more`), which requires repeating the
+/// same boundary until it reports completion.
+/// https://core.telegram.org/method/messages.deleteHistory
+/// https://core.telegram.org/method/channels.deleteHistory
+#[uniffi::export]
+pub fn clear_history(
+    handle: u64,
+    chat_id: i64,
+    max_id: i32,
+    revoke: bool,
+) -> Result<(), MtprotoError> {
+    for _ in 0..10_000 {
+        let deletion =
+            mono_proto_client::management::clear_history(handle, chat_id, max_id, revoke)?;
+        if !deletion.more {
+            return Ok(());
+        }
+    }
+    Err(MtprotoError::Message(
+        "history deletion did not finish".into(),
+    ))
+}
+
 #[uniffi::export]
 pub fn forward_messages(
     handle: u64,

@@ -287,6 +287,38 @@ internal fun DialogScreenDialogs(
 }
 
 @Composable
+internal fun ClearHistoryDialog(
+    offer: DeleteOffer,
+    onDismiss: () -> Unit,
+    onConfirm: (forEveryone: Boolean) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.dialog_clear_history_confirm)) },
+        text = { Text(stringResource(R.string.dialog_clear_history_body)) },
+        confirmButton = {
+            Column {
+                if (offer.forEveryone) {
+                    TextButton(onClick = { onConfirm(true) }) {
+                        Text(stringResource(R.string.dialog_delete_for_everyone))
+                    }
+                }
+                if (offer.forMe) {
+                    TextButton(onClick = { onConfirm(false) }) {
+                        Text(stringResource(R.string.dialog_delete_for_me))
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.dialog_cancel))
+            }
+        },
+    )
+}
+
+@Composable
 internal fun DeleteMessagesDialog(
     count: Int,
     offer: DeleteOffer,

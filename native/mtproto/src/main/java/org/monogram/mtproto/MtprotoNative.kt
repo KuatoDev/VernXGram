@@ -695,6 +695,15 @@ interface MtprotoNative {
         revoke: Boolean,
     )
 
+    /** Deletes every message up to [maxId]; [revoke] also deletes for the other side where supported. */
+    @Throws(MtprotoException::class)
+    fun clearHistory(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    )
+
     @Throws(MtprotoException::class)
     fun forwardMessages(
         handle: Long,

@@ -189,6 +189,10 @@
     <string name="dialog_delete_confirm">Bu mesaj silinsin mi?</string>
     <string name="dialog_delete_for_everyone">Herkes için sil</string>
     <string name="dialog_delete_for_me">Benim için sil</string>
+    <string name="dialog_more_options">Diğer seçenekler</string>
+    <string name="dialog_clear_history">Geçmişi temizle</string>
+    <string name="dialog_clear_history_confirm">Tüm mesajlar silinsin mi?</string>
+    <string name="dialog_clear_history_body">Bu sohbetteki tüm mesajlar silinecek. Bu işlem geri alınamaz.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">%1$d mesaj silinsin mi?</item>
         <item quantity="other">%1$d mesaj silinsin mi?</item>

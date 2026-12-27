@@ -49,6 +49,7 @@ import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
+import uniffi.monogram_mtproto.clearHistory as nativeClearHistory
 import uniffi.monogram_mtproto.setVisibleUpdateDialog as nativeSetVisibleUpdateDialog
 import uniffi.monogram_mtproto.clearProxy as nativeClearProxy
 import uniffi.monogram_mtproto.clientApiId as nativeClientApiId
@@ -979,6 +980,15 @@ object MtprotoNativeUniFfi : MtprotoNative {
         revoke: Boolean,
     ) {
         nativeDeleteMessage(handle.toULong(), chatId, messageId, revoke)
+    }
+
+    override fun clearHistory(
+        handle: Long,
+        chatId: Long,
+        maxId: Int,
+        revoke: Boolean,
+    ) {
+        nativeClearHistory(handle.toULong(), chatId, maxId, revoke)
     }
 
     override fun readHistory(

@@ -206,6 +206,10 @@
     <string name="dialog_delete_confirm">Delete this message?</string>
     <string name="dialog_delete_for_everyone">Delete for everyone</string>
     <string name="dialog_delete_for_me">Delete for me</string>
+    <string name="dialog_more_options">More options</string>
+    <string name="dialog_clear_history">Clear history</string>
+    <string name="dialog_clear_history_confirm">Delete all messages?</string>
+    <string name="dialog_clear_history_body">Every message in this chat will be deleted. This cannot be undone.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Delete %1$d message?</item>
         <item quantity="other">Delete %1$d messages?</item>

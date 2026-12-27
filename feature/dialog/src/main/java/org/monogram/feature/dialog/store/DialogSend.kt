@@ -782,6 +782,45 @@ internal fun DialogExecutor.delete(messageId: Int, revoke: Boolean) {
     }
 }
 
+internal fun DialogExecutor.clearHistory(revoke: Boolean) {
+    // A topic or comment thread shares the chat history; clearing from there
+    // would delete the whole chat, not the thread.
+    if (threadTopMsgId > 0 || snapshot().clearingHistory) return
+    emit(Msg.ClearingHistory(true))
+    work.launch {
+        try {
+            // The boundary must be the newest server message, not the loaded
+            // window, or messages outside the window would survive the clear.
+            val maxId = when (val latest = client.getHistory(chatId, 50)) {
+                is Outcome.Ok -> latest.value.maxOfOrNull { it.id.id } ?: 0
+                is Outcome.Err -> {
+                    handleError(latest.telegramError, true)
+                    return@launch
+                }
+            }
+            if (maxId <= 0) {
+                warmup?.invalidateCachedHistory(chatId.value)
+                emit(Msg.HistoryCleared(Int.MAX_VALUE))
+                rememberPinned()
+                refresh()
+                return@launch
+            }
+            when (val result = client.clearHistory(chatId, maxId, revoke)) {
+                is Outcome.Ok -> {
+                    warmup?.invalidateCachedHistory(chatId.value)
+                    emit(Msg.HistoryCleared(maxId))
+                    rememberPinned()
+                    refresh()
+                }
+
+                is Outcome.Err -> handleError(result.telegramError, true)
+            }
+        } finally {
+            emit(Msg.ClearingHistory(false))
+        }
+    }
+}
+
 internal fun DialogExecutor.retryFailed() {
     val failed = snapshot().messages.firstOrNull { it.failed && it.outgoing } ?: return
     val localPath = localMediaPath(failed.mediaCacheKey)

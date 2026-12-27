@@ -195,6 +195,10 @@
     <string name="dialog_delete_confirm">Видалити це повідомлення?</string>
     <string name="dialog_delete_for_everyone">Видалити для всіх</string>
     <string name="dialog_delete_for_me">Видалити в мене</string>
+    <string name="dialog_more_options">Інші дії</string>
+    <string name="dialog_clear_history">Очистити історію</string>
+    <string name="dialog_clear_history_confirm">Видалити всі повідомлення?</string>
+    <string name="dialog_clear_history_body">Усі повідомлення в цьому чаті буде видалено. Цю дію не можна скасувати.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">Видалити %1$d повідомлення?</item>
         <item quantity="few">Видалити %1$d повідомлення?</item>

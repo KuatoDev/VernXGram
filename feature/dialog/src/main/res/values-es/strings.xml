@@ -189,6 +189,10 @@
     <string name="dialog_delete_confirm">¿Eliminar este mensaje?</string>
     <string name="dialog_delete_for_everyone">Eliminar para todos</string>
     <string name="dialog_delete_for_me">Eliminar para mí</string>
+    <string name="dialog_more_options">Más opciones</string>
+    <string name="dialog_clear_history">Borrar historial</string>
+    <string name="dialog_clear_history_confirm">¿Eliminar todos los mensajes?</string>
+    <string name="dialog_clear_history_body">Se eliminarán todos los mensajes de este chat. Esta acción no se puede deshacer.</string>
     <plurals name="dialog_delete_confirm_count">
         <item quantity="one">¿Eliminar %1$d mensaje?</item>
         <item quantity="other">¿Eliminar %1$d mensajes?</item>

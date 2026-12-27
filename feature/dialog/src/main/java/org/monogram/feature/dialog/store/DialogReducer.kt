@@ -280,6 +280,18 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
             ),
         )
 
+        is Msg.ClearingHistory -> copy(clearingHistory = msg.value)
+
+        is Msg.HistoryCleared -> copy(
+            messages = messages.filter { it.id.id > msg.maxId || it.id.id <= 0 },
+            pinnedMessages = pinnedMessages.filter { it.id.id > msg.maxId },
+            pinnedIndex = 0,
+            unreadCount = 0,
+            unreadMentionsCount = 0,
+            unreadReactionsCount = 0,
+            hasOlder = false,
+        )
+
         is Msg.Append -> copy(
             messages = Presence.withReadState(
                 filterThreadMessages(upsertMessage(messages, msg.value), threadTopId, isForum),
