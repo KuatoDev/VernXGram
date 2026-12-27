@@ -175,6 +175,32 @@ internal fun DialogScreenDialogs(
             )
         }
     }
+    state.contactRequestSpec?.let { spec ->
+        AlertDialog(
+            onDismissRequest = component::onClearContactRequest,
+            title = { Text(stringResource(R.string.dialog_contact_share_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_contact_share_text, spec.displayName, spec.phone
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    component.onClearContactRequest()
+                    component.onSendContact(spec)
+                }) {
+                    Text(stringResource(R.string.dialog_contact_share_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = component::onClearContactRequest) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            },
+        )
+    }
     if (state.botAlert && !state.botNotice.isNullOrBlank()) {
         AlertDialog(
             onDismissRequest = component::onDismissBotAlert,

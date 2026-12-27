@@ -173,6 +173,13 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val options: MessageSendOptions = MessageSendOptions(),
         ) : Intent
 
+        data class SendContacts(
+            val specs: List<ContactSendSpec>,
+            val options: MessageSendOptions = MessageSendOptions(),
+        ) : Intent
+
+        data object ClearContactRequest : Intent
+
         data class SendChecklist(
             val spec: org.monogram.core.models.ChecklistSendSpec,
             val options: MessageSendOptions = MessageSendOptions(),
@@ -418,6 +425,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val contactImportBusy: Boolean = false,
         val contactImportError: TelegramError? = null,
         val contactAdmissionId: Long? = null,
+        val contactRequestSpec: ContactSendSpec? = null,
         val checklistAdmissionId: Long? = null,
         val pollAdmissionId: Long? = null,
         val outgoingTextSends: List<OutgoingTextSendEntity> = emptyList(),

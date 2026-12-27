@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material3.FilledTonalIconButton
@@ -61,6 +62,7 @@ internal fun AttachDock(
     canSendLocation: Boolean = true,
     onCreatePoll: (() -> Unit)? = null,
     onCreateChecklist: (() -> Unit)? = null,
+    onSendContact: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val actions = buildList {
@@ -96,6 +98,15 @@ internal fun AttachDock(
                 AttachAction(
                     Icons.Outlined.Checklist,
                     R.string.dialog_checklist_create,
+                    it
+                )
+            )
+        }
+        onSendContact?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.Person,
+                    R.string.dialog_contact_send,
                     it
                 )
             )

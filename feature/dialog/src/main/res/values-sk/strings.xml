@@ -509,4 +509,16 @@
     <string name="dialog_tools_working">Pripravuje sa náhľad…</string>
     <string name="dialog_tools_no_languages">Žiadne zodpovedajúce jazyky</string>
     <string name="dialog_tools_provider_required">Nastavte poskytovateľa v Nastavenia → Chaty → Textové nástroje alebo vyberte Telegram.</string>
+    <string name="dialog_contact_send">Odoslať kontakt</string>
+    <string name="dialog_contact_pick_device">Vybrať z kontaktov zariadenia</string>
+    <string name="dialog_contact_first_name">Meno</string>
+    <string name="dialog_contact_last_name">Priezvisko</string>
+    <string name="dialog_contact_phone">Telefónne číslo</string>
+    <string name="dialog_contact_add">Pridať kontakt</string>
+    <string name="dialog_contact_remove">Odstrániť kontakt</string>
+    <string name="dialog_contact_invalid">Zadajte meno a platné telefónne číslo s kódom krajiny.</string>
+    <string name="dialog_contact_share_title">Zdieľať váš kontakt?</string>
+    <string name="dialog_contact_share_text">Zdieľať %1$s (%2$s) s týmto botom?</string>
+    <string name="dialog_contact_share_action">Zdieľať</string>
+    <string name="dialog_bot_request_contact_failed">Nepodarilo sa načítať váš kontakt na zdieľanie.</string>
 </resources>

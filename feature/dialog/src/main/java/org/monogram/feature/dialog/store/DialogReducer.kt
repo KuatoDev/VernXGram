@@ -36,6 +36,7 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
         )
 
         is Msg.ContactAdmitted -> copy(contactAdmissionId = msg.randomId)
+        is Msg.ContactRequest -> copy(contactRequestSpec = msg.spec)
         is Msg.ChecklistAdmitted -> copy(checklistAdmissionId = msg.randomId)
         is Msg.PollAdmitted -> copy(pollAdmissionId = msg.randomId)
         is Msg.Sending -> copy(sending = msg.value)

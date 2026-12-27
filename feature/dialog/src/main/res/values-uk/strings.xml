@@ -509,4 +509,16 @@
     <string name="dialog_tools_working">Підготовка попереднього перегляду…</string>
     <string name="dialog_tools_no_languages">Відповідних мов не знайдено</string>
     <string name="dialog_tools_provider_required">Налаштуйте постачальника в розділі Налаштування → Чати → Текстові інструменти або виберіть Telegram.</string>
+    <string name="dialog_contact_send">Надіслати контакт</string>
+    <string name="dialog_contact_pick_device">Вибрати з контактів пристрою</string>
+    <string name="dialog_contact_first_name">Ім\'я</string>
+    <string name="dialog_contact_last_name">Прізвище</string>
+    <string name="dialog_contact_phone">Номер телефону</string>
+    <string name="dialog_contact_add">Додати контакт</string>
+    <string name="dialog_contact_remove">Прибрати контакт</string>
+    <string name="dialog_contact_invalid">Введіть ім\'я та дійсний номер телефону з кодом країни.</string>
+    <string name="dialog_contact_share_title">Поділитися контактом?</string>
+    <string name="dialog_contact_share_text">Поділитися %1$s (%2$s) з цим ботом?</string>
+    <string name="dialog_contact_share_action">Поділитися</string>
+    <string name="dialog_bot_request_contact_failed">Не вдалося завантажити ваш контакт для надсилання.</string>
 </resources>

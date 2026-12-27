@@ -78,13 +78,17 @@ internal fun DialogExecutor.queueChecklistSend(
 
 internal fun DialogExecutor.queueContactSend(
     spec: ContactSendSpec, options: MessageSendOptions
+) = queueContactSends(listOf(spec), options)
+
+internal fun DialogExecutor.queueContactSends(
+    specs: List<ContactSendSpec>, options: MessageSendOptions
 ) {
     val cache = warmup ?: return
     val current = snapshot()
-    if (current.sending || !current.canView || !current.canSendComposerContent || !current.canSendPlain || current.editing != null || current.pendingAttach.isNotEmpty() || current.forwardMessage != null || options.noWebpage) return
+    if (specs.isEmpty() || current.sending || !current.canView || !current.canSendComposerContent || !current.canSendPlain || current.editing != null || current.pendingAttach.isNotEmpty() || current.forwardMessage != null || options.noWebpage) return
     if (!validSendSchedule(options.scheduleDate, System.currentTimeMillis() / 1000)) return
     try {
-        spec.requireValid()
+        specs.forEach { it.requireValid() }
     } catch (_: IllegalArgumentException) {
         return
     }
@@ -93,33 +97,35 @@ internal fun DialogExecutor.queueContactSend(
     work.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             val (replyId, topId) = ForumIo.sendReplyIds(threadTopMsgId, current.composerReplyId)
-            val randomId = pendingRandomId()
-            val pending = Message(
-                id = MessageId(chatId, pendingMessageId()),
-                senderId = null,
-                text = spec.displayName,
-                date = System.currentTimeMillis() / 1000,
-                outgoing = true,
-                pending = true,
-                mediaKind = "contact",
-                fileName = encodeContactSend(spec),
-                replyToMsgId = replyId.takeIf { it > 0 },
-                replyToTopId = topId.takeIf { it > 0 },
-                forumTopic = ForumIo.historyThreadId(threadTopMsgId) > 0,
-                randomId = randomId
-            )
-            withContext(NonCancellable) {
-                cache.enqueueOutgoingTextSend(
-                    OutgoingTextSendEntity(
-                        randomId,
-                        pending.toEntity(),
-                        options.silent,
-                        false,
-                        options.scheduleDate,
-                        null
-                    ), epoch, consumeDraft = false
+            specs.forEach { spec ->
+                val randomId = pendingRandomId()
+                val pending = Message(
+                    id = MessageId(chatId, pendingMessageId()),
+                    senderId = null,
+                    text = spec.displayName,
+                    date = System.currentTimeMillis() / 1000,
+                    outgoing = true,
+                    pending = true,
+                    mediaKind = "contact",
+                    fileName = encodeContactSend(spec),
+                    replyToMsgId = replyId.takeIf { it > 0 },
+                    replyToTopId = topId.takeIf { it > 0 },
+                    forumTopic = ForumIo.historyThreadId(threadTopMsgId) > 0,
+                    randomId = randomId
                 )
-                emit(Msg.ContactAdmitted(randomId))
+                withContext(NonCancellable) {
+                    cache.enqueueOutgoingTextSend(
+                        OutgoingTextSendEntity(
+                            randomId,
+                            pending.toEntity(),
+                            options.silent,
+                            false,
+                            options.scheduleDate,
+                            null
+                        ), epoch, consumeDraft = false
+                    )
+                    emit(Msg.ContactAdmitted(randomId))
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

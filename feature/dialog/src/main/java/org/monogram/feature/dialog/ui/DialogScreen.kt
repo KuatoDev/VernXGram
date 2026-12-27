@@ -117,6 +117,7 @@ internal fun DialogScreen(
     val taskDraftFor = remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var checklistCreation by rememberSaveable { mutableStateOf(false) }
     var pollCreation by rememberSaveable { mutableStateOf(false) }
+    var contactCreation by rememberSaveable { mutableStateOf(false) }
     val taskDraft = remember { mutableStateOf("") }
     LaunchedEffect(state.messages) {
         val pruned = pruneForwardSelection(selectedMessageIds.value, state.messages)
@@ -376,6 +377,7 @@ internal fun DialogScreen(
         null -> null
         "inline-switch" -> stringResource(R.string.dialog_bot_switch_inline)
         "callback-password" -> stringResource(R.string.dialog_bot_callback_password)
+        "requestcontact" -> stringResource(R.string.dialog_bot_request_contact_failed)
         else -> state.botNotice.takeIf { !state.botAlert }
     }
     LaunchedEffect(botToast) {
@@ -614,6 +616,11 @@ internal fun DialogScreen(
                                 } else {
                                     null
                                 },
+                                onSendContact = if (state.canView && state.canSendPlain && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                    { contactCreation = true }
+                                } else {
+                                    null
+                                },
                                 // The sheet closes itself exactly once; a toggle here would double-dismiss it.
                                 onDismiss = component::onCloseAttachSheet,
                                 requestHide = attachHide,
@@ -842,6 +849,16 @@ internal fun DialogScreen(
                                     checklistCreation = false
                                 },
                                 allowed = (if (checklistCreation) state.canCreateChecklist else state.canCreatePoll) && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
+                            )
+                        }
+                        if (contactCreation) {
+                            ContactSendSheet(
+                                admissionId = state.contactAdmissionId,
+                                busy = state.sending,
+                                error = state.error,
+                                onSend = component::onSendContacts,
+                                onDismiss = { contactCreation = false },
+                                allowed = state.canView && state.canSendPlain && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
                             )
                         }
                         DialogScreenDialogs(

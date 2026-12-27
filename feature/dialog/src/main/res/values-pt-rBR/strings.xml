@@ -487,4 +487,16 @@
     <string name="dialog_tools_working">Preparando prévia…</string>
     <string name="dialog_tools_no_languages">Nenhum idioma correspondente</string>
     <string name="dialog_tools_provider_required">Configure o provedor em Configurações → Conversas → Ferramentas de texto ou selecione Telegram.</string>
+    <string name="dialog_contact_send">Enviar contato</string>
+    <string name="dialog_contact_pick_device">Escolher dos contatos do dispositivo</string>
+    <string name="dialog_contact_first_name">Nome</string>
+    <string name="dialog_contact_last_name">Sobrenome</string>
+    <string name="dialog_contact_phone">Número de telefone</string>
+    <string name="dialog_contact_add">Adicionar contato</string>
+    <string name="dialog_contact_remove">Remover contato</string>
+    <string name="dialog_contact_invalid">Digite um nome e um número de telefone válido com código do país.</string>
+    <string name="dialog_contact_share_title">Compartilhar seu contato?</string>
+    <string name="dialog_contact_share_text">Compartilhar %1$s (%2$s) com este bot?</string>
+    <string name="dialog_contact_share_action">Compartilhar</string>
+    <string name="dialog_bot_request_contact_failed">Não foi possível carregar seu contato para compartilhar.</string>
 </resources>

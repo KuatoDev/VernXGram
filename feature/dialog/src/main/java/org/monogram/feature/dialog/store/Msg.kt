@@ -46,6 +46,7 @@ internal sealed interface Msg {
     ) : Msg
 
     data class ContactAdmitted(val randomId: Long) : Msg
+    data class ContactRequest(val spec: org.monogram.core.models.ContactSendSpec?) : Msg
     data class ChecklistAdmitted(val randomId: Long) : Msg
     data class PollAdmitted(val randomId: Long) : Msg
     data class Sending(val value: Boolean) : Msg
