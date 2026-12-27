@@ -263,7 +263,9 @@ fun FolderFloatingTabBar(
         modifier = modifier.height(FolderFloatingTabBarHeight),
         shape = CircleShape,
         color = barColor,
-        tonalElevation = 3.dp,
+        // 6.dp tonal matches the compose FAB's elevation beside the bar, so
+        // both surfaces render the identical color.
+        tonalElevation = 6.dp,
         shadowElevation = 6.dp,
     ) {
         Box(modifier = Modifier.clip(CircleShape)) {

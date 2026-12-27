@@ -62,6 +62,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -1227,8 +1228,19 @@ fun ChatsContent(
                             FloatingActionButton(
                                 onClick = { contactsOpen = true },
                                 shape = CircleShape,
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                // Same surface as the floating folder bar/pill
+                                // beside it: same container color and the same
+                                // 6.dp tonal/shadow elevation, so the rendered
+                                // surface matches exactly. The icon takes the
+                                // primary tint the pill's folder icon uses.
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                elevation = FloatingActionButtonDefaults.elevation(
+                                    defaultElevation = 6.dp,
+                                    pressedElevation = 6.dp,
+                                    focusedElevation = 6.dp,
+                                    hoveredElevation = 6.dp,
+                                ),
                                 modifier = Modifier
                                     .navigationBarsPadding()
                                     .padding(end = 16.dp, bottom = fabBottom)
@@ -1541,7 +1553,9 @@ private fun CompactFolderPill(
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 3.dp,
+        // 6.dp tonal matches the compose FAB's elevation beside the pill, so
+        // both surfaces render the identical color.
+        tonalElevation = 6.dp,
         shadowElevation = 6.dp,
     ) {
         Row(
