@@ -383,6 +383,9 @@ private fun CallStatusText(state: CallState) {
         is CallState.Connecting -> stringResource(R.string.call_connecting)
         is CallState.Ended -> stringResource(R.string.call_ended)
         is CallState.Failed -> stringResource(R.string.call_failed)
+        // Active returned above with the running duration; this branch only
+        // satisfies exhaustiveness.
+        is CallState.Active -> stringResource(R.string.call_connecting)
         CallState.Idle -> stringResource(R.string.call_connecting)
     }
     Text(
