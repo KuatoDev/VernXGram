@@ -61,4 +61,23 @@
     <string name="update_prompt_ready">Listo para instalar</string>
     <string name="update_prompt_installing">Instalando actualización</string>
     <string name="update_prompt_installing_body">Se está instalando %1$s</string>
+    <string name="onboarding_welcome_title">Bienvenido a Monogram</string>
+    <string name="onboarding_welcome_body">Monogram es un cliente no oficial de Telegram. Inicia sesión con tu número de teléfono o un código QR para ver tus chats.</string>
+    <string name="onboarding_welcome_sign_in_title">Inicia sesión a continuación</string>
+    <string name="onboarding_welcome_sign_in_body">Tu cuenta de Telegram existente funciona aquí. No hay nada nuevo que registrar.</string>
+    <string name="onboarding_welcome_optional_title">Los permisos son opcionales</string>
+    <string name="onboarding_welcome_optional_body">Permite solo lo que quieras. Cada elección se puede cambiar después en los ajustes de Android.</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_get_started">Empezar</string>
+    <string name="onboarding_permissions_title">Antes de empezar</string>
+    <string name="onboarding_permissions_body">Estos permisos ayudan a que Monogram funcione bien. Ninguno es necesario para iniciar sesión.</string>
+    <string name="onboarding_notifications_title">Notificaciones</string>
+    <string name="onboarding_notifications_body">Recibe avisos de mensajes nuevos. Puedes silenciar chats y cambiar esto después.</string>
+    <string name="onboarding_media_title">Fotos y videos</string>
+    <string name="onboarding_media_body">Muestra tu galería cuando adjuntas una foto o un video a un mensaje.</string>
+    <string name="onboarding_allow">Permitir</string>
+    <string name="onboarding_allowed">Permitido</string>
+    <string name="onboarding_permissions_note">La ubicación y la cámara solo se solicitan cuando compartes tu ubicación o escaneas un código QR.</string>
+    <string name="onboarding_cd_back">Atrás</string>
 </resources>

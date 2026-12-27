@@ -61,4 +61,23 @@
     <string name="update_prompt_ready">Yüklemeye hazır</string>
     <string name="update_prompt_installing">Güncelleme yükleniyor</string>
     <string name="update_prompt_installing_body">%1$s yükleniyor</string>
+    <string name="onboarding_welcome_title">Monogram\'a hoş geldiniz</string>
+    <string name="onboarding_welcome_body">Monogram resmi olmayan bir Telegram istemcisidir. Sohbetlerinizi görmek için telefon numaranızla veya QR koduyla giriş yapın.</string>
+    <string name="onboarding_welcome_sign_in_title">Sırada giriş var</string>
+    <string name="onboarding_welcome_sign_in_body">Mevcut Telegram hesabınız burada çalışır. Yeni bir şey kaydetmeniz gerekmez.</string>
+    <string name="onboarding_welcome_optional_title">İzinler isteğe bağlıdır</string>
+    <string name="onboarding_welcome_optional_body">Yalnızca istediklerinize izin verin. Her seçim daha sonra Android ayarlarından değiştirilebilir.</string>
+    <string name="onboarding_continue">Devam et</string>
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_get_started">Başla</string>
+    <string name="onboarding_permissions_title">Başlamadan önce</string>
+    <string name="onboarding_permissions_body">Bunlar Monogram\'ın iyi çalışmasına yardımcı olur. Hiçbiri giriş yapmak için gerekli değildir.</string>
+    <string name="onboarding_notifications_title">Bildirimler</string>
+    <string name="onboarding_notifications_body">Yeni mesajlardan haberdar olun. Sohbetleri sessize alabilir ve bunu daha sonra değiştirebilirsiniz.</string>
+    <string name="onboarding_media_title">Fotoğraflar ve videolar</string>
+    <string name="onboarding_media_body">Bir mesaja fotoğraf veya video eklerken galerinizi gösterir.</string>
+    <string name="onboarding_allow">İzin ver</string>
+    <string name="onboarding_allowed">İzin verildi</string>
+    <string name="onboarding_permissions_note">Konum ve kamera yalnızca konumunuzu paylaştığınızda veya QR kodu taradığınızda istenir.</string>
+    <string name="onboarding_cd_back">Geri</string>
 </resources>

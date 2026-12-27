@@ -63,4 +63,23 @@
     <string name="update_prompt_installing_body">Устанавливается %1$s</string>
     <string name="update_prompt_error">Не удалось скачать обновление</string>
     <string name="update_prompt_retry">Повторить</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Monogram</string>
+    <string name="onboarding_welcome_body">Monogram — неофициальный клиент Telegram. Войдите по номеру телефона или QR-коду, чтобы увидеть свои чаты.</string>
+    <string name="onboarding_welcome_sign_in_title">Далее — вход</string>
+    <string name="onboarding_welcome_sign_in_body">Ваш существующий аккаунт Telegram работает здесь. Ничего нового регистрировать не нужно.</string>
+    <string name="onboarding_welcome_optional_title">Разрешения необязательны</string>
+    <string name="onboarding_welcome_optional_body">Разрешайте только то, что хотите. Любой выбор можно изменить позже в настройках Android.</string>
+    <string name="onboarding_continue">Продолжить</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_get_started">Начать</string>
+    <string name="onboarding_permissions_title">Перед началом</string>
+    <string name="onboarding_permissions_body">Эти разрешения помогают Monogram работать хорошо. Ни одно из них не требуется для входа.</string>
+    <string name="onboarding_notifications_title">Уведомления</string>
+    <string name="onboarding_notifications_body">Получайте уведомления о новых сообщениях. Чаты можно заглушить, а эту настройку изменить позже.</string>
+    <string name="onboarding_media_title">Фото и видео</string>
+    <string name="onboarding_media_body">Показывает вашу галерею, когда вы прикрепляете фото или видео к сообщению.</string>
+    <string name="onboarding_allow">Разрешить</string>
+    <string name="onboarding_allowed">Разрешено</string>
+    <string name="onboarding_permissions_note">Геолокация и камера запрашиваются только когда вы делитесь местоположением или сканируете QR-код.</string>
+    <string name="onboarding_cd_back">Назад</string>
 </resources>

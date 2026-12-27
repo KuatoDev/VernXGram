@@ -60,4 +60,23 @@
     <string name="update_prompt_ready">已准备好安装</string>
     <string name="update_prompt_installing">正在安装更新</string>
     <string name="update_prompt_installing_body">正在安装 %1$s</string>
+    <string name="onboarding_welcome_title">欢迎使用 Monogram</string>
+    <string name="onboarding_welcome_body">Monogram 是非官方的 Telegram 客户端。使用手机号或二维码登录即可查看你的聊天。</string>
+    <string name="onboarding_welcome_sign_in_title">接下来登录</string>
+    <string name="onboarding_welcome_sign_in_body">你现有的 Telegram 账号可以在这里使用，无需注册新账号。</string>
+    <string name="onboarding_welcome_optional_title">权限是可选的</string>
+    <string name="onboarding_welcome_optional_body">只允许你想要的权限。所有选择之后都可以在 Android 设置中更改。</string>
+    <string name="onboarding_continue">继续</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_get_started">开始使用</string>
+    <string name="onboarding_permissions_title">开始之前</string>
+    <string name="onboarding_permissions_body">这些权限有助于 Monogram 更好地运行。登录并不需要其中任何一项。</string>
+    <string name="onboarding_notifications_title">通知</string>
+    <string name="onboarding_notifications_body">接收新消息通知。你可以静音聊天，也可以稍后更改此设置。</string>
+    <string name="onboarding_media_title">照片和视频</string>
+    <string name="onboarding_media_body">在消息中附加照片或视频时显示你的图库。</string>
+    <string name="onboarding_allow">允许</string>
+    <string name="onboarding_allowed">已允许</string>
+    <string name="onboarding_permissions_note">只有在你分享位置或扫描二维码时才会请求位置和相机权限。</string>
+    <string name="onboarding_cd_back">返回</string>
 </resources>

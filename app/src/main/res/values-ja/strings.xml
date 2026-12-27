@@ -60,4 +60,23 @@
     <string name="update_prompt_ready">インストールの準備完了</string>
     <string name="update_prompt_installing">アップデートをインストール中</string>
     <string name="update_prompt_installing_body">%1$s をインストールしています</string>
+    <string name="onboarding_welcome_title">Monogramへようこそ</string>
+    <string name="onboarding_welcome_body">Monogramは非公式のTelegramクライアントです。電話番号またはQRコードでログインすると、チャットを表示できます。</string>
+    <string name="onboarding_welcome_sign_in_title">次にログイン</string>
+    <string name="onboarding_welcome_sign_in_body">既存のTelegramアカウントをそのまま使えます。新しく登録するものはありません。</string>
+    <string name="onboarding_welcome_optional_title">権限は任意です</string>
+    <string name="onboarding_welcome_optional_body">必要なものだけ許可してください。どの選択も後でAndroidの設定で変更できます。</string>
+    <string name="onboarding_continue">続ける</string>
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_get_started">始める</string>
+    <string name="onboarding_permissions_title">始める前に</string>
+    <string name="onboarding_permissions_body">これらはMonogramを快適に使うためのものです。ログインに必須のものはありません。</string>
+    <string name="onboarding_notifications_title">通知</string>
+    <string name="onboarding_notifications_body">新しいメッセージを通知します。チャットのミュートやこの設定の変更は後でもできます。</string>
+    <string name="onboarding_media_title">写真と動画</string>
+    <string name="onboarding_media_body">メッセージに写真や動画を添付するときにギャラリーを表示します。</string>
+    <string name="onboarding_allow">許可</string>
+    <string name="onboarding_allowed">許可済み</string>
+    <string name="onboarding_permissions_note">位置情報とカメラは、位置情報を共有するときやQRコードを読み取るときにだけ要求されます。</string>
+    <string name="onboarding_cd_back">戻る</string>
 </resources>

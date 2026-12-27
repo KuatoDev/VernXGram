@@ -61,4 +61,23 @@
     <string name="update_prompt_installing_body">%1$s is being installed</string>
     <string name="update_prompt_error">Couldn\'t download the update</string>
     <string name="update_prompt_retry">Retry</string>
+    <string name="onboarding_welcome_title">Welcome to Monogram</string>
+    <string name="onboarding_welcome_body">Monogram is an unofficial Telegram client. Sign in with your phone number or a QR code to see your chats.</string>
+    <string name="onboarding_welcome_sign_in_title">Sign in next</string>
+    <string name="onboarding_welcome_sign_in_body">Your existing Telegram account works here. There is nothing new to register.</string>
+    <string name="onboarding_welcome_optional_title">Permissions are optional</string>
+    <string name="onboarding_welcome_optional_body">Allow only what you want. Every choice can be changed later in Android settings.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_permissions_title">Before you start</string>
+    <string name="onboarding_permissions_body">These help Monogram work well. None of them is required to sign in.</string>
+    <string name="onboarding_notifications_title">Notifications</string>
+    <string name="onboarding_notifications_body">Get notified about new messages. You can mute chats and change this later.</string>
+    <string name="onboarding_media_title">Photos and videos</string>
+    <string name="onboarding_media_body">Show your gallery when you attach a photo or video to a message.</string>
+    <string name="onboarding_allow">Allow</string>
+    <string name="onboarding_allowed">Allowed</string>
+    <string name="onboarding_permissions_note">Location and camera are only requested when you share your location or scan a QR code.</string>
+    <string name="onboarding_cd_back">Back</string>
 </resources>

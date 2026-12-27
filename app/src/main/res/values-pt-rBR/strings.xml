@@ -61,4 +61,23 @@
     <string name="update_prompt_ready">Pronto para instalar</string>
     <string name="update_prompt_installing">Instalando atualização</string>
     <string name="update_prompt_installing_body">%1$s está sendo instalado</string>
+    <string name="onboarding_welcome_title">Bem-vindo ao Monogram</string>
+    <string name="onboarding_welcome_body">O Monogram é um cliente não oficial do Telegram. Entre com seu número de telefone ou um código QR para ver suas conversas.</string>
+    <string name="onboarding_welcome_sign_in_title">Entre em seguida</string>
+    <string name="onboarding_welcome_sign_in_body">Sua conta existente do Telegram funciona aqui. Não há nada novo para registrar.</string>
+    <string name="onboarding_welcome_optional_title">As permissões são opcionais</string>
+    <string name="onboarding_welcome_optional_body">Permita apenas o que quiser. Cada escolha pode ser alterada depois nas configurações do Android.</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_get_started">Começar</string>
+    <string name="onboarding_permissions_title">Antes de começar</string>
+    <string name="onboarding_permissions_body">Estas permissões ajudam o Monogram a funcionar bem. Nenhuma é necessária para entrar.</string>
+    <string name="onboarding_notifications_title">Notificações</string>
+    <string name="onboarding_notifications_body">Receba avisos de novas mensagens. Você pode silenciar conversas e mudar isso depois.</string>
+    <string name="onboarding_media_title">Fotos e vídeos</string>
+    <string name="onboarding_media_body">Mostra sua galeria quando você anexa uma foto ou um vídeo a uma mensagem.</string>
+    <string name="onboarding_allow">Permitir</string>
+    <string name="onboarding_allowed">Permitido</string>
+    <string name="onboarding_permissions_note">Localização e câmera só são solicitadas quando você compartilha sua localização ou lê um código QR.</string>
+    <string name="onboarding_cd_back">Voltar</string>
 </resources>

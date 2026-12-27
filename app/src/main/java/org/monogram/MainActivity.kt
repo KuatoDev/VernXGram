@@ -211,6 +211,8 @@ open class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+            // An existing session skips onboarding for good, not just this launch.
+            if (startOnHome) OnboardingStore.markCompleted(this@MainActivity)
             root =
                 RootComponent(
                     componentContext = componentContext,
@@ -320,7 +322,24 @@ open class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize(),
                                 color = MaterialTheme.colorScheme.surface,
                             ) {
-                                if (inPictureInPicture) {
+                                var showOnboarding by remember {
+                                    mutableStateOf(
+                                        this@MainActivity !is BubbleActivity &&
+                                            OnboardingStore.shouldShow(
+                                                this@MainActivity,
+                                                startOnHome,
+                                            ),
+                                    )
+                                }
+                                if (showOnboarding) {
+                                    OnboardingScreen(
+                                        onFinished = {
+                                            OnboardingStore.markCompleted(this@MainActivity)
+                                            showOnboarding = false
+                                        },
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else if (inPictureInPicture) {
                                     val session = MediaPlaybackHolder.peek()
                                     if (session?.current != null) {
                                         MediaViewerPipStage(
@@ -384,7 +403,10 @@ open class MainActivity : ComponentActivity() {
         startJob =
             lifecycleScope.launch {
                 app.awaitReady()
-                app.push.requestPermission(this@MainActivity)
+                // First run asks from onboarding, with an explanation first.
+                if (OnboardingStore.isCompleted(this@MainActivity)) {
+                    app.push.requestPermission(this@MainActivity)
+                }
                 startupReady.await()
                 val started = PerfLog.nowMs()
                 when (val result = runCatching { app.client.connect() }.getOrNull()) {
