@@ -211,9 +211,9 @@ internal fun MediaViewerOverflow(
                     )
                 }
                 AppMenuGroup {
-                    if (albumSize > 1 && actions.canForward && !item.protectedContent) {
+                    if (item.albumCount > 1 && actions.canForward && !item.protectedContent) {
                         AppMenuItem(
-                            text = stringResource(R.string.media_forward_album, albumSize),
+                            text = stringResource(R.string.media_forward_album, item.albumCount),
                             icon = Icons.Outlined.Collections,
                             onClick = {
                                 menuOpen = false

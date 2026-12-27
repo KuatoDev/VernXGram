@@ -71,7 +71,9 @@ data class MediaViewerItem(
     val caption: String? = null,
     val captionEntities: List<CaptionEntity> = emptyList(),
     val durationSeconds: Int? = null,
+    /** Position inside the grouped album this item belongs to, not the pager context. */
     val albumIndex: Int = 0,
+    /** Size of that grouped album; 1 when the item is not part of an album. */
     val albumCount: Int = 1,
     val groupedId: Long? = null,
     val spoiler: Boolean = false,

@@ -50,12 +50,8 @@ fun DialogContent(component: DialogComponent, modifier: Modifier = Modifier) {
         val onEnsureReceipts = remember(component) {
             { message: Message -> component.onLoadReadReceipts(message.id.id) }
         }
-        val knownAlbumMessages = remember(component) {
-            { message: Message ->
-                component.state.value.messages.filter {
-                    it.id.chatId == message.id.chatId && it.groupedId == message.groupedId
-                }
-            }
+        val knownChatMessages = remember(component) {
+            { component.state.value.messages }
         }
         MessageMediaViewerScope(
             repository = component.mediaRepository,
@@ -69,7 +65,7 @@ fun DialogContent(component: DialogComponent, modifier: Modifier = Modifier) {
             onReply = onReply,
             onEnsureReceipts = onEnsureReceipts,
             onOpenSeenBy = { message -> mediaViewerSeenBy = message },
-            knownAlbumMessages = knownAlbumMessages,
+            knownChatMessages = knownChatMessages,
         ) {
             DialogScreen(component, modifier)
         }

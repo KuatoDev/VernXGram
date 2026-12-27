@@ -88,6 +88,44 @@ private fun messageKey(message: Message): String = "${message.id.chatId.value}:$
 private fun streamUri(message: Message): Uri =
     "telegram://media/${message.id.chatId.value}/${message.id.id}".toUri()
 
+/** Photos and videos swipe across the chat; audio and video notes keep their own queue. */
+private val swipeableMediaKinds = setOf("photo", "video", "gif")
+
+internal fun isSwipeableMedia(message: Message): Boolean =
+    message.mediaKind?.lowercase(Locale.ROOT) in swipeableMediaKinds
+
+/**
+ * The pager data for one open: every loaded photo/video of the same chat in
+ * chronological order, so swiping moves through the chat media like the official
+ * client. The opened message and its grouped album are always included, even when
+ * they came from search or a pin and are not in the loaded history. A non-swipeable
+ * open (audio, voice, video note) keeps exactly the album it was opened with.
+ */
+internal fun chatMediaContext(
+    opened: Message,
+    albumMessages: List<Message>,
+    chatMessages: List<Message>,
+): List<Message> {
+    if (!isSwipeableMedia(opened)) {
+        return (albumMessages + opened).distinctBy { it.id }
+    }
+    return (albumMessages + chatMessages + opened)
+        .filter { it.id.chatId == opened.id.chatId && isSwipeableMedia(it) }
+        .distinctBy { it.id }
+        .sortedWith(
+            compareBy<Message> { it.id.id <= 0 }
+                .thenBy { it.date }
+                .thenBy { if (it.id.id > 0) it.id.id else 0 },
+        )
+}
+
+/** "Whole album" means the grouped album of [item], never the whole chat context. */
+internal fun wholeAlbumMessages(media: List<Message>, item: MediaViewerItem): List<Message> {
+    val message = media.firstOrNull { messageKey(it) == item.id } ?: return emptyList()
+    val groupedId = message.groupedId ?: return listOf(message)
+    return media.filter { it.groupedId == groupedId }
+}
+
 /** Only a small descriptor is saved, never file bytes or the chat's history. */
 internal val MessageSaver = listSaver<Message?, Any>(
     save = { message ->
@@ -219,20 +257,25 @@ internal fun MessageMediaViewerScope(
     onEnsureReceipts: (Message) -> Unit = {},
     seenByLabel: ((Message) -> String?)? = null,
     onOpenSeenBy: ((Message) -> Unit)? = null,
-    knownAlbumMessages: ((Message) -> List<Message>)? = null,
+    knownChatMessages: (() -> List<Message>)? = null,
     onCaptionUrl: (String) -> Unit = {},
     onCaptionMention: (String) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     var selected by rememberSaveable(stateSaver = MessageSaver) { mutableStateOf<Message?>(null) }
+    // Only the opened grouped album is saved: the chat-wide swipe context can hold
+    // hundreds of messages and must never enter a Bundle. It is rebuilt after
+    // recreation from the loaded history instead.
     var album by rememberSaveable(stateSaver = AlbumSaver) { mutableStateOf<List<Message>>(emptyList()) }
+    var mediaContext by remember { mutableStateOf<List<Message>>(emptyList()) }
     val titleHolder = remember { ChatTitleHolder() }
     val receiptHolder = LocalReadReceiptHolder.current
     val context = LocalContext.current
     val session = remember(context) { MediaPlaybackHolder.session(context) }
     val reopen: () -> Boolean = {
         val target = session.current?.id
-        val message = album.firstOrNull { messageKey(it) == target } ?: selected
+        val message = mediaContext.firstOrNull { messageKey(it) == target }
+            ?: album.firstOrNull { messageKey(it) == target } ?: selected
         if (message != null) {
             selected = message
             true
@@ -243,18 +286,39 @@ internal fun MessageMediaViewerScope(
     val open: (Message, List<Message>, Long?) -> Unit = { message, albumMessages, positionMs ->
         if (positionMs != null) session.rememberPosition(messageKey(message), positionMs)
         album = (albumMessages + message).distinctBy { it.id }
+        mediaContext = chatMediaContext(message, albumMessages, knownChatMessages?.invoke().orEmpty())
         selected = message
     }
     val groupedMessage = selected?.takeIf { it.groupedId != null }
-    val knownSiblings = groupedMessage?.let { knownAlbumMessages?.invoke(it) }.orEmpty()
+    val knownMessages = if (selected != null) knownChatMessages?.invoke().orEmpty() else emptyList()
+    val knownSiblings = remember(knownMessages, groupedMessage?.id) {
+        groupedMessage?.let { message ->
+            knownMessages.filter {
+                it.id.chatId == message.id.chatId && it.groupedId == message.groupedId
+            }
+        }.orEmpty()
+    }
     LaunchedEffect(groupedMessage?.id, knownSiblings) {
         val message = groupedMessage ?: return@LaunchedEffect
-        val siblings = knownSiblings.filter {
-            it.id.chatId == message.id.chatId && it.groupedId == message.groupedId
+        if (knownSiblings.isNotEmpty()) {
+            val mergedAlbum = chatMediaContext(message, album + knownSiblings, emptyList())
+            if (mergedAlbum != album) album = mergedAlbum
+            if (mediaContext.isNotEmpty()) {
+                val merged = chatMediaContext(message, knownSiblings, mediaContext)
+                if (merged != mediaContext) mediaContext = merged
+            }
         }
-        if (siblings.isNotEmpty()) {
-            album = (album + siblings).distinctBy { it.id }.sortedBy { it.id.id }
+    }
+    // After recreation the in-memory context is gone; rebuild it once the loaded
+    // history offers media beyond the saved grouped album, then keep that snapshot.
+    LaunchedEffect(selected?.id, knownMessages) {
+        val message = selected ?: return@LaunchedEffect
+        if (!isSwipeableMedia(message) || mediaContext.size > album.size) return@LaunchedEffect
+        val albumIds = album.mapTo(mutableSetOf()) { it.id }
+        val hasMore = knownMessages.any {
+            it.id.chatId == message.id.chatId && isSwipeableMedia(it) && it.id !in albumIds
         }
+        if (hasMore) mediaContext = chatMediaContext(message, album, knownMessages)
     }
     CompositionLocalProvider(
         LocalOpenMessageMedia provides open,
@@ -264,11 +328,12 @@ internal fun MessageMediaViewerScope(
         content = content,
     )
     selected?.let { message ->
-        val startIndex = album.indexOfFirst { it.id == message.id }.coerceAtLeast(0)
+        val media = mediaContext.ifEmpty { album }.ifEmpty { listOf(message) }
+        val startIndex = media.indexOfFirst { it.id == message.id }.coerceAtLeast(0)
         org.monogram.core.ui.media.MediaViewerOverlay {
             key(message.id) {
                 MessageMediaViewer(
-                    album = album.ifEmpty { listOf(message) },
+                    album = media,
                     startIndex = startIndex,
                     repository = repository,
                     chatTitle = titleHolder.value,
@@ -378,7 +443,11 @@ private fun MessageMediaViewer(
 
     val progressFlow = remember(repository) { repository?.downloadProgress ?: flowOf(emptyMap()) }
     val downloadProgress by progressFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
-    val items = album.mapIndexed { albumIndex, message ->
+    // albumIndex/albumCount describe the grouped album, not the swipe context:
+    // "forward all" must count the album the item belongs to.
+    val groupedAlbums = album.filter { it.groupedId != null }.groupBy { it.groupedId }
+    val items = album.map { message ->
+        val siblings = message.groupedId?.let { groupedAlbums[it] } ?: listOf(message)
         val key = messageKey(message)
         val video =
             message.mediaKind == "video" || message.mediaKind == "gif" || message.mediaKind == "video_note"
@@ -467,8 +536,8 @@ private fun MessageMediaViewer(
                 }
             },
             durationSeconds = message.mediaDuration,
-            albumIndex = albumIndex,
-            albumCount = album.size,
+            albumIndex = siblings.indexOfFirst { it.id == message.id }.coerceAtLeast(0),
+            albumCount = siblings.size,
             groupedId = message.groupedId,
             spoiler = message.entities.any { it.kind.equals("spoiler", ignoreCase = true) },
             width = message.mediaWidth,
@@ -566,6 +635,8 @@ private fun MessageMediaViewer(
         }
     }
 
+    val selectedIds = albumState.selectedItems().mapTo(mutableSetOf()) { it.id }
+    val deleteTargets = album.filter { messageKey(it) in selectedIds }
     val actions = MediaViewerActions(
         onCaptionUrl = { url ->
             onDismiss()
@@ -700,7 +771,7 @@ private fun MessageMediaViewer(
         onForward = { item, wholeAlbum ->
             val ids = albumState.selectedItems().mapTo(mutableSetOf()) { it.id }
             val messages = (if (wholeAlbum) {
-                album
+                wholeAlbumMessages(album, item)
             } else {
                 album.filter { messageKey(it) in ids }
             }).filter { it.canForwardFrom(chatCanForward) }
@@ -711,7 +782,11 @@ private fun MessageMediaViewer(
         },
         onDelete = { item, wholeAlbum ->
             val ids = albumState.selectedItems().mapTo(mutableSetOf()) { it.id }
-            val targets = if (wholeAlbum) album else album.filter { messageKey(it) in ids }
+            val targets = if (wholeAlbum) {
+                wholeAlbumMessages(album, item)
+            } else {
+                album.filter { messageKey(it) in ids }
+            }
             if (deleteOffer(targets).visible) pendingDelete = targets
         },
         onShowInChat = { item ->
@@ -736,7 +811,7 @@ private fun MessageMediaViewer(
             { item -> album.firstOrNull { messageKey(it) == item.id }?.let(open) }
         },
         canRetry = true,
-        canDelete = album.any { deleteOffer(listOf(it)).visible },
+        canDelete = deleteTargets.isNotEmpty() && deleteOffer(deleteTargets).visible,
         canForward = chatCanForward,
         canPictureInPicture = pictureInPicture?.supported == true,
         onEnterPictureInPicture = { pictureInPicture?.enter() },
