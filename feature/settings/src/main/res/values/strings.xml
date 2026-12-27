@@ -274,6 +274,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter sends a message; Shift+Enter inserts a new line</string>
     <string name="settings_input_bar_fix_previews">Fix link previews</string>
     <string name="settings_input_bar_fix_previews_sub">Fix link previews for X, Bluesky, TikTok, Reddit, and Pixiv</string>
+    <string name="settings_input_bar_remove_tracking">Remove tracking from links</string>
+    <string name="settings_input_bar_remove_tracking_sub">Strip utm, fbclid, gclid and similar tracking parameters from links when sending</string>
     <string name="settings_input_bar_ai_button">Show Write with AI button</string>
     <string name="settings_input_bar_ai_button_sub">Show the AI writing button when your draft has text</string>
     <string name="settings_about">Monogram</string>

@@ -11,6 +11,7 @@ import org.monogram.core.markup.forSend
 import org.monogram.core.models.Dice
 import org.monogram.core.models.FixedLinkPreviewRules
 import org.monogram.core.models.ForumIo
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
 import org.monogram.core.models.MessageSendOptions
@@ -547,7 +548,12 @@ internal suspend fun DialogExecutor.prepareDraftPayload(
             remapTextEntities(current.draft, raw, current.draftEntities + mentions)
         )
     }
-    return styleForSend(parsed)
+    val styled = styleForSend(parsed)
+    return if (AppearanceSettings.state.value.removeLinkTracking) {
+        LinkTrackingCleaner.clean(styled)
+    } else {
+        styled
+    }
 }
 
 internal fun DialogExecutor.send(

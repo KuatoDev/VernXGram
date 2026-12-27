@@ -75,6 +75,7 @@ data class AppearanceState(
     val rightComposerAction: ComposerSlotAction = ComposerSlotAction.Emoji,
     val sendByEnter: Boolean = false,
     val fixLinkPreviews: Boolean = true,
+    val removeLinkTracking: Boolean = true,
     val showAiWritingButton: Boolean = true,
     val ivFontSize: Int = AppearanceSettings.DEFAULT_IV_FONT_SIZE,
     val messageTextSize: Int = AppearanceSettings.DEFAULT_MESSAGE_TEXT_SIZE,
@@ -126,6 +127,7 @@ object AppearanceSettings {
     private const val KEY_RIGHT_SLOT = "composer_right_action"
     private const val KEY_SEND_BY_ENTER = "send_by_enter"
     private const val KEY_FIX_LINK_PREVIEWS = "fix_link_previews"
+    private const val KEY_REMOVE_LINK_TRACKING = "remove_link_tracking"
     private const val KEY_SHOW_AI_WRITING_BUTTON = "show_ai_writing_button"
     private const val KEY_IV_FONT_SIZE = "iv_font_size"
     private const val KEY_LIST_PANE_WIDTH = "list_pane_width"
@@ -175,6 +177,7 @@ object AppearanceSettings {
             ),
             sendByEnter = prefs.getBoolean(KEY_SEND_BY_ENTER, false),
             fixLinkPreviews = prefs.getBoolean(KEY_FIX_LINK_PREVIEWS, true),
+            removeLinkTracking = prefs.getBoolean(KEY_REMOVE_LINK_TRACKING, true),
             showAiWritingButton = prefs.getBoolean(KEY_SHOW_AI_WRITING_BUTTON, true),
             ivFontSize = parseIvFontSize(prefs.getInt(KEY_IV_FONT_SIZE, DEFAULT_IV_FONT_SIZE)),
             messageTextSize = parseMessageTextSize(
@@ -282,6 +285,11 @@ object AppearanceSettings {
         persist()
     }
 
+    fun setRemoveLinkTracking(enabled: Boolean) {
+        mutable.update { it.copy(removeLinkTracking = enabled) }
+        persist()
+    }
+
     fun setShowAiWritingButton(enabled: Boolean) {
         mutable.update { it.copy(showAiWritingButton = enabled) }
         persist()
@@ -334,6 +342,7 @@ object AppearanceSettings {
                 .putString(KEY_RIGHT_SLOT, current.rightComposerAction.name)
                 .putBoolean(KEY_SEND_BY_ENTER, current.sendByEnter)
                 .putBoolean(KEY_FIX_LINK_PREVIEWS, current.fixLinkPreviews)
+                .putBoolean(KEY_REMOVE_LINK_TRACKING, current.removeLinkTracking)
                 .putBoolean(KEY_SHOW_AI_WRITING_BUTTON, current.showAiWritingButton)
                 .putInt(KEY_IV_FONT_SIZE, current.ivFontSize)
                 .putInt(KEY_MESSAGE_TEXT_SIZE, current.messageTextSize)

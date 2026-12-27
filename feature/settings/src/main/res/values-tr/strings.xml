@@ -274,6 +274,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter mesajı gönderir; Shift+Enter yeni satır ekler</string>
     <string name="settings_input_bar_fix_previews">Bağlantı önizlemelerini düzelt</string>
     <string name="settings_input_bar_fix_previews_sub">X, Bluesky, TikTok, Reddit ve Pixiv için bağlantı önizlemelerini düzelt</string>
+    <string name="settings_input_bar_remove_tracking">Bağlantılardan izlemeyi kaldır</string>
+    <string name="settings_input_bar_remove_tracking_sub">Gönderirken bağlantılardan utm, fbclid, gclid ve benzeri izleme parametrelerini kaldır</string>
     <string name="settings_input_bar_ai_button">Yapay zekâyla yaz düğmesini göster</string>
     <string name="settings_input_bar_ai_button_sub">Taslakta metin olduğunda yapay zekâ yazma düğmesini göster</string>
     <string name="settings_about">Monogram</string>

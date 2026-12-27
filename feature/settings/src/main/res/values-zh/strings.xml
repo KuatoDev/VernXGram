@@ -274,6 +274,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter 发送消息；Shift+Enter 换行</string>
     <string name="settings_input_bar_fix_previews">修复链接预览</string>
     <string name="settings_input_bar_fix_previews_sub">修复 X、Bluesky、TikTok、Reddit 和 Pixiv 的链接预览</string>
+    <string name="settings_input_bar_remove_tracking">移除链接中的跟踪参数</string>
+    <string name="settings_input_bar_remove_tracking_sub">发送时从链接中去除 utm、fbclid、gclid 等跟踪参数</string>
     <string name="settings_input_bar_ai_button">显示 AI 写作按钮</string>
     <string name="settings_input_bar_ai_button_sub">草稿有文字时显示 AI 写作按钮</string>
     <string name="settings_about">Monogram</string>

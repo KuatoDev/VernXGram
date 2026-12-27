@@ -274,6 +274,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter надсилає повідомлення, Shift+Enter додає новий рядок</string>
     <string name="settings_input_bar_fix_previews">Виправлення перегляду посилань</string>
     <string name="settings_input_bar_fix_previews_sub">Виправляти перегляд посилань для X, Bluesky, TikTok, Reddit та Pixiv</string>
+    <string name="settings_input_bar_remove_tracking">Видаляти трекінг із посилань</string>
+    <string name="settings_input_bar_remove_tracking_sub">Прибирати utm, fbclid, gclid та схожі параметри трекінгу з посилань під час надсилання</string>
     <string name="settings_input_bar_ai_button">Показувати кнопку «Написати за допомогою ШІ»</string>
     <string name="settings_input_bar_ai_button_sub">Показувати кнопку ШІ, коли чернетка містить текст</string>
     <string name="settings_about">Monogram</string>

@@ -274,6 +274,8 @@
     <string name="settings_input_bar_send_by_enter_sub">Enter で送信、Shift+Enter で改行</string>
     <string name="settings_input_bar_fix_previews">リンクのプレビュー修正</string>
     <string name="settings_input_bar_fix_previews_sub">X、Bluesky、TikTok、Reddit、Pixivのリンクプレビューを修正</string>
+    <string name="settings_input_bar_remove_tracking">リンクからトラッキングを削除</string>
+    <string name="settings_input_bar_remove_tracking_sub">送信時にリンクから utm、fbclid、gclid などのトラッキングパラメータを取り除く</string>
     <string name="settings_input_bar_ai_button">AIで作成ボタンを表示</string>
     <string name="settings_input_bar_ai_button_sub">下書きに文字があるときにAI作成ボタンを表示</string>
     <string name="settings_about">Monogram</string>
