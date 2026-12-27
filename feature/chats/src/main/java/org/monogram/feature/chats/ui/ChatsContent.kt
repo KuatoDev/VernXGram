@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ButtonDefaults
@@ -79,12 +80,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.arkivanov.essenty.backhandler.BackCallback
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
+import org.monogram.core.common.home.ChatHomeShortcut
+import org.monogram.core.common.home.HomeShortcutChat
 import org.monogram.core.models.ARCHIVE_FOLDER_ID
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
@@ -294,6 +299,80 @@ fun ChatsContent(
     val stableDismissFolderMenu = remember { { folderMenu = null } }
     val stableDismissRowMenu = remember { { rowMenu = null } }
     val stableRowMenu: (Chat) -> Unit = remember { { chat -> rowMenu = chat } }
+    val homeContext = LocalContext.current.applicationContext
+    val selfIdState = rememberUpdatedState(state.self?.id?.value)
+    val addToHomeState =
+        rememberUpdatedState<(Chat) -> Unit> { chat ->
+            val accountUserId = selfIdState.value ?: return@rememberUpdatedState
+            val mediaRepository = component.mediaRepository
+            scope.launch {
+                val pinned = withContext(Dispatchers.IO) {
+                    ChatHomeShortcut.requestPin(
+                        homeContext,
+                        HomeShortcutChat(
+                            accountUserId = accountUserId,
+                            chatId = chat.id.value,
+                            title = chat.title,
+                            unreadCount = chat.unreadCount,
+                            avatarFile = if (chat.photoKnown && chat.photoCacheKey == null) {
+                                null
+                            } else {
+                                mediaRepository?.cachedFile(
+                                    peerAvatarCacheKey(chat.id, chat.photoCacheKey),
+                                )
+                            },
+                        ),
+                    )
+                }
+                if (!pinned) {
+                    android.widget.Toast.makeText(
+                        homeContext,
+                        homeContext.getString(
+                            R.string.chats_add_to_home_screen_unsupported,
+                        ),
+                        android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+    val stableAddToHome: (Chat) -> Unit =
+        remember { { chat -> addToHomeState.value(chat) } }
+    // Keep pinned shortcut badges and widgets in step with the real chat data.
+    // Keyed on what the home screen shows, so typing indicators do not churn it.
+    val homeSyncSignature =
+        remember(state.chats) {
+            state.chats.joinToString(";") {
+                "${it.id.value}:${it.unreadCount}:${it.lastMessageDate}:${it.title}"
+            }
+        }
+    LaunchedEffect(homeSyncSignature, state.self?.id, listActive, selectingRecipient) {
+        if (!listActive || selectingRecipient) return@LaunchedEffect
+        val accountUserId = state.self?.id?.value ?: return@LaunchedEffect
+        if (state.chats.isEmpty()) return@LaunchedEffect
+        delay(600)
+        val mediaRepository = component.mediaRepository
+        withContext(Dispatchers.IO) {
+            ChatHomeShortcut.refreshPinned(
+                homeContext,
+                state.chats.map { chat ->
+                    HomeShortcutChat(
+                        accountUserId = accountUserId,
+                        chatId = chat.id.value,
+                        title = chat.title,
+                        unreadCount = chat.unreadCount,
+                        avatarFile = if (chat.photoKnown && chat.photoCacheKey == null) {
+                            null
+                        } else {
+                            mediaRepository?.cachedFile(
+                                peerAvatarCacheKey(chat.id, chat.photoCacheKey),
+                            )
+                        },
+                    )
+                },
+            )
+            ChatHomeShortcut.requestWidgetRefresh(homeContext)
+        }
+    }
     val markFolderReadState =
         rememberUpdatedState<(List<PeerId>) -> Unit> { ids ->
             folderMenu = null
@@ -380,6 +459,7 @@ fun ChatsContent(
     val markReadLabel = stringResource(R.string.chats_mark_read)
     val markAllReadLabel = stringResource(R.string.chats_mark_all_read)
     val markUnreadLabel = stringResource(R.string.chats_mark_unread)
+    val addToHomeLabel = stringResource(R.string.chats_add_to_home_screen)
     val manageFoldersLabel = stringResource(R.string.chats_folder_manage)
     val searchPeopleLabel = stringResource(R.string.chats_search_people)
     val searchGlobalChatsLabel = stringResource(R.string.chats_search_global_chats)
@@ -775,6 +855,8 @@ fun ChatsContent(
                                 enableIdlePaging = listActive,
                                 markReadLabel = markReadLabel,
                                 markUnreadLabel = markUnreadLabel,
+                                addToHomeLabel = addToHomeLabel,
+                                onAddToHomeScreen = stableAddToHome,
                                 manageFoldersLabel = manageFoldersLabel,
                                 foldersAtBottom = foldersAtBottom && showFolderChips,
                                 inlineFolderChips = false,
@@ -892,6 +974,8 @@ fun ChatsContent(
                                     onFolderUnderfilled = component::onFolderUnderfilled,
                                     markReadLabel = markReadLabel,
                                     markUnreadLabel = markUnreadLabel,
+                                    addToHomeLabel = addToHomeLabel,
+                                    onAddToHomeScreen = stableAddToHome,
                                     manageFoldersLabel = manageFoldersLabel,
                                     foldersAtBottom = foldersAtBottom && showFolderChips,
                                     inlineFolderChips = false,
@@ -946,6 +1030,8 @@ internal fun ChatRowMenu(
     markUnreadLabel: String,
     onMarkRead: () -> Unit,
     onMarkUnread: () -> Unit,
+    addToHomeLabel: String = "",
+    onAddToHomeScreen: (() -> Unit)? = null,
 ) {
     AppMenuSurface {
         AppMenuGroup {
@@ -960,6 +1046,13 @@ internal fun ChatRowMenu(
                     text = markUnreadLabel,
                     icon = Icons.Outlined.MarkChatUnread,
                     onClick = onMarkUnread,
+                )
+            }
+            if (onAddToHomeScreen != null && addToHomeLabel.isNotBlank()) {
+                AppMenuItem(
+                    text = addToHomeLabel,
+                    icon = Icons.Outlined.PushPin,
+                    onClick = onAddToHomeScreen,
                 )
             }
         }

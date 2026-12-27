@@ -25,6 +25,8 @@
     <string name="chats_mark_read">Marcar como leído</string>
     <string name="chats_mark_all_read">Leer todos los mensajes</string>
     <string name="chats_mark_unread">Marcar como no leído</string>
+    <string name="chats_add_to_home_screen">Añadir a la pantalla de inicio</string>
+    <string name="chats_add_to_home_screen_unsupported">Este lanzador no admite accesos directos fijados. Añade el widget de chat de MonoGram.</string>
     <string name="chats_marked_unread">Marcado como no leído</string>
     <string name="chats_back">Atrás</string>
     <string name="chats_archive_empty">No hay chats archivados</string>

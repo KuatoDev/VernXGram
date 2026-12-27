@@ -63,4 +63,15 @@
     <string name="update_prompt_installing_body">Устанавливается %1$s</string>
     <string name="update_prompt_error">Не удалось скачать обновление</string>
     <string name="update_prompt_retry">Повторить</string>
+    <string name="widget_single_name">Ярлык чата</string>
+    <string name="widget_single_description">Один чат на главном экране</string>
+    <string name="widget_list_name">Чаты</string>
+    <string name="widget_list_description">Выбранные чаты с непрочитанными</string>
+    <string name="widget_open_app">Нажмите, чтобы открыть</string>
+    <string name="widget_no_chats">Чаты не выбраны</string>
+    <string name="widget_pick_chat">Выберите чат</string>
+    <string name="widget_pick_chats">Выберите чаты</string>
+    <string name="widget_done">Готово</string>
+    <string name="widget_sign_in_first">Сначала войдите и откройте список чатов, затем добавьте виджет снова.</string>
+    <string name="widget_yesterday">Вчера</string>
 </resources>

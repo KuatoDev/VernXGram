@@ -25,6 +25,8 @@
     <string name="chats_mark_read">Mark as Read</string>
     <string name="chats_mark_all_read">Read all messages</string>
     <string name="chats_mark_unread">Mark as Unread</string>
+    <string name="chats_add_to_home_screen">Add to Home Screen</string>
+    <string name="chats_add_to_home_screen_unsupported">This launcher does not support pinned shortcuts. Add the MonoGram chat widget instead.</string>
     <string name="chats_marked_unread">Marked as unread</string>
     <string name="chats_back">Back</string>
     <string name="chats_archive_empty">No archived chats</string>

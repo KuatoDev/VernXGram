@@ -141,6 +141,8 @@ internal fun ChatsLazyList(
     folderDiscoveryPages: Int = 0,
     onFolderUnderfilled: (Int, Int) -> Unit = { _, _ -> },
     enableIdlePaging: Boolean = true,
+    addToHomeLabel: String = "",
+    onAddToHomeScreen: ((Chat) -> Unit)? = null,
 ) {
     RecompositionProbe("ChatsLazyList")
     val context = LocalContext.current
@@ -339,6 +341,8 @@ internal fun ChatsLazyList(
                 onMarkUnread = onMarkUnread,
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
+                addToHomeLabel = addToHomeLabel,
+                onAddToHomeScreen = onAddToHomeScreen,
                 modifier = Modifier,
             )
         }
@@ -413,6 +417,8 @@ internal fun ChatListItem(
     markUnreadLabel: String,
     modifier: Modifier = Modifier,
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
+    addToHomeLabel: String = "",
+    onAddToHomeScreen: ((Chat) -> Unit)? = null,
 ) {
     RecompositionProbe("ChatListItem", chat.id.value)
     val latestChat = rememberUpdatedState(chat)
@@ -479,6 +485,13 @@ internal fun ChatListItem(
                     onMarkUnread = {
                         onDismissRowMenu()
                         onMarkUnread(chat.id)
+                    },
+                    addToHomeLabel = addToHomeLabel,
+                    onAddToHomeScreen = onAddToHomeScreen?.let { add ->
+                        {
+                            onDismissRowMenu()
+                            add(chat)
+                        }
                     },
                 )
             }

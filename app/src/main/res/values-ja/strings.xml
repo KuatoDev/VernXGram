@@ -60,4 +60,15 @@
     <string name="update_prompt_ready">インストールの準備完了</string>
     <string name="update_prompt_installing">アップデートをインストール中</string>
     <string name="update_prompt_installing_body">%1$s をインストールしています</string>
+    <string name="widget_single_name">チャットショートカット</string>
+    <string name="widget_single_description">ホーム画面に1つのチャット</string>
+    <string name="widget_list_name">チャット</string>
+    <string name="widget_list_description">未読数付きの選択したチャット</string>
+    <string name="widget_open_app">タップして開く</string>
+    <string name="widget_no_chats">チャットが選択されていません</string>
+    <string name="widget_pick_chat">チャットを選択</string>
+    <string name="widget_pick_chats">チャットを選択</string>
+    <string name="widget_done">完了</string>
+    <string name="widget_sign_in_first">先にサインインしてチャットリストを開いてから、ウィジェットを再度追加してください。</string>
+    <string name="widget_yesterday">昨日</string>
 </resources>

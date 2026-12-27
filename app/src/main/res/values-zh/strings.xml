@@ -60,4 +60,15 @@
     <string name="update_prompt_ready">已准备好安装</string>
     <string name="update_prompt_installing">正在安装更新</string>
     <string name="update_prompt_installing_body">正在安装 %1$s</string>
+    <string name="widget_single_name">聊天快捷方式</string>
+    <string name="widget_single_description">主屏幕上的一个聊天</string>
+    <string name="widget_list_name">聊天</string>
+    <string name="widget_list_description">所选聊天及未读数</string>
+    <string name="widget_open_app">点按打开</string>
+    <string name="widget_no_chats">未选择聊天</string>
+    <string name="widget_pick_chat">选择一个聊天</string>
+    <string name="widget_pick_chats">选择聊天</string>
+    <string name="widget_done">完成</string>
+    <string name="widget_sign_in_first">请先登录并打开聊天列表，然后重新添加小部件。</string>
+    <string name="widget_yesterday">昨天</string>
 </resources>

@@ -63,4 +63,15 @@
     <string name="update_prompt_ready">Готово до встановлення</string>
     <string name="update_prompt_installing">Встановлення оновлення</string>
     <string name="update_prompt_installing_body">Встановлюється %1$s</string>
+    <string name="widget_single_name">Ярлик чату</string>
+    <string name="widget_single_description">Один чат на головному екрані</string>
+    <string name="widget_list_name">Чати</string>
+    <string name="widget_list_description">Вибрані чати з непрочитаними</string>
+    <string name="widget_open_app">Торкніться, щоб відкрити</string>
+    <string name="widget_no_chats">Чати не вибрано</string>
+    <string name="widget_pick_chat">Виберіть чат</string>
+    <string name="widget_pick_chats">Виберіть чати</string>
+    <string name="widget_done">Готово</string>
+    <string name="widget_sign_in_first">Спочатку увійдіть і відкрийте список чатів, потім додайте віджет знову.</string>
+    <string name="widget_yesterday">Вчора</string>
 </resources>

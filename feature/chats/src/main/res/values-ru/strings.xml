@@ -25,6 +25,8 @@
     <string name="chats_mark_read">Прочитать</string>
     <string name="chats_mark_all_read">Прочитать все</string>
     <string name="chats_mark_unread">Пометить непрочитанным</string>
+    <string name="chats_add_to_home_screen">Добавить на главный экран</string>
+    <string name="chats_add_to_home_screen_unsupported">Этот лаунчер не поддерживает закреплённые ярлыки. Добавьте виджет чата MonoGram.</string>
     <string name="chats_marked_unread">Отмечено непрочитанным</string>
     <string name="chats_back">Назад</string>
     <string name="chats_archive_empty">Архив пуст</string>

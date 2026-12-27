@@ -61,4 +61,15 @@
     <string name="update_prompt_ready">Yüklemeye hazır</string>
     <string name="update_prompt_installing">Güncelleme yükleniyor</string>
     <string name="update_prompt_installing_body">%1$s yükleniyor</string>
+    <string name="widget_single_name">Sohbet kısayolu</string>
+    <string name="widget_single_description">Ana ekranınızda tek sohbet</string>
+    <string name="widget_list_name">Sohbetler</string>
+    <string name="widget_list_description">Okunmamış sayılarıyla seçilen sohbetler</string>
+    <string name="widget_open_app">Açmak için dokunun</string>
+    <string name="widget_no_chats">Sohbet seçilmedi</string>
+    <string name="widget_pick_chat">Bir sohbet seçin</string>
+    <string name="widget_pick_chats">Sohbetleri seçin</string>
+    <string name="widget_done">Bitti</string>
+    <string name="widget_sign_in_first">Önce giriş yapıp sohbet listenizi açın, sonra widget'ı tekrar ekleyin.</string>
+    <string name="widget_yesterday">Dün</string>
 </resources>

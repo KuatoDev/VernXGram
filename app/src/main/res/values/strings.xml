@@ -61,4 +61,15 @@
     <string name="update_prompt_installing_body">%1$s is being installed</string>
     <string name="update_prompt_error">Couldn\'t download the update</string>
     <string name="update_prompt_retry">Retry</string>
+    <string name="widget_single_name">Chat shortcut</string>
+    <string name="widget_single_description">One chat on your home screen</string>
+    <string name="widget_list_name">Chats</string>
+    <string name="widget_list_description">Chosen chats with unread counts</string>
+    <string name="widget_open_app">Tap to open</string>
+    <string name="widget_no_chats">No chats chosen</string>
+    <string name="widget_pick_chat">Choose a chat</string>
+    <string name="widget_pick_chats">Choose chats</string>
+    <string name="widget_done">Done</string>
+    <string name="widget_sign_in_first">Sign in and open your chat list first, then add the widget again.</string>
+    <string name="widget_yesterday">Yesterday</string>
 </resources>

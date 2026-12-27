@@ -61,4 +61,15 @@
     <string name="update_prompt_ready">Listo para instalar</string>
     <string name="update_prompt_installing">Instalando actualización</string>
     <string name="update_prompt_installing_body">Se está instalando %1$s</string>
+    <string name="widget_single_name">Acceso directo a un chat</string>
+    <string name="widget_single_description">Un chat en tu pantalla de inicio</string>
+    <string name="widget_list_name">Chats</string>
+    <string name="widget_list_description">Chats elegidos con mensajes sin leer</string>
+    <string name="widget_open_app">Toca para abrir</string>
+    <string name="widget_no_chats">Ningún chat elegido</string>
+    <string name="widget_pick_chat">Elige un chat</string>
+    <string name="widget_pick_chats">Elige chats</string>
+    <string name="widget_done">Listo</string>
+    <string name="widget_sign_in_first">Inicia sesión y abre tu lista de chats primero, luego añade el widget de nuevo.</string>
+    <string name="widget_yesterday">Ayer</string>
 </resources>

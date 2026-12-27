@@ -25,6 +25,8 @@
     <string name="chats_mark_read">标为已读</string>
     <string name="chats_mark_all_read">全部标为已读</string>
     <string name="chats_mark_unread">标为未读</string>
+    <string name="chats_add_to_home_screen">添加到主屏幕</string>
+    <string name="chats_add_to_home_screen_unsupported">此启动器不支持固定快捷方式。请改为添加 MonoGram 聊天小部件。</string>
     <string name="chats_marked_unread">已标为未读</string>
     <string name="chats_back">返回</string>
     <string name="chats_archive_empty">没有已归档的聊天</string>
