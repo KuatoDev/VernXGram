@@ -482,4 +482,8 @@
     <string name="settings_text_tools_invalid_url">Insira uma URL base HTTPS sem credenciais, consulta ou fragmento.</string>
     <string name="settings_text_tools_saved">Provedor salvo</string>
     <string name="settings_text_tools_save_error">Não foi possível salvar o provedor. Tente novamente.</string>
+    <string name="settings_search_title">Pesquisar configurações</string>
+    <string name="settings_search_hint">Pesquisar configurações</string>
+    <string name="settings_search_hint_body">Pesquise pelo nome, como “font” ou “proxy”.</string>
+    <string name="settings_search_no_results">Nenhuma configuração corresponde a “%1$s”.</string>
 </resources>

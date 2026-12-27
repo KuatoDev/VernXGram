@@ -484,4 +484,8 @@
     <string name="settings_text_tools_invalid_url">Введіть базову HTTPS-адресу без даних входу, параметрів запиту та фрагмента.</string>
     <string name="settings_text_tools_saved">Постачальника збережено</string>
     <string name="settings_text_tools_save_error">Не вдалося зберегти постачальника. Спробуйте знову.</string>
+    <string name="settings_search_title">Пошук налаштувань</string>
+    <string name="settings_search_hint">Пошук налаштувань</string>
+    <string name="settings_search_hint_body">Шукайте за назвою, наприклад «font» або «proxy».</string>
+    <string name="settings_search_no_results">Налаштувань за запитом «%1$s» не знайдено.</string>
 </resources>

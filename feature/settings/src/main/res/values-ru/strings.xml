@@ -484,4 +484,8 @@
     <string name="settings_text_tools_invalid_url">Введите базовый HTTPS-адрес без данных входа, параметров запроса и фрагмента.</string>
     <string name="settings_text_tools_saved">Поставщик сохранён</string>
     <string name="settings_text_tools_save_error">Не удалось сохранить поставщика. Повторите попытку.</string>
+    <string name="settings_search_title">Поиск настроек</string>
+    <string name="settings_search_hint">Поиск настроек</string>
+    <string name="settings_search_hint_body">Ищите по названию, например «font» или «proxy».</string>
+    <string name="settings_search_no_results">Настроек по запросу «%1$s» не найдено.</string>
 </resources>

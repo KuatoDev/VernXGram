@@ -482,4 +482,8 @@
     <string name="settings_text_tools_invalid_url">Kimlik bilgileri, sorgu veya parça içermeyen bir HTTPS temel URL girin.</string>
     <string name="settings_text_tools_saved">Sağlayıcı kaydedildi</string>
     <string name="settings_text_tools_save_error">Sağlayıcı kaydedilemedi. Tekrar deneyin.</string>
+    <string name="settings_search_title">Ayarlarda ara</string>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="settings_search_hint_body">“font” veya “proxy” gibi adıyla arayın.</string>
+    <string name="settings_search_no_results">“%1$s” ile eşleşen ayar yok.</string>
 </resources>

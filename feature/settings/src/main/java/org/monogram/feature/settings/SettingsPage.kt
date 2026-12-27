@@ -8,6 +8,9 @@ sealed interface SettingsPage {
     data object Home : SettingsPage
 
     @Serializable
+    data object Search : SettingsPage
+
+    @Serializable
     data object Passkeys : SettingsPage
 
     @Serializable

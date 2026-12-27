@@ -483,4 +483,8 @@
     <string name="settings_text_tools_invalid_url">Zadajte základnú adresu HTTPS bez prihlasovacích údajov, dopytu alebo fragmentu.</string>
     <string name="settings_text_tools_saved">Poskytovateľ bol uložený</string>
     <string name="settings_text_tools_save_error">Poskytovateľa sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="settings_search_title">Hľadať v nastaveniach</string>
+    <string name="settings_search_hint">Hľadať v nastaveniach</string>
+    <string name="settings_search_hint_body">Hľadajte podľa názvu, napríklad „font“ alebo „proxy“.</string>
+    <string name="settings_search_no_results">Žiadne nastavenie nezodpovedá „%1$s“.</string>
 </resources>

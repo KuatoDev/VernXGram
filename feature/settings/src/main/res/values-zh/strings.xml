@@ -481,4 +481,8 @@
     <string name="settings_text_tools_invalid_url">请输入 HTTPS 基础 URL，不含登录凭据、查询参数或片段。</string>
     <string name="settings_text_tools_saved">提供商已保存</string>
     <string name="settings_text_tools_save_error">无法保存提供商，请重试。</string>
+    <string name="settings_search_title">搜索设置</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_hint_body">按名称搜索，例如“font”或“proxy”。</string>
+    <string name="settings_search_no_results">没有与“%1$s”匹配的设置。</string>
 </resources>

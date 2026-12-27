@@ -481,4 +481,8 @@
     <string name="settings_text_tools_invalid_url">認証情報、クエリ、フラグメントを含まない HTTPS ベース URL を入力してください。</string>
     <string name="settings_text_tools_saved">プロバイダーを保存しました</string>
     <string name="settings_text_tools_save_error">プロバイダーを保存できませんでした。再試行してください。</string>
+    <string name="settings_search_title">設定を検索</string>
+    <string name="settings_search_hint">設定を検索</string>
+    <string name="settings_search_hint_body">「font」や「proxy」のように名前で検索できます。</string>
+    <string name="settings_search_no_results">「%1$s」に一致する設定はありません。</string>
 </resources>
