@@ -1,6 +1,7 @@
 package org.monogram.core.common
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,5 +74,28 @@ class CountryManagerPhoneInputTest {
         assertEquals("KZ", CountryManager.countryForTypedPhone("+77", russia)?.iso)
         assertEquals("RU", CountryManager.countryForTypedPhone("+79", kazakhstan)?.iso)
         assertEquals("KZ", CountryManager.countryForTypedPhone("+7", kazakhstan)?.iso)
+    }
+
+    @Test
+    fun nationalContactNumbersNormalizeWithTheDefaultCountry() {
+        assertEquals(
+            "+6281234567890",
+            CountryManager.normalizeToE164("0812-3456-7890", "ID"),
+        )
+    }
+
+    @Test
+    fun internationalContactNumbersKeepTheirOwnCountryCode() {
+        assertEquals(
+            "+442079460958",
+            CountryManager.normalizeToE164("+44 20 7946 0958", "ID"),
+        )
+    }
+
+    @Test
+    fun unusableContactNumbersNormalizeToNull() {
+        assertNull(CountryManager.normalizeToE164("", "ID"))
+        assertNull(CountryManager.normalizeToE164("not a number", "ID"))
+        assertNull(CountryManager.normalizeToE164("123", "ID"))
     }
 }

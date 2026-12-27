@@ -14,6 +14,9 @@ sealed interface SettingsPage {
     data object Devices : SettingsPage
 
     @Serializable
+    data object Contacts : SettingsPage
+
+    @Serializable
     data object DeviceScanner : SettingsPage
 
     @Serializable
