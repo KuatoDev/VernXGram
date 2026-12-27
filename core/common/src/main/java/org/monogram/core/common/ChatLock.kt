@@ -14,20 +14,32 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Per-chat lock vault: chats the user locked stay hidden from the chat list,
- * search and notifications until the vault password (or the device credential,
- * which the UI checks through the keyguard) unlocks the session.
+ * search, profiles, storage lists and notifications until the vault password
+ * (or the device credential, which the UI checks through the keyguard)
+ * unlocks the session.
  *
  * Only a salted PBKDF2 hash of the password is stored, never the password.
  * The unlocked session is in-memory only and ends when the app leaves the
  * foreground ([relock] from the activity) or the process dies.
  */
 object ChatLock {
+    /** A locked screen someone tried to open; the UI asks for auth, then opens it. */
+    sealed interface Pending {
+        data class Chat(val chatId: Long) : Pending
+
+        data class Profile(val peerId: Long) : Pending
+    }
+
     data class State(
         val lockedIds: Set<Long> = emptySet(),
         val hasPassword: Boolean = false,
         val sessionUnlocked: Boolean = false,
-        /** A locked chat someone tried to open; the UI asks for auth, then opens it. */
-        val pendingChatId: Long? = null,
+        val pending: Pending? = null,
+        /**
+         * The system credential prompt is on screen. Showing it stops the
+         * activity, and that stop must not cancel the unlock it belongs to.
+         */
+        val credentialPromptActive: Boolean = false,
     )
 
     sealed interface VerifyResult {
@@ -86,12 +98,24 @@ object ChatLock {
     fun blocksOpen(chatId: Long): Boolean =
         isLocked(chatId) && !mutable.value.sessionUnlocked
 
-    fun requestUnlock(chatId: Long?) {
-        mutable.update { it.copy(pendingChatId = chatId) }
+    fun requestUnlock(chatId: Long) {
+        mutable.update { it.copy(pending = Pending.Chat(chatId)) }
+    }
+
+    fun requestProfileUnlock(peerId: Long) {
+        mutable.update { it.copy(pending = Pending.Profile(peerId)) }
     }
 
     fun clearPending() {
-        mutable.update { it.copy(pendingChatId = null) }
+        mutable.update { it.copy(pending = null) }
+    }
+
+    fun beginCredentialPrompt() {
+        mutable.update { it.copy(credentialPromptActive = true) }
+    }
+
+    fun endCredentialPrompt() {
+        mutable.update { it.copy(credentialPromptActive = false) }
     }
 
     /** Sets the vault password. Refused when one already exists. Blocking: call off the main thread. */
@@ -148,7 +172,15 @@ object ChatLock {
     }
 
     fun relock() {
-        mutable.update { it.copy(sessionUnlocked = false, pendingChatId = null) }
+        mutable.update {
+            // The credential prompt stops the activity too; its pending unlock
+            // survives that stop and only a real backgrounding cancels it.
+            if (it.credentialPromptActive) {
+                it.copy(sessionUnlocked = false)
+            } else {
+                it.copy(sessionUnlocked = false, pending = null)
+            }
+        }
     }
 
     fun lockChat(chatId: Long) {

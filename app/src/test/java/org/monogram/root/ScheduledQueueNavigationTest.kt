@@ -17,4 +17,28 @@ class ScheduledQueueNavigationTest {
         assertEquals(dialog, restored.dropLast(1).last())
         assertEquals(stack, uniqueStack(restored, queue))
     }
+
+    @Test
+    fun lockedScreensLeaveTheRestoredStack() {
+        val stack = listOf(
+            RootComponent.Config.Home,
+            RootComponent.Config.Dialog(7),
+            RootComponent.Config.Profile(7),
+            RootComponent.Config.ScheduledQueue(7),
+            RootComponent.Config.Profile(8),
+            RootComponent.Config.Settings(),
+        )
+        assertEquals(
+            listOf(
+                RootComponent.Config.Home,
+                RootComponent.Config.Profile(8),
+                RootComponent.Config.Settings(),
+            ),
+            withoutLockedConfigs(stack) { it == 7L },
+        )
+        assertEquals(
+            listOf(RootComponent.Config.Home),
+            withoutLockedConfigs(listOf(RootComponent.Config.Dialog(7))) { it == 7L },
+        )
+    }
 }

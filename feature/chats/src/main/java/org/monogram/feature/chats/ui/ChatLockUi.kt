@@ -139,6 +139,7 @@ fun ChatLockAuthDialog(
     }
     val credentialLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            ChatLock.endCredentialPrompt()
             if (result.resultCode == Activity.RESULT_OK) {
                 ChatLock.unlockSession()
                 onUnlocked()
@@ -204,7 +205,16 @@ fun ChatLockAuthDialog(
                         onClick = {
                             val title = context.getString(R.string.chats_locked_chats)
                             val intent = keyguard?.createConfirmDeviceCredentialIntent(title, null)
-                            if (intent != null) credentialLauncher.launch(intent)
+                            if (intent != null) {
+                                // The prompt stops the activity; mark it first so
+                                // that stop does not cancel the pending unlock.
+                                ChatLock.beginCredentialPrompt()
+                                try {
+                                    credentialLauncher.launch(intent)
+                                } catch (_: Exception) {
+                                    ChatLock.endCredentialPrompt()
+                                }
+                            }
                         },
                     ) {
                         Icon(Icons.Outlined.Fingerprint, contentDescription = null)

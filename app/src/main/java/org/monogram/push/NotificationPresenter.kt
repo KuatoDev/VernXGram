@@ -1770,16 +1770,85 @@ object NotificationPresenter {
         return match.isCached && !match.isDynamic
     }
 
-    /** Removes shade notifications of chats that were locked after they posted. */
+    /**
+     * Removes every trace of chats that were locked after they posted: shade
+     * notifications, the group summary lines naming them, conversation and
+     * Direct Share shortcuts, deferred posts and saved presentation files.
+     * Notification ids are account-qualified, so every account that could
+     * hold one is cleaned, not only the unqualified legacy id.
+     */
     fun cancelLockedChats(context: Context, chatIds: Set<Long>) {
         if (chatIds.isEmpty()) return
         val manager = NotificationManagerCompat.from(context)
+        val active = runCatching { manager.activeNotifications.toList() }.getOrDefault(emptyList())
+        val accounts = linkedSetOf<Long?>()
+        accounts.add(null)
         runCatching {
-            manager.activeNotifications
-                .filter { it.notification.extras.getLong(EXTRA_CHAT_ID, 0L) in chatIds }
-                .forEach { manager.cancel(it.id) }
+            (context.applicationContext as? org.monogram.MonogramApp)
+                ?.accountRegistry?.all()?.forEach { accounts.add(it.userId) }
         }
-        chatIds.forEach { chatId -> discardDeferredPost(notificationId(chatId)) }
+        active.forEach { entry ->
+            entry.notification.extras.getLong(EXTRA_ACCOUNT_USER_ID, 0L)
+                .takeIf { it > 0L }?.let { accounts.add(it) }
+        }
+        val presentationRefs = presentationIds(context).mapNotNull { id ->
+            readPresentation(context, id)?.ref?.let { id to it }
+        }
+        presentationRefs.forEach { (_, ref) ->
+            ref.account.takeIf { it > 0L }?.let { accounts.add(it) }
+        }
+
+        // Shade entries, matched by the chat extra so no other chat is hit.
+        active
+            .filter { it.notification.extras.getLong(EXTRA_CHAT_ID, 0L) in chatIds }
+            .forEach { entry ->
+                discardDeferredPost(entry.id)
+                synchronized(stateLock) { pendingPosts.remove(entry.id) }
+                presentationFile(context, entry.id).delete()
+                manager.cancel(entry.id)
+            }
+        // Deferred posts, pending posts and presentation files under every
+        // account-qualified id these chats could have been posted with.
+        accounts.forEach { account ->
+            chatIds.forEach { chatId ->
+                val id = notificationId(chatId, account)
+                discardDeferredPost(id)
+                synchronized(stateLock) {
+                    pendingPosts.remove(id)
+                    lastPostAt.remove(id)
+                    lastQuietVisual.remove(id)
+                }
+                lastAlertAt.remove(id)
+                presentationFile(context, id).delete()
+            }
+        }
+        presentationRefs
+            .filter { (_, ref) -> ref.chat in chatIds }
+            .forEach { (id, _) ->
+                discardDeferredPost(id)
+                synchronized(stateLock) { pendingPosts.remove(id) }
+                presentationFile(context, id).delete()
+            }
+        // Conversation and Direct Share shortcuts carry the chat name and
+        // avatar outside the app; drop them and forget the share targets.
+        accounts.forEach { account ->
+            removeShareShortcuts(context, chatIds.toList(), account)
+            val local = NotificationLocalStore(context, account)
+            synchronized(shortcutLock) {
+                val kept = local.shareChatIds.filterNot { it in chatIds }
+                if (kept != local.shareChatIds) local.shareChatIds = kept
+            }
+        }
+        // Strip the summary lines naming locked chats now, then rebuild the
+        // summary from whatever children remain in the shade.
+        accounts.forEach { account ->
+            redactSummary(context, account)
+            scheduleSummary(
+                context,
+                NotificationLocalStore(context, account).badgeSettings(),
+                account,
+            )
+        }
     }
 
     /**

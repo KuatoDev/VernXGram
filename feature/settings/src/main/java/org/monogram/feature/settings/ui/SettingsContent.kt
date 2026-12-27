@@ -67,6 +67,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.backhandler.BackHandler
+import org.monogram.core.common.ChatLock
 import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugStats
 import org.monogram.core.common.MediaCacheLimitStore
@@ -101,6 +102,15 @@ fun SettingsContent(
     folders: SettingsFolderHost? = null,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
+    val chatLock by ChatLock.state.collectAsStateWithLifecycle()
+    // Locked chats stay unnamed in the storage list while the vault is closed.
+    val visibleCacheChats = remember(state.cacheChats, chatLock.lockedIds, chatLock.sessionUnlocked) {
+        if (chatLock.sessionUnlocked) {
+            state.cacheChats
+        } else {
+            state.cacheChats.filter { it.chatId !in chatLock.lockedIds }
+        }
+    }
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
     var confirmRemoveAccount by remember { mutableStateOf<Long?>(null) }
     var confirmClearLogs by rememberSaveable { mutableStateOf(false) }
@@ -491,7 +501,7 @@ fun SettingsContent(
                                 dataItems(
                                     cacheBytes = state.cacheBytes,
                                     cacheByKind = state.cacheByKind,
-                                    cacheChats = state.cacheChats,
+                                    cacheChats = visibleCacheChats,
                                     cacheMessage = state.cacheMessage,
                                     loading = state.loading || state.loggingOut,
                                     download = download,
@@ -758,8 +768,8 @@ fun SettingsContent(
             },
         )
     }
-    confirmChatId?.let { chatId ->
-        val bytes = state.cacheChats.firstOrNull { it.chatId == chatId }?.bytes ?: 0L
+    confirmChatId?.takeUnless { ChatLock.blocksOpen(it) }?.let { chatId ->
+        val bytes = visibleCacheChats.firstOrNull { it.chatId == chatId }?.bytes ?: 0L
         CacheChatClearSheet(
             bytesLabel = formatBytes(bytes),
             onDismiss = { confirmChatId = null },

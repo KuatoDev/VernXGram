@@ -414,7 +414,8 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         // Locked chats hide again as soon as the app leaves the foreground.
-        // The device-credential prompt also stops us, but its result unlocks after.
+        // The device-credential prompt also stops us; relock keeps the
+        // pending unlock alive for that stop only.
         ChatLock.relock()
         val app = application as MonogramApp
         startJob?.cancel()

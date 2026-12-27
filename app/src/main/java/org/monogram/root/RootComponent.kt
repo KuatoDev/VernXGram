@@ -259,6 +259,12 @@ class RootComponent(
      * Decompose rejects a stack holding two equal configurations.
      */
     private fun openProfile(peer: PeerId) {
+        // A locked peer's profile shows shared media and common chats, so it
+        // needs the same authentication as opening the chat itself.
+        if (ChatLock.blocksOpen(peer.value)) {
+            ChatLock.requestProfileUnlock(peer.value)
+            return
+        }
         navigation.navigate { configurations ->
             uniqueStack(configurations, Config.Profile(peer.value))
         }
@@ -312,24 +318,41 @@ class RootComponent(
 
     /**
      * A locked chat must not stay on screen after the vault relocks (app
-     * backgrounded, or the chat was locked from the list beside it).
+     * backgrounded, or the chat was locked from the list beside it). That
+     * covers its profile and scheduled queue, not only the dialog.
      */
     fun closeLockedChats() {
         if (ChatLock.state.value.sessionUnlocked) return
         if (stack.value.active.configuration.isAuthArea()) return
         val lockedOpen = stack.value.items.any { item ->
-            (item.configuration as? Config.Dialog)?.let { ChatLock.isLocked(it.chatId) } == true
+            item.configuration.lockedChatId()?.let { ChatLock.isLocked(it) } == true
         }
-        if (lockedOpen) navigation.replaceAll(Config.Home)
+        if (lockedOpen) {
+            navigation.navigate { configurations ->
+                withoutLockedConfigs(configurations) { ChatLock.isLocked(it) }
+            }
+        }
     }
 
-    /** After vault authentication, open the locked chat that asked for it. */
-    fun openPendingLockedChat() {
-        val chatId = ChatLock.state.value.pendingChatId
+    /** After vault authentication, open the locked screen that asked for it. */
+    fun openPendingUnlock() {
+        val pending = ChatLock.state.value.pending
         ChatLock.clearPending()
-        if (chatId == null || stack.value.active.configuration.isAuthArea()) return
-        navigation.navigate { configurations ->
-            chatSelectionStack(configurations, Config.Dialog(chatId), listDetailVisible)
+        if (pending == null || stack.value.active.configuration.isAuthArea()) return
+        when (pending) {
+            is ChatLock.Pending.Chat ->
+                navigation.navigate { configurations ->
+                    chatSelectionStack(
+                        configurations,
+                        Config.Dialog(pending.chatId),
+                        listDetailVisible,
+                    )
+                }
+
+            is ChatLock.Pending.Profile ->
+                navigation.navigate { configurations ->
+                    uniqueStack(configurations, Config.Profile(pending.peerId))
+                }
         }
     }
 
@@ -410,6 +433,14 @@ class RootComponent(
         restoringSignedOutStack = false
         if (startOnHome && stack.value.active.configuration is Config.Auth) {
             navigation.replaceAll(Config.Home)
+        }
+        if (startOnHome) {
+            // A stack restored after process death can hold a locked chat,
+            // its profile or its scheduled queue. The vault session never
+            // survives process death, so drop those screens before they render.
+            navigation.navigate { configurations ->
+                withoutLockedConfigs(configurations) { ChatLock.blocksOpen(it) }
+            }
         }
         stack.subscribe { childStack ->
             val dialog = childStack.active.configuration as? Config.Dialog
@@ -654,6 +685,10 @@ class RootComponent(
     ): Child = if (restoringSignedOutStack && !config.isAuthArea()) {
         // Decompose restores children before init can clear the signed-out stack.
         Child.Proxy
+    } else if (config.lockedChatId()?.let { ChatLock.blocksOpen(it) } == true) {
+        // Restored or relocked under us: never build the locked screen's
+        // component, so its content cannot render or load before pruning.
+        Child.Locked
     } else if (config == Config.AddAccount && pendingAdditionalAuthorization == null) {
         // Restored add-account screens have no pending client; init removes the placeholder.
         Child.Proxy
@@ -761,11 +796,15 @@ class RootComponent(
                     isPremium = { accountState.isPremium },
                     onBack = ::onBack,
                     onOpenScheduledQueue = {
-                        navigation.navigate {
-                            uniqueStack(
-                                it,
-                                Config.ScheduledQueue(config.chatId),
-                            )
+                        if (ChatLock.blocksOpen(config.chatId)) {
+                            ChatLock.requestUnlock(config.chatId)
+                        } else {
+                            navigation.navigate {
+                                uniqueStack(
+                                    it,
+                                    Config.ScheduledQueue(config.chatId),
+                                )
+                            }
                         }
                     },
                     onResumeLiveLocation = liveLocations?.takeIf { liveDialogEpoch != null }
@@ -795,16 +834,22 @@ class RootComponent(
                     showBackButton = config.chatId != bubbleChatId || config.threadTopMsgId != 0,
                     onOpenProfile = ::openProfile,
                     onOpenChat = { peer, jump, threadTop ->
-                        navigation.navigate { configurations ->
-                            uniqueStack(
-                                configurations,
-                                Config.Dialog(
-                                    peer.value,
-                                    jump,
-                                    threadTop,
-                                    isForum = if (peer.value == config.chatId) config.isForum else false,
-                                ),
-                            )
+                        // Discussion-group comments open a different chat than
+                        // the channel on screen; it may be locked on its own.
+                        if (ChatLock.blocksOpen(peer.value)) {
+                            ChatLock.requestUnlock(peer.value)
+                        } else {
+                            navigation.navigate { configurations ->
+                                uniqueStack(
+                                    configurations,
+                                    Config.Dialog(
+                                        peer.value,
+                                        jump,
+                                        threadTop,
+                                        isForum = if (peer.value == config.chatId) config.isForum else false,
+                                    ),
+                                )
+                            }
                         }
                     },
                     onRequestForward = { messages ->
@@ -925,6 +970,9 @@ class RootComponent(
 
         object Proxy : Child()
 
+        /** Placeholder for a locked screen that must not render its content. */
+        object Locked : Child()
+
         class Home(
             val component: HomeComponent,
         ) : Child()
@@ -1010,6 +1058,23 @@ internal fun recoveredProfileSession(
 
 internal fun RootComponent.Config.isAuthArea(): Boolean =
     this is RootComponent.Config.Auth || this is RootComponent.Config.AddAccount || this is RootComponent.Config.Proxy
+
+/** The chat a screen exposes, when locking that chat must hide the screen. */
+internal fun RootComponent.Config.lockedChatId(): Long? = when (this) {
+    is RootComponent.Config.Dialog -> chatId
+    is RootComponent.Config.Profile -> peerId
+    is RootComponent.Config.ScheduledQueue -> chatId
+    else -> null
+}
+
+/** Drops screens exposing a blocked chat, keeping the rest of the stack. */
+internal fun withoutLockedConfigs(
+    configurations: List<RootComponent.Config>,
+    isBlocked: (Long) -> Boolean,
+): List<RootComponent.Config> =
+    configurations
+        .filterNot { config -> config.lockedChatId()?.let(isBlocked) == true }
+        .ifEmpty { listOf(RootComponent.Config.Home) }
 
 internal fun RootComponent.Child.isSignedOut(): Boolean =
     this is RootComponent.Child.Auth || this is RootComponent.Child.Proxy
