@@ -13,10 +13,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.arkivanov.mvikotlin.core.store.StoreFactory
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.firebase.FirebaseApp
-import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -32,7 +28,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -96,7 +91,6 @@ import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.coroutines.resume
 
 internal const val MAX_KNOWN_CHATS = 512
 private const val NOTIFY_SETTINGS_WAIT_MS = 2_500L
@@ -530,10 +524,7 @@ class PushCoordinator(
 
     override fun debugState(): PushDebugState = store.debugState(gmsAvailable(), distributor(), permissionGranted())
 
-    override fun gmsAvailable(): Boolean =
-        GoogleApiAvailability
-            .getInstance()
-            .isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+    override fun gmsAvailable(): Boolean = FcmTransport.playServicesAvailable(context)
 
     override fun distributor(): String =
         runCatching {
@@ -727,19 +718,14 @@ class PushCoordinator(
         }
     }
 
-    private fun firebaseConfigured(): Boolean = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+    private fun firebaseConfigured(): Boolean = FcmTransport.firebaseConfigured(context)
 
     private fun unifiedPushAvailable(): Boolean = runCatching { UnifiedPush.getDistributors(context).isNotEmpty() }.getOrDefault(false)
 
     private suspend fun registerFcm(generation: Long) {
         val token =
             try {
-                suspendCancellableCoroutine<String?> { cont ->
-                    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                        if (!cont.isActive) return@addOnCompleteListener
-                        cont.resume(if (task.isSuccessful) task.result else null)
-                    }
-                }
+                FcmTransport.fetchToken()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

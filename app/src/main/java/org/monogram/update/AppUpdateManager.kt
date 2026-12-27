@@ -44,6 +44,7 @@ class AppUpdateManager(
     private val supportedAbis: () -> List<String>,
     private val installer: AppUpdateInstaller,
     private val updateDir: File,
+    private val inAppUpdatesEnabled: Boolean = true,
     private val httpClient: HttpClient = HttpModule.createClient(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AppUpdateController {
@@ -56,7 +57,7 @@ class AppUpdateManager(
     private val started = AtomicBoolean(false)
 
     fun start() {
-        if (!AppUpdate.inAppUpdatesEnabled(buildType)) {
+        if (!(inAppUpdatesEnabled && AppUpdate.inAppUpdatesEnabled(buildType))) {
             AppLog.api(TAG, "check skipped debug")
             return
         }
@@ -85,12 +86,12 @@ class AppUpdateManager(
     }
 
     override fun checkForUpdates() {
-        if (!AppUpdate.inAppUpdatesEnabled(buildType)) return
+        if (!(inAppUpdatesEnabled && AppUpdate.inAppUpdatesEnabled(buildType))) return
         scope.launch(ioDispatcher) { checkForUpdatesInternal() }
     }
 
     override fun downloadUpdate() {
-        if (!AppUpdate.inAppUpdatesEnabled(buildType)) return
+        if (!(inAppUpdatesEnabled && AppUpdate.inAppUpdatesEnabled(buildType))) return
         if (_state.value is AppUpdateState.Installing) return
         val info = when (val current = _state.value) {
             is AppUpdateState.Available -> current.info
@@ -175,7 +176,7 @@ class AppUpdateManager(
     }
 
     override fun installUpdate() {
-        if (!AppUpdate.inAppUpdatesEnabled(buildType)) return
+        if (!(inAppUpdatesEnabled && AppUpdate.inAppUpdatesEnabled(buildType))) return
         val ready = _state.value as? AppUpdateState.ReadyToInstall ?: return
         val installing = AppUpdate.beginInstall(ready) as AppUpdateState.Installing
         _state.value = installing
@@ -209,7 +210,7 @@ class AppUpdateManager(
 
     private suspend fun checkForUpdatesInternal() {
         if (_state.value is AppUpdateState.Installing) return
-        if (!AppUpdate.inAppUpdatesEnabled(buildType)) {
+        if (!(inAppUpdatesEnabled && AppUpdate.inAppUpdatesEnabled(buildType))) {
             AppLog.api(TAG, "check skipped debug")
             _state.value = AppUpdateState.Idle
             return

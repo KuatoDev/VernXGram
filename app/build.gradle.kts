@@ -11,9 +11,10 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// The isolated benchmark package has no Firebase project or credentials.
+// The benchmark package has no Firebase project, and the foss flavor must not
+// process google-services.json even when one is present for full builds.
 tasks.matching {
-    it.name.matches(Regex("process(Performance|NonMinifiedPerformance|BenchmarkPerformance)GoogleServices"))
+    it.name.matches(Regex("process(Foss.*|.*Performance)GoogleServices"))
 }.configureEach { enabled = false }
 
 val localProperties =
@@ -104,6 +105,22 @@ android {
                 keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS").orEmpty()
                 keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD").orEmpty()
             }
+        }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "FOSS_BUILD", "false")
+        }
+        // F-Droid flavor: no Google Play services, Firebase, or other
+        // proprietary libraries. Push uses UnifiedPush; in-app self-update
+        // is disabled so updates come from the store that installed the app.
+        create("foss") {
+            dimension = "distribution"
+            buildConfigField("boolean", "FOSS_BUILD", "true")
         }
     }
 
@@ -238,9 +255,12 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.json)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging)
-    implementation(libs.play.services.base)
+    fullImplementation(platform(libs.firebase.bom))
+    fullImplementation(libs.firebase.messaging)
+    fullImplementation(libs.play.services.base)
+    // Passkey provider backed by Play services; the foss flavor relies on the
+    // platform Credential Manager and third-party providers instead.
+    fullImplementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.unifiedpush.connector)
 
     testImplementation(libs.junit)
@@ -255,4 +275,13 @@ dependencies {
     androidTestImplementation(libs.coil.video)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Fail-safe for the foss flavor: proprietary Google artifacts must never enter
+// its compile or runtime classpath, including transitively.
+configurations.configureEach {
+    if (name.matches(Regex("foss.*(Compile|Runtime)Classpath"))) {
+        exclude(group = "com.google.firebase")
+        exclude(group = "com.google.android.gms")
+    }
 }

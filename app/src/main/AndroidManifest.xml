@@ -136,13 +136,6 @@
             </intent-filter>
         </service>
         <service
-            android:name=".push.MonogramFirebaseMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-        <service
             android:name=".push.MonogramUnifiedPushService"
             android:exported="false">
             <intent-filter>
@@ -155,18 +148,6 @@
         <receiver
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_notification" />
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/notification_accent" />
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="private_messages" />
-        <meta-data
-            android:name="com.google.android.gms.car.notification.SmallIcon"
-            android:resource="@drawable/ic_notification" />
         <activity
             android:name=".BubbleActivity"
             android:exported="false"

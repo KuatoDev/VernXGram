@@ -865,7 +865,7 @@ class RootComponent(
                         openProxy = config.openProxy,
                         openNotifications = config.openNotifications,
                         appUpdate = appUpdate,
-                        updatesEnabled = AppUpdate.inAppUpdatesEnabled(BuildConfig.BUILD_TYPE),
+                        updatesEnabled = !BuildConfig.FOSS_BUILD && AppUpdate.inAppUpdatesEnabled(BuildConfig.BUILD_TYPE),
                     )
                 }
             }
