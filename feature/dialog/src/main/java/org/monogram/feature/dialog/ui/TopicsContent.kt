@@ -63,10 +63,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.models.ForumIo
 import org.monogram.core.models.ForumTopic
+import org.monogram.core.models.ForumTopicsView
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
+import org.monogram.core.ui.ForumTopicsViewSettings
 import org.monogram.core.ui.components.MessageListSkeleton
 import org.monogram.core.ui.components.UnreadBadge
 import org.monogram.core.ui.theme.MonogramTheme
@@ -82,6 +85,19 @@ fun TopicsContent(
     modifier: Modifier = Modifier,
 ) {
     CompositionLocalProvider(LocalDialogMedia provides component.mediaRepository) {
+        val revision by ForumTopicsViewSettings.revision.collectAsStateWithLifecycle()
+        val view = remember(revision, state.chatId.value) {
+            ForumTopicsViewSettings.viewFor(state.chatId.value)
+        }
+        var autoOpened by remember(state.chatId.value) { mutableStateOf(false) }
+        LaunchedEffect(view, state.topics) {
+            if (view == ForumTopicsView.Tabs && !autoOpened) {
+                ForumIo.defaultTabTopic(state.topics)?.let { topic ->
+                    autoOpened = true
+                    component.onSwitchTopic(topic)
+                }
+            }
+        }
         val title = state.title.ifBlank { stringResource(R.string.dialog_title, state.chatId.value) }
         val sync = when {
             state.loadingTopics && state.topics.isEmpty() -> AppSyncStatus.Connecting
@@ -104,6 +120,11 @@ fun TopicsContent(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                                 contentDescription = stringResource(R.string.dialog_back),
                             )
+                        }
+                    },
+                    actions = {
+                        TopicsViewMenu(view = view) { selected ->
+                            ForumTopicsViewSettings.setView(state.chatId.value, selected)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

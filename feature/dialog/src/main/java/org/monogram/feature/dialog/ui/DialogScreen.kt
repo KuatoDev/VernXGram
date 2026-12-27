@@ -47,11 +47,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import org.monogram.core.models.ForumTopicsView
 import org.monogram.core.models.GeoPlace
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.TextEntity
 import org.monogram.core.models.poll
 import org.monogram.core.models.remapTextEntities
+import org.monogram.core.ui.ForumTopicsViewSettings
 import org.monogram.core.ui.TextToolsSettings
 import org.monogram.core.ui.components.AppSyncProgress
 import org.monogram.core.ui.components.AppSyncStatus
@@ -75,6 +77,15 @@ internal fun DialogScreen(
     modifier: Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
+    val topicsViewRevision by ForumTopicsViewSettings.revision.collectAsStateWithLifecycle()
+    val topicsView = remember(topicsViewRevision, state.chatId.value) {
+        ForumTopicsViewSettings.viewFor(state.chatId.value)
+    }
+    LaunchedEffect(topicsView, state.isForum, state.threadTopId) {
+        if (topicsView == ForumTopicsView.Tabs && state.inForumTopic) {
+            component.onLoadTopics()
+        }
+    }
     val mediaTitleHolder = LocalChatTitleHolder.current
     SideEffect { mediaTitleHolder?.value = state.title }
     val receiptHolder = LocalReadReceiptHolder.current
@@ -491,6 +502,15 @@ internal fun DialogScreen(
                         .padding(top = inner.calculateTopPadding())
                         .imePadding(),
                 ) {
+                    if (topicsView == ForumTopicsView.Tabs && state.inForumTopic) {
+                        TopicTabStrip(
+                            topics = state.topics,
+                            currentTopicId = state.threadTopId,
+                            hasMore = state.hasMoreTopics,
+                            onSelect = component::onSwitchTopic,
+                            onLoadMore = component::onLoadMoreTopics,
+                        )
+                    }
                     val selectedActions = selectedMessageIds.value.singleOrNull()?.let { id ->
                         state.messages.firstOrNull { it.id.id == id }
                             ?.let { messageMenuActions(state, it) }

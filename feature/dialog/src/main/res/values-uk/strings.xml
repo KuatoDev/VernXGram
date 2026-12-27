@@ -10,6 +10,9 @@
     <string name="dialog_loading">Завантаження повідомлень</string>
     <string name="dialog_empty">Немає повідомлень</string>
     <string name="dialog_topics_empty">Поки немає тем</string>
+    <string name="dialog_topics_view">Вигляд тем</string>
+    <string name="dialog_topics_view_list">Теми списком</string>
+    <string name="dialog_topics_view_tabs">Теми вкладками</string>
     <string name="dialog_topic_unread">%1$d непрочитаних</string>
     <string name="dialog_topic_mentions">%1$d згадок</string>
     <string name="dialog_topic_pinned">Закріплено</string>

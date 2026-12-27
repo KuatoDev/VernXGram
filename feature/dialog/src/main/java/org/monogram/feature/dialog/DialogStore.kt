@@ -314,6 +314,9 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data object ClearPendingChat : Intent
 
+        /** Load the topic list for the tab strip inside an open topic. */
+        data object LoadTopics : Intent
+
         data object LoadMoreTopics : Intent
 
         data class ToggleTopicHidden(

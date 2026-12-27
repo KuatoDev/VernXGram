@@ -46,8 +46,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.monogram.network.http.MediaRepository
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.DisplayedChatAction
+import org.monogram.core.models.ForumTopicsView
 import org.monogram.core.models.displayedChatAction
 import org.monogram.core.models.peerAvatarCacheKey
+import org.monogram.core.ui.ForumTopicsViewSettings
 import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.OnlineLeaseExpiry
 import org.monogram.core.ui.components.PeerAvatar
@@ -89,6 +91,10 @@ internal fun DialogTopBar(
     val hasScheduledMessages by component.hasScheduledMessages.collectAsStateWithLifecycle(
         initialValue = false,
     )
+    val topicsViewRevision by ForumTopicsViewSettings.revision.collectAsStateWithLifecycle()
+    val topicsView = remember(topicsViewRevision, state.chatId.value) {
+        ForumTopicsViewSettings.viewFor(state.chatId.value)
+    }
     if (selectedMessageCount > 0) {
         TopAppBar(
             windowInsets = WindowInsets.statusBars,
@@ -282,6 +288,14 @@ internal fun DialogTopBar(
                                 Icons.Outlined.Schedule,
                                 stringResource(R.string.dialog_scheduled_messages),
                             )
+                        }
+                    }
+                    if (state.inForumTopic) {
+                        TopicsViewMenu(view = topicsView) { selected ->
+                            ForumTopicsViewSettings.setView(state.chatId.value, selected)
+                            if (selected == ForumTopicsView.List) {
+                                component.onOpenTopicsList()
+                            }
                         }
                     }
                     IconButton(

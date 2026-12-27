@@ -72,6 +72,7 @@ class DialogComponent(
     private val onBack: () -> Unit,
     private val onOpenProfile: (PeerId) -> Unit = {},
     private val onOpenChat: (PeerId, Int, Int) -> Unit = { _, _, _ -> },
+    private val onReplaceDialog: ((PeerId, Int, Int) -> Unit)? = null,
     private val onRequestForward: ((List<Message>) -> Unit)? = null,
     private val onOpenScheduledQueue: () -> Unit = {},
     val showBackButton: Boolean = true,
@@ -603,6 +604,8 @@ class DialogComponent(
 
     fun onOpenPeer(peerId: PeerId) = onOpenProfile.invoke(peerId)
 
+    fun onLoadTopics() = store.accept(DialogStore.Intent.LoadTopics)
+
     fun onLoadMoreTopics() = store.accept(DialogStore.Intent.LoadMoreTopics)
 
     fun onToggleTopicHidden(
@@ -703,5 +706,20 @@ class DialogComponent(
 
     fun onOpenTopic(topic: ForumTopic) {
         onOpenChat(chatId, 0, ForumIo.dialogThreadId(topic.id))
+    }
+
+    /** Tab switch replaces this dialog so Back leaves the chat, not the previous tab. */
+    fun onSwitchTopic(topic: ForumTopic) {
+        val replace = onReplaceDialog
+        if (replace != null) {
+            replace(chatId, 0, ForumIo.dialogThreadId(topic.id))
+        } else {
+            onOpenTopic(topic)
+        }
+    }
+
+    fun onOpenTopicsList() {
+        val replace = onReplaceDialog
+        if (replace != null) replace(chatId, 0, 0) else onOpenChat(chatId, 0, 0)
     }
 }

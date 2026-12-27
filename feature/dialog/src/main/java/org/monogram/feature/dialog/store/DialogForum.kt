@@ -89,6 +89,7 @@ private suspend fun DialogExecutor.hydrateTopics(gen: Int) {
 internal fun DialogExecutor.loadTopics(
     reset: Boolean,
     gen: Int = historyGen,
+    quiet: Boolean = false,
 ) {
     work.launch {
         if (gen != historyGen) return@launch
@@ -97,13 +98,13 @@ internal fun DialogExecutor.loadTopics(
             topicsLoadingGen = gen
         }
         try {
-            emit(Msg.Error(null))
+            if (!quiet) emit(Msg.Error(null))
             if (reset) {
                 hydrateTopics(gen)
                 if (gen != historyGen) return@launch
-                if (snapshot().topics.isNotEmpty()) emit(Msg.Loading(false))
+                if (!quiet && snapshot().topics.isNotEmpty()) emit(Msg.Loading(false))
             }
-            if (snapshot().topics.isEmpty()) emit(Msg.LoadingTopics(true))
+            if (!quiet && snapshot().topics.isEmpty()) emit(Msg.LoadingTopics(true))
             val last = if (reset) {
                 null
             } else {
@@ -140,6 +141,11 @@ internal fun DialogExecutor.loadTopics(
                 }
 
                 is Outcome.Err -> {
+                    if (quiet) {
+                        // The open topic's history stays authoritative; a failed
+                        // tab list must not banner over it or flip the forum flag.
+                        return@launch
+                    }
                     if (isNotForumError(result.telegramError)) {
                         confirmedNonForum = true
                         forumUnknown = false
@@ -157,7 +163,7 @@ internal fun DialogExecutor.loadTopics(
         } finally {
             val ownsReset = reset && topicsLoadingGen == gen
             if (ownsReset) topicsLoadingGen = -1
-            if (gen == historyGen && (ownsReset || topicsLoadingGen != gen)) {
+            if (!quiet && gen == historyGen && (ownsReset || topicsLoadingGen != gen)) {
                 emit(Msg.LoadingTopics(false))
                 emit(Msg.Loading(false))
             }
@@ -167,7 +173,7 @@ internal fun DialogExecutor.loadTopics(
 
 internal fun DialogExecutor.loadMoreTopics() {
     if (snapshot().loadingTopics || !snapshot().hasMoreTopics) return
-    loadTopics(reset = false)
+    loadTopics(reset = false, quiet = threadTopMsgId > 0)
 }
 
 internal fun DialogExecutor.toggleTopicHidden(

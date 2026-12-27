@@ -55,6 +55,7 @@ import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.DownloadState
 import org.monogram.core.ui.FileLeases
+import org.monogram.core.ui.ForumTopicsViewSettings
 import org.monogram.core.ui.ImageCache
 import org.monogram.core.ui.TextToolsSettings
 import org.monogram.core.ui.currentLocation
@@ -1024,6 +1025,7 @@ class MonogramApp : Application() {
                     TextToolsSettings.install(this)
                     TextToolsProviderSettings.install(this)
                     AppUpdateSettings.install(this)
+                    ForumTopicsViewSettings.install(this)
                 }
             },
             createClient = {

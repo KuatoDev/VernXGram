@@ -10,6 +10,9 @@
     <string name="dialog_loading">Načítavajú sa správy</string>
     <string name="dialog_empty">Žiadne správy</string>
     <string name="dialog_topics_empty">Zatiaľ žiadne témy</string>
+    <string name="dialog_topics_view">Zobrazenie tém</string>
+    <string name="dialog_topics_view_list">Témy ako zoznam</string>
+    <string name="dialog_topics_view_tabs">Témy ako karty</string>
     <string name="dialog_topic_unread">%1$d neprečítaných</string>
     <string name="dialog_topic_mentions">%1$d zmienok</string>
     <string name="dialog_topic_pinned">Pripnuté</string>

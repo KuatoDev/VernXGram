@@ -3,6 +3,12 @@ package org.monogram.core.models
 /** Non-deletable General topic. https://core.telegram.org/api/forum#forum-topics */
 const val GENERAL_FORUM_TOPIC_ID = 1
 
+/** How the user sees forum topics in one chat; a local choice, not an admin setting. */
+enum class ForumTopicsView {
+    List,
+    Tabs,
+}
+
 data class ForumTopic(
     val id: Int,
     val title: String,
@@ -109,6 +115,18 @@ object ForumIo {
     }
 
     fun hiddenTopicCount(topics: List<ForumTopic>): Int = topics.count { it.hidden }
+
+    /**
+     * Tabs in list order. Hidden General stays out unless it is the open topic,
+     * so the selected tab always exists.
+     */
+    fun tabTopics(topics: List<ForumTopic>, currentTopicId: Int): List<ForumTopic> =
+        sortForumTopics(topics).filter { !it.hidden || it.id == currentTopicId }
+
+    /** Topic opened when a forum in tab view has no topic selected yet. */
+    fun defaultTabTopic(topics: List<ForumTopic>): ForumTopic? =
+        tabTopics(topics, currentTopicId = 0).firstOrNull()
+            ?: sortForumTopics(topics).firstOrNull()
 
     /**
      * Hidden General stays out of the main list until the archive is revealed,

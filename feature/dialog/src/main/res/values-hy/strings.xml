@@ -10,6 +10,9 @@
     <string name="dialog_loading">Հաղորդագրությունները բեռնվում են</string>
     <string name="dialog_empty">Հաղորդագրություններ չկան</string>
     <string name="dialog_topics_empty">Դեռ թեմաներ չկան</string>
+    <string name="dialog_topics_view">Թեմաների տեսք</string>
+    <string name="dialog_topics_view_list">Թեմաները ցանկով</string>
+    <string name="dialog_topics_view_tabs">Թեմաները ներդիրներով</string>
     <string name="dialog_topic_unread">%1$d չկարդացված</string>
     <string name="dialog_topic_mentions">%1$d հիշատակում</string>
     <string name="dialog_topic_pinned">Ամրացված</string>

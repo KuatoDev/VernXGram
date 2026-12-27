@@ -155,6 +155,19 @@ class ForumIoTest {
     }
 
     @Test
+    fun tabTopicsHideHiddenGeneralUnlessItIsOpen() {
+        val general = ForumTopic(id = 1, title = "General", hidden = true, date = 1)
+        val pinned = ForumTopic(id = 2, title = "Bugs", pinned = true, date = 9)
+        val late = ForumTopic(id = 3, title = "Flood", date = 8)
+        val topics = listOf(late, general, pinned)
+        assertEquals(listOf(2, 3), ForumIo.tabTopics(topics, currentTopicId = 3).map { it.id })
+        assertEquals(listOf(1, 2, 3), ForumIo.tabTopics(topics, currentTopicId = 1).map { it.id })
+        assertEquals(2, ForumIo.defaultTabTopic(topics)?.id)
+        assertEquals(1, ForumIo.defaultTabTopic(listOf(general))?.id)
+        assertEquals(null, ForumIo.defaultTabTopic(emptyList()))
+    }
+
+    @Test
     fun mergeAcceptsServerForumFlagInBothDirections() {
         val stored = Chat(id = PeerId(-1), title = "A", isForum = true)
         val incoming = Chat(id = PeerId(-1), title = "A", isForum = false)

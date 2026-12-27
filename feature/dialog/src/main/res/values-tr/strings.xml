@@ -10,6 +10,9 @@
     <string name="dialog_loading">Mesajlar yükleniyor</string>
     <string name="dialog_empty">Mesaj yok</string>
     <string name="dialog_topics_empty">Henüz konu yok</string>
+    <string name="dialog_topics_view">Konu görünümü</string>
+    <string name="dialog_topics_view_list">Konular liste olarak</string>
+    <string name="dialog_topics_view_tabs">Konular sekme olarak</string>
     <string name="dialog_topic_unread">%1$d okunmamış</string>
     <string name="dialog_topic_mentions">%1$d bahsetme</string>
     <string name="dialog_topic_pinned">Sabitlendi</string>

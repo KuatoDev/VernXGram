@@ -10,6 +10,9 @@
     <string name="dialog_loading">Loading messages</string>
     <string name="dialog_empty">No messages</string>
     <string name="dialog_topics_empty">No topics yet</string>
+    <string name="dialog_topics_view">Topics view</string>
+    <string name="dialog_topics_view_list">Topics as list</string>
+    <string name="dialog_topics_view_tabs">Topics as tabs</string>
     <string name="dialog_topic_unread">%1$d unread</string>
     <string name="dialog_topic_mentions">%1$d mentions</string>
     <string name="dialog_topic_pinned">Pinned</string>
