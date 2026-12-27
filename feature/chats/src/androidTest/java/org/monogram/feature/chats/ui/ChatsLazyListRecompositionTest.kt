@@ -17,7 +17,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.monogram.core.models.Chat
 import org.monogram.core.models.PeerId
-import org.monogram.core.ui.components.FolderChips
 import org.monogram.core.ui.perf.RecompositionProbe
 
 private const val MARKER = "recomp.marker"
@@ -70,9 +69,6 @@ class ChatsLazyListRecompositionTest {
                         searchOpen = false,
                         query = "",
                         homeFolderId = null,
-                        chips = FolderChips(emptyList()),
-                        allChats = chats,
-                        folders = emptyList(),
                         archivedTitles = null,
                         archivedUnmuted = 0,
                         archivedMuted = 0,
@@ -88,14 +84,8 @@ class ChatsLazyListRecompositionTest {
                         openAvatarsInProfile = false,
                         texts = chatListTexts(),
                         mediaRepository = null,
-                        folderMenu = null,
                         rowMenuId = null,
                         onSelectFolder = {},
-                        onManageFolders = {},
-                        onFolderLongPress = {},
-                        onDismissFolderMenu = {},
-                        onMarkFolderRead = {},
-                        onEditFolders = {},
                         onOpenArchive = {},
                         onOpenChat = {},
                         onOpenAvatar = {},
@@ -107,7 +97,6 @@ class ChatsLazyListRecompositionTest {
                         onLoadMore = {},
                         markReadLabel = "Read",
                         markUnreadLabel = "Unread",
-                        manageFoldersLabel = "Folders",
                     )
                 }
             }

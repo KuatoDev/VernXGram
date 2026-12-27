@@ -26,13 +26,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.models.Chat
-import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.SearchPeer
-import org.monogram.core.ui.components.FolderChipItem
-import org.monogram.core.ui.components.FolderChipRow
-import org.monogram.core.ui.components.FolderChips
 import org.monogram.core.ui.components.MediaScrollGate
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.core.ui.media.showsMiniPlayer
@@ -78,9 +74,6 @@ internal fun ChatsLazyList(
     searchOpen: Boolean,
     query: String,
     homeFolderId: Int?,
-    chips: FolderChips,
-    allChats: ChatListSnapshot,
-    folders: List<Folder>,
     archivedTitles: String?,
     archivedUnmuted: Int,
     archivedMuted: Int,
@@ -96,14 +89,8 @@ internal fun ChatsLazyList(
     openAvatarsInProfile: Boolean,
     texts: ChatListTexts,
     mediaRepository: MediaRepository?,
-    folderMenu: FolderChipItem?,
     rowMenuId: Long?,
     onSelectFolder: (Int?) -> Unit,
-    onManageFolders: () -> Unit,
-    onFolderLongPress: (FolderChipItem) -> Unit,
-    onDismissFolderMenu: () -> Unit,
-    onMarkFolderRead: (List<PeerId>) -> Unit,
-    onEditFolders: () -> Unit,
     onOpenArchive: () -> Unit,
     onOpenChat: (PeerId) -> Unit,
     onChatPress: ((PeerId, Boolean) -> Unit)? = null,
@@ -116,9 +103,7 @@ internal fun ChatsLazyList(
     onLoadMore: () -> Unit,
     markReadLabel: String,
     markUnreadLabel: String,
-    manageFoldersLabel: String,
     foldersAtBottom: Boolean = false,
-    inlineFolderChips: Boolean = true,
     selectingRecipient: Boolean = false,
     recipientIds: Set<Long> = emptySet(),
     recipientSelectionEnabled: Boolean = true,
@@ -167,8 +152,7 @@ internal fun ChatsLazyList(
         } else {
             0
         }
-    val showInlineChips = inlineFolderChips && !archive && !searchOpen && !foldersAtBottom
-    val leading = (if (showInlineChips) 1 else 0) + (if (showArchiveRow) 1 else 0)
+    val leading = if (showArchiveRow) 1 else 0
     LaunchedEffect(
         listState,
         paneIds.size,
@@ -185,7 +169,6 @@ internal fun ChatsLazyList(
         searchOpen,
         showArchiveRow,
         foldersAtBottom,
-        inlineFolderChips,
     ) {
         snapshotFlow {
             listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.takeIf {
@@ -252,37 +235,6 @@ internal fun ChatsLazyList(
                             .calculateBottomPadding(),
             ),
     ) {
-        if (inlineFolderChips && !archive && !searchOpen && !foldersAtBottom) {
-            item(key = "folder-chips", contentType = "chat-chrome") {
-                RecompositionProbe("ChipItemScope")
-                Box {
-                    FolderChipRow(
-                        chips = chips,
-                        selectedId = homeFolderId,
-                        onSelect = onSelectFolder,
-                        onManage = if (selectingRecipient) null else onManageFolders,
-                        manageContentDescription = if (selectingRecipient) null else manageFoldersLabel,
-                        onLongPress = if (selectingRecipient) null else onFolderLongPress,
-                    )
-                    if (!selectingRecipient) {
-                        AppMenuPopup(
-                            expanded = folderMenu != null,
-                            onDismiss = onDismissFolderMenu,
-                        ) {
-                            FolderChipMenu(
-                                chats = allChats.items(),
-                                folders = folders,
-                                folderId = folderMenu?.id,
-                                markReadLabel = markReadLabel,
-                                editLabel = manageFoldersLabel,
-                                onMarkRead = onMarkFolderRead,
-                                onEditFolders = onEditFolders,
-                            )
-                        }
-                    }
-                }
-            }
-        }
         if (showArchiveRow) {
             item(key = "archive-row", contentType = "chat-chrome") {
                 ArchiveRow(
