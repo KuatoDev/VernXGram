@@ -9,10 +9,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-val Typography = Typography(
+// Paragraph direction follows the text itself (Arabic/Persian text reads
+// right-to-left even in an LTR UI); text without a strong directional
+// character falls back to the layout direction instead of forcing LTR,
+// so neutral text aligns to the start edge in RTL locales.
+private fun TextStyle.contentDirection(): TextStyle = copy(textDirection = TextDirection.Content)
+
+private val BaseTypography = Typography(
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
@@ -55,6 +62,24 @@ val Typography = Typography(
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
+)
+
+val Typography = Typography(
+    displayLarge = BaseTypography.displayLarge.contentDirection(),
+    displayMedium = BaseTypography.displayMedium.contentDirection(),
+    displaySmall = BaseTypography.displaySmall.contentDirection(),
+    headlineLarge = BaseTypography.headlineLarge.contentDirection(),
+    headlineMedium = BaseTypography.headlineMedium.contentDirection(),
+    headlineSmall = BaseTypography.headlineSmall.contentDirection(),
+    titleLarge = BaseTypography.titleLarge.contentDirection(),
+    titleMedium = BaseTypography.titleMedium.contentDirection(),
+    titleSmall = BaseTypography.titleSmall.contentDirection(),
+    bodyLarge = BaseTypography.bodyLarge.contentDirection(),
+    bodyMedium = BaseTypography.bodyMedium.contentDirection(),
+    bodySmall = BaseTypography.bodySmall.contentDirection(),
+    labelLarge = BaseTypography.labelLarge.contentDirection(),
+    labelMedium = BaseTypography.labelMedium.contentDirection(),
+    labelSmall = BaseTypography.labelSmall.contentDirection(),
 )
 
 fun TextStyle.scaledToMessageSize(

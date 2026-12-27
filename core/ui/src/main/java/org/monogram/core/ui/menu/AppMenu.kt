@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -174,6 +175,7 @@ fun AppMenuAvatarStack(
     if (shown.isEmpty()) return
     val overlap = size * 0.3f
     val stackWidth = size + overlap * (shown.size - 1)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier =
             modifier
@@ -188,7 +190,7 @@ fun AppMenuAvatarStack(
                 size = size,
                 modifier =
                     Modifier
-                        .offset(x = overlap * index)
+                        .offset(x = if (rtl) stackWidth - size - overlap * index else overlap * index)
                         .border(1.5.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape),
             )
         }

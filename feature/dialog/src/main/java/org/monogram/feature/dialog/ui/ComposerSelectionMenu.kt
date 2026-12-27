@@ -59,6 +59,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.res.stringResource
@@ -180,15 +181,17 @@ internal fun ComposerSelectionMenu(
                 tonalElevation = 3.dp,
                 shadowElevation = 3.dp,
             ) {
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 AnimatedContent(
                     targetState = page,
                     transitionSpec = {
                         val forward = targetState == ComposerMenuPage.Format
+                        val direction = (if (forward) 1 else -1) * if (rtl) -1 else 1
                         val enter = slideInHorizontally(tween(200)) {
-                            if (forward) it / 4 else -it / 4
+                            it / 4 * direction
                         } + fadeIn(tween(160))
                         val exit = slideOutHorizontally(tween(200)) {
-                            if (forward) -it / 4 else it / 4
+                            -it / 4 * direction
                         } + fadeOut(tween(120))
                         (enter togetherWith exit).using(SizeTransform(clip = false) { _, _ ->
                             tween(

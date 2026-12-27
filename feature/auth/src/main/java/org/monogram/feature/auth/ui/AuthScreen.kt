@@ -58,11 +58,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.monogram.core.ui.ExpressiveDefaults
@@ -256,10 +258,15 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 AuthStepIndicator(step = step, motion = motion)
                 Spacer(modifier = Modifier.height(28.dp))
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 AnimatedContent(
                     targetState = step,
                     transitionSpec = {
-                        authStepTransition(motion = motion, forward = targetState > initialState)
+                        authStepTransition(
+                            motion = motion,
+                            forward = targetState > initialState,
+                            rtl = rtl,
+                        )
                     },
                     label = "auth-step",
                 ) { active ->
@@ -458,11 +465,11 @@ private fun AuthStepHeader(step: Int, state: AuthStore.State) {
     }
 }
 
-private fun authStepTransition(motion: Boolean, forward: Boolean): ContentTransform {
+private fun authStepTransition(motion: Boolean, forward: Boolean, rtl: Boolean): ContentTransform {
     if (!motion) {
         return fadeIn(animationSpec = tween(0)) togetherWith fadeOut(animationSpec = tween(0))
     }
-    val direction = if (forward) 1 else -1
+    val direction = (if (forward) 1 else -1) * if (rtl) -1 else 1
     return (
             slideInHorizontally(animationSpec = tween(320, easing = AuthExpressiveEasing)) {
                 it / 6 * direction
