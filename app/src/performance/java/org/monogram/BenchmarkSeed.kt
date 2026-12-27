@@ -11,7 +11,7 @@ import org.monogram.core.database.entity.MetaEntity
 import org.monogram.core.database.entity.PeerEntity
 
 internal object BenchmarkSeed {
-    private const val EXTRA_SEED_LOGGED_IN = "org.monogram.benchmark.SEED_LOGGED_IN"
+    private const val EXTRA_SEED_LOGGED_IN = "id.vern.xgram.benchmark.SEED_LOGGED_IN"
     private const val KEY_BENCHMARK_SEEDED = "benchmark.seeded_logged_in"
     private const val SELF_USER_ID = 1_000_001L
     private const val PRIMARY_CHAT_ID = 2_000_001L

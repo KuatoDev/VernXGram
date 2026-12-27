@@ -778,7 +778,7 @@ class PushCoordinator(
                     UnifiedPush.register(
                         context,
                         instance = instance,
-                        messageForDistributor = "Monogram",
+                        messageForDistributor = "VernXgram",
                     )
                 }
             }

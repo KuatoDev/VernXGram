@@ -5,7 +5,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.waitForStable
 
-internal const val TARGET_PACKAGE = "org.monogram.benchmark"
+internal const val TARGET_PACKAGE = "id.vern.xgram.benchmark"
 private const val TIMEOUT_MS = 15_000L
 private val signInTitle = By.pkg(TARGET_PACKAGE).text("Log in to Telegram")
 private val savedProxies = By.pkg(TARGET_PACKAGE).text("Saved proxies")

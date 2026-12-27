@@ -93,7 +93,7 @@ RELEASE_KEY_PASSWORD=your_key_password
 
 ### 4. Push-уведомления (необязательно)
 
-- **FCM:** Зарегистрируйте Android-приложение Firebase с идентификатором `org.monogram` (он одинаков для debug, release и beta). Поместите конфигурацию в `app/google-services.json`; Gradle подключает плагин Google Services только при наличии этого файла. Зависимости Firebase остаются в приложении и без файла конфигурации.
+- **FCM:** Зарегистрируйте Android-приложение Firebase с идентификатором `id.vern.xgram` (он одинаков для debug, release и beta). Поместите конфигурацию в `app/google-services.json`; Gradle подключает плагин Google Services только при наличии этого файла. Зависимости Firebase остаются в приложении и без файла конфигурации.
 - Зарегистрируйте соответствующие реквизиты FCM для своего Telegram API ID на [my.telegram.org/apps](https://my.telegram.org/apps). Не добавляйте `google-services.json` и JSON-файлы `firebase-adminsdk` в систему контроля версий; никогда не включайте ключ сервисного аккаунта в APK.
 - Для проверки FCM нужны сервисы Google Play; на эмуляторе используйте образ Google Play
 - **UnifiedPush:** Установите и настройте совместимый дистрибьютор на устройстве. Приложение поддерживает регистрацию UnifiedPush.

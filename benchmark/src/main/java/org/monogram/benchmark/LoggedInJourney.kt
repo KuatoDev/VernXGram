@@ -8,7 +8,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.waitForStable
 
-internal const val EXTRA_SEED_LOGGED_IN = "org.monogram.benchmark.SEED_LOGGED_IN"
+internal const val EXTRA_SEED_LOGGED_IN = "id.vern.xgram.benchmark.SEED_LOGGED_IN"
 private const val LOGGED_IN_TIMEOUT_MS = 15_000L
 private val primaryChat = By.pkg(TARGET_PACKAGE).text("Benchmark Team")
 private val seededMessage = By.pkg(TARGET_PACKAGE).text("Benchmark message #24 exercising dialog layout and text rendering.")

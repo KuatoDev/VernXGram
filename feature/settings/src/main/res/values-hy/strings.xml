@@ -9,7 +9,7 @@
     <string name="settings_wallpaper_telegram">Telegram-ի պաստառներ</string>
     <string name="settings_wallpaper_catalog_error">Չհաջողվեց թարմացնել պաստառները։ Ստուգեք կապը և փորձեք կրկին</string>
     <string name="settings_wallpaper_item">Պաստառ %1$d</string>
-    <string name="settings_wallpaper_reset">Monogram (կանխադրված)</string>
+    <string name="settings_wallpaper_reset">VernXgram (կանխադրված)</string>
     <string name="settings_wallpaper_none">Առանց պաստառի</string>
     <string name="settings_wallpaper_generated">Ստեղծված ֆոն</string>
     <string name="settings_wallpaper_generated_gradient">Գրադիենտ</string>
@@ -207,7 +207,7 @@
     <string name="settings_ask_sub">telegram.org/support</string>
     <string name="settings_theme">Գունային թեմա</string>
     <string name="settings_accent">Ընդգծող գույն</string>
-    <string name="settings_accent_monogram">Monogram</string>
+    <string name="settings_accent_monogram">VernXgram</string>
     <string name="settings_accent_sakura">Սակուրա</string>
     <string name="settings_accent_ocean">Օվկիանոս</string>
     <string name="settings_accent_forest">Անտառ</string>
@@ -288,7 +288,7 @@
     <string name="settings_input_bar_remove_tracking_sub">Ուղարկելիս հղումներից հեռացնել utm, fbclid, gclid և նմանատիպ հետևման պարամետրերը</string>
     <string name="settings_input_bar_ai_button">Ցուցադրել «Գրել AI-ով» կոճակը</string>
     <string name="settings_input_bar_ai_button_sub">Ցուցադրել AI գրելու կոճակը, երբ սևագիրը տեքստ է պարունակում</string>
-    <string name="settings_about">Monogram</string>
+    <string name="settings_about">VernXgram</string>
     <string name="settings_api_layer">API շերտ %1$d</string>
     <string name="settings_update_beta">Բետա թարմացումներ</string>
     <string name="settings_update_beta_sub">Տեղադրել CI տարբերակներ GitHub Actions-ից</string>
@@ -450,12 +450,12 @@
     <string name="settings_passkeys_error">Չհաջողվեց բեռնել կամ թարմացնել անցաբանալիները</string>
     <string name="settings_passkeys_retry">Կրկին փորձել</string>
     <string name="settings_passkeys_unsupported">Անցաբանալիների համար պահանջվում է Android 9 կամ ավելի նոր տարբերակ</string>
-    <string name="settings_passkeys_provider_error">Ստուգեք, որ մատակարարն աջակցում է Telegram-ին և վստահում է այս հավելվածին։ KeePassDX-ում միացրեք Monogram-ը՝ Կարգավորումներ → Ձևերի լրացում → Անցաբանալիների կարգավորումներ → Արտոնյալ հավելվածներ, ապա կրկին փորձեք</string>
+    <string name="settings_passkeys_provider_error">Ստուգեք, որ մատակարարն աջակցում է Telegram-ին և վստահում է այս հավելվածին։ KeePassDX-ում միացրեք VernXgram-ը՝ Կարգավորումներ → Ձևերի լրացում → Անցաբանալիների կարգավորումներ → Արտոնյալ հավելվածներ, ապա կրկին փորձեք</string>
     <string name="settings_passkeys_unavailable_hint">Մուտք գործեք մատնահետքով՝ SMS կոդի փոխարեն</string>
     <string name="settings_passkeys_help_show">Ինչու է անհրաժեշտ մատակարար</string>
     <string name="settings_passkeys_help_hide">Թաքցնել մանրամասները</string>
     <string name="settings_passkeys_help_title">Google-ը թույլ չի տալիս անցաբանալիներ ոչ պաշտոնական հաճախորդների համար</string>
-    <string name="settings_passkeys_help_text">Monogram-ը չի օգտագործում Telegram-ի ստորագրության բանալին, ուստի Google Password Manager-ը մերժում է Telegram-ի անցաբանալիները, և դուք դեռ չեք կարող ավելացնել դրանք։ Google-ը ձեր հեռախոսում ներկառուցված միակ անցաբանալիների մատակարարն է, այնպես որ անցեք սեփական մատակարարի, օրինակ՝ KeePassDX-ի։ Կարգավորումը որոշակի տեխնիկական գիտելիքներ է պահանջում, բայց դրանից հետո կկարողանաք անցաբանալիներ ավելացնել այստեղ և մուտք գործել մատնահետքով՝ SMS կոդի փոխարեն</string>
+    <string name="settings_passkeys_help_text">VernXgram-ը չի օգտագործում Telegram-ի ստորագրության բանալին, ուստի Google Password Manager-ը մերժում է Telegram-ի անցաբանալիները, և դուք դեռ չեք կարող ավելացնել դրանք։ Google-ը ձեր հեռախոսում ներկառուցված միակ անցաբանալիների մատակարարն է, այնպես որ անցեք սեփական մատակարարի, օրինակ՝ KeePassDX-ի։ Կարգավորումը որոշակի տեխնիկական գիտելիքներ է պահանջում, բայց դրանից հետո կկարողանաք անցաբանալիներ ավելացնել այստեղ և մուտք գործել մատնահետքով՝ SMS կոդի փոխարեն</string>
     <string name="settings_passkeys_help_open">Բացել անցաբանալիների կարգավորումները</string>
     <string name="settings_passkeys_provider_open">Բացել KeePassDX-ը</string>
     <string name="settings_devices_current_title">Այս սարքը</string>
@@ -468,7 +468,7 @@
     <string name="settings_contacts_sync_sub">Ներմուծել հեռախոսի կոնտակտները Telegram</string>
     <string name="settings_contacts_explanation">Այս սարքի անունները և հեռախոսահամարները ուղարկվում են Telegram-ի սերվերներ՝ ձեր ծանոթներին գտնելու համար։ Համընկնումները ավելացվում են ձեր Telegram կոնտակտներին։ Քանի դեռ սա անջատված է, ոչինչ չի կարդացվում և չի ուղարկվում։ Անջատելը դադարեցնում է հետագա համաժամացումները, բայց արդեն ներմուծված կոնտակտները մնում են ձեր Telegram հաշվում։</string>
     <string name="settings_contacts_continue">Շարունակել</string>
-    <string name="settings_contacts_permission_denied">Կոնտակտների թույլտվությունը անջատված է, այնպես որ Monogram-ը չի կարող կարդալ կամ համաժամացնել ձեր սարքի կոնտակտները։ Համաժամացնելու համար թույլատրեք այն հավելվածի կարգավորումներում։</string>
+    <string name="settings_contacts_permission_denied">Կոնտակտների թույլտվությունը անջատված է, այնպես որ VernXgram-ը չի կարող կարդալ կամ համաժամացնել ձեր սարքի կոնտակտները։ Համաժամացնելու համար թույլատրեք այն հավելվածի կարգավորումներում։</string>
     <string name="settings_contacts_sync_now">Համաժամացնել հիմա</string>
     <string name="settings_contacts_syncing">Կոնտակտները համաժամացվում են…</string>
     <string name="settings_contacts_never">Դեռ չի համաժամացվել</string>
@@ -522,7 +522,7 @@
     <string name="settings_premium_inactive">Անվճար հաշիվ, Premium-ն ակտիվ չէ</string>
     <string name="settings_premium_unknown">Premium կարգավիճակը դեռ չի բեռնվել</string>
     <string name="settings_premium_limits">Հաշվի սահմանաչափեր</string>
-    <string name="settings_premium_note">Այս սահմանաչափերը կիրառում են Telegram-ի սերվերները։ Monogram-ը ցույց է տալիս դրանք այս հաշվի համար և չի կարող բարձրացնել դրանք. ավելի բարձր սահմանաչափը գործում է միայն ակտիվ Premium բաժանորդագրությամբ։</string>
+    <string name="settings_premium_note">Այս սահմանաչափերը կիրառում են Telegram-ի սերվերները։ VernXgram-ը ցույց է տալիս դրանք այս հաշվի համար և չի կարող բարձրացնել դրանք. ավելի բարձր սահմանաչափը գործում է միայն ակտիվ Premium բաժանորդագրությամբ։</string>
     <string name="settings_premium_all_limits">Telegram-ի բոլոր սահմանաչափերը</string>
     <string name="settings_premium_limit_file">Վերբեռնվող ֆայլի չափ</string>
     <string name="settings_premium_limit_message">Հաղորդագրության երկարություն (նիշ)</string>

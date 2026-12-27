@@ -93,7 +93,7 @@ Without `RELEASE_STORE_FILE`, release and beta builds use the debug signing key 
 
 ### 4. Configure push notifications (optional)
 
-- **FCM:** Register a Firebase Android app for `org.monogram` (the same application ID is used for debug, release, and beta). Place its configuration at `app/google-services.json`; Gradle applies the Google Services plugin only when this file exists. Firebase dependencies remain part of the app even without the configuration file.
+- **FCM:** Register a Firebase Android app for `id.vern.xgram` (the same application ID is used for debug, release, and beta). Place its configuration at `app/google-services.json`; Gradle applies the Google Services plugin only when this file exists. Firebase dependencies remain part of the app even without the configuration file.
 - Register the corresponding FCM credentials for your Telegram API ID at [my.telegram.org/apps](https://my.telegram.org/apps). Keep `google-services.json` and any `firebase-adminsdk` JSON untracked; never package a service-account key in the APK.
 - FCM testing requires Google Play services; use a Google Play emulator image for emulator checks
 - **UnifiedPush:** Install and configure a compatible distributor on the device. The app includes UnifiedPush registration support.

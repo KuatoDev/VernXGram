@@ -9,7 +9,7 @@
     <string name="settings_wallpaper_telegram">Fondos de Telegram</string>
     <string name="settings_wallpaper_catalog_error">No se pudieron actualizar los fondos. Comprueba la conexión e inténtalo de nuevo</string>
     <string name="settings_wallpaper_item">Fondo %1$d</string>
-    <string name="settings_wallpaper_reset">Monogram (predeterminado)</string>
+    <string name="settings_wallpaper_reset">VernXgram (predeterminado)</string>
     <string name="settings_wallpaper_none">Sin fondo</string>
     <string name="settings_wallpaper_generated">Fondo generado</string>
     <string name="settings_wallpaper_generated_gradient">Degradado</string>
@@ -207,7 +207,7 @@
     <string name="settings_ask_sub">telegram.org/support</string>
     <string name="settings_theme">Tema de color</string>
     <string name="settings_accent">Color de acento</string>
-    <string name="settings_accent_monogram">Monogram</string>
+    <string name="settings_accent_monogram">VernXgram</string>
     <string name="settings_accent_sakura">Sakura</string>
     <string name="settings_accent_ocean">Océano</string>
     <string name="settings_accent_forest">Bosque</string>
@@ -288,7 +288,7 @@
     <string name="settings_input_bar_remove_tracking_sub">Eliminar utm, fbclid, gclid y parámetros de rastreo similares de los enlaces al enviarlos</string>
     <string name="settings_input_bar_ai_button">Mostrar botón Escribir con IA</string>
     <string name="settings_input_bar_ai_button_sub">Mostrar el botón de escritura con IA cuando el borrador tenga texto</string>
-    <string name="settings_about">Monogram</string>
+    <string name="settings_about">VernXgram</string>
     <string name="settings_api_layer">Capa de API %1$d</string>
     <string name="settings_update_beta">Actualizaciones beta</string>
     <string name="settings_update_beta_sub">Instalar compilaciones de CI desde GitHub Actions</string>
@@ -450,12 +450,12 @@
     <string name="settings_passkeys_error">No se pudieron cargar o actualizar las claves de acceso</string>
     <string name="settings_passkeys_retry">Reintentar</string>
     <string name="settings_passkeys_unsupported">Las claves de acceso requieren Android 9 o posterior</string>
-    <string name="settings_passkeys_provider_error">Comprueba que el proveedor admita Telegram y confíe en esta aplicación. En KeePassDX, activa Monogram en Ajustes → Rellenado de formularios → Ajustes de claves de acceso → Aplicaciones privilegiadas y reinténtalo</string>
+    <string name="settings_passkeys_provider_error">Comprueba que el proveedor admita Telegram y confíe en esta aplicación. En KeePassDX, activa VernXgram en Ajustes → Rellenado de formularios → Ajustes de claves de acceso → Aplicaciones privilegiadas y reinténtalo</string>
     <string name="settings_passkeys_unavailable_hint">Inicia sesión con tu huella en lugar de un código SMS</string>
     <string name="settings_passkeys_help_show">Por qué se necesita un proveedor</string>
     <string name="settings_passkeys_help_hide">Ocultar los detalles</string>
     <string name="settings_passkeys_help_title">Google no permite usar claves de acceso en clientes no oficiales</string>
-    <string name="settings_passkeys_help_text">Monogram no usa la clave de firma de Telegram, así que el Gestor de contraseñas de Google rechaza las claves de acceso de Telegram y aún no puedes añadir una. Google es el único proveedor de claves de acceso integrado en tu teléfono, así que cambia a un proveedor propio como KeePassDX. Configurarlo requiere algo de técnica, pero una vez hecho podrás añadir claves de acceso aquí y entrar con tu huella en lugar del código SMS</string>
+    <string name="settings_passkeys_help_text">VernXgram no usa la clave de firma de Telegram, así que el Gestor de contraseñas de Google rechaza las claves de acceso de Telegram y aún no puedes añadir una. Google es el único proveedor de claves de acceso integrado en tu teléfono, así que cambia a un proveedor propio como KeePassDX. Configurarlo requiere algo de técnica, pero una vez hecho podrás añadir claves de acceso aquí y entrar con tu huella en lugar del código SMS</string>
     <string name="settings_passkeys_help_open">Abrir ajustes de claves de acceso</string>
     <string name="settings_passkeys_provider_open">Abrir KeePassDX</string>
     <string name="settings_devices_current_title">Este dispositivo</string>
@@ -468,7 +468,7 @@
     <string name="settings_contacts_sync_sub">Importa los contactos del teléfono a Telegram</string>
     <string name="settings_contacts_explanation">Los nombres y números de teléfono de este dispositivo se envían a los servidores de Telegram para encontrar a personas que conoces. Las coincidencias se añaden a tus contactos de Telegram. No se lee ni se envía nada mientras esto esté desactivado. Al desactivarlo se detienen las sincronizaciones futuras, pero los contactos ya importados permanecen en tu cuenta de Telegram.</string>
     <string name="settings_contacts_continue">Continuar</string>
-    <string name="settings_contacts_permission_denied">El permiso de contactos está desactivado, así que Monogram no puede leer ni sincronizar los contactos de tu dispositivo. Permítelo en los ajustes de la aplicación para sincronizar.</string>
+    <string name="settings_contacts_permission_denied">El permiso de contactos está desactivado, así que VernXgram no puede leer ni sincronizar los contactos de tu dispositivo. Permítelo en los ajustes de la aplicación para sincronizar.</string>
     <string name="settings_contacts_sync_now">Sincronizar ahora</string>
     <string name="settings_contacts_syncing">Sincronizando contactos…</string>
     <string name="settings_contacts_never">Aún no se ha sincronizado</string>
@@ -522,7 +522,7 @@
     <string name="settings_premium_inactive">Cuenta gratuita, Premium no está activo</string>
     <string name="settings_premium_unknown">El estado Premium aún no se ha cargado</string>
     <string name="settings_premium_limits">Límites de la cuenta</string>
-    <string name="settings_premium_note">Los servidores de Telegram aplican estos límites. Monogram los muestra para esta cuenta y no puede aumentarlos; un límite mayor solo se aplica con una suscripción Premium activa.</string>
+    <string name="settings_premium_note">Los servidores de Telegram aplican estos límites. VernXgram los muestra para esta cuenta y no puede aumentarlos; un límite mayor solo se aplica con una suscripción Premium activa.</string>
     <string name="settings_premium_all_limits">Todos los límites de Telegram</string>
     <string name="settings_premium_limit_file">Tamaño de archivo subido</string>
     <string name="settings_premium_limit_message">Longitud del mensaje (caracteres)</string>

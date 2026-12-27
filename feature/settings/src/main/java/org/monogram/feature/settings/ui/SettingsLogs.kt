@@ -59,13 +59,13 @@ import java.util.Locale
 
 internal fun shareDebugLog(context: Context, text: String): Boolean = runCatching {
     val dir = File(context.cacheDir, "open").apply { mkdirs() }
-    val file = File(dir, "monogram-logs.txt")
+    val file = File(dir, "vernxgram-logs.txt")
     file.writeText(text)
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_SUBJECT, "Monogram logs")
+        putExtra(Intent.EXTRA_SUBJECT, "VernXgram logs")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     val chooser = Intent.createChooser(send, null).apply {

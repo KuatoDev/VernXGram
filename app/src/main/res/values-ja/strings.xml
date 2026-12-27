@@ -9,7 +9,7 @@
     <string name="recipient_error">完了できませんでした。続行するにはもう一度お試しください</string>
     <string name="recipient_retry">再試行</string>
     <string name="recipient_interrupted">送信が中断されました。再度送信する前に宛先チャットを確認してください</string>
-    <string name="app_name">Monogram</string>
+    <string name="app_name">VernXgram</string>
     <string name="app_description">非公式の Telegram クライアント</string>
     <string name="home_tab_chats">チャット</string>
     <string name="home_tab_folders">フォルダ</string>
@@ -41,13 +41,13 @@
         <item quantity="other">%1$d件の新しいメッセージ</item>
     </plurals>
     <string name="crash_title">問題が発生しました</string>
-    <string name="crash_subtitle">Monogram で予期しないエラーが発生しました。下のレポートは修正に役立ちます</string>
+    <string name="crash_subtitle">VernXgram で予期しないエラーが発生しました。下のレポートは修正に役立ちます</string>
     <string name="crash_log_label">クラッシュログ</string>
     <string name="crash_copy">詳細をコピー</string>
     <string name="crash_copied">クラッシュの詳細をコピーしました</string>
     <string name="crash_share">共有</string>
     <string name="crash_share_title">クラッシュレポートを共有</string>
-    <string name="crash_restart">Monogram を再起動</string>
+    <string name="crash_restart">VernXgram を再起動</string>
     <string name="update_prompt_title">%1$s にアップデート</string>
     <string name="update_prompt_skip">スキップ</string>
     <string name="update_prompt_update">アップデート</string>
@@ -60,8 +60,8 @@
     <string name="update_prompt_ready">インストールの準備完了</string>
     <string name="update_prompt_installing">アップデートをインストール中</string>
     <string name="update_prompt_installing_body">%1$s をインストールしています</string>
-    <string name="onboarding_welcome_title">Monogramへようこそ</string>
-    <string name="onboarding_welcome_body">Monogramは非公式のTelegramクライアントです。電話番号またはQRコードでログインすると、チャットを表示できます。</string>
+    <string name="onboarding_welcome_title">VernXgramへようこそ</string>
+    <string name="onboarding_welcome_body">VernXgramは非公式のTelegramクライアントです。電話番号またはQRコードでログインすると、チャットを表示できます。</string>
     <string name="onboarding_welcome_sign_in_title">次にログイン</string>
     <string name="onboarding_welcome_sign_in_body">既存のTelegramアカウントをそのまま使えます。新しく登録するものはありません。</string>
     <string name="onboarding_welcome_optional_title">権限は任意です</string>
@@ -70,7 +70,7 @@
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_get_started">始める</string>
     <string name="onboarding_permissions_title">始める前に</string>
-    <string name="onboarding_permissions_body">これらはMonogramを快適に使うためのものです。ログインに必須のものはありません。</string>
+    <string name="onboarding_permissions_body">これらはVernXgramを快適に使うためのものです。ログインに必須のものはありません。</string>
     <string name="onboarding_notifications_title">通知</string>
     <string name="onboarding_notifications_body">新しいメッセージを通知します。チャットのミュートやこの設定の変更は後でもできます。</string>
     <string name="onboarding_media_title">写真と動画</string>

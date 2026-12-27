@@ -239,8 +239,8 @@ internal class SettingsStoreFactory(
                     path = file.absolutePath,
                     kind = "document",
                     mimeType = "text/plain",
-                    fileName = "monogram-debug-stats.txt",
-                    caption = "Monogram debug stats",
+                    fileName = "vernxgram-debug-stats.txt",
+                    caption = "VernXgram debug stats",
                 )
                 val result = try {
                     client.sendUploadedMedia(self, item)

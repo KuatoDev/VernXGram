@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">全部标为已读</string>
     <string name="chats_mark_unread">标为未读</string>
     <string name="chats_add_to_home_screen">添加到主屏幕</string>
-    <string name="chats_add_to_home_screen_unsupported">此启动器不支持固定快捷方式。请改为添加 MonoGram 聊天小部件。</string>
+    <string name="chats_add_to_home_screen_unsupported">此启动器不支持固定快捷方式。请改为添加 VernXgram 聊天小部件。</string>
     <string name="chats_marked_unread">已标为未读</string>
     <string name="chats_back">返回</string>
     <string name="chats_archive_empty">没有已归档的聊天</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">重试</string>
     <string name="chats_muted">已静音</string>
     <string name="chats_pinned">已置顶</string>
-    <string name="chats_brand">Monogram</string>
+    <string name="chats_brand">VernXgram</string>
     <string name="chats_waiting_network">正在等待网络</string>
     <string name="chats_connecting_to_proxy">正在连接代理…</string>
     <string name="chats_yesterday">昨天</string>

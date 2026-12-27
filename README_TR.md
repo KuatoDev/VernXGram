@@ -93,7 +93,7 @@ RELEASE_KEY_PASSWORD=your_key_password
 
 ### 4. Anlık bildirimleri yapılandırma (isteğe bağlı)
 
-- **FCM:** Firebase'de `org.monogram` kimliğiyle bir Android uygulaması kaydedin (debug, release ve beta aynı uygulama kimliğini kullanır). Yapılandırmayı `app/google-services.json` konumuna koyun; Gradle, Google Services eklentisini yalnızca bu dosya varsa uygular. Yapılandırma dosyası olmasa da Firebase bağımlılıkları uygulamada kalır.
+- **FCM:** Firebase'de `id.vern.xgram` kimliğiyle bir Android uygulaması kaydedin (debug, release ve beta aynı uygulama kimliğini kullanır). Yapılandırmayı `app/google-services.json` konumuna koyun; Gradle, Google Services eklentisini yalnızca bu dosya varsa uygular. Yapılandırma dosyası olmasa da Firebase bağımlılıkları uygulamada kalır.
 - İlgili FCM kimlik bilgilerini Telegram API ID'niz için [my.telegram.org/apps](https://my.telegram.org/apps) adresinde kaydedin. `google-services.json` ve tüm `firebase-adminsdk` JSON dosyalarını sürüm kontrolünün dışında tutun; hizmet hesabı anahtarını asla APK'ya eklemeyin.
 - FCM testleri Google Play hizmetlerini gerektirir; emülatör testleri için Google Play imajı kullanın
 - **UnifiedPush:** Cihaza uyumlu bir dağıtıcı kurup yapılandırın. Uygulama UnifiedPush kaydını destekler.

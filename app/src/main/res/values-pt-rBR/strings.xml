@@ -9,7 +9,7 @@
     <string name="recipient_error">Não foi possível concluir. Tente novamente para continuar</string>
     <string name="recipient_retry">Tentar novamente</string>
     <string name="recipient_interrupted">O envio foi interrompido. Verifique os chats de destino antes de enviar novamente</string>
-    <string name="app_name">Monogram</string>
+    <string name="app_name">VernXgram</string>
     <string name="app_description">Cliente não oficial do Telegram</string>
     <string name="home_tab_chats">Conversas</string>
     <string name="home_tab_folders">Pastas</string>
@@ -42,13 +42,13 @@
         <item quantity="other">%1$d novas mensagens</item>
     </plurals>
     <string name="crash_title">Algo deu errado</string>
-    <string name="crash_subtitle">O Monogram encontrou um erro inesperado. O relatório abaixo ajuda a corrigir</string>
+    <string name="crash_subtitle">O VernXgram encontrou um erro inesperado. O relatório abaixo ajuda a corrigir</string>
     <string name="crash_log_label">Registro da falha</string>
     <string name="crash_copy">Copiar detalhes</string>
     <string name="crash_copied">Detalhes da falha copiados</string>
     <string name="crash_share">Compartilhar</string>
     <string name="crash_share_title">Compartilhar relatório de falha</string>
-    <string name="crash_restart">Reiniciar o Monogram</string>
+    <string name="crash_restart">Reiniciar o VernXgram</string>
     <string name="update_prompt_title">Atualizar para %1$s</string>
     <string name="update_prompt_skip">Ignorar</string>
     <string name="update_prompt_update">Atualizar</string>
@@ -61,8 +61,8 @@
     <string name="update_prompt_ready">Pronto para instalar</string>
     <string name="update_prompt_installing">Instalando atualização</string>
     <string name="update_prompt_installing_body">%1$s está sendo instalado</string>
-    <string name="onboarding_welcome_title">Bem-vindo ao Monogram</string>
-    <string name="onboarding_welcome_body">O Monogram é um cliente não oficial do Telegram. Entre com seu número de telefone ou um código QR para ver suas conversas.</string>
+    <string name="onboarding_welcome_title">Bem-vindo ao VernXgram</string>
+    <string name="onboarding_welcome_body">O VernXgram é um cliente não oficial do Telegram. Entre com seu número de telefone ou um código QR para ver suas conversas.</string>
     <string name="onboarding_welcome_sign_in_title">Entre em seguida</string>
     <string name="onboarding_welcome_sign_in_body">Sua conta existente do Telegram funciona aqui. Não há nada novo para registrar.</string>
     <string name="onboarding_welcome_optional_title">As permissões são opcionais</string>
@@ -71,7 +71,7 @@
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_get_started">Começar</string>
     <string name="onboarding_permissions_title">Antes de começar</string>
-    <string name="onboarding_permissions_body">Estas permissões ajudam o Monogram a funcionar bem. Nenhuma é necessária para entrar.</string>
+    <string name="onboarding_permissions_body">Estas permissões ajudam o VernXgram a funcionar bem. Nenhuma é necessária para entrar.</string>
     <string name="onboarding_notifications_title">Notificações</string>
     <string name="onboarding_notifications_body">Receba avisos de novas mensagens. Você pode silenciar conversas e mudar isso depois.</string>
     <string name="onboarding_media_title">Fotos e vídeos</string>

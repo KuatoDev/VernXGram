@@ -41,17 +41,17 @@ object AppUpdate {
     const val HISTORY_LIMIT = 20
     const val NO_UPDATE = "no_update"
     const val GITHUB_ARTIFACTS =
-        "https://api.github.com/repos/monogram-android/monogram/actions/artifacts?per_page=100"
+        "https://api.github.com/repos/KuatoDev/monogram/actions/artifacts?per_page=100"
     const val GITHUB_ARTIFACT_ZIP =
-        "https://nightly.link/monogram-android/monogram/actions/artifacts/%d.zip"
+        "https://nightly.link/KuatoDev/monogram/actions/artifacts/%d.zip"
 
     private val VERSION_IN_CAPTION = Regex("""(\d+\.\d+\.\d+)\s*\((\d+)\)""")
     private val APK_NAME = Regex(
-        """^monogram-(armeabi-v7a|arm64-v8a|x86_64|universal)-(\d+\.\d+\.\d+)-(debug|release|beta)\.apk$""",
+        """^vernxgram-(armeabi-v7a|arm64-v8a|x86_64|universal)-(\d+\.\d+\.\d+)-(debug|release|beta)\.apk$""",
         RegexOption.IGNORE_CASE,
     )
     private val ARTIFACT_NAME = Regex(
-        """^monogram-(debug|release|beta)-(armeabi-v7a|arm64-v8a|x86_64|universal)-(\d+\.\d+\.\d+)-(\d+)(?:-([0-9a-f]+))?$""",
+        """^vernxgram-(debug|release|beta)-(armeabi-v7a|arm64-v8a|x86_64|universal)-(\d+\.\d+\.\d+)-(\d+)(?:-([0-9a-f]+))?$""",
         RegexOption.IGNORE_CASE,
     )
     private val LEADING_NUMBER = Regex("""^\d+\.\s*""")
@@ -119,7 +119,9 @@ object AppUpdate {
         val key = message.mediaCacheKey ?: return null
         val text = message.text.orEmpty()
         val captionVersion = parseCaptionVersion(text) ?: return null
-        val parsedName = parseApkFileName(fileName)
+        // Only VernXgram-named APKs are updates for id.vern.xgram; upstream
+        // MonoGram builds (org.monogram) must never be offered here.
+        val parsedName = parseApkFileName(fileName) ?: return null
         return AppUpdateInfo(
             version = captionVersion.first,
             versionCode = captionVersion.second,
@@ -127,8 +129,8 @@ object AppUpdate {
             changelog = parseChangelog(text),
             fileName = fileName,
             fileSize = message.fileSize ?: 0L,
-            abi = parsedName?.first ?: "universal",
-            buildType = parsedName?.third.orEmpty(),
+            abi = parsedName.first,
+            buildType = parsedName.third,
             chatId = message.id.chatId.value,
             messageId = message.id.id,
             mediaCacheKey = key,
@@ -168,7 +170,7 @@ object AppUpdate {
         val abi = parsed.abi.ifBlank {
             supportedAbis.firstOrNull()?.lowercase() ?: "universal"
         }
-        val fileName = "monogram-$abi-${parsed.version}-${parsed.buildType}.apk"
+        val fileName = "vernxgram-$abi-${parsed.version}-${parsed.buildType}.apk"
         val body = "${parsed.version} (${parsed.versionCode})"
         return fromGitHubAsset(
             fileName = fileName,
@@ -186,7 +188,9 @@ object AppUpdate {
     ): AppUpdateInfo? {
         if (!fileName.endsWith(".apk", ignoreCase = true)) return null
         val captionVersion = parseCaptionVersion(releaseBody) ?: return null
-        val parsedName = parseApkFileName(fileName)
+        // Only VernXgram-named APKs are updates for id.vern.xgram; upstream
+        // MonoGram builds (org.monogram) must never be offered here.
+        val parsedName = parseApkFileName(fileName) ?: return null
         return AppUpdateInfo(
             version = captionVersion.first,
             versionCode = captionVersion.second,
@@ -194,8 +198,8 @@ object AppUpdate {
             changelog = parseChangelog(releaseBody),
             fileName = fileName,
             fileSize = fileSize,
-            abi = parsedName?.first ?: "universal",
-            buildType = parsedName?.third.orEmpty(),
+            abi = parsedName.first,
+            buildType = parsedName.third,
             chatId = 0L,
             messageId = 0,
             mediaCacheKey = "gh:$fileName",

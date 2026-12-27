@@ -117,9 +117,9 @@ class AppUpdateManager(
                         val unpacked = File(updateDir, "unpacked")
                         val preferred = buildList {
                             add(info.fileName)
-                            add("monogram-universal-${info.version}-${info.buildType}.apk")
+                            add("vernxgram-universal-${info.version}-${info.buildType}.apk")
                             for (abi in supportedAbis()) {
-                                add("monogram-$abi-${info.version}-${info.buildType}.apk")
+                                add("vernxgram-$abi-${info.version}-${info.buildType}.apk")
                             }
                         }.distinct()
                         val apk = extractApkFromZip(result.value, unpacked, preferred)

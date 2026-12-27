@@ -93,7 +93,7 @@ RELEASE_KEY_PASSWORD=your_key_password
 
 ### 4. پش اطلاعات کی ترتیب (اختیاری)
 
-- **FCM:** Firebase میں `org.monogram` کے لیے Android ایپ رجسٹر کریں (debug، release اور beta کا application ID ایک ہی ہے)۔ کنفیگریشن `app/google-services.json` میں رکھیں؛ Gradle صرف اس فائل کی موجودگی میں Google Services plugin لاگو کرتا ہے۔ کنفیگریشن فائل کے بغیر بھی Firebase dependencies ایپ میں شامل رہتی ہیں۔
+- **FCM:** Firebase میں `id.vern.xgram` کے لیے Android ایپ رجسٹر کریں (debug، release اور beta کا application ID ایک ہی ہے)۔ کنفیگریشن `app/google-services.json` میں رکھیں؛ Gradle صرف اس فائل کی موجودگی میں Google Services plugin لاگو کرتا ہے۔ کنفیگریشن فائل کے بغیر بھی Firebase dependencies ایپ میں شامل رہتی ہیں۔
 - اپنے Telegram API ID کے لیے متعلقہ FCM اسناد [my.telegram.org/apps](https://my.telegram.org/apps) پر رجسٹر کریں۔ `google-services.json` اور تمام `firebase-adminsdk` JSON فائلیں ورژن کنٹرول سے باہر رکھیں؛ سروس اکاؤنٹ کی کلید کبھی APK میں شامل نہ کریں۔
 - FCM کی جانچ کے لیے Google Play services ضروری ہیں؛ ایمولیٹر پر Google Play امیج استعمال کریں
 - **UnifiedPush:** ڈیوائس پر موافق distributor انسٹال اور کنفیگر کریں۔ ایپ UnifiedPush رجسٹریشن کی سہولت رکھتی ہے۔

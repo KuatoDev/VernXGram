@@ -93,7 +93,7 @@ RELEASE_KEY_PASSWORD=your_key_password
 
 ### 4. 푸시 알림 설정 (선택 사항)
 
-- **FCM:** Firebase에 `org.monogram`을 사용하는 Android 앱을 등록하세요(debug, release, beta 모두 같은 애플리케이션 ID 사용). 설정 파일을 `app/google-services.json`에 넣으세요. Gradle은 이 파일이 있을 때만 Google Services 플러그인을 적용합니다. 설정 파일이 없어도 Firebase 의존성은 앱에 포함됩니다.
+- **FCM:** Firebase에 `id.vern.xgram`을 사용하는 Android 앱을 등록하세요(debug, release, beta 모두 같은 애플리케이션 ID 사용). 설정 파일을 `app/google-services.json`에 넣으세요. Gradle은 이 파일이 있을 때만 Google Services 플러그인을 적용합니다. 설정 파일이 없어도 Firebase 의존성은 앱에 포함됩니다.
 - [my.telegram.org/apps](https://my.telegram.org/apps)에서 Telegram API ID에 해당 FCM 자격 증명을 등록하세요. `google-services.json`과 모든 `firebase-adminsdk` JSON 파일은 버전 관리에서 제외하고, 서비스 계정 키를 APK에 절대 포함하지 마세요.
 - FCM 테스트에는 Google Play 서비스가 필요합니다. 에뮬레이터에서는 Google Play 이미지를 사용하세요.
 - **UnifiedPush:** 기기에 호환되는 배포자 앱을 설치하고 설정하세요. 앱은 UnifiedPush 등록을 지원합니다.
