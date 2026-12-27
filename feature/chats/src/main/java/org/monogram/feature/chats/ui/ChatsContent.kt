@@ -749,8 +749,8 @@ fun ChatsContent(
         // The compose FAB floats above the mini-player. When folders sit at the
         // bottom it shares the floating tab bar's row instead of stacking above
         // it: same height (FolderFloatingTabBarHeight) on the same bottom
-        // inset, and the bar reserves the FAB's space on its end side so the
-        // two never overlap.
+        // inset, and the bar mirrors the FAB's reserved space on both sides
+        // so it stays screen-centered without ever sliding under the FAB.
         val fabContext = LocalContext.current
         val fabBottom by animateDpAsState(
             targetValue = (if (foldersAtBottom && showFolderChips) FloatingBarBottomInset else 16.dp) +
@@ -1445,12 +1445,13 @@ private fun FloatingFolderBar(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .navigationBarsPadding()
-                // The FAB sits beside the bar on the same row: reserve its
-                // 16.dp inset plus its diameter and a 12.dp gap on the end
-                // side so the centered bar or pill can never slide under it.
+                // The FAB sits beside the bar on the same row. Mirror its
+                // reserved space (16.dp inset plus its diameter and a 12.dp
+                // gap) on both sides: the bar or pill then centers on the
+                // screen itself, and its capped width keeps its end edge at
+                // least 12.dp clear of the FAB.
                 .padding(
-                    start = 12.dp,
-                    end = if (reserveFabSpace) {
+                    horizontal = if (reserveFabSpace) {
                         16.dp + FolderFloatingTabBarHeight + 12.dp
                     } else {
                         12.dp
