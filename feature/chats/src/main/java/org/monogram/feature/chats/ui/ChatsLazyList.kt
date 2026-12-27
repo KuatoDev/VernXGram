@@ -595,6 +595,16 @@ private fun ArchiveSwipeRow(
                 )
             }
         },
-        content = { content() },
+        content = {
+            // ChatRow is transparent unless selected, so the foreground must
+            // be opaque or the archive background shows through at rest.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface),
+            ) {
+                content()
+            }
+        },
     )
 }
