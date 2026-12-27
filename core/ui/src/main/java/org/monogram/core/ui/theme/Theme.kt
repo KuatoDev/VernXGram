@@ -109,6 +109,9 @@ fun MonogramTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     accentPreset: AccentPreset = AccentPreset.Monogram,
+    fontWeightDelta: Int = 0,
+    fontWidth: Int = 100,
+    fontRoundness: Int = 0,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -122,6 +125,9 @@ fun MonogramTheme(
         }
     }
     val motionScheme = remember { MotionScheme.expressive() }
+    val typography = remember(fontWeightDelta, fontWidth, fontRoundness) {
+        expressiveTypography(fontWeightDelta, fontWidth, fontRoundness)
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -138,7 +144,7 @@ fun MonogramTheme(
 
     MaterialTheme(
         colorScheme = targetScheme,
-        typography = Typography,
+        typography = typography,
         shapes = MonogramShapes,
         motionScheme = motionScheme,
         content = content,

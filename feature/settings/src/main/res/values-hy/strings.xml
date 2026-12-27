@@ -250,6 +250,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">Տառերի միջակայք</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">Արտահայտիչ տառատեսակ</string>
+    <string name="settings_expressive_font_sub">Համակարգային տառատեսակի փոփոխական առանցքները, կիրառվում են, որտեղ սարքի տառատեսակը դրանք աջակցում է</string>
+    <string name="settings_font_weight">Տառատեսակի հաստություն</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">Տառատեսակի լայնություն</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">Տառատեսակի կլորություն</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">Վերակայել %1$s</string>
     <string name="settings_input_bar">Մուտքի վահանակ</string>
     <string name="settings_input_bar_ios">iOS</string>

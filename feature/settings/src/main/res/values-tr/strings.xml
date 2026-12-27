@@ -250,6 +250,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">Harf aralığı</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">İfade gücü yüksek yazı tipi</string>
+    <string name="settings_expressive_font_sub">Sistem yazı tipinin değişken eksenleri, cihaz yazı tipinin desteklediği yerlerde uygulanır</string>
+    <string name="settings_font_weight">Yazı tipi kalınlığı</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">Yazı tipi genişliği</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">Yazı tipi yuvarlaklığı</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">%1$s sıfırla</string>
     <string name="settings_input_bar">Giriş çubuğu</string>
     <string name="settings_input_bar_ios">iOS</string>

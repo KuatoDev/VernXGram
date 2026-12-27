@@ -250,6 +250,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">Межбуквенный интервал</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">Выразительный шрифт</string>
+    <string name="settings_expressive_font_sub">Переменные оси системного шрифта, применяются там, где шрифт устройства их поддерживает</string>
+    <string name="settings_font_weight">Толщина шрифта</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">Ширина шрифта</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">Скруглённость шрифта</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">Сбросить: %1$s</string>
     <string name="settings_input_bar">Строка ввода</string>
     <string name="settings_input_bar_ios">iOS</string>

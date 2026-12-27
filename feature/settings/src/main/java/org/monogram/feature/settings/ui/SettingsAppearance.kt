@@ -34,8 +34,10 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.FormatBold
 import androidx.compose.material.icons.outlined.FormatLineSpacing
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.HideImage
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -329,6 +332,9 @@ private fun MessageTextSizeRow(appearance: AppearanceState) {
     val spacingTitle = stringResource(R.string.settings_line_spacing)
     val defaultLabel = stringResource(R.string.settings_line_spacing_default)
     val letterTitle = stringResource(R.string.settings_letter_spacing)
+    val weightTitle = stringResource(R.string.settings_font_weight)
+    val widthTitle = stringResource(R.string.settings_font_width)
+    val roundnessTitle = stringResource(R.string.settings_font_roundness)
     Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
         TypographySliderRow(
             icon = Icons.Outlined.FormatSize,
@@ -377,6 +383,61 @@ private fun MessageTextSizeRow(appearance: AppearanceState) {
             onReset = {
                 AppearanceSettings.setLetterSpacing(AppearanceSettings.DEFAULT_LETTER_SPACING)
             },
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.settings_expressive_font),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.settings_expressive_font_sub),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TypographySliderRow(
+            icon = Icons.Outlined.FormatBold,
+            title = weightTitle,
+            formatLabel = { value ->
+                if (value.toInt() == 0) defaultLabel
+                else stringResource(R.string.settings_font_weight_value, value.toInt())
+            },
+            value = appearance.fontWeightDelta.toFloat(),
+            valueRange = AppearanceSettings.MIN_FONT_WEIGHT_DELTA.toFloat()..AppearanceSettings.MAX_FONT_WEIGHT_DELTA.toFloat(),
+            steps = (AppearanceSettings.MAX_FONT_WEIGHT_DELTA - AppearanceSettings.MIN_FONT_WEIGHT_DELTA) / 50 - 1,
+            onCommit = { AppearanceSettings.setFontWeightDelta(it.toInt()) },
+            isDefault = appearance.fontWeightDelta == AppearanceSettings.DEFAULT_FONT_WEIGHT_DELTA,
+            resetLabel = stringResource(R.string.settings_reset_control, weightTitle),
+            onReset = { AppearanceSettings.setFontWeightDelta(AppearanceSettings.DEFAULT_FONT_WEIGHT_DELTA) },
+        )
+        TypographySliderRow(
+            icon = Icons.Outlined.SwapHoriz,
+            title = widthTitle,
+            formatLabel = { value ->
+                if (value.toInt() == AppearanceSettings.DEFAULT_FONT_WIDTH) defaultLabel
+                else stringResource(R.string.settings_font_width_value, value.toInt())
+            },
+            value = appearance.fontWidth.toFloat(),
+            valueRange = AppearanceSettings.MIN_FONT_WIDTH.toFloat()..AppearanceSettings.MAX_FONT_WIDTH.toFloat(),
+            steps = (AppearanceSettings.MAX_FONT_WIDTH - AppearanceSettings.MIN_FONT_WIDTH) / 5 - 1,
+            onCommit = { AppearanceSettings.setFontWidth(it.toInt()) },
+            isDefault = appearance.fontWidth == AppearanceSettings.DEFAULT_FONT_WIDTH,
+            resetLabel = stringResource(R.string.settings_reset_control, widthTitle),
+            onReset = { AppearanceSettings.setFontWidth(AppearanceSettings.DEFAULT_FONT_WIDTH) },
+        )
+        TypographySliderRow(
+            icon = Icons.Outlined.Circle,
+            title = roundnessTitle,
+            formatLabel = { value ->
+                if (value.toInt() == 0) defaultLabel
+                else stringResource(R.string.settings_font_roundness_value, value.toInt())
+            },
+            value = appearance.fontRoundness.toFloat(),
+            valueRange = AppearanceSettings.MIN_FONT_ROUNDNESS.toFloat()..AppearanceSettings.MAX_FONT_ROUNDNESS.toFloat(),
+            steps = (AppearanceSettings.MAX_FONT_ROUNDNESS - AppearanceSettings.MIN_FONT_ROUNDNESS) / 10 - 1,
+            onCommit = { AppearanceSettings.setFontRoundness(it.toInt()) },
+            isDefault = appearance.fontRoundness == AppearanceSettings.DEFAULT_FONT_ROUNDNESS,
+            resetLabel = stringResource(R.string.settings_reset_control, roundnessTitle),
+            onReset = { AppearanceSettings.setFontRoundness(AppearanceSettings.DEFAULT_FONT_ROUNDNESS) },
         )
     }
 }

@@ -81,6 +81,10 @@ data class AppearanceState(
     val messageTextSize: Int = AppearanceSettings.DEFAULT_MESSAGE_TEXT_SIZE,
     val lineSpacing: Float = AppearanceSettings.DEFAULT_LINE_SPACING,
     val letterSpacing: Float = AppearanceSettings.DEFAULT_LETTER_SPACING,
+    /** Variable-font axis offsets applied to the system font; defaults keep it untouched. */
+    val fontWeightDelta: Int = AppearanceSettings.DEFAULT_FONT_WEIGHT_DELTA,
+    val fontWidth: Int = AppearanceSettings.DEFAULT_FONT_WIDTH,
+    val fontRoundness: Int = AppearanceSettings.DEFAULT_FONT_ROUNDNESS,
     /** List-detail pane width in dp; 0 means "use the responsive default". */
     val listPaneWidth: Int = AppearanceSettings.DEFAULT_LIST_PANE_WIDTH,
 ) {
@@ -107,6 +111,15 @@ object AppearanceSettings {
     const val DEFAULT_LETTER_SPACING = 0f
     const val MIN_LETTER_SPACING = 0f
     const val MAX_LETTER_SPACING = 0.08f
+    const val DEFAULT_FONT_WEIGHT_DELTA = 0
+    const val MIN_FONT_WEIGHT_DELTA = -200
+    const val MAX_FONT_WEIGHT_DELTA = 200
+    const val DEFAULT_FONT_WIDTH = 100
+    const val MIN_FONT_WIDTH = 75
+    const val MAX_FONT_WIDTH = 125
+    const val DEFAULT_FONT_ROUNDNESS = 0
+    const val MIN_FONT_ROUNDNESS = 0
+    const val MAX_FONT_ROUNDNESS = 100
 
     private const val PREFS = "monogram_appearance"
     private const val KEY_THEME = "theme"
@@ -117,6 +130,9 @@ object AppearanceSettings {
     private const val KEY_MESSAGE_TEXT_SIZE = "message_text_size"
     private const val KEY_LINE_SPACING = "line_spacing"
     private const val KEY_LETTER_SPACING = "letter_spacing"
+    private const val KEY_FONT_WEIGHT_DELTA = "font_weight_delta"
+    private const val KEY_FONT_WIDTH = "font_width"
+    private const val KEY_FONT_ROUNDNESS = "font_roundness"
     private const val KEY_PREVIEW_LINES = "preview_lines"
     private const val KEY_CHAT_AVATARS = "show_chat_avatars"
     private const val KEY_PROFILE_ON_AVATAR_TAP = "open_profile_on_avatar_tap"
@@ -188,6 +204,13 @@ object AppearanceSettings {
             ),
             letterSpacing = parseLetterSpacing(
                 prefs.getFloat(KEY_LETTER_SPACING, DEFAULT_LETTER_SPACING),
+            ),
+            fontWeightDelta = parseFontWeightDelta(
+                prefs.getInt(KEY_FONT_WEIGHT_DELTA, DEFAULT_FONT_WEIGHT_DELTA),
+            ),
+            fontWidth = parseFontWidth(prefs.getInt(KEY_FONT_WIDTH, DEFAULT_FONT_WIDTH)),
+            fontRoundness = parseFontRoundness(
+                prefs.getInt(KEY_FONT_ROUNDNESS, DEFAULT_FONT_ROUNDNESS),
             ),
             listPaneWidth = parseListPaneWidth(
                 prefs.getInt(
@@ -295,6 +318,21 @@ object AppearanceSettings {
         persist()
     }
 
+    fun setFontWeightDelta(delta: Int) {
+        mutable.update { it.copy(fontWeightDelta = parseFontWeightDelta(delta)) }
+        persist()
+    }
+
+    fun setFontWidth(width: Int) {
+        mutable.update { it.copy(fontWidth = parseFontWidth(width)) }
+        persist()
+    }
+
+    fun setFontRoundness(roundness: Int) {
+        mutable.update { it.copy(fontRoundness = parseFontRoundness(roundness)) }
+        persist()
+    }
+
     fun setListPaneWidth(width: Int) {
         mutable.update { it.copy(listPaneWidth = parseListPaneWidth(width)) }
         persist()
@@ -348,6 +386,9 @@ object AppearanceSettings {
                 .putInt(KEY_MESSAGE_TEXT_SIZE, current.messageTextSize)
                 .putFloat(KEY_LINE_SPACING, current.lineSpacing)
                 .putFloat(KEY_LETTER_SPACING, current.letterSpacing)
+                .putInt(KEY_FONT_WEIGHT_DELTA, current.fontWeightDelta)
+                .putInt(KEY_FONT_WIDTH, current.fontWidth)
+                .putInt(KEY_FONT_ROUNDNESS, current.fontRoundness)
                 .putInt(KEY_LIST_PANE_WIDTH, current.listPaneWidth)
         }
     }
@@ -383,6 +424,15 @@ object AppearanceSettings {
         val clamped = raw.coerceIn(MIN_LETTER_SPACING, MAX_LETTER_SPACING)
         return kotlin.math.round(clamped * 100f) / 100f
     }
+
+    internal fun parseFontWeightDelta(raw: Int): Int =
+        (kotlin.math.round(raw / 50f).toInt() * 50).coerceIn(MIN_FONT_WEIGHT_DELTA, MAX_FONT_WEIGHT_DELTA)
+
+    internal fun parseFontWidth(raw: Int): Int =
+        (kotlin.math.round(raw / 5f).toInt() * 5).coerceIn(MIN_FONT_WIDTH, MAX_FONT_WIDTH)
+
+    internal fun parseFontRoundness(raw: Int): Int =
+        (kotlin.math.round(raw / 10f).toInt() * 10).coerceIn(MIN_FONT_ROUNDNESS, MAX_FONT_ROUNDNESS)
 
     internal fun parseComposerStyle(raw: String?): ComposerStyle = when {
         raw.equals(ComposerStyle.IOS.name, ignoreCase = true) -> ComposerStyle.IOS

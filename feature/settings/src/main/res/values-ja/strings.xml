@@ -250,6 +250,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">文字間隔</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">表現力のあるフォント</string>
+    <string name="settings_expressive_font_sub">システムフォントの可変軸。デバイスのフォントが対応している場合に適用されます</string>
+    <string name="settings_font_weight">フォントの太さ</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">フォントの幅</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">フォントの丸み</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">%1$sをリセット</string>
     <string name="settings_input_bar">入力バー</string>
     <string name="settings_input_bar_ios">iOS</string>

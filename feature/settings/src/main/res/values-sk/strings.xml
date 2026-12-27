@@ -250,6 +250,14 @@
     <string name="settings_line_spacing_value">%d%%</string>
     <string name="settings_letter_spacing">Medzery medzi písmenami</string>
     <string name="settings_letter_spacing_value">+%d</string>
+    <string name="settings_expressive_font">Expresívne písmo</string>
+    <string name="settings_expressive_font_sub">Variabilné osi systémového písma, uplatnia sa tam, kde ich písmo zariadenia podporuje</string>
+    <string name="settings_font_weight">Hrúbka písma</string>
+    <string name="settings_font_weight_value">%+d</string>
+    <string name="settings_font_width">Šírka písma</string>
+    <string name="settings_font_width_value">%d%%</string>
+    <string name="settings_font_roundness">Okrúhlosť písma</string>
+    <string name="settings_font_roundness_value">%d%%</string>
     <string name="settings_reset_control">Obnoviť %1$s</string>
     <string name="settings_input_bar">Panel vstupu</string>
     <string name="settings_input_bar_ios">iOS</string>
