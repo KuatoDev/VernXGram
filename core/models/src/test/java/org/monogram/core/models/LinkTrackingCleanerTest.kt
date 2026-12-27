@@ -108,4 +108,73 @@ class LinkTrackingCleanerTest {
         val styled = StyledText(text, listOf(TextEntity("code", 4, 34)))
         assertEquals(styled, LinkTrackingCleaner.clean(styled))
     }
+
+    @Test
+    fun plainDraftLiteralIsCleanedOnlyWhenEnabled() {
+        // The plain-draft preview path: no formatting, no entities, and the
+        // preview becomes the wire text on send.
+        val literal = StyledText("read https://example.com/a?utm_source=chat&id=3 please")
+        assertEquals(
+            "read https://example.com/a?id=3 please",
+            LinkTrackingCleaner.cleanIfEnabled(literal, enabled = true).text,
+        )
+        assertEquals(literal, LinkTrackingCleaner.cleanIfEnabled(literal, enabled = false))
+    }
+
+    @Test
+    fun amazonRulesNeedWholeDomainLabels() {
+        assertEquals(
+            "https://notamazon.com/dp/B0123?tag=keep&pd_rd_w=keep",
+            LinkTrackingCleaner.cleanUrl("https://notamazon.com/dp/B0123?tag=keep&pd_rd_w=keep"),
+        )
+        assertEquals(
+            "https://amazon.evil.com/dp/B0123?tag=keep&ref_=keep",
+            LinkTrackingCleaner.cleanUrl("https://amazon.evil.com/dp/B0123?tag=keep&ref_=keep"),
+        )
+        assertEquals(
+            "https://www.amazon.co.uk/dp/B0123",
+            LinkTrackingCleaner.cleanUrl("https://www.amazon.co.uk/dp/B0123?tag=affiliate-21"),
+        )
+        assertEquals(
+            "https://music.amazon.com/albums/B0123",
+            LinkTrackingCleaner.cleanUrl("https://music.amazon.com/albums/B0123?tag=affiliate-20"),
+        )
+    }
+
+    @Test
+    fun entityInsideLinkDoesNotWidenAndRemovedOnlyEntityIsDropped() {
+        val text = "x https://example.com/a?id=1&utm_source=news end"
+        val styled = StyledText(
+            text,
+            listOf(
+                TextEntity("bold", 24, 4),
+                TextEntity("italic", 29, 15),
+                TextEntity("underline", 23, 21),
+            ),
+        )
+        val cleaned = LinkTrackingCleaner.clean(styled)
+        assertEquals("x https://example.com/a?id=1 end", cleaned.text)
+        assertEquals(
+            listOf(
+                TextEntity("bold", 24, 4),
+                TextEntity("underline", 23, 5),
+            ),
+            cleaned.entities,
+        )
+    }
+
+    @Test
+    fun schemelessWwwLinksAreCleaned() {
+        val styled = StyledText(
+            "see www.example.com/a?utm_source=x&id=1, or www.amazon.com/dp/B0123?tag=affiliate-20 done",
+        )
+        assertEquals(
+            "see www.example.com/a?id=1, or www.amazon.com/dp/B0123 done",
+            LinkTrackingCleaner.clean(styled).text,
+        )
+        assertEquals(
+            "awww.example.com/a?utm_source=x",
+            LinkTrackingCleaner.clean(StyledText("awww.example.com/a?utm_source=x")).text,
+        )
+    }
 }

@@ -4,9 +4,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.monogram.core.models.ChatActionKind
+import org.monogram.core.models.LinkTrackingCleaner
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.prepareComposerText
 import org.monogram.core.models.remapTextEntities
+import org.monogram.core.ui.AppearanceSettings
 import org.monogram.feature.dialog.ComposerAt
 import org.monogram.feature.dialog.DraftMention
 import kotlin.time.Duration.Companion.milliseconds
@@ -135,7 +137,14 @@ internal fun DialogExecutor.scheduleDraftPreview() {
         val preview =
             if (current.draftFormatting || current.draftEntities.isNotEmpty() || current.draftMentions.isNotEmpty()) {
                 prepareDraftPayload(current.draft, current)
-            } else literal
+            } else {
+                // Plain drafts skip prepareDraftPayload, and send() reuses this
+                // preview as the wire text, so clean it here too.
+                LinkTrackingCleaner.cleanIfEnabled(
+                    literal,
+                    AppearanceSettings.state.value.removeLinkTracking,
+                )
+            }
         if (snapshot().draft == current.draft && snapshot().draftFormatting == current.draftFormatting &&
             snapshot().draftEntities == current.draftEntities
         ) {

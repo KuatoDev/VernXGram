@@ -521,8 +521,16 @@ internal suspend fun filterComposerPayload(
 internal fun webpageUrlForSend(text: String, current: DialogStore.State): String? {
     if (current.linkPreviewHidden) return null
     val urls = FixedLinkPreviewRules.urls(text)
-    val selected =
-        current.linkPreviewChoice?.takeIf { it in urls } ?: urls.firstOrNull() ?: return null
+    // The stored choice is the link as typed; the wire text may already have
+    // tracking parameters stripped, so compare after the same cleaning.
+    val choice = current.linkPreviewChoice?.let { typed ->
+        if (AppearanceSettings.state.value.removeLinkTracking) {
+            LinkTrackingCleaner.cleanUrl(typed)
+        } else {
+            typed
+        }
+    }
+    val selected = choice?.takeIf { it in urls } ?: urls.firstOrNull() ?: return null
     val fixed = if (AppearanceSettings.state.value.fixLinkPreviews) {
         FixedLinkPreviewRules.previewUrlFor(
             selected,
@@ -548,12 +556,10 @@ internal suspend fun DialogExecutor.prepareDraftPayload(
             remapTextEntities(current.draft, raw, current.draftEntities + mentions)
         )
     }
-    val styled = styleForSend(parsed)
-    return if (AppearanceSettings.state.value.removeLinkTracking) {
-        LinkTrackingCleaner.clean(styled)
-    } else {
-        styled
-    }
+    return LinkTrackingCleaner.cleanIfEnabled(
+        styleForSend(parsed),
+        AppearanceSettings.state.value.removeLinkTracking,
+    )
 }
 
 internal fun DialogExecutor.send(
@@ -587,9 +593,17 @@ internal fun DialogExecutor.send(
         work.launch {
             var releaseSending = true
             try {
-                val wire =
-                    current.draftPreview?.takeIf { raw == current.draft && (!current.draftFormatting || isPremium()) }
-                        ?: prepareDraftPayload(raw, current)
+                val wire = current.draftPreview
+                    ?.takeIf { raw == current.draft && (!current.draftFormatting || isPremium()) }
+                    ?.let { preview ->
+                        // The preview is the wire text; never send it uncleaned
+                        // even if the toggle changed after it was computed.
+                        LinkTrackingCleaner.cleanIfEnabled(
+                            preview,
+                            AppearanceSettings.state.value.removeLinkTracking,
+                        )
+                    }
+                    ?: prepareDraftPayload(raw, current)
                 if (current.editing != null) {
                     releaseSending = false
                     emit(Msg.Sending(false))

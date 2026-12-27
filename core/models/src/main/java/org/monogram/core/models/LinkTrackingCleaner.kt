@@ -8,7 +8,7 @@ package org.monogram.core.models
  * with nothing to remove is returned byte-identical.
  */
 object LinkTrackingCleaner {
-    private val urlRegex = Regex("""https?://[^\s<>"]+""", RegexOption.IGNORE_CASE)
+    private val urlRegex = Regex("""(?<![\w.@-])(?:https?://|www\.)[^\s<>"]+""", RegexOption.IGNORE_CASE)
 
     private val trackingPrefixes = listOf(
         "utm_", // Google Analytics campaign tags
@@ -61,30 +61,75 @@ object LinkTrackingCleaner {
             setOf("__cft__", "__tn__", "mibextid")),
         ({ host: String -> host == "tiktok.com" || host.endsWith(".tiktok.com") } to
             setOf("_t", "_r", "is_from_webapp", "sender_device", "sender_web_id")),
-        ({ host: String -> host.contains("amazon.") } to
+        ({ host: String -> isAmazonHost(host) } to
             setOf("tag", "linkcode", "linkid", "ascsubtag", "creativeasin", "dib", "dib_tag", "refrid", "ref", "camp", "creative")),
     )
 
     private val hostTrackingPrefixes: List<Pair<(String) -> Boolean, List<String>>> = listOf(
-        ({ host: String -> host.contains("amazon.") } to listOf("pd_rd_", "pf_rd_", "ref_")),
+        ({ host: String -> isAmazonHost(host) } to listOf("pd_rd_", "pf_rd_", "ref_")),
     )
 
-    fun cleanUrl(url: String): String {
+    fun cleanUrl(url: String): String = cleanUrlWithSegments(url).text
+
+    fun cleanIfEnabled(styled: StyledText, enabled: Boolean): StyledText =
+        if (enabled) clean(styled) else styled
+
+    // Kept pieces of the original URL with their offsets in the cleaned text,
+    // so entity positions inside a rewritten link map exactly instead of
+    // widening to the whole link; positions in removed pieces collapse.
+    private data class Segment(val origStart: Int, val origEnd: Int, val newStart: Int) {
+        val newEnd: Int get() = newStart + (origEnd - origStart)
+    }
+
+    private data class CleanedUrl(val text: String, val segments: List<Segment>)
+
+    private fun cleanUrlWithSegments(url: String): CleanedUrl {
+        val unchanged = CleanedUrl(url, listOf(Segment(0, url.length, 0)))
         val fragmentStart = url.indexOf('#')
-        val beforeFragment = if (fragmentStart >= 0) url.substring(0, fragmentStart) else url
-        val fragment = if (fragmentStart >= 0) url.substring(fragmentStart) else ""
-        val queryStart = beforeFragment.indexOf('?')
-        if (queryStart < 0 || queryStart == beforeFragment.lastIndex) return url
-        val host = hostOf(beforeFragment)
-        val params = beforeFragment.substring(queryStart + 1).split(Regex("&(?:amp;)?"))
-        val kept = params.filterNot { param ->
-            val rawName = param.substringBefore('=')
+        val beforeFragmentEnd = if (fragmentStart >= 0) fragmentStart else url.length
+        val queryStart = url.indexOf('?').takeIf { it in 0 until beforeFragmentEnd } ?: return unchanged
+        if (queryStart == beforeFragmentEnd - 1) return unchanged
+        val host = hostOf(url.substring(0, beforeFragmentEnd))
+        val paramSpans = mutableListOf<IntRange>()
+        var paramStart = queryStart + 1
+        var index = paramStart
+        while (index < beforeFragmentEnd) {
+            if (url[index] == '&') {
+                paramSpans += paramStart until index
+                index += if (url.startsWith("amp;", index + 1)) 5 else 1
+                paramStart = index
+            } else {
+                index++
+            }
+        }
+        paramSpans += paramStart until beforeFragmentEnd
+        val kept = paramSpans.filterNot { span ->
+            val rawName = url.substring(span.first, span.last + 1).substringBefore('=')
             isTrackingParam(decodeName(rawName).lowercase(), host)
         }
-        if (kept.size == params.size) return url
-        val base = beforeFragment.substring(0, queryStart)
-        return if (kept.isEmpty()) base + fragment
-        else base + "?" + kept.joinToString("&") + fragment
+        if (kept.size == paramSpans.size) return unchanged
+        val segments = mutableListOf<Segment>()
+        val text = buildString {
+            fun keep(origStart: Int, origEnd: Int) {
+                if (origEnd <= origStart) return
+                segments += Segment(origStart, origEnd, length)
+                append(url, origStart, origEnd)
+            }
+            keep(0, queryStart)
+            if (kept.isNotEmpty()) {
+                keep(queryStart, queryStart + 1)
+                kept.forEachIndexed { keptIndex, span ->
+                    if (keptIndex > 0) {
+                        // The '&' that preceded this parameter in the original.
+                        val separator = url.lastIndexOf('&', span.first - 1)
+                        keep(separator, separator + 1)
+                    }
+                    keep(span.first, span.last + 1)
+                }
+            }
+            if (fragmentStart >= 0) keep(fragmentStart, url.length)
+        }
+        return CleanedUrl(text, segments)
     }
 
     fun clean(styled: StyledText): StyledText {
@@ -99,8 +144,8 @@ object LinkTrackingCleaner {
             val start = match.range.first
             val end = start + trimmed.length
             if (codeRanges.any { start < it.last + 1 && end > it.first }) continue
-            val cleaned = cleanUrl(trimmed)
-            if (cleaned != trimmed) replacements += Replacement(start, end, cleaned)
+            val cleaned = cleanUrlWithSegments(trimmed)
+            if (cleaned.text != trimmed) replacements += Replacement(start, end, cleaned)
         }
         val entitiesWithCleanHrefs = styled.entities.map { entity ->
             val href = entity.url
@@ -117,7 +162,7 @@ object LinkTrackingCleaner {
             var cursor = 0
             for (replacement in replacements) {
                 append(styled.text, cursor, replacement.start)
-                append(replacement.cleaned)
+                append(replacement.cleaned.text)
                 cursor = replacement.end
             }
             append(styled.text, cursor, styled.text.length)
@@ -130,8 +175,8 @@ object LinkTrackingCleaner {
         return StyledText(text, entities)
     }
 
-    private data class Replacement(val start: Int, val end: Int, val cleaned: String) {
-        val delta: Int get() = cleaned.length - (end - start)
+    private data class Replacement(val start: Int, val end: Int, val cleaned: CleanedUrl) {
+        val delta: Int get() = cleaned.text.length - (end - start)
     }
 
     private fun mapPosition(position: Int, replacements: List<Replacement>, isEnd: Boolean): Int {
@@ -140,11 +185,39 @@ object LinkTrackingCleaner {
             when {
                 position >= replacement.end -> shift += replacement.delta
                 position > replacement.start ->
-                    return replacement.start + shift + if (isEnd) replacement.cleaned.length else 0
+                    return replacement.start + shift +
+                        mapInside(position - replacement.start, replacement.cleaned, isEnd)
                 else -> return position + shift
             }
         }
         return position + shift
+    }
+
+    private fun mapInside(offset: Int, cleaned: CleanedUrl, isEnd: Boolean): Int {
+        var collapse = cleaned.text.length
+        for (segment in cleaned.segments) {
+            when {
+                offset < segment.origStart -> return collapse.coerceAtMost(segment.newStart)
+                offset < segment.origEnd -> return segment.newStart + (offset - segment.origStart)
+                offset == segment.origEnd && isEnd -> return segment.newEnd
+                else -> collapse = segment.newEnd
+            }
+        }
+        return collapse
+    }
+
+    // amazon.<tld> or amazon.<co|com|...>.<cc> as whole labels, so
+    // notamazon.com and amazon.evil.com never match.
+    private fun isAmazonHost(host: String): Boolean {
+        val labels = host.split('.')
+        val amazon = labels.indexOf("amazon")
+        if (amazon < 0) return false
+        val suffix = labels.drop(amazon + 1)
+        return when (suffix.size) {
+            1 -> suffix[0].isNotEmpty()
+            2 -> suffix[0] in setOf("co", "com", "org", "net") && suffix[1].length == 2
+            else -> false
+        }
     }
 
     private fun isTrackingParam(name: String, host: String?): Boolean {
@@ -158,7 +231,7 @@ object LinkTrackingCleaner {
     }
 
     private fun hostOf(url: String): String? {
-        val afterScheme = url.substringAfter("://", "")
+        val afterScheme = url.substringAfter("://", url)
         if (afterScheme.isEmpty()) return null
         val authority = afterScheme.substringBefore('/').substringBefore('?')
         val host = authority.substringAfterLast('@').substringBefore(':')
