@@ -31,30 +31,35 @@ fun MonogramWallpaper(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val ink = scheme.onSurface.copy(alpha = 0.045f)
-    val tile = remember(ink, density.density) { wallpaperTile(ink, density) }
+    val tile = remember(ink, density.density) { wallpaperPatternTile(ink, density) }
     Canvas(
         modifier = modifier
             .fillMaxSize()
             .background(scheme.surface),
     ) {
-        val stepX = tile.width
-        val stepY = tile.height
-        val columns = (size.width / stepX).toInt() + 1
-        val rows = (size.height / stepY).toInt() + 1
-        repeat(rows) { row ->
-            repeat(columns) { column ->
-                drawImage(
-                    image = tile,
-                    dstOffset = IntOffset(column * stepX, row * stepY),
-                    dstSize = IntSize(stepX, stepY),
-                    filterQuality = FilterQuality.None,
-                )
-            }
+        drawWallpaperPattern(tile)
+    }
+}
+
+/** Tiles a pre-rasterized doodle pattern over the whole canvas, seam-free on its grid. */
+internal fun DrawScope.drawWallpaperPattern(tile: ImageBitmap) {
+    val stepX = tile.width
+    val stepY = tile.height
+    val columns = (size.width / stepX).toInt() + 1
+    val rows = (size.height / stepY).toInt() + 1
+    repeat(rows) { row ->
+        repeat(columns) { column ->
+            drawImage(
+                image = tile,
+                dstOffset = IntOffset(column * stepX, row * stepY),
+                dstSize = IntSize(stepX, stepY),
+                filterQuality = FilterQuality.None,
+            )
         }
     }
 }
 
-private fun wallpaperTile(
+internal fun wallpaperPatternTile(
     ink: Color,
     density: Density,
 ): ImageBitmap {

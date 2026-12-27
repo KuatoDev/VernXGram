@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Պաստառ %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (կանխադրված)</string>
     <string name="settings_wallpaper_none">Առանց պաստառի</string>
+    <string name="settings_wallpaper_generated">Ստեղծված ֆոն</string>
+    <string name="settings_wallpaper_generated_gradient">Գրադիենտ</string>
+    <string name="settings_wallpaper_generated_glow">Մեղմ փայլ</string>
+    <string name="settings_wallpaper_generated_pattern">Նախշ</string>
     <string name="settings_wallpaper_selected">Ընտրված պաստառ</string>
     <string name="settings_wallpaper_dim">Մգեցում՝ %1$d%%</string>
     <string name="settings_wallpaper_apply">Կիրառել բոլոր զրույցներին</string>

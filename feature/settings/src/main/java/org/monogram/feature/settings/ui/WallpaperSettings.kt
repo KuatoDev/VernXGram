@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.LocalActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,14 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.GeneratedWallpaperStyle
 import org.monogram.core.ui.WallpaperMode
 import org.monogram.core.ui.theme.scaledToMessageSize
 import org.monogram.core.ui.components.ChatWallpaper
+import org.monogram.core.ui.components.GeneratedChatWallpaper
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsTile as SettingsRow
 import org.monogram.feature.settings.R
@@ -59,6 +65,7 @@ internal fun WallpaperPreview(
     dim: Float,
     mode: WallpaperMode,
     modifier: Modifier = Modifier,
+    generatedStyle: GeneratedWallpaperStyle = GeneratedWallpaperStyle.Gradient,
     messageTextSize: Int = AppearanceSettings.DEFAULT_MESSAGE_TEXT_SIZE,
     lineSpacing: Float = AppearanceSettings.DEFAULT_LINE_SPACING,
     letterSpacing: Float = AppearanceSettings.DEFAULT_LETTER_SPACING,
@@ -69,7 +76,7 @@ internal fun WallpaperPreview(
         letterSpacing,
     )
     Box(modifier.clip(MaterialTheme.shapes.extraLarge)) {
-        ChatWallpaper(path, dim, mode, Modifier.matchParentSize())
+        ChatWallpaper(path, dim, mode, Modifier.matchParentSize(), generatedStyle = generatedStyle)
         // Scrim so the bubbles stay legible over a faint pattern instead of blending into it.
         Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.32f)))
         Column(
@@ -112,6 +119,7 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
     val current by AppearanceSettings.state.collectAsStateWithLifecycle()
     var path by rememberSaveable { mutableStateOf(current.wallpaperPath) }
     var mode by rememberSaveable { mutableStateOf(current.wallpaperMode) }
+    var generatedStyle by rememberSaveable { mutableStateOf(current.generatedWallpaperStyle) }
     val activity = LocalActivity.current
     DisposableEffect(path, activity) {
         val candidate = path
@@ -172,6 +180,7 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                     dim,
                     mode,
                     Modifier.fillMaxWidth().heightIn(min = 220.dp),
+                    generatedStyle = generatedStyle,
                     messageTextSize = current.messageTextSize,
                     lineSpacing = current.lineSpacing,
                     letterSpacing = current.letterSpacing,
@@ -224,6 +233,15 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                     onClick = { mode = WallpaperMode.Monogram },
                 )
                 SettingsTile(
+                    icon = Icons.Outlined.AutoAwesome,
+                    title = stringResource(R.string.settings_wallpaper_generated),
+                    iconColor = MaterialTheme.colorScheme.primary,
+                    position = ItemPosition.MIDDLE,
+                    enabled = !busy,
+                    selected = mode == WallpaperMode.Generated,
+                    onClick = { mode = WallpaperMode.Generated },
+                )
+                SettingsTile(
                     icon = Icons.Outlined.HideImage,
                     title = stringResource(R.string.settings_wallpaper_none),
                     iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -231,6 +249,14 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                     enabled = !busy,
                     selected = mode == WallpaperMode.None,
                     onClick = { mode = WallpaperMode.None },
+                )
+            }
+
+            if (mode == WallpaperMode.Generated) item {
+                GeneratedStylePicker(
+                    selected = generatedStyle,
+                    enabled = !busy,
+                    onSelect = { generatedStyle = it },
                 )
             }
 
@@ -278,7 +304,7 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
             ) {
                 MonogramBusyButton(
                     onClick = {
-                        AppearanceSettings.setWallpaper(previewPath, dim, mode)
+                        AppearanceSettings.setWallpaper(previewPath, dim, mode, generatedStyle)
                         scope.launch { snackbar.showSnackbar(appliedAll) }
                     },
                     busy = busy,
@@ -396,6 +422,68 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GeneratedStylePicker(
+    selected: GeneratedWallpaperStyle,
+    enabled: Boolean,
+    onSelect: (GeneratedWallpaperStyle) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GeneratedWallpaperStyle.entries.forEach { style ->
+            val label = stringResource(
+                when (style) {
+                    GeneratedWallpaperStyle.Gradient -> R.string.settings_wallpaper_generated_gradient
+                    GeneratedWallpaperStyle.Glow -> R.string.settings_wallpaper_generated_glow
+                    GeneratedWallpaperStyle.Pattern -> R.string.settings_wallpaper_generated_pattern
+                },
+            )
+            val isSelected = style == selected
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(0.72f)
+                        .clip(MaterialTheme.shapes.large)
+                        .then(
+                            if (isSelected) {
+                                Modifier.border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = MaterialTheme.shapes.large,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .clickable(enabled = enabled, onClickLabel = label) { onSelect(style) }
+                        .semantics {
+                            contentDescription = label
+                            this.selected = isSelected
+                        },
+                ) {
+                    GeneratedChatWallpaper(style, Modifier.matchParentSize())
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
             }
         }
     }

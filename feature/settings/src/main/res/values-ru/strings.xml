@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Обои %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (по умолчанию)</string>
     <string name="settings_wallpaper_none">Без обоев</string>
+    <string name="settings_wallpaper_generated">Сгенерированный фон</string>
+    <string name="settings_wallpaper_generated_gradient">Градиент</string>
+    <string name="settings_wallpaper_generated_glow">Мягкое свечение</string>
+    <string name="settings_wallpaper_generated_pattern">Узор</string>
     <string name="settings_wallpaper_selected">Выбранные обои</string>
     <string name="settings_wallpaper_dim">Затемнение: %1$d%%</string>
     <string name="settings_wallpaper_apply">Применить ко всем чатам</string>

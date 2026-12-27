@@ -13,7 +13,11 @@ enum class ThemePreference {
     Dark,
 }
 
-enum class WallpaperMode { Monogram, None, Image }
+enum class WallpaperMode { Monogram, None, Image, Generated }
+
+/** Generated chat backgrounds drawn from the active (Monet/dynamic or accent) color scheme. */
+enum class GeneratedWallpaperStyle { Gradient, Glow, Pattern }
+
 enum class AccentPreset { Monogram, Sakura, Ocean, Forest, Sunset, Violet, Amber, Rose, Slate, Teal }
 enum class ComposerStyle { IOS, Material }
 
@@ -56,6 +60,10 @@ internal fun restoreWallpaperMode(raw: String?, path: String?): WallpaperMode {
     return if (mode == WallpaperMode.Image && path == null) WallpaperMode.Monogram else mode
 }
 
+internal fun restoreGeneratedWallpaperStyle(raw: String?): GeneratedWallpaperStyle =
+    GeneratedWallpaperStyle.entries.firstOrNull { it.name == raw }
+        ?: GeneratedWallpaperStyle.Gradient
+
 data class AppearanceState(
     val theme: ThemePreference = ThemePreference.System,
     val dynamicColor: Boolean = true,
@@ -70,6 +78,7 @@ data class AppearanceState(
     val wallpaperPath: String? = null,
     val wallpaperDim: Float = 0.15f,
     val wallpaperMode: WallpaperMode = WallpaperMode.Monogram,
+    val generatedWallpaperStyle: GeneratedWallpaperStyle = GeneratedWallpaperStyle.Gradient,
     val composerStyle: ComposerStyle = ComposerStyle.Material,
     val leftComposerAction: ComposerSlotAction = ComposerSlotAction.Attach,
     val rightComposerAction: ComposerSlotAction = ComposerSlotAction.Emoji,
@@ -164,6 +173,9 @@ object AppearanceSettings {
                 wallpaperPath
             ),
             wallpaperDim = prefs.getFloat("wallpaper_dim", 0.15f).coerceIn(0f, 0.8f),
+            generatedWallpaperStyle = restoreGeneratedWallpaperStyle(
+                prefs.getString("generated_wallpaper_style", null)
+            ),
             composerStyle = parseComposerStyle(prefs.getString(KEY_COMPOSER_STYLE, null)),
             leftComposerAction = restoreComposerSlot(
                 prefs.getString(KEY_LEFT_SLOT, null),
@@ -200,13 +212,19 @@ object AppearanceSettings {
         persist()
     }
 
-    fun setWallpaper(path: String?, dim: Float, mode: WallpaperMode) {
+    fun setWallpaper(
+        path: String?,
+        dim: Float,
+        mode: WallpaperMode,
+        generatedStyle: GeneratedWallpaperStyle = mutable.value.generatedWallpaperStyle,
+    ) {
         require(mode != WallpaperMode.Image || path != null)
         mutable.update {
             it.copy(
                 wallpaperPath = if (mode == WallpaperMode.Image) path else null,
                 wallpaperDim = dim.coerceIn(0f, 0.8f),
                 wallpaperMode = mode,
+                generatedWallpaperStyle = generatedStyle,
             )
         }
         persist()
@@ -329,6 +347,7 @@ object AppearanceSettings {
                 .putString("wallpaper_path", current.wallpaperPath)
                 .putFloat("wallpaper_dim", current.wallpaperDim)
                 .putString("wallpaper_mode", current.wallpaperMode.name)
+                .putString("generated_wallpaper_style", current.generatedWallpaperStyle.name)
                 .putString(KEY_COMPOSER_STYLE, current.composerStyle.name)
                 .putString(KEY_LEFT_SLOT, current.leftComposerAction.name)
                 .putString(KEY_RIGHT_SLOT, current.rightComposerAction.name)

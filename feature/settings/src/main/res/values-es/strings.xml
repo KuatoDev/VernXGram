@@ -11,6 +11,10 @@
     <string name="settings_wallpaper_item">Fondo %1$d</string>
     <string name="settings_wallpaper_reset">Monogram (predeterminado)</string>
     <string name="settings_wallpaper_none">Sin fondo</string>
+    <string name="settings_wallpaper_generated">Fondo generado</string>
+    <string name="settings_wallpaper_generated_gradient">Degradado</string>
+    <string name="settings_wallpaper_generated_glow">Resplandor suave</string>
+    <string name="settings_wallpaper_generated_pattern">Patrón</string>
     <string name="settings_wallpaper_selected">Fondo seleccionado</string>
     <string name="settings_wallpaper_dim">Oscurecimiento: %1$d%%</string>
     <string name="settings_wallpaper_apply">Aplicar a todos los chats</string>
