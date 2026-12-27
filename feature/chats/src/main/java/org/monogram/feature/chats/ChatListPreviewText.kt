@@ -42,6 +42,7 @@ fun chatListPreviewText(
     someoneLabel: String,
     mediaLabel: (String) -> String?,
     serviceTemplate: ((String) -> String)?,
+    hidePhotoLabel: Boolean = false,
 ): String {
     val body = chat.lastMessagePreview?.trim().orEmpty()
     val source = if (chat.lastMessageMediaKind == "webpage" && body.isNakedUrl()) {
@@ -54,6 +55,7 @@ fun chatListPreviewText(
         mediaLabel = mediaLabel,
         someoneLabel = someoneLabel,
         serviceTemplate = serviceTemplate,
+        hidePhotoLabel = hidePhotoLabel,
     )
 }
 

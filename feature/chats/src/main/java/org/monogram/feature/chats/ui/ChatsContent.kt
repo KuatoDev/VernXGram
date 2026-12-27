@@ -376,6 +376,7 @@ fun ChatsContent(
     val openAvatarsInProfile = appearance.openProfileOnAvatarTap
     val showChatAvatars = appearance.showChatAvatars
     val showReadStatus = appearance.showReadStatus
+    val hidePhotoPreviews = appearance.hidePhotoPreviews
     val showMutedCounter = appearance.showMutedCounter
     val markReadLabel = stringResource(R.string.chats_mark_read)
     val markAllReadLabel = stringResource(R.string.chats_mark_all_read)
@@ -748,6 +749,7 @@ fun ChatsContent(
                                 selfPeerId = selfPeerId,
                                 showAvatar = showChatAvatars,
                                 showReadStatus = showReadStatus,
+                                hidePhotoPreviews = hidePhotoPreviews,
                                 openAvatarsInProfile = openAvatarsInProfile,
                                 texts = texts,
                                 mediaRepository = component.mediaRepository,
@@ -846,6 +848,7 @@ fun ChatsContent(
                                     selfPeerId = selfPeerId,
                                     showAvatar = showChatAvatars,
                                     showReadStatus = showReadStatus,
+                                    hidePhotoPreviews = hidePhotoPreviews,
                                     openAvatarsInProfile = openAvatarsInProfile,
                                     texts = texts,
                                     mediaRepository = component.mediaRepository,

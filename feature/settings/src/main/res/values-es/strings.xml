@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">Fotos de perfil</string>
     <string name="settings_show_avatars_sub">Avatares en la lista de chats</string>
+    <string name="settings_hide_photo_previews">Ocultar vistas previas de fotos</string>
+    <string name="settings_hide_photo_previews_sub">Icono de cámara en lugar de miniaturas de fotos en la lista de chats</string>
     <string name="settings_avatar_profile_tap">Abrir perfil desde el avatar</string>
     <string name="settings_avatar_profile_tap_sub">Tocar un avatar abre el perfil o la info del chat</string>
     <string name="settings_avatar_profile_tap_unavailable">Requiere fotos de perfil</string>

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.FormatLineSpacing
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.HideImage
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -200,6 +201,14 @@ internal fun LazyListScope.appearanceItems(
                 subtitle = stringResource(R.string.settings_show_avatars_sub),
                 checked = appearance.showChatAvatars,
                 onCheckedChange = AppearanceSettings::setShowChatAvatars,
+            )
+            SwitchRow(
+                icon = Icons.Outlined.HideImage,
+                iconColor = MaterialTheme.colorScheme.tertiary,
+                title = stringResource(R.string.settings_hide_photo_previews),
+                subtitle = stringResource(R.string.settings_hide_photo_previews_sub),
+                checked = appearance.hidePhotoPreviews,
+                onCheckedChange = AppearanceSettings::setHidePhotoPreviews,
             )
             SwitchRow(
                 icon = Icons.Outlined.AccountCircle,

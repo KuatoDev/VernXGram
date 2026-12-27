@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">Фото профилей</string>
     <string name="settings_show_avatars_sub">Аватары в списке чатов</string>
+    <string name="settings_hide_photo_previews">Скрывать превью фото</string>
+    <string name="settings_hide_photo_previews_sub">Значок камеры вместо миниатюр фото в списке чатов</string>
     <string name="settings_avatar_profile_tap">Профиль по нажатию на аватар</string>
     <string name="settings_avatar_profile_tap_sub">Нажатие на аватар открывает профиль или информацию о чате</string>
     <string name="settings_avatar_profile_tap_unavailable">Нужны фото профилей</string>

@@ -12,6 +12,7 @@ fun formatChatListPreview(
     mediaLabel: (String) -> String? = ::chatListMediaLabel,
     someoneLabel: String = "Someone",
     serviceTemplate: ((String) -> String)? = null,
+    hidePhotoLabel: Boolean = false,
 ): String {
     val caption = text?.trim()?.takeIf { it.isNotEmpty() }
     if (mediaKind == "service" || (caption != null && parseServiceMessage(caption) != null)) {
@@ -24,7 +25,8 @@ fun formatChatListPreview(
             templateFor = template,
         )
     }
-    val media = mediaKind?.let(mediaLabel)?.takeIf { it.isNotEmpty() }
+    val media = if (hidePhotoLabel && mediaKind == "photo") null
+    else mediaKind?.let(mediaLabel)?.takeIf { it.isNotEmpty() }
     val body = when {
         media != null && caption != null -> "$media, $caption"
         media != null -> media
@@ -150,6 +152,7 @@ fun Chat.displayPreview(
     mediaLabel: (String) -> String? = ::chatListMediaLabel,
     someoneLabel: String = "Someone",
     serviceTemplate: ((String) -> String)? = null,
+    hidePhotoLabel: Boolean = false,
 ): String {
     val preview = lastMessagePreview.orEmpty()
     if (lastMessageMediaKind == "service" || parseServiceMessage(preview) != null) {
@@ -171,6 +174,7 @@ fun Chat.displayPreview(
         mediaKind = lastMessageMediaKind,
         isGroup = isGroup && !isChannel,
         mediaLabel = mediaLabel,
+        hidePhotoLabel = hidePhotoLabel,
     )?.let { return it }
     return formatChatListPreview(
         isGroup = isGroup,
@@ -190,6 +194,7 @@ fun Chat.displayPreview(
         mediaLabel = mediaLabel,
         someoneLabel = someoneLabel,
         serviceTemplate = serviceTemplate,
+        hidePhotoLabel = hidePhotoLabel,
     )
 }
 
@@ -212,6 +217,7 @@ internal fun composedMediaPreview(
     mediaKind: String?,
     isGroup: Boolean,
     mediaLabel: (String) -> String? = ::chatListMediaLabel,
+    hidePhotoLabel: Boolean = false,
 ): String? {
     val label = mediaKind?.let(mediaLabel)?.takeIf { it.isNotEmpty() } ?: return null
     val text = preview.trim()
@@ -227,6 +233,13 @@ internal fun composedMediaPreview(
     val caption = body.substring(label.length).removePrefix(",").trim()
     val visible = caption.takeIf {
         it.isNotEmpty() && !(mediaKind in generatedFileNameKinds && isGeneratedMediaName(it))
+    }
+    if (hidePhotoLabel && mediaKind == "photo") {
+        return when {
+            visible != null && sender.isNotEmpty() -> "$sender $visible"
+            visible != null -> visible
+            else -> sender
+        }
     }
     val head = if (sender.isEmpty()) label else "$sender $label"
     return if (visible != null) "$head, $visible" else head

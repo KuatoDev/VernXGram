@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">Profilové fotky</string>
     <string name="settings_show_avatars_sub">Avatary v zozname chatov</string>
+    <string name="settings_hide_photo_previews">Skryť náhľady fotiek</string>
+    <string name="settings_hide_photo_previews_sub">Ikona fotoaparátu namiesto miniatúr fotiek v zozname chatov</string>
     <string name="settings_avatar_profile_tap">Otvoriť profil z avatara</string>
     <string name="settings_avatar_profile_tap_sub">Klepnutím na avatar otvoríte profil alebo informácie o chate</string>
     <string name="settings_avatar_profile_tap_unavailable">Vyžaduje profilové fotky</string>

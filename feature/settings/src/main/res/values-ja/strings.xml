@@ -238,6 +238,8 @@
     <string name="settings_preview_sample_time">12:04</string>
     <string name="settings_show_avatars">プロフィール写真</string>
     <string name="settings_show_avatars_sub">チャットリストのアバター</string>
+    <string name="settings_hide_photo_previews">写真プレビューを非表示</string>
+    <string name="settings_hide_photo_previews_sub">チャットリストで写真サムネイルの代わりにカメラアイコンを表示</string>
     <string name="settings_avatar_profile_tap">アバターからプロフィールを開く</string>
     <string name="settings_avatar_profile_tap_sub">アバターをタップするとプロフィールまたはチャット情報が開きます</string>
     <string name="settings_avatar_profile_tap_unavailable">プロフィール写真が必要です</string>
