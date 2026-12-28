@@ -436,6 +436,13 @@ interface MtprotoNative {
         debugJson: String,
     ): Boolean = error("Call signaling unavailable")
 
+    fun searchCallHistory(
+        handle: Long,
+        missedOnly: Boolean,
+        offsetId: Int,
+        limit: Int,
+    ): uniffi.monogram_mtproto.CallHistoryPageDto = error("Call signaling unavailable")
+
     fun getDhConfig(
         handle: Long,
         version: Int,

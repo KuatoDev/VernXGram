@@ -340,7 +340,7 @@ data class StarsTransaction(
     val failed: Boolean = false,
 )
 
-data class StarsStatus(
+data class GroupStarsStatus(
     val balance: Long,
     val balanceNanos: Int = 0,
     val history: List<StarsTransaction> = emptyList(),

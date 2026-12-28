@@ -35,7 +35,7 @@ import org.monogram.core.models.MyBoost
 import org.monogram.core.models.PeerRef
 import org.monogram.core.models.StarRefBot
 import org.monogram.core.models.StarsRevenue
-import org.monogram.core.models.StarsStatus
+import org.monogram.core.models.GroupStarsStatus
 import org.monogram.core.models.SuggestedStarRefBot
 import org.monogram.feature.profile.ProfileStore
 import org.monogram.feature.profile.R
@@ -893,7 +893,7 @@ internal fun GmGiveawayDialog(context: GmContext, onDismiss: () -> Unit) {
 internal fun GmStarsDialog(context: GmContext, onDismiss: () -> Unit) {
     val writer = remember { GmWriter(context, onDismiss) }
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf<StarsStatus?>(null) }
+    var status by remember { mutableStateOf<GroupStarsStatus?>(null) }
     var revenue by remember { mutableStateOf<StarsRevenue?>(null) }
     var inbound by remember { mutableStateOf(true) }
     var password by remember { mutableStateOf("") }

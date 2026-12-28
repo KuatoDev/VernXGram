@@ -827,6 +827,13 @@ object MtprotoNativeUniFfi : MtprotoNative {
         debugJson: String,
     ) = uniffi.monogram_mtproto.saveCallDebug(handle.toULong(), callId, accessHash, debugJson)
 
+    override fun searchCallHistory(
+        handle: Long,
+        missedOnly: Boolean,
+        offsetId: Int,
+        limit: Int,
+    ) = uniffi.monogram_mtproto.searchCallHistory(handle.toULong(), missedOnly, offsetId, limit)
+
     override fun getDhConfig(handle: Long, version: Int) =
         uniffi.monogram_mtproto.getDhConfig(handle.toULong(), version)
 

@@ -25,7 +25,7 @@ import org.monogram.core.models.SuggestedPostItem
 import org.monogram.core.models.StatMetric
 import org.monogram.core.models.StatTop
 import org.monogram.core.models.StarsRevenue
-import org.monogram.core.models.StarsStatus
+import org.monogram.core.models.GroupStarsStatus
 import org.monogram.core.models.StarsTransaction
 import org.monogram.core.models.SuggestedStarRefBot
 import org.monogram.core.models.WelcomeMessage
@@ -454,7 +454,7 @@ internal class GroupManageApi(
             core.native.getStarsGiveawayOptions(handle).map { it.toModel() }
         }
 
-    override suspend fun getStarsStatus(chatId: PeerId): Outcome<StarsStatus> =
+    override suspend fun getStarsStatus(chatId: PeerId): Outcome<GroupStarsStatus> =
         read("getStarsStatus failed") { handle ->
             core.native.getStarsStatus(handle, chatId.value).toModel()
         }
@@ -464,7 +464,7 @@ internal class GroupManageApi(
         offset: String,
         limit: Int,
         inbound: Boolean,
-    ): Outcome<StarsStatus> = read("getStarsTransactions failed") { handle ->
+    ): Outcome<GroupStarsStatus> = read("getStarsTransactions failed") { handle ->
         core.native.getStarsTransactions(handle, chatId.value, offset, limit, inbound)
             .toModel()
     }
@@ -745,7 +745,7 @@ private fun GiveawayOptionDto.toModel() = GiveawayOption(
     winnerCounts = winnerCounts,
 )
 
-private fun GroupStarsStatusDto.toModel() = StarsStatus(
+private fun GroupStarsStatusDto.toModel() = GroupStarsStatus(
     balance = balance,
     balanceNanos = balanceNanos,
     history = history.map {

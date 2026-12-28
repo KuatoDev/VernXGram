@@ -17,7 +17,7 @@ import org.monogram.core.models.RtmpStreamUrl
 import org.monogram.core.models.StarRefBot
 import org.monogram.core.models.SuggestedPostItem
 import org.monogram.core.models.StarsRevenue
-import org.monogram.core.models.StarsStatus
+import org.monogram.core.models.GroupStarsStatus
 import org.monogram.core.models.SuggestedStarRefBot
 import org.monogram.core.models.WelcomeMessage
 
@@ -241,7 +241,7 @@ interface GroupManageOps {
     suspend fun getStarsGiveawayOptions(): Outcome<List<GiveawayOption>> =
         Outcome.Err("unsupported")
 
-    suspend fun getStarsStatus(chatId: PeerId): Outcome<StarsStatus> =
+    suspend fun getStarsStatus(chatId: PeerId): Outcome<GroupStarsStatus> =
         Outcome.Err("unsupported")
 
     suspend fun getStarsTransactions(
@@ -249,7 +249,7 @@ interface GroupManageOps {
         offset: String,
         limit: Int,
         inbound: Boolean,
-    ): Outcome<StarsStatus> = Outcome.Err("unsupported")
+    ): Outcome<GroupStarsStatus> = Outcome.Err("unsupported")
 
     suspend fun getStarsRevenue(chatId: PeerId): Outcome<StarsRevenue> =
         Outcome.Err("unsupported")
