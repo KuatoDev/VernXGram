@@ -28,14 +28,14 @@ fun typingStatusText(
 ): String {
     val kind = ChatActionKind.fromWire(action)
     return when (val label = typingLabel(names)) {
-        TypingLabel.Generic -> stringResource(kind.genericRes)
-        is TypingLabel.One -> stringResource(kind.oneRes, label.name)
-        is TypingLabel.Two -> stringResource(kind.twoRes, label.first, label.second)
-        is TypingLabel.Many -> pluralStringResource(kind.manyRes, label.count, label.count)
+        TypingLabel.Generic -> kind.genericRes?.let { stringResource(it) } ?: ""
+        is TypingLabel.One -> kind.oneRes?.let { stringResource(it, label.name) } ?: ""
+        is TypingLabel.Two -> kind.twoRes?.let { stringResource(it, label.first, label.second) } ?: ""
+        is TypingLabel.Many -> kind.manyRes?.let { pluralStringResource(it, label.count, label.count) } ?: ""
     }
 }
 
-private val ChatActionKind.genericRes: Int
+private val ChatActionKind.genericRes: Int?
     get() = when (this) {
         ChatActionKind.Typing -> R.string.status_typing
         ChatActionKind.RecordAudio -> R.string.status_record_audio
@@ -52,9 +52,10 @@ private val ChatActionKind.genericRes: Int
         ChatActionKind.ChooseSticker -> R.string.status_choose_sticker
         ChatActionKind.Speaking -> R.string.status_speaking
         ChatActionKind.WatchingEmoji -> R.string.status_watching
+        ChatActionKind.Cancel -> null
     }
 
-private val ChatActionKind.oneRes: Int
+private val ChatActionKind.oneRes: Int?
     get() = when (this) {
         ChatActionKind.Typing -> R.string.status_typing_user
         ChatActionKind.RecordAudio -> R.string.status_record_audio_user
@@ -71,9 +72,10 @@ private val ChatActionKind.oneRes: Int
         ChatActionKind.ChooseSticker -> R.string.status_choose_sticker_user
         ChatActionKind.Speaking -> R.string.status_speaking_user
         ChatActionKind.WatchingEmoji -> R.string.status_watching_user
+        ChatActionKind.Cancel -> null
     }
 
-private val ChatActionKind.twoRes: Int
+private val ChatActionKind.twoRes: Int?
     get() = when (this) {
         ChatActionKind.Typing -> R.string.status_typing_two
         ChatActionKind.RecordAudio -> R.string.status_record_audio_two
@@ -90,9 +92,10 @@ private val ChatActionKind.twoRes: Int
         ChatActionKind.ChooseSticker -> R.string.status_choose_sticker_two
         ChatActionKind.Speaking -> R.string.status_speaking_two
         ChatActionKind.WatchingEmoji -> R.string.status_watching_two
+        ChatActionKind.Cancel -> null
     }
 
-private val ChatActionKind.manyRes: Int
+private val ChatActionKind.manyRes: Int?
     get() = when (this) {
         ChatActionKind.Typing -> R.plurals.status_typing_many
         ChatActionKind.RecordAudio -> R.plurals.status_record_audio_many
@@ -109,4 +112,5 @@ private val ChatActionKind.manyRes: Int
         ChatActionKind.ChooseSticker -> R.plurals.status_choose_sticker_many
         ChatActionKind.Speaking -> R.plurals.status_speaking_many
         ChatActionKind.WatchingEmoji -> R.plurals.status_watching_many
+        ChatActionKind.Cancel -> null
     }
