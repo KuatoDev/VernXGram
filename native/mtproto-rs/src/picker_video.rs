@@ -33,7 +33,7 @@ unsafe extern "C" {
     fn AndroidBitmap_unlockPixels(env: *mut JNIEnv, bitmap: jobject) -> jint;
 }
 
-#[jni::jni_mangle("org.monogram.mtproto.PickerH264")]
+#[jni::jni_mangle("id.vern.xgram.mtproto.PickerH264")]
 pub extern "system" fn create(_env: EnvUnowned, _this: JObject) -> jlong {
     let config = DecoderConfig::new().flush_after_decode(Flush::NoFlush);
     let Ok(decoder) = Decoder::with_api_config(openh264::OpenH264API::from_source(), config) else {
@@ -46,12 +46,12 @@ pub extern "system" fn create(_env: EnvUnowned, _this: JObject) -> jlong {
     handle
 }
 
-#[jni::jni_mangle("org.monogram.mtproto.PickerH264")]
+#[jni::jni_mangle("id.vern.xgram.mtproto.PickerH264")]
 pub extern "system" fn destroy(_env: EnvUnowned, _this: JObject, handle: jlong) {
     DECODERS.lock().remove(&handle);
 }
 
-#[jni::jni_mangle("org.monogram.mtproto.PickerH264")]
+#[jni::jni_mangle("id.vern.xgram.mtproto.PickerH264")]
 pub extern "system" fn decode<'local>(
     mut env: EnvUnowned<'local>,
     _this: JObject<'local>,

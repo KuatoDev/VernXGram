@@ -277,4 +277,5 @@
     <string name="service_paid_token_used">已使用付费消息令牌</string>
     <string name="call_voice_action">语音通话</string>
     <string name="call_video_action">视频通话</string>
+    <string name="peer_picker_selected">已选择</string>
 </resources>

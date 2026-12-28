@@ -5,7 +5,6 @@
     <string name="folders_refresh">Obnoviť</string>
     <string name="folders_loading">Načítavajú sa priečinky</string>
     <string name="folders_empty">Žiadne priečinky</string>
-    <string name="folders_list_heading">Priečinky chatov</string>
     <string name="folders_all_chats">Všetky chaty</string>
     <string name="folders_pinned">Pripnutý priečinok</string>
     <string name="folders_reorder">Zmeniť poradie priečinkov</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Zahrnuté chaty</string>
     <string name="folders_exclude_chats">Vylúčené chaty</string>
     <string name="folders_show_all_chats">Zobraziť priečinok „Všetky chaty“</string>
-    <string name="folders_show_all_chats_sub">Zobraziť kartu „Všetky chaty“ v paneli priečinkov</string>
     <string name="folders_folder_icon">Ikona priečinka</string>
     <string name="folders_folder_icon_change">Zmeniť ikonu priečinka</string>
     <string name="folders_shared_title">Zdieľaný priečinok</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Vyberte čety, ku ktorým sa pripojiť</string>
     <string name="folders_tags_heading">Štítky priečinkov (Premium)</string>
     <string name="folders_tags_title">Zobrazovať štítky priečinkov</string>
-    <string name="folders_tags_sub">Premium: farebný názov priečinka pri chatoch</string>
     <string name="folders_suggested_heading">Navrhované priečinky</string>
     <string name="folders_suggested_add">Pridať</string>
+    <string name="folders_untitled_chat">Chat</string>
+    <string name="folders_shared_invite_link">Odkaz na pozvánku</string>
 </resources>

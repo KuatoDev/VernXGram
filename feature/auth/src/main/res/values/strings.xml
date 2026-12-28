@@ -9,7 +9,6 @@
     <string name="auth_country_selected">Country: %1$s</string>
     <string name="auth_phone_hint">49 151 1234567</string>
     <string name="auth_test_server">Test server</string>
-    <string name="auth_test_server_sub">Use the Telegram test server</string>
     <string name="auth_code_title">Enter code</string>
     <string name="auth_code_label">Code</string>
     <string name="auth_send_code">Next</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Sign up</string>
     <string name="auth_sign_up_prompt">No account for this number yet. Enter your name to create one.</string>
     <string name="auth_sign_up_title">Create account</string>
+    <string name="auth_cancel">Cancel</string>
 </resources>

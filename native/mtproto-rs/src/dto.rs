@@ -888,6 +888,10 @@ pub struct SecretEncryptedMessageDto {
     pub date: i32,
     pub bytes: Vec<u8>,
     pub file_id: i64,
+    pub file_access_hash: i64,
+    pub file_size: i64,
+    pub file_dc_id: i32,
+    pub file_key_fingerprint: i32,
 }
 
 pub type ChannelCursorDto = mono_proto_types::dto::ChannelCursorDto;
@@ -1430,6 +1434,8 @@ pub enum PrivacyAudienceDto {
 /// `-id`, channels `-(1_000_000_000_000 + id)`), encoded from the raw TL
 /// ids by chat kind. `bots` is `None` when the server sent neither
 /// `privacyValueAllowBots` nor `privacyValueDisallowBots`.
+/// `disallow_contacts` carries `privacyValueDisallowContacts` (with
+/// `Everybody` it means everybody except contacts).
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct PrivacySettingsDto {
     pub key: PrivacyKeyDto,
@@ -1441,6 +1447,7 @@ pub struct PrivacySettingsDto {
     pub allow_close_friends: bool,
     pub allow_premium: bool,
     pub bots: Option<bool>,
+    pub disallow_contacts: bool,
 }
 
 /// One exported invite link (`chatInviteExported`); the public-join-requests

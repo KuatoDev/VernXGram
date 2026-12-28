@@ -102,10 +102,11 @@ fn phone_call_is_extracted_from_updates() {
 #[test]
 fn discard_reason_accepts_known_and_rejects_unknown() {
     for name in ["missed", "disconnect", "hangup", "busy"] {
-        assert!(discard_reason(name).is_ok(), "{name}");
+        assert!(discard_reason(name, None).is_ok(), "{name}");
     }
-    assert!(discard_reason("migrate_conference_call").is_err());
-    assert!(discard_reason("").is_err());
+    assert!(discard_reason("migrate_conference_call", None).is_err());
+    assert!(discard_reason("migrate_conference_call", Some("abc123")).is_ok());
+    assert!(discard_reason("", None).is_err());
 }
 
 #[test]

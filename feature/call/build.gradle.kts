@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.feature.call"
+    namespace = "id.vern.xgram.feature.call"
     compileSdk {
         version = release(37)
     }
@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":core:models"))
     implementation(project(":core:database"))
     implementation(project(":core:ui"))
+    implementation(project(":core:groupcall"))
     implementation(project(":network:bridge"))
     implementation(project(":network:http"))
     implementation(libs.webrtc.android)

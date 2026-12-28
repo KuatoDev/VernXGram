@@ -5,7 +5,6 @@
     <string name="folders_refresh">Оновити</string>
     <string name="folders_loading">Завантаження папок</string>
     <string name="folders_empty">Немає папок</string>
-    <string name="folders_list_heading">Папки чатів</string>
     <string name="folders_all_chats">Усі чати</string>
     <string name="folders_pinned">Закріплена папка</string>
     <string name="folders_reorder">Змінити порядок папок</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Включені чати</string>
     <string name="folders_exclude_chats">Виключені чати</string>
     <string name="folders_show_all_chats">Показувати папку «Усі чати»</string>
-    <string name="folders_show_all_chats_sub">Відображати вкладку «Усі чати» в списку папок</string>
     <string name="folders_folder_icon">Значок папки</string>
     <string name="folders_folder_icon_change">Змінити значок папки</string>
     <string name="folders_shared_title">Спільна папка</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Виберіть чати для приєднання</string>
     <string name="folders_tags_heading">Теги папок (Premium)</string>
     <string name="folders_tags_title">Показувати теги папок</string>
-    <string name="folders_tags_sub">Premium: кольорова назва папки біля чатів</string>
     <string name="folders_suggested_heading">Запропоновані папки</string>
     <string name="folders_suggested_add">Додати</string>
+    <string name="folders_untitled_chat">Чат</string>
+    <string name="folders_shared_invite_link">Посилання-запрошення</string>
 </resources>

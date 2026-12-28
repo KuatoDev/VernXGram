@@ -9,7 +9,6 @@
     <string name="auth_country_selected">País: %1$s</string>
     <string name="auth_phone_hint">34 612 345 678</string>
     <string name="auth_test_server">Servidor de prueba</string>
-    <string name="auth_test_server_sub">Usar el servidor de prueba de Telegram</string>
     <string name="auth_code_title">Introduce el código</string>
     <string name="auth_code_label">Código</string>
     <string name="auth_send_code">Siguiente</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Registrarse</string>
     <string name="auth_sign_up_prompt">Aún no hay cuenta para este número. Introduce tu nombre para crearla.</string>
     <string name="auth_sign_up_title">Crear cuenta</string>
+    <string name="auth_cancel">Cancelar</string>
 </resources>

@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_title">プロフィール</string>
-    <string name="profile_avatar">プロフィール写真</string>
     <string name="profile_back">戻る</string>
-    <string name="profile_refresh">更新</string>
-    <string name="profile_loading">プロフィールを読み込み中</string>
     <string name="profile_username">@%1$s</string>
     <string name="profile_username_label">ユーザー名</string>
     <string name="profile_about_label">自己紹介</string>
-    <string name="profile_kind_user">ユーザー</string>
     <string name="profile_kind_bot">ボット</string>
-    <string name="profile_kind_chat">グループ</string>
     <string name="profile_kind_group">グループ</string>
     <string name="profile_kind_channel">チャンネル</string>
     <string name="profile_phone_label">電話</string>
     <string name="profile_phone_detail">%1$s · %2$s</string>
     <string name="profile_members_label">メンバー</string>
-    <string name="profile_online_label">オンライン</string>
-    <string name="profile_common_chats_label">共通のグループ</string>
     <string name="profile_verified">認証済み</string>
     <string name="profile_scam">詐欺</string>
-    <string name="profile_self_badge">あなた</string>
-    <string name="profile_empty_about">自己紹介はありません</string>
     <string name="profile_message">メッセージ</string>
     <string name="profile_open_channel">チャンネルを開く</string>
     <string name="profile_open_group">グループを開く</string>
@@ -34,12 +24,7 @@
     <string name="profile_retry_avatar">プロフィール写真を再試行</string>
     <string name="profile_members_count">メンバー %1$d人</string>
     <string name="profile_subscribers_count">購読者 %1$d人</string>
-    <string name="profile_subscribers_label">購読者</string>
-    <string name="profile_username_empty">未設定</string>
-    <string name="profile_id_label">Telegram ID</string>
-    <string name="profile_type_label">種類</string>
     <string name="profile_tab_members">メンバー</string>
-    <string name="profile_tab_subscribers">購読者</string>
     <string name="profile_tab_media">メディア</string>
     <string name="profile_tab_files">ファイル</string>
     <string name="profile_tab_links">リンク</string>
@@ -106,7 +91,7 @@
     <string name="profile_manage_search">検索</string>
     <string name="profile_manage_loading_contacts">読み込み中…</string>
     <string name="profile_manage_member_actions">メンバー操作</string>
-    <string name="profile_manage_missing_invitees">追加できませんでした: %1$s</string>
+    <string name="profile_manage_missing_invitees">%1$d 人を追加できませんでした</string>
     <string name="profile_manage_remove_member">メンバーを削除</string>
     <string name="profile_manage_remove_confirm">%1$s をこのグループまたはチャンネルから削除しますか？</string>
     <string name="profile_manage_revoke_history">その人のメッセージを削除</string>
@@ -172,7 +157,6 @@
     <string name="profile_extras_save">保存</string>
     <string name="profile_extras_not_set">未設定</string>
     <string name="profile_extras_emoji_status">絵文字ステータス</string>
-    <string name="profile_extras_emoji_status_current">現在のステータス</string>
     <string name="profile_extras_emoji_status_empty">利用できる絵文字ステータスがありません</string>
     <string name="profile_extras_birthday">誕生日</string>
     <string name="profile_extras_birthday_day">日</string>
@@ -192,7 +176,6 @@
     <string name="profile_extras_color_background_clear">背景絵文字をクリア</string>
     <string name="profile_extras_usernames">ユーザー名</string>
     <string name="profile_extras_usernames_empty">追加のユーザー名はありません</string>
-    <string name="profile_extras_username_editable">編集可能</string>
     <string name="profile_extras_username_collectible">コレクティブル</string>
     <string name="profile_extras_username_move_up">上へ移動</string>
     <string name="profile_extras_username_move_down">下へ移動</string>
@@ -360,7 +343,6 @@
     <string name="gm_welcome_message">ウェルカムメッセージ</string>
     <string name="gm_welcome_new">新しいウェルカムメッセージ</string>
     <string name="gm_background_emoji">背景絵文字</string>
-    <string name="gm_call_raise_hand_unavailable">挙手には通話への参加が必要です（上記の通り失敗：グループ通話メディアエンジン未実装）。</string>
     <string name="gm_detail_avg_chars">平均文字数 %1$s</string>
     <string name="gm_detail_banned">禁止 %1$s</string>
     <string name="gm_detail_call">通話 %1$s</string>
@@ -403,7 +385,7 @@
     <string name="gm_send_as_default_note">デフォルトは作成画面からの送信に適用されます。</string>
     <string name="gm_send_as_per_message_failed">メッセージごとの送信者選択 FAILED：作成画面に未対応。</string>
     <string name="gm_stars_withdrawal_disabled">現在、出金は無効です。</string>
-    <string name="gm_stats_graph_failed">グラフ FAILED：%1$s</string>
+    <string name="gm_stats_graph_failed">このグラフを読み込めませんでした</string>
     <string name="gm_suggested_accepted">承認済み</string>
     <string name="gm_suggested_approve">承認</string>
     <string name="gm_suggested_comment">却下コメント</string>
@@ -467,4 +449,33 @@
     <string name="gm_value_on">オン</string>
     <string name="gm_value_off">オフ</string>
     <string name="gm_reactions_paid_unknown">有料リアクション（現在の状態不明、切替で設定）</string>
+    <string name="gm_call_join_video">ビデオで参加</string>
+    <string name="gm_call_joining">参加中…</string>
+    <string name="gm_call_connected">接続済み</string>
+    <string name="gm_call_media_failed">メディア接続に失敗しました</string>
+    <string name="gm_call_leave">退出</string>
+    <string name="gm_call_video_off">ビデオオフ</string>
+    <string name="gm_call_switch_camera">カメラを切り替え</string>
+    <string name="gm_call_permission_denied">参加にはマイクの許可が必要です</string>
+    <string name="profile_unknown_user">不明なユーザー</string>
+    <string name="profile_unknown_group">不明なグループ</string>
+    <string name="profile_unknown_channel">不明なチャンネル</string>
+    <string name="profile_unknown_bot">不明なボット</string>
+    <string name="profile_unknown_transaction">不明な取引</string>
+    <string name="profile_members_online_count">メンバー %1$d人、オンライン %2$d人</string>
+    <string name="profile_online_count">オンライン %1$d人</string>
+    <string name="profile_manage_loading">読み込み中…</string>
+    <string name="profile_extras_music_untitled">無題のトラック</string>
+    <string name="gm_on">オン</string>
+    <string name="gm_sign_messages_toggle">投稿に作成者名を追加</string>
+    <string name="gm_join_by_request_toggle">参加に承認を必要にする</string>
+    <string name="gm_color_apply_to">適用先</string>
+    <string name="gm_linked_pick">選択…</string>
+    <string name="gm_log_filter">フィルター</string>
+    <string name="gm_log_action_unknown">管理者アクション</string>
+    <string name="gm_reactions_paid_keep">現在のまま</string>
+    <string name="gm_emoji_pack">絵文字パック</string>
+    <string name="profile_stop_bot">ボットを停止</string>
+    <string name="profile_restart_bot">ボットを再起動</string>
+    <string name="profile_stop_bot_confirm_title">ボットを停止しますか？</string>
 </resources>

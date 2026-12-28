@@ -5,7 +5,6 @@
     <string name="folders_refresh">Yenile</string>
     <string name="folders_loading">Klasörler yükleniyor</string>
     <string name="folders_empty">Klasör yok</string>
-    <string name="folders_list_heading">Sohbet klasörleri</string>
     <string name="folders_all_chats">Tüm sohbetler</string>
     <string name="folders_pinned">Sabitlenmiş klasör</string>
     <string name="folders_reorder">Klasör sırasını değiştir</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Dahil edilen sohbetler</string>
     <string name="folders_exclude_chats">Hariç tutulan sohbetler</string>
     <string name="folders_show_all_chats">\"Tüm sohbetler\" klasörünü göster</string>
-    <string name="folders_show_all_chats_sub">Klasör çubuğunda \"Tüm sohbetler\" sekmesini göster</string>
     <string name="folders_folder_icon">Klasör simgesi</string>
     <string name="folders_folder_icon_change">Klasör simgesini değiştir</string>
     <string name="folders_shared_title">Paylaşılan klasör</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Katılacağınız sohbetleri seçin</string>
     <string name="folders_tags_heading">Klasör etiketleri (Premium)</string>
     <string name="folders_tags_title">Klasör etiketlerini göster</string>
-    <string name="folders_tags_sub">Premium: sohbetlerin yanında renkli klasör adı</string>
     <string name="folders_suggested_heading">Önerilen klasörler</string>
     <string name="folders_suggested_add">Ekle</string>
+    <string name="folders_untitled_chat">Sohbet</string>
+    <string name="folders_shared_invite_link">Davet bağlantısı</string>
 </resources>

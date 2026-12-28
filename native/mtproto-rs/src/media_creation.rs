@@ -535,6 +535,7 @@ pub fn send_media_items(
         waveform,
         &crate::SendOptions::default(),
         false,
+        None,
     )?
     .into_iter()
     .map(|result| match result {
@@ -568,6 +569,34 @@ pub fn send_media_items_with_options(
         None,
         &options,
         true,
+        None,
+    )
+}
+
+/// Same queued media/album send with a per-message `send_as` peer from
+/// `channels.getSendAs` (`messages.sendMedia`/`sendMultiMedia`).
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn send_media_items_send_as(
+    handle: u64,
+    chat_id: i64,
+    items: Vec<UploadItemDto>,
+    reply_to_msg_id: i32,
+    top_msg_id: i32,
+    options: crate::SendOptions,
+    send_as_id: i64,
+) -> Result<Vec<crate::OutgoingMessageResult>, MtprotoError> {
+    send_media_items_inner(
+        handle,
+        chat_id,
+        items,
+        reply_to_msg_id,
+        top_msg_id,
+        None,
+        None,
+        &options,
+        true,
+        Some(send_as_id),
     )
 }
 
@@ -581,6 +610,7 @@ fn send_media_items_inner(
     waveform: Option<Vec<u8>>,
     options: &crate::SendOptions,
     options_route: bool,
+    send_as_id: Option<i64>,
 ) -> Result<Vec<crate::OutgoingMessageResult>, MtprotoError> {
     // Front validation mirrors the vendored routes this replaces, before any
     // part is staged: the options route requires persisted nonzero random
@@ -693,6 +723,7 @@ fn send_media_items_inner(
                             effect_id,
                             waveform.as_deref(),
                             options,
+                            send_as_id,
                         )
                     })
                 })
@@ -733,6 +764,7 @@ fn send_staged_media(
     effect_id: Option<i64>,
     waveform: Option<&[u8]>,
     options: &crate::SendOptions,
+    send_as_id: Option<i64>,
 ) -> Result<Vec<crate::OutgoingMessageResult>, MtprotoError> {
     check_send_owner(client, state, owner, true)?;
     if items.len() > 1 {
@@ -741,8 +773,8 @@ fn send_staged_media(
             .zip(staging)
             .map(|(item, staged)| staged_input_file(item, staged))
             .collect();
-        if let Some(effect_id) = effect_id {
-            return send_album_with_effect(
+        if effect_id.is_some() || send_as_id.is_some() {
+            return send_album_custom(
                 client,
                 state,
                 owner,
@@ -753,6 +785,7 @@ fn send_staged_media(
                 top_msg_id,
                 effect_id,
                 options,
+                send_as_id,
             );
         }
         check_send_owner(client, state, owner, true)?;
@@ -779,8 +812,19 @@ fn send_staged_media(
     } else {
         0
     };
+    let send_as = match send_as_id {
+        Some(send_as_id) => Some(Box::new(input_peer_from_cached(
+            require_usable_peer(&state.peers, send_as_id)?,
+        ))),
+        None => None,
+    };
+    let send_as_flag = if send_as.is_some() {
+        MessagesSendMediaRequest::SEND_AS_FLAG
+    } else {
+        0
+    };
     let mut request = MessagesSendMediaRequest {
-        flags: reply_flag | entities_flag | effect_flag,
+        flags: reply_flag | entities_flag | effect_flag | send_as_flag,
         silent: None,
         background: None,
         clear_draft: None,
@@ -801,7 +845,7 @@ fn send_staged_media(
         entities,
         schedule_date: None,
         schedule_repeat_period: None,
-        send_as: None,
+        send_as,
         quick_reply_shortcut: None,
         effect: effect_id,
         allow_paid_stars: None,
@@ -1251,11 +1295,12 @@ fn commit_album_media(
     }
 }
 
-/// `messages.sendMultiMedia` with the Premium `effect` field. The vendored
-/// album helper always sends `effect: None`, so the same upload-commit and
-/// result mapping steps are repeated here with the effect set.
+/// `messages.sendMultiMedia` with the Premium `effect` field and/or a
+/// per-message `send_as` peer. The vendored album helper always sends both
+/// as `None`, so the same upload-commit and result mapping steps are
+/// repeated here with them set.
 #[allow(clippy::too_many_arguments)]
-fn send_album_with_effect(
+fn send_album_custom(
     client: &Client,
     state: &mut ClientState,
     owner: UploadOwner,
@@ -1264,8 +1309,9 @@ fn send_album_with_effect(
     inputs: &[InputFile],
     reply_to_msg_id: i32,
     top_msg_id: i32,
-    effect_id: i64,
+    effect_id: Option<i64>,
     options: &crate::SendOptions,
+    send_as_id: Option<i64>,
 ) -> Result<Vec<crate::OutgoingMessageResult>, MtprotoError> {
     let mut multi = Vec::with_capacity(items.len());
     for (item, input) in items.iter().zip(inputs) {
@@ -1292,8 +1338,24 @@ fn send_album_with_effect(
         .iter()
         .map(|item| (outgoing_random_id(item.random_id), item.caption.as_str()))
         .collect();
+    let send_as = match send_as_id {
+        Some(send_as_id) => Some(Box::new(input_peer_from_cached(
+            require_usable_peer(&state.peers, send_as_id)?,
+        ))),
+        None => None,
+    };
     let mut request = MessagesSendMultiMediaRequest {
-        flags: reply_flag | MessagesSendMultiMediaRequest::EFFECT_FLAG,
+        flags: reply_flag
+            | if effect_id.is_some() {
+                MessagesSendMultiMediaRequest::EFFECT_FLAG
+            } else {
+                0
+            }
+            | if send_as.is_some() {
+                MessagesSendMultiMediaRequest::SEND_AS_FLAG
+            } else {
+                0
+            },
         silent: None,
         background: None,
         clear_draft: None,
@@ -1308,9 +1370,9 @@ fn send_album_with_effect(
             field_1: multi,
         })),
         schedule_date: None,
-        send_as: None,
+        send_as,
         quick_reply_shortcut: None,
-        effect: Some(effect_id),
+        effect: effect_id,
         allow_paid_stars: None,
     };
     options.apply_album(&mut request);

@@ -35,7 +35,7 @@
     <string name="call_history_missed">Пропущенные</string>
     <string name="call_history_empty">Звонков пока нет</string>
     <string name="call_history_missed_empty">Пропущенных звонков нет</string>
-    <string name="call_history_failed">Не удалось загрузить историю звонков: %1$s</string>
+    <string name="call_history_failed">Не удалось загрузить историю звонков</string>
     <string name="call_history_load_more">Загрузить ещё</string>
     <string name="call_history_call_back">Перезвонить</string>
     <string name="call_history_call_back_video">Перезвонить по видео</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Отправить</string>
     <string name="call_rating_skip">Пропустить</string>
     <string name="call_rating_stars">%1$d из 5 звёзд</string>
-    <string name="call_rating_failed">Не удалось отправить оценку: %1$s</string>
+    <string name="call_rating_failed">Не удалось отправить оценку</string>
     <string name="call_add_participant">Добавить участника</string>
-    <string name="call_add_participant_failed">Не удалось добавить участника: добавление участника переводит этот звонок 1:1 в конференц-звонок (групповой) Telegram, который эта сборка пока не поддерживает</string>
     <string name="call_history_locked_peer">Заблокированный чат</string>
     <string name="call_history_locked_notice">Этот чат заблокирован. Разблокируйте хранилище, чтобы открыть его или перезвонить.</string>
+    <string name="call_conference_title">Конференц-звонок</string>
+    <string name="call_conference_connecting">Создание конференц-звонка…</string>
+    <string name="call_conference_you">вы</string>
+    <string name="call_conference_leave">Покинуть конференцию</string>
+    <string name="call_add_participant_empty">Нет контактов для добавления</string>
+    <string name="call_back">Назад</string>
+    <string name="call_discard_failed">Не удалось корректно завершить звонок</string>
+    <string name="call_camera_switch_failed">Не удалось переключить камеру</string>
+    <string name="call_screen_share_failed">Не удалось поделиться экраном</string>
+    <string name="call_audio_route_unavailable">Этот аудиовыход недоступен</string>
 </resources>

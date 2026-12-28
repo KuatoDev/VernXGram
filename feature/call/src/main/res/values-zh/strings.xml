@@ -35,7 +35,7 @@
     <string name="call_history_missed">未接</string>
     <string name="call_history_empty">暂无通话</string>
     <string name="call_history_missed_empty">没有未接来电</string>
-    <string name="call_history_failed">无法加载通话记录：%1$s</string>
+    <string name="call_history_failed">无法加载通话记录</string>
     <string name="call_history_load_more">加载更多</string>
     <string name="call_history_call_back">回拨</string>
     <string name="call_history_call_back_video">视频回拨</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">发送</string>
     <string name="call_rating_skip">跳过</string>
     <string name="call_rating_stars">5 星中 %1$d 星</string>
-    <string name="call_rating_failed">无法发送评分：%1$s</string>
+    <string name="call_rating_failed">无法发送评分</string>
     <string name="call_add_participant">添加参与者</string>
-    <string name="call_add_participant_failed">添加参与者失败：添加参与者会将此一对一通话迁移为 Telegram 会议（群组）通话，此版本尚不支持</string>
     <string name="call_history_locked_peer">已锁定的聊天</string>
     <string name="call_history_locked_notice">此聊天已锁定。解锁保险库后才能打开或回拨。</string>
+    <string name="call_conference_title">会议通话</string>
+    <string name="call_conference_connecting">正在创建会议通话…</string>
+    <string name="call_conference_you">你</string>
+    <string name="call_conference_leave">离开会议</string>
+    <string name="call_add_participant_empty">没有可添加的联系人</string>
+    <string name="call_back">返回</string>
+    <string name="call_discard_failed">无法正常结束通话</string>
+    <string name="call_camera_switch_failed">无法切换摄像头</string>
+    <string name="call_screen_share_failed">屏幕共享失败</string>
+    <string name="call_audio_route_unavailable">该音频输出不可用</string>
 </resources>

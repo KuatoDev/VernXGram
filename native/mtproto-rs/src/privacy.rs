@@ -3,8 +3,12 @@
 //!
 //! The DTO carries one base audience plus every exception rule, so a set
 //! round-trips the full rule list instead of only the audience the user
-//! touched. Rule combinations the DTO cannot represent fail by name
-//! instead of being dropped silently.
+//! touched. Every `privacyValue*` combination the server can return maps
+//! onto the DTO: the audience rules reduce as a set (allowAll over
+//! allowContacts over disallowAll, so Telegram's canonical My contacts
+//! pair allowContacts + disallowAll reads as MyContacts in either order),
+//! and a missing audience rule means Nobody, matching Telegram's
+//! first-match semantics where no matching rule denies.
 
 use mono_proto::latest::api::{
     AccountGetPrivacyRequest, AccountPrivacyRules, AccountSetPrivacyRequest, InputPrivacyKey,
@@ -21,6 +25,7 @@ use mono_proto::latest::api::{
     InputPrivacyValueAllowPremiumConstructor, InputPrivacyValueAllowUsersConstructor,
     InputPrivacyValueDisallowAllConstructor, InputPrivacyValueDisallowBotsConstructor,
     InputPrivacyValueDisallowChatParticipantsConstructor,
+    InputPrivacyValueDisallowContactsConstructor,
     Chat, InputPrivacyValueDisallowUsersConstructor, InputUser, InputUserConstructor,
     PrivacyRule, Vector, VectorConstructor,
 };
@@ -100,34 +105,6 @@ fn key_name(key: PrivacyKeyDto) -> &'static str {
     }
 }
 
-fn rule_name(rule: &PrivacyRule) -> &'static str {
-    match rule {
-        PrivacyRule::PrivacyValueAllowContacts(_) => "privacyValueAllowContacts",
-        PrivacyRule::PrivacyValueAllowAll(_) => "privacyValueAllowAll",
-        PrivacyRule::PrivacyValueAllowUsers(_) => "privacyValueAllowUsers",
-        PrivacyRule::PrivacyValueDisallowContacts(_) => "privacyValueDisallowContacts",
-        PrivacyRule::PrivacyValueDisallowAll(_) => "privacyValueDisallowAll",
-        PrivacyRule::PrivacyValueDisallowUsers(_) => "privacyValueDisallowUsers",
-        PrivacyRule::PrivacyValueAllowChatParticipants(_) => {
-            "privacyValueAllowChatParticipants"
-        }
-        PrivacyRule::PrivacyValueDisallowChatParticipants(_) => {
-            "privacyValueDisallowChatParticipants"
-        }
-        PrivacyRule::PrivacyValueAllowCloseFriends(_) => "privacyValueAllowCloseFriends",
-        PrivacyRule::PrivacyValueAllowPremium(_) => "privacyValueAllowPremium",
-        PrivacyRule::PrivacyValueAllowBots(_) => "privacyValueAllowBots",
-        PrivacyRule::PrivacyValueDisallowBots(_) => "privacyValueDisallowBots",
-    }
-}
-
-fn unsupported(key: PrivacyKeyDto, detail: String) -> MtprotoError {
-    MtprotoError::Message(format!(
-        "PRIVACY_RULES_UNSUPPORTED: {} {detail}",
-        key_name(key)
-    ))
-}
-
 /// Contract chat ids are app `PeerId` values: basic groups encode as
 /// `-id`, channels as `-(1_000_000_000_000 + id)`. The TL rules carry raw
 /// ids, so the kind comes from the response `chats` vector; a raw id with
@@ -169,7 +146,14 @@ fn dto_from_rules(
     rules: &[&PrivacyRule],
     chats: &[&Chat],
 ) -> Result<PrivacySettingsDto, MtprotoError> {
-    let mut audience: Option<PrivacyAudienceDto> = None;
+    // Audience rules reduce as a set, independent of order: allowAll wins
+    // over allowContacts, which wins over disallowAll. Telegram writes
+    // My contacts as allowContacts followed by the disallowAll terminator,
+    // so that pair is MyContacts, never a conflict. disallowContacts is
+    // carried separately: with allowAll it means everybody except
+    // contacts, and it cancels a bare allowContacts audience.
+    let mut allow_all = false;
+    let mut allow_contacts = false;
     let mut dto = PrivacySettingsDto {
         key,
         audience: PrivacyAudienceDto::Nobody,
@@ -180,88 +164,64 @@ fn dto_from_rules(
         allow_close_friends: false,
         allow_premium: false,
         bots: None,
+        disallow_contacts: false,
     };
     for rule in rules {
         match rule {
-            PrivacyRule::PrivacyValueAllowAll(_)
-            | PrivacyRule::PrivacyValueAllowContacts(_)
-            | PrivacyRule::PrivacyValueDisallowAll(_) => {
-                let next = match rule {
-                    PrivacyRule::PrivacyValueAllowAll(_) => PrivacyAudienceDto::Everybody,
-                    PrivacyRule::PrivacyValueAllowContacts(_) => PrivacyAudienceDto::MyContacts,
-                    _ => PrivacyAudienceDto::Nobody,
-                };
-                if let Some(previous) = audience {
-                    if previous != next {
-                        return Err(unsupported(
-                            key,
-                            format!(
-                                "has conflicting audience rules {} and {}",
-                                rule_name(rule),
-                                match previous {
-                                    PrivacyAudienceDto::Everybody => "privacyValueAllowAll",
-                                    PrivacyAudienceDto::MyContacts => {
-                                        "privacyValueAllowContacts"
-                                    }
-                                    PrivacyAudienceDto::Nobody => "privacyValueDisallowAll",
-                                }
-                            ),
-                        ));
+            PrivacyRule::PrivacyValueAllowAll(_) => allow_all = true,
+            PrivacyRule::PrivacyValueAllowContacts(_) => allow_contacts = true,
+            // Terminator of the My contacts pair, or Nobody on its own;
+            // the reduction below already defaults to Nobody.
+            PrivacyRule::PrivacyValueDisallowAll(_) => {}
+            PrivacyRule::PrivacyValueDisallowContacts(_) => dto.disallow_contacts = true,
+            PrivacyRule::PrivacyValueAllowUsers(value) => {
+                for user_id in vector_items(&value.users) {
+                    if !dto.always_allow_user_ids.contains(user_id) {
+                        dto.always_allow_user_ids.push(*user_id);
                     }
                 }
-                audience = Some(next);
-            }
-            PrivacyRule::PrivacyValueDisallowContacts(_) => {
-                return Err(unsupported(
-                    key,
-                    "has privacyValueDisallowContacts, which the privacy settings model cannot represent"
-                        .into(),
-                ));
-            }
-            PrivacyRule::PrivacyValueAllowUsers(value) => {
-                dto.always_allow_user_ids
-                    .extend(vector_items(&value.users).iter().copied());
             }
             PrivacyRule::PrivacyValueDisallowUsers(value) => {
-                dto.never_allow_user_ids
-                    .extend(vector_items(&value.users).iter().copied());
+                for user_id in vector_items(&value.users) {
+                    if !dto.never_allow_user_ids.contains(user_id) {
+                        dto.never_allow_user_ids.push(*user_id);
+                    }
+                }
             }
             PrivacyRule::PrivacyValueAllowChatParticipants(value) => {
                 for raw_id in vector_items(&value.chats) {
-                    dto.always_allow_chat_ids
-                        .push(encode_chat_id(key, *raw_id, chats)?);
+                    let encoded = encode_chat_id(key, *raw_id, chats)?;
+                    if !dto.always_allow_chat_ids.contains(&encoded) {
+                        dto.always_allow_chat_ids.push(encoded);
+                    }
                 }
             }
             PrivacyRule::PrivacyValueDisallowChatParticipants(value) => {
                 for raw_id in vector_items(&value.chats) {
-                    dto.never_allow_chat_ids
-                        .push(encode_chat_id(key, *raw_id, chats)?);
+                    let encoded = encode_chat_id(key, *raw_id, chats)?;
+                    if !dto.never_allow_chat_ids.contains(&encoded) {
+                        dto.never_allow_chat_ids.push(encoded);
+                    }
                 }
             }
             PrivacyRule::PrivacyValueAllowCloseFriends(_) => dto.allow_close_friends = true,
             PrivacyRule::PrivacyValueAllowPremium(_) => dto.allow_premium = true,
-            PrivacyRule::PrivacyValueAllowBots(_) | PrivacyRule::PrivacyValueDisallowBots(_) => {
-                let next = matches!(rule, PrivacyRule::PrivacyValueAllowBots(_));
-                if let Some(previous) = dto.bots {
-                    if previous != next {
-                        return Err(unsupported(
-                            key,
-                            "has both privacyValueAllowBots and privacyValueDisallowBots".into(),
-                        ));
-                    }
+            // Both bot rules together: the restrictive one wins.
+            PrivacyRule::PrivacyValueAllowBots(_) => {
+                if dto.bots.is_none() {
+                    dto.bots = Some(true);
                 }
-                dto.bots = Some(next);
             }
+            PrivacyRule::PrivacyValueDisallowBots(_) => dto.bots = Some(false),
         }
     }
-    let Some(audience) = audience else {
-        let names: Vec<&str> = rules.iter().map(|rule| rule_name(rule)).collect();
-        return Err(unsupported(
-            key,
-            format!("has no audience rule (rules: {})", names.join(", ")),
-        ));
+    dto.audience = if allow_all {
+        PrivacyAudienceDto::Everybody
+    } else if allow_contacts && !dto.disallow_contacts {
+        PrivacyAudienceDto::MyContacts
+    } else {
+        PrivacyAudienceDto::Nobody
     };
-    dto.audience = audience;
     Ok(dto)
 }
 
@@ -382,17 +342,36 @@ fn build_input_rules(
         ))),
         None => {}
     }
-    rules.push(Box::new(match value.audience {
-        PrivacyAudienceDto::Everybody => InputPrivacyRule::InputPrivacyValueAllowAll(
-            InputPrivacyValueAllowAllConstructor {},
-        ),
-        PrivacyAudienceDto::MyContacts => InputPrivacyRule::InputPrivacyValueAllowContacts(
-            InputPrivacyValueAllowContactsConstructor {},
-        ),
-        PrivacyAudienceDto::Nobody => InputPrivacyRule::InputPrivacyValueDisallowAll(
-            InputPrivacyValueDisallowAllConstructor {},
-        ),
-    }));
+    // After the allow exceptions, so an explicitly allowed contact still
+    // wins, and before the audience, so it can carve contacts out of
+    // Everybody.
+    if value.disallow_contacts {
+        rules.push(Box::new(
+            InputPrivacyRule::InputPrivacyValueDisallowContacts(
+                InputPrivacyValueDisallowContactsConstructor {},
+            ),
+        ));
+    }
+    // My contacts is the pair Telegram itself writes: allowContacts with
+    // a disallowAll terminator for everyone else.
+    match value.audience {
+        PrivacyAudienceDto::Everybody => rules.push(Box::new(
+            InputPrivacyRule::InputPrivacyValueAllowAll(InputPrivacyValueAllowAllConstructor {}),
+        )),
+        PrivacyAudienceDto::MyContacts => {
+            rules.push(Box::new(InputPrivacyRule::InputPrivacyValueAllowContacts(
+                InputPrivacyValueAllowContactsConstructor {},
+            )));
+            rules.push(Box::new(InputPrivacyRule::InputPrivacyValueDisallowAll(
+                InputPrivacyValueDisallowAllConstructor {},
+            )));
+        }
+        PrivacyAudienceDto::Nobody => rules.push(Box::new(
+            InputPrivacyRule::InputPrivacyValueDisallowAll(
+                InputPrivacyValueDisallowAllConstructor {},
+            ),
+        )),
+    }
     Ok(rules)
 }
 

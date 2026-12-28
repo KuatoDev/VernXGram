@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.feature.dialog"
+    namespace = "id.vern.xgram.feature.dialog"
     compileSdk {
         version = release(37)
     }
@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.webkit)
     implementation(libs.androidx.camera.video)
 
     testImplementation(libs.junit)

@@ -9,7 +9,6 @@
     <string name="auth_country_selected">Страна: %1$s</string>
     <string name="auth_phone_hint">7 999 1234567</string>
     <string name="auth_test_server">Тестовый сервер</string>
-    <string name="auth_test_server_sub">Использовать тестовый сервер Telegram</string>
     <string name="auth_code_title">Код</string>
     <string name="auth_code_label">Код</string>
     <string name="auth_send_code">Далее</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Зарегистрироваться</string>
     <string name="auth_sign_up_prompt">Для этого номера ещё нет аккаунта. Введите имя, чтобы создать его.</string>
     <string name="auth_sign_up_title">Создать аккаунт</string>
+    <string name="auth_cancel">Отмена</string>
 </resources>

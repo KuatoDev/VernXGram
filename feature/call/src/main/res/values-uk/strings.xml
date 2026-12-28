@@ -35,7 +35,7 @@
     <string name="call_history_missed">Пропущені</string>
     <string name="call_history_empty">Дзвінків ще немає</string>
     <string name="call_history_missed_empty">Пропущених дзвінків немає</string>
-    <string name="call_history_failed">Не вдалося завантажити історію дзвінків: %1$s</string>
+    <string name="call_history_failed">Не вдалося завантажити історію дзвінків</string>
     <string name="call_history_load_more">Завантажити ще</string>
     <string name="call_history_call_back">Передзвонити</string>
     <string name="call_history_call_back_video">Передзвонити по відео</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Надіслати</string>
     <string name="call_rating_skip">Пропустити</string>
     <string name="call_rating_stars">%1$d з 5 зірок</string>
-    <string name="call_rating_failed">Не вдалося надіслати оцінку: %1$s</string>
+    <string name="call_rating_failed">Не вдалося надіслати оцінку</string>
     <string name="call_add_participant">Додати учасника</string>
-    <string name="call_add_participant_failed">Не вдалося додати учасника: додавання учасника переводить цей дзвінок 1:1 у конференц-дзвінок (груповий) Telegram, який ця збірка ще не підтримує</string>
     <string name="call_history_locked_peer">Заблокований чат</string>
     <string name="call_history_locked_notice">Цей чат заблоковано. Розблокуйте сховище, щоб відкрити його або передзвонити.</string>
+    <string name="call_conference_title">Конференц-дзвінок</string>
+    <string name="call_conference_connecting">Створення конференц-дзвінка…</string>
+    <string name="call_conference_you">ви</string>
+    <string name="call_conference_leave">Покинути конференцію</string>
+    <string name="call_add_participant_empty">Немає контактів для додавання</string>
+    <string name="call_back">Назад</string>
+    <string name="call_discard_failed">Не вдалося коректно завершити дзвінок</string>
+    <string name="call_camera_switch_failed">Не вдалося перемкнути камеру</string>
+    <string name="call_screen_share_failed">Не вдалося поділитися екраном</string>
+    <string name="call_audio_route_unavailable">Цей аудіовихід недоступний</string>
 </resources>

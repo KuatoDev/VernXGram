@@ -35,7 +35,7 @@
     <string name="call_history_missed">Zmeškané</string>
     <string name="call_history_empty">Zatiaľ žiadne hovory</string>
     <string name="call_history_missed_empty">Žiadne zmeškané hovory</string>
-    <string name="call_history_failed">Históriu hovorov sa nepodarilo načítať: %1$s</string>
+    <string name="call_history_failed">Históriu hovorov sa nepodarilo načítať</string>
     <string name="call_history_load_more">Načítať ďalšie</string>
     <string name="call_history_call_back">Zavolať späť</string>
     <string name="call_history_call_back_video">Zavolať späť videom</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Odoslať</string>
     <string name="call_rating_skip">Preskočiť</string>
     <string name="call_rating_stars">%1$d z 5 hviezd</string>
-    <string name="call_rating_failed">Hodnotenie sa nepodarilo odoslať: %1$s</string>
+    <string name="call_rating_failed">Hodnotenie sa nepodarilo odoslať</string>
     <string name="call_add_participant">Pridať účastníka</string>
-    <string name="call_add_participant_failed">Pridanie účastníka zlyhalo: pridanie účastníka presunie tento hovor 1:1 do konferenčného (skupinového) hovoru Telegramu, ktorý táto verzia zatiaľ nepodporuje</string>
     <string name="call_history_locked_peer">Zamknutý chat</string>
     <string name="call_history_locked_notice">Tento chat je zamknutý. Odomknite trezor, aby ste ho otvorili alebo zavolali späť.</string>
+    <string name="call_conference_title">Konferenčný hovor</string>
+    <string name="call_conference_connecting">Vytvára sa konferenčný hovor…</string>
+    <string name="call_conference_you">vy</string>
+    <string name="call_conference_leave">Opustiť konferenciu</string>
+    <string name="call_add_participant_empty">Žiadne kontakty na pridanie</string>
+    <string name="call_back">Späť</string>
+    <string name="call_discard_failed">Hovor sa nepodarilo správne ukončiť</string>
+    <string name="call_camera_switch_failed">Nepodarilo sa prepnúť kameru</string>
+    <string name="call_screen_share_failed">Zdieľanie obrazovky zlyhalo</string>
+    <string name="call_audio_route_unavailable">Tento zvukový výstup nie je dostupný</string>
 </resources>

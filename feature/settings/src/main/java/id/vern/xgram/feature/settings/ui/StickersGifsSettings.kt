@@ -1,0 +1,637 @@
+package id.vern.xgram.feature.settings.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.Gif
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import id.vern.xgram.core.common.Outcome
+import id.vern.xgram.core.models.FavoriteSticker
+import id.vern.xgram.core.models.ManagedStickerPack
+import id.vern.xgram.core.models.PeerId
+import id.vern.xgram.core.models.SavedGif
+import id.vern.xgram.core.models.StickerPack
+import id.vern.xgram.core.ui.components.EmojiStatusMark
+import id.vern.xgram.core.ui.components.ItemPosition
+import id.vern.xgram.core.ui.components.SectionHeader
+import id.vern.xgram.core.ui.components.SettingsCard
+import id.vern.xgram.core.ui.components.SettingsCardRow
+import id.vern.xgram.feature.settings.R
+import id.vern.xgram.feature.settings.SettingsComponent
+import id.vern.xgram.feature.settings.StickersGifsStore
+import id.vern.xgram.network.http.MediaPriority
+import id.vern.xgram.network.http.MediaRepository
+import id.vern.xgram.network.http.mediaThumbCacheKey
+import java.io.File
+
+internal fun LazyListScope.stickersGifsItems(component: SettingsComponent) {
+    item(key = "stickers-gifs-body") {
+        StickersGifsBody(component)
+    }
+}
+
+private enum class StickersGifsTab {
+    Gifs,
+    Packs,
+    Trending,
+    Archived,
+    Favorites,
+}
+
+@Composable
+private fun StickersGifsBody(component: SettingsComponent) {
+    val state by component.stickersGifs.collectAsStateWithLifecycle()
+    var tabName by rememberSaveable { mutableStateOf(StickersGifsTab.Gifs.name) }
+    val tab = StickersGifsTab.entries.firstOrNull { it.name == tabName } ?: StickersGifsTab.Gifs
+    LaunchedEffect(Unit) {
+        component.onStickersGifs(StickersGifsStore.Intent.Refresh)
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TabChip(
+                label = stringResource(R.string.settings_stickers_tab_gifs),
+                selected = tab == StickersGifsTab.Gifs,
+                onClick = { tabName = StickersGifsTab.Gifs.name },
+            )
+            TabChip(
+                label = stringResource(R.string.settings_stickers_tab_packs),
+                selected = tab == StickersGifsTab.Packs,
+                onClick = { tabName = StickersGifsTab.Packs.name },
+            )
+            TabChip(
+                label = stringResource(R.string.settings_stickers_tab_trending),
+                selected = tab == StickersGifsTab.Trending,
+                onClick = { tabName = StickersGifsTab.Trending.name },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TabChip(
+                label = stringResource(R.string.settings_stickers_tab_archived),
+                selected = tab == StickersGifsTab.Archived,
+                onClick = { tabName = StickersGifsTab.Archived.name },
+            )
+            TabChip(
+                label = stringResource(R.string.settings_stickers_tab_favorites),
+                selected = tab == StickersGifsTab.Favorites,
+                onClick = { tabName = StickersGifsTab.Favorites.name },
+            )
+        }
+        if (state.loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        state.error?.let { error ->
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(
+                onClick = { component.onStickersGifs(StickersGifsStore.Intent.Refresh) },
+            ) {
+                Text(stringResource(R.string.settings_stickers_retry))
+            }
+        }
+        when (tab) {
+            StickersGifsTab.Gifs -> GifsTab(component, state)
+            StickersGifsTab.Packs -> PacksTab(component, state)
+            StickersGifsTab.Trending -> ManagedPacksTab(
+                component = component,
+                state = state,
+                packs = state.trendingPacks,
+                emptyText = stringResource(R.string.settings_stickers_trending_empty),
+            )
+            StickersGifsTab.Archived -> ManagedPacksTab(
+                component = component,
+                state = state,
+                packs = state.archivedPacks,
+                emptyText = stringResource(R.string.settings_stickers_archived_empty),
+            )
+            StickersGifsTab.Favorites -> FavoritesTab(component, state)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun TabChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+    )
+}
+
+@Composable
+private fun GifsTab(component: SettingsComponent, state: StickersGifsStore.State) {
+    SectionHeader(stringResource(R.string.settings_stickers_saved_gifs))
+    if (state.loaded && state.savedGifs.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_saved_gifs_empty))
+    } else {
+        GifGrid(
+            gifs = state.savedGifs,
+            mediaRepository = component.mediaRepository,
+            busyKey = state.busyKey,
+            remove = true,
+            onToggle = { gif ->
+                component.onStickersGifs(
+                    StickersGifsStore.Intent.SetSavedGif(gif.documentId, unsave = true),
+                )
+            },
+        )
+    }
+    SectionHeader(stringResource(R.string.settings_stickers_gif_candidates))
+    if (state.loaded && state.gifCandidates.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_gif_candidates_empty))
+    } else {
+        GifGrid(
+            gifs = state.gifCandidates,
+            mediaRepository = component.mediaRepository,
+            busyKey = state.busyKey,
+            remove = false,
+            onToggle = { gif ->
+                component.onStickersGifs(
+                    StickersGifsStore.Intent.SetSavedGif(gif.documentId, unsave = false),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun GifGrid(
+    gifs: List<SavedGif>,
+    mediaRepository: MediaRepository?,
+    busyKey: String?,
+    remove: Boolean,
+    onToggle: (SavedGif) -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 96.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 420.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = 4.dp),
+    ) {
+        items(gifs, key = { it.documentId }) { gif ->
+            GifCell(
+                gif = gif,
+                mediaRepository = mediaRepository,
+                busy = busyKey == "gif:${gif.documentId}",
+                remove = remove,
+                onToggle = { onToggle(gif) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun GifCell(
+    gif: SavedGif,
+    mediaRepository: MediaRepository?,
+    busy: Boolean,
+    remove: Boolean,
+    onToggle: () -> Unit,
+) {
+    var poster by remember(mediaRepository, gif.documentId) { mutableStateOf<File?>(null) }
+    LaunchedEffect(mediaRepository, gif.documentId) {
+        val repo = mediaRepository ?: return@LaunchedEffect
+        val thumbKey = gif.thumbCacheKey ?: mediaThumbCacheKey(gif.cacheKey)
+        poster = repo.cachedFile(thumbKey) ?: repo.cachedFile(gif.cacheKey)
+        if (poster == null) {
+            val result = repo.ensureIndexedMedia(
+                PeerId(gif.documentId),
+                0,
+                thumbKey,
+                thumb = gif.thumbCacheKey != gif.cacheKey,
+                priority = MediaPriority.THUMB,
+                mediaKind = "gif",
+            )
+            if (result is Outcome.Ok) poster = result.value
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(96.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (poster != null) {
+            AsyncImage(
+                model = poster,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        } else {
+            Icon(
+                Icons.Outlined.Gif,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(
+            onClick = onToggle,
+            enabled = !busy,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .background(
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    MaterialTheme.shapes.small,
+                ),
+        ) {
+            if (busy) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp))
+            } else {
+                Icon(
+                    if (remove) Icons.Outlined.Delete else Icons.Outlined.Add,
+                    contentDescription = stringResource(
+                        if (remove) {
+                            R.string.settings_stickers_gif_remove
+                        } else {
+                            R.string.settings_stickers_gif_save
+                        },
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PacksTab(component: SettingsComponent, state: StickersGifsStore.State) {
+    SectionHeader(stringResource(R.string.settings_stickers_installed))
+    if (state.loaded && state.installedPacks.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_installed_empty))
+    }
+    state.installedPacks.forEachIndexed { index, pack ->
+        PackRow(
+            component = component,
+            pack = pack,
+            position = positionOf(index, state.installedPacks.size),
+            busy = state.busyKey == "pack:${pack.id}",
+            actions = PackActions.ArchiveAndRemove,
+        )
+    }
+    SectionHeader(stringResource(R.string.settings_stickers_emoji_packs))
+    if (state.loaded && state.emojiPacks.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_emoji_packs_empty))
+    }
+    state.emojiPacks.forEachIndexed { index, pack ->
+        PackRow(
+            component = component,
+            pack = pack,
+            position = positionOf(index, state.emojiPacks.size),
+            busy = state.busyKey == "pack:${pack.id}",
+            actions = PackActions.ArchiveAndRemove,
+        )
+    }
+}
+
+@Composable
+private fun ManagedPacksTab(
+    component: SettingsComponent,
+    state: StickersGifsStore.State,
+    packs: List<ManagedStickerPack>,
+    emptyText: String,
+) {
+    Spacer(Modifier.height(8.dp))
+    if (state.loaded && packs.isEmpty()) {
+        EmptyText(emptyText)
+    }
+    packs.forEachIndexed { index, row ->
+        PackRow(
+            component = component,
+            pack = row.pack,
+            position = positionOf(index, packs.size),
+            busy = state.busyKey == "pack:${row.pack.id}",
+            actions = when {
+                row.archived -> PackActions.UnarchiveAndRemove
+                row.installed -> PackActions.ArchiveAndRemove
+                else -> PackActions.Add
+            },
+        )
+    }
+}
+
+private enum class PackActions {
+    Add,
+    ArchiveAndRemove,
+    UnarchiveAndRemove,
+}
+
+@Composable
+private fun PackRow(
+    component: SettingsComponent,
+    pack: StickerPack,
+    position: ItemPosition,
+    busy: Boolean,
+    actions: PackActions,
+) {
+    SettingsCard(position = position) {
+        SettingsCardRow(
+            icon = Icons.Outlined.EmojiEmotions,
+            title = pack.title.ifBlank { pack.shortName },
+            subtitle = packSubtitle(pack),
+            iconColor = MaterialTheme.colorScheme.primary,
+            leadingContent = {
+                PackPreview(
+                    documentId = pack.previewDocumentIds.firstOrNull(),
+                    mediaRepository = component.mediaRepository,
+                )
+            },
+            trailingContent = {
+                if (busy) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                }
+            },
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 8.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            when (actions) {
+                PackActions.Add -> {
+                    TextButton(
+                        onClick = {
+                            component.onStickersGifs(
+                                StickersGifsStore.Intent.InstallPack(pack),
+                            )
+                        },
+                        enabled = !busy,
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = null)
+                        Text(stringResource(R.string.settings_stickers_pack_add))
+                    }
+                }
+                PackActions.ArchiveAndRemove -> {
+                    TextButton(
+                        onClick = {
+                            component.onStickersGifs(
+                                StickersGifsStore.Intent.SetPackArchived(pack, archived = true),
+                            )
+                        },
+                        enabled = !busy,
+                    ) {
+                        Icon(Icons.Outlined.Archive, contentDescription = null)
+                        Text(stringResource(R.string.settings_stickers_pack_archive))
+                    }
+                    TextButton(
+                        onClick = {
+                            component.onStickersGifs(
+                                StickersGifsStore.Intent.UninstallPack(pack),
+                            )
+                        },
+                        enabled = !busy,
+                    ) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null)
+                        Text(stringResource(R.string.settings_stickers_pack_remove))
+                    }
+                }
+                PackActions.UnarchiveAndRemove -> {
+                    TextButton(
+                        onClick = {
+                            component.onStickersGifs(
+                                StickersGifsStore.Intent.SetPackArchived(pack, archived = false),
+                            )
+                        },
+                        enabled = !busy,
+                    ) {
+                        Icon(Icons.Outlined.Unarchive, contentDescription = null)
+                        Text(stringResource(R.string.settings_stickers_pack_unarchive))
+                    }
+                    TextButton(
+                        onClick = {
+                            component.onStickersGifs(
+                                StickersGifsStore.Intent.UninstallPack(pack),
+                            )
+                        },
+                        enabled = !busy,
+                    ) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null)
+                        Text(stringResource(R.string.settings_stickers_pack_remove))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun packSubtitle(pack: StickerPack): String {
+    val count = stringResource(R.string.settings_stickers_pack_count, pack.count)
+    return if (pack.shortName.isBlank()) count else "$count · ${pack.shortName}"
+}
+
+@Composable
+private fun PackPreview(documentId: Long?, mediaRepository: MediaRepository?) {
+    var file by remember(mediaRepository, documentId) { mutableStateOf<File?>(null) }
+    LaunchedEffect(mediaRepository, documentId) {
+        val repo = mediaRepository ?: return@LaunchedEffect
+        val id = documentId ?: return@LaunchedEffect
+        file = repo.cachedFile("emoji:$id")
+        if (file == null) {
+            val result = repo.ensureCustomEmoji(id, MediaPriority.IDLE)
+            if (result is Outcome.Ok) file = result.value
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (file != null) {
+            EmojiStatusMark(file = file, size = 36.dp)
+        } else {
+            Icon(
+                Icons.Outlined.EmojiEmotions,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FavoritesTab(component: SettingsComponent, state: StickersGifsStore.State) {
+    SectionHeader(stringResource(R.string.settings_stickers_favorites))
+    if (state.loaded && state.favoriteStickers.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_favorites_empty))
+    } else {
+        StickerGrid(
+            stickers = state.favoriteStickers,
+            mediaRepository = component.mediaRepository,
+            busyKey = state.busyKey,
+            favorite = true,
+            onToggle = { sticker ->
+                component.onStickersGifs(
+                    StickersGifsStore.Intent.SetFavoriteSticker(
+                        sticker.documentId,
+                        unfave = true,
+                    ),
+                )
+            },
+        )
+    }
+    SectionHeader(stringResource(R.string.settings_stickers_sticker_candidates))
+    if (state.loaded && state.stickerCandidates.isEmpty()) {
+        EmptyText(stringResource(R.string.settings_stickers_sticker_candidates_empty))
+    } else {
+        StickerGrid(
+            stickers = state.stickerCandidates,
+            mediaRepository = component.mediaRepository,
+            busyKey = state.busyKey,
+            favorite = false,
+            onToggle = { sticker ->
+                component.onStickersGifs(
+                    StickersGifsStore.Intent.SetFavoriteSticker(
+                        sticker.documentId,
+                        unfave = false,
+                    ),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun StickerGrid(
+    stickers: List<FavoriteSticker>,
+    mediaRepository: MediaRepository?,
+    busyKey: String?,
+    favorite: Boolean,
+    onToggle: (FavoriteSticker) -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 80.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 420.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(vertical = 4.dp),
+    ) {
+        items(stickers, key = { it.documentId }) { sticker ->
+            Column(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PackPreview(
+                    documentId = sticker.documentId,
+                    mediaRepository = mediaRepository,
+                )
+                if (sticker.alt.isNotBlank()) {
+                    Text(sticker.alt, style = MaterialTheme.typography.bodyLarge)
+                }
+                IconButton(
+                    onClick = { onToggle(sticker) },
+                    enabled = busyKey != "sticker:${sticker.documentId}",
+                ) {
+                    if (busyKey == "sticker:${sticker.documentId}") {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                    } else {
+                        Icon(
+                            if (favorite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
+                            contentDescription = stringResource(
+                                if (favorite) {
+                                    R.string.settings_stickers_favorite_remove
+                                } else {
+                                    R.string.settings_stickers_favorite_add
+                                },
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp),
+    )
+}
+
+private fun positionOf(index: Int, size: Int): ItemPosition = when {
+    size <= 1 -> ItemPosition.STANDALONE
+    index == 0 -> ItemPosition.TOP
+    index == size - 1 -> ItemPosition.BOTTOM
+    else -> ItemPosition.MIDDLE
+}

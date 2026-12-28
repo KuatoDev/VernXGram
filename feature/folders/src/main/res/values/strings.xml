@@ -5,7 +5,6 @@
     <string name="folders_refresh">Refresh</string>
     <string name="folders_loading">Loading folders</string>
     <string name="folders_empty">No folders</string>
-    <string name="folders_list_heading">Chat folders</string>
     <string name="folders_all_chats">All Chats</string>
     <string name="folders_pinned">Pinned folder</string>
     <string name="folders_reorder">Reorder folder</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Included chats</string>
     <string name="folders_exclude_chats">Excluded chats</string>
     <string name="folders_show_all_chats">Show All Chats folder</string>
-    <string name="folders_show_all_chats_sub">Display the All Chats tab in the folder row</string>
     <string name="folders_folder_icon">Folder icon</string>
     <string name="folders_folder_icon_change">Change folder icon</string>
     <string name="folders_shared_title">Shared folder</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Choose chats to join</string>
     <string name="folders_tags_heading">Folder tags (Premium)</string>
     <string name="folders_tags_title">Show folder tags</string>
-    <string name="folders_tags_sub">Premium: colored folder name next to chats</string>
     <string name="folders_suggested_heading">Suggested folders</string>
     <string name="folders_suggested_add">Add</string>
+    <string name="folders_untitled_chat">Chat</string>
+    <string name="folders_shared_invite_link">Invite link</string>
 </resources>

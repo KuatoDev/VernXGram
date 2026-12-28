@@ -35,7 +35,7 @@
     <string name="call_history_missed">Missed</string>
     <string name="call_history_empty">No calls yet</string>
     <string name="call_history_missed_empty">No missed calls</string>
-    <string name="call_history_failed">Couldn\'t load call history: %1$s</string>
+    <string name="call_history_failed">Couldn\'t load call history</string>
     <string name="call_history_load_more">Load more</string>
     <string name="call_history_call_back">Call back</string>
     <string name="call_history_call_back_video">Video call back</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Send</string>
     <string name="call_rating_skip">Skip</string>
     <string name="call_rating_stars">%1$d of 5 stars</string>
-    <string name="call_rating_failed">Couldn\'t send rating: %1$s</string>
+    <string name="call_rating_failed">Couldn\'t send rating</string>
     <string name="call_add_participant">Add participant</string>
-    <string name="call_add_participant_failed">Add participant failed: adding a participant migrates this 1:1 call to a Telegram conference (group) call, which this build does not support yet</string>
     <string name="call_history_locked_peer">Locked chat</string>
     <string name="call_history_locked_notice">This chat is locked. Unlock the vault to open it or call back.</string>
+    <string name="call_conference_title">Conference call</string>
+    <string name="call_conference_connecting">Creating conference call…</string>
+    <string name="call_conference_you">you</string>
+    <string name="call_conference_leave">Leave conference</string>
+    <string name="call_add_participant_empty">No contacts to add</string>
+    <string name="call_back">Back</string>
+    <string name="call_discard_failed">Could not end the call properly</string>
+    <string name="call_camera_switch_failed">Could not switch camera</string>
+    <string name="call_screen_share_failed">Screen sharing failed</string>
+    <string name="call_audio_route_unavailable">That audio output is unavailable</string>
 </resources>

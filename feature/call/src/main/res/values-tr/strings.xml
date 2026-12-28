@@ -35,7 +35,7 @@
     <string name="call_history_missed">Cevapsız</string>
     <string name="call_history_empty">Henüz arama yok</string>
     <string name="call_history_missed_empty">Cevapsız arama yok</string>
-    <string name="call_history_failed">Arama geçmişi yüklenemedi: %1$s</string>
+    <string name="call_history_failed">Arama geçmişi yüklenemedi</string>
     <string name="call_history_load_more">Daha fazla yükle</string>
     <string name="call_history_call_back">Geri ara</string>
     <string name="call_history_call_back_video">Görüntülü geri ara</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Gönder</string>
     <string name="call_rating_skip">Atla</string>
     <string name="call_rating_stars">5 yıldızdan %1$d</string>
-    <string name="call_rating_failed">Puan gönderilemedi: %1$s</string>
+    <string name="call_rating_failed">Puan gönderilemedi</string>
     <string name="call_add_participant">Katılımcı ekle</string>
-    <string name="call_add_participant_failed">Katılımcı eklenemedi: katılımcı eklemek bu 1:1 aramayı Telegram konferans (grup) aramasına taşır; bu sürüm bunu henüz desteklemiyor</string>
     <string name="call_history_locked_peer">Kilitli sohbet</string>
     <string name="call_history_locked_notice">Bu sohbet kilitli. Açmak veya geri aramak için kasanın kilidini açın.</string>
+    <string name="call_conference_title">Konferans görüşmesi</string>
+    <string name="call_conference_connecting">Konferans görüşmesi oluşturuluyor…</string>
+    <string name="call_conference_you">siz</string>
+    <string name="call_conference_leave">Konferanstan ayrıl</string>
+    <string name="call_add_participant_empty">Eklenecek kişi yok</string>
+    <string name="call_back">Geri</string>
+    <string name="call_discard_failed">Arama düzgün şekilde sonlandırılamadı</string>
+    <string name="call_camera_switch_failed">Kamera değiştirilemedi</string>
+    <string name="call_screen_share_failed">Ekran paylaşımı başarısız oldu</string>
+    <string name="call_audio_route_unavailable">Bu ses çıkışı kullanılamıyor</string>
 </resources>

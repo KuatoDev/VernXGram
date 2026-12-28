@@ -51,7 +51,7 @@ val appVersionName = "0.6.0"
 
 
 android {
-    namespace = "org.monogram"
+    namespace = "id.vern.xgram"
     compileSdk {
         version = release(37)
     }

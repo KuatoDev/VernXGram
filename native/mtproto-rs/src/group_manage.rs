@@ -93,6 +93,9 @@ pub struct GroupCallParticipantDto {
     pub date: i32,
     pub video_joined: bool,
     pub about: Option<String>,
+    /// Video SSRCs from `video.source_groups`, flattened; empty when the
+    /// participant publishes no video. The SFU receive path needs them.
+    pub video_sources: Vec<i32>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -128,6 +131,26 @@ pub struct GroupCallParticipantsDto {
 pub struct RtmpUrlDto {
     pub url: String,
     pub key: String,
+}
+
+/// SFU transport parameters from `updateGroupCallConnection`, verbatim
+/// `DataJSON` (ufrag/pwd/fingerprints/candidates) for the WebRTC engine.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GroupCallConnectionDto {
+    pub params_json: String,
+}
+
+/// A conference call created by `phone.createConferenceCall` with
+/// `join=true`: the call reference plus the SFU transport parameters.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ConferenceCallDto {
+    pub call_id: i64,
+    pub call_access_hash: i64,
+    pub params_json: String,
+    /// Invite-link slug of the conference, for the 1:1 discard reason
+    /// `phoneCallDiscardReasonMigrateConferenceCall`. None when the
+    /// invite export failed; the conference itself is already live.
+    pub slug: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -1347,6 +1370,21 @@ fn participant_dto(
                 date: value.date,
                 video_joined: value.video_joined.is_some(),
                 about: value.about.clone(),
+                video_sources: value
+                    .video
+                    .as_ref()
+                    .map(|video| match video.as_ref() {
+                        GroupCallParticipantVideo::GroupCallParticipantVideo(video) => {
+                            vector_boxed_items(&video.source_groups)
+                                .flat_map(|group| match group {
+                                    GroupCallParticipantVideoSourceGroup::GroupCallParticipantVideoSourceGroup(group) => {
+                                        vector_items(&group.sources).to_vec()
+                                    }
+                                })
+                                .collect()
+                        }
+                    })
+                    .unwrap_or_default(),
             })
         }
     }
@@ -1602,6 +1640,7 @@ pub fn edit_group_call_participant(
     muted: Option<bool>,
     raise_hand: Option<bool>,
     volume: Option<i32>,
+    video_stopped: Option<bool>,
 ) -> Result<(), FfiError> {
     call_write!(handle, |state: &mut ClientState| {
         Ok(PhoneEditGroupCallParticipantRequest {
@@ -1609,13 +1648,14 @@ pub fn edit_group_call_participant(
                 (muted.is_some(), 0),
                 (volume.is_some(), 1),
                 (raise_hand.is_some(), 2),
+                (video_stopped.is_some(), 3),
             ]),
             call: Box::new(input_call(call_id, call_access_hash)?),
             participant: Box::new(any_peer(&state.peers, peer_id)?),
             muted: muted.map(bool_box),
             volume,
             raise_hand: raise_hand.map(bool_box),
-            video_stopped: None,
+            video_stopped: video_stopped.map(bool_box),
             video_paused: None,
             presentation_paused: None,
         })
@@ -1640,6 +1680,195 @@ pub fn invite_to_group_call(
         Ok(PhoneInviteToGroupCallRequest {
             call: Box::new(input_call(call_id, call_access_hash)?),
             users: vector_of(users),
+        })
+    })
+}
+
+fn connection_from_updates(updates: &Updates) -> Option<String> {
+    let list: &[Box<Update>] = match updates {
+        Updates::Updates(value) => vector_items(&value.updates),
+        Updates::UpdatesCombined(value) => vector_items(&value.updates),
+        Updates::UpdateShort(value) => {
+            return match value.update.as_ref() {
+                Update::UpdateGroupCallConnection(connection)
+                    if connection.presentation.is_none() =>
+                {
+                    match connection.params.as_ref() {
+                        DataJson::DataJson(data) => Some(data.data.clone()),
+                    }
+                }
+                _ => None,
+            };
+        }
+        _ => return None,
+    };
+    list.iter().find_map(|update| match update.as_ref() {
+        Update::UpdateGroupCallConnection(connection) if connection.presentation.is_none() => {
+            match connection.params.as_ref() {
+                DataJson::DataJson(data) => Some(data.data.clone()),
+            }
+        }
+        _ => None,
+    })
+}
+
+/// Join the group call media (`phone.joinGroupCall`). `params_json` is the
+/// SFU join payload built by the WebRTC engine (ufrag/pwd/fingerprints/
+/// ssrc); the returned transport parameters come from the server's
+/// `updateGroupCallConnection`. `join_as_id` 0 joins as the account itself.
+#[uniffi::export]
+pub fn join_group_call(
+    handle: u64,
+    call_id: i64,
+    call_access_hash: i64,
+    join_as_id: i64,
+    muted: bool,
+    video_stopped: bool,
+    params_json: String,
+) -> Result<GroupCallConnectionDto, FfiError> {
+    run(handle, |state| {
+        let join_as = if join_as_id == 0 {
+            InputPeer::InputPeerSelf(InputPeerSelfConstructor {})
+        } else {
+            any_peer(&state.peers, join_as_id)?
+        };
+        let response: Updates = mono_proto_runtime::api_invoke::invoke_api(
+            &mut state.snapshot,
+            state.api_id,
+            PhoneJoinGroupCallRequest {
+                flags: bits(&[(muted, 0), (video_stopped, 2)]),
+                muted: flag(muted),
+                video_stopped: flag(video_stopped),
+                call: Box::new(input_call(call_id, call_access_hash)?),
+                join_as: Box::new(join_as),
+                invite_hash: None,
+                public_key: None,
+                block: None,
+                params: Box::new(DataJson::DataJson(DataJsonConstructor {
+                    data: params_json.clone(),
+                })),
+            },
+        )?;
+        let params = connection_from_updates(&response);
+        apply_updates(state, &response)?;
+        params
+            .map(|params_json| GroupCallConnectionDto { params_json })
+            .ok_or_else(|| {
+                MtprotoError::Message(
+                    "joinGroupCall response carried no updateGroupCallConnection".into(),
+                )
+            })
+    })
+}
+
+/// Leave the group call media (`phone.leaveGroupCall`); `source` is the
+/// SSRC this client joined with.
+#[uniffi::export]
+pub fn leave_group_call(
+    handle: u64,
+    call_id: i64,
+    call_access_hash: i64,
+    source: i32,
+) -> Result<(), FfiError> {
+    call_write!(handle, |_state: &mut ClientState| {
+        Ok(PhoneLeaveGroupCallRequest {
+            call: Box::new(input_call(call_id, call_access_hash)?),
+            source,
+        })
+    })
+}
+
+/// Create a conference call and join it in one step
+/// (`phone.createConferenceCall` with `join=true` and the SFU join
+/// payload), the migration target when a participant is added to a 1:1
+/// call. Participants are then added with
+/// `phone.inviteConferenceCallParticipant`.
+#[uniffi::export]
+pub fn create_conference_call(
+    handle: u64,
+    muted: bool,
+    video_stopped: bool,
+    params_json: String,
+) -> Result<ConferenceCallDto, FfiError> {
+    run(handle, |state| {
+        let response: Updates = mono_proto_runtime::api_invoke::invoke_api(
+            &mut state.snapshot,
+            state.api_id,
+            PhoneCreateConferenceCallRequest {
+                // Bit 3 gates join/public_key/block/params together.
+                flags: bits(&[(muted, 0), (video_stopped, 2), (true, 3)]),
+                muted: flag(muted),
+                video_stopped: flag(video_stopped),
+                join: flag(true),
+                random_id: random_id() as i32,
+                public_key: None,
+                block: None,
+                params: Some(Box::new(DataJson::DataJson(DataJsonConstructor {
+                    data: params_json.clone(),
+                }))),
+            },
+        )?;
+        let call = call_from_updates(&response);
+        let params = connection_from_updates(&response);
+        apply_updates(state, &response)?;
+        match (call, params) {
+            (Some(call), Some(params_json)) => {
+                // The migrate discard reason names the conference by
+                // its invite slug; export it now. Best effort: the
+                // conference is created and joined either way.
+                let slug = mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    PhoneExportGroupCallInviteRequest {
+                        flags: 0,
+                        can_self_unmute: None,
+                        call: Box::new(input_call(call.id, call.access_hash)?),
+                    },
+                )
+                .ok()
+                .and_then(|invite: PhoneExportedGroupCallInvite| match invite {
+                    PhoneExportedGroupCallInvite::PhoneExportedGroupCallInvite(
+                        value,
+                    ) => value
+                        .link
+                        .rsplit('/')
+                        .next()
+                        .filter(|slug| !slug.is_empty())
+                        .map(str::to_owned),
+                });
+                Ok(ConferenceCallDto {
+                    call_id: call.id,
+                    call_access_hash: call.access_hash,
+                    params_json,
+                    slug,
+                })
+            }
+            (None, _) => Err(MtprotoError::Message(
+                "createConferenceCall response carried no group call".into(),
+            )),
+            (_, None) => Err(MtprotoError::Message(
+                "createConferenceCall response carried no updateGroupCallConnection".into(),
+            )),
+        }
+    })
+}
+
+/// Invite one user into a conference call
+/// (`phone.inviteConferenceCallParticipant`).
+#[uniffi::export]
+pub fn invite_conference_call_participant(
+    handle: u64,
+    call_id: i64,
+    call_access_hash: i64,
+    user_id: i64,
+    video: bool,
+) -> Result<(), FfiError> {
+    call_write!(handle, |state: &mut ClientState| {
+        Ok(PhoneInviteConferenceCallParticipantRequest {
+            flags: bits(&[(video, 0)]),
+            video: flag(video),
+            call: Box::new(input_call(call_id, call_access_hash)?),
+            user_id: Box::new(user_peer(&state.peers, user_id)?),
         })
     })
 }
@@ -2379,6 +2608,14 @@ pub fn get_send_as_peers(
             },
         )?;
         let ChannelsSendAsPeers::ChannelsSendAsPeers(value) = response;
+        // Seed access hashes so a following send-as send can name the
+        // chosen peer even if its chat was never opened.
+        mono_proto_messages::dialogs::cache_from_users_chats(
+            &mut state.peers,
+            &mut state.media,
+            vector_boxed_items(&value.users).cloned(),
+            vector_boxed_items(&value.chats).cloned(),
+        );
         vector_boxed_items(&value.peers)
             .map(|send_as| match send_as {
                 SendAsPeer::SendAsPeer(send_as) => peer_ref(

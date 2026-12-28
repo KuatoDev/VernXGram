@@ -1,0 +1,514 @@
+package id.vern.xgram.network.bridge.message
+
+import id.vern.xgram.core.common.Outcome
+import id.vern.xgram.core.models.ChecklistSendSpec
+import id.vern.xgram.core.models.InlineBotResults
+import id.vern.xgram.core.models.ChecklistTextEdit
+import id.vern.xgram.core.models.CloudDraft
+import id.vern.xgram.core.models.ContactImportResult
+import id.vern.xgram.core.models.ContactImportSpec
+import id.vern.xgram.core.models.ContactSendSpec
+import id.vern.xgram.core.models.DiscussionRef
+import id.vern.xgram.core.models.GeoPlace
+import id.vern.xgram.core.models.Message
+import id.vern.xgram.core.models.MessageSendOptions
+import id.vern.xgram.core.models.MessageViewer
+import id.vern.xgram.core.models.MessageViewerPage
+import id.vern.xgram.core.models.MessageViewers
+import id.vern.xgram.core.models.OutboxReadState
+import id.vern.xgram.core.models.OutgoingMessageResult
+import id.vern.xgram.core.models.PeerId
+import id.vern.xgram.core.models.PollSendSpec
+import id.vern.xgram.core.models.ReactionChoice
+import id.vern.xgram.core.models.ReadReceiptConfig
+import id.vern.xgram.core.models.RichMessagePolicy
+import id.vern.xgram.core.models.SavedGif
+import id.vern.xgram.core.models.ScheduledMessage
+import id.vern.xgram.core.models.UploadItem
+
+data class HistoryPage(
+    val messages: List<Message>,
+    val rawCount: Int,
+    val nextOffsetId: Int?,
+)
+
+data class MessagePage(
+    val messages: List<Message>,
+    val totalCount: Int,
+)
+
+interface MessageOps {
+    suspend fun getHistory(chatId: PeerId, limit: Int = 50): Outcome<List<Message>>
+    suspend fun getMessage(chatId: PeerId, messageId: Int): Outcome<Message?> =
+        Outcome.Err("message lookup unavailable")
+
+    suspend fun getHistoryPage(
+        chatId: PeerId,
+        limit: Int = 40,
+        offsetId: Int = 0,
+        offsetDate: Int = 0,
+        addOffset: Int = 0,
+    ): Outcome<List<Message>>
+
+    suspend fun getOlderHistoryPage(
+        chatId: PeerId,
+        limit: Int,
+        offsetId: Int
+    ): Outcome<HistoryPage> =
+        Outcome.Err("history paging unavailable")
+
+    suspend fun getNewerHistoryPage(
+        chatId: PeerId,
+        limit: Int,
+        offsetId: Int,
+    ): Outcome<HistoryPage> =
+        getHistoryPage(chatId, limit, offsetId, addOffset = -limit).asNewerPage()
+
+    suspend fun getHistoryPageBackground(
+        chatId: PeerId,
+        limit: Int = 40,
+        offsetId: Int = 0,
+        offsetDate: Int = 0,
+        addOffset: Int = 0,
+    ): Outcome<List<Message>> = getHistoryPage(chatId, limit, offsetId, offsetDate, addOffset)
+
+    suspend fun searchMessages(
+        chatId: PeerId,
+        query: String,
+        limit: Int = 40
+    ): Outcome<List<Message>>
+
+    suspend fun searchMessagesFiltered(
+        chatId: PeerId,
+        query: String = "",
+        filter: String,
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 40,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    suspend fun searchMessagesPage(
+        chatId: PeerId,
+        query: String = "",
+        filter: String,
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 40,
+    ): Outcome<MessagePage> = Outcome.Err("unsupported")
+
+    suspend fun getPinnedMessages(chatId: PeerId, limit: Int = 40): Outcome<List<Message>>
+
+    suspend fun pinMessage(chatId: PeerId, messageId: Int, pinned: Boolean): Outcome<Unit> =
+        Outcome.Err("pin message unavailable")
+
+    /** Creator or `pin_messages` admin right; private chats always allow pinning. */
+    suspend fun canPinMessages(chatId: PeerId): Outcome<Boolean> =
+        Outcome.Err("pin rights unavailable")
+
+    /** Per-user viewers of an outgoing group message. Gated by the caller. */
+    suspend fun getMessageViewers(
+        chatId: PeerId,
+        messageId: Int,
+        played: Boolean,
+        memberScanLimit: Int,
+    ): Outcome<MessageViewers> = Outcome.Err("message viewers unavailable")
+
+    suspend fun getReactionUsersPage(
+        chatId: PeerId,
+        messageId: Int,
+        offset: String?
+    ): Outcome<MessageViewerPage> =
+        Outcome.Err("reaction pages unavailable")
+
+    suspend fun getPollVotersPage(
+        chatId: PeerId,
+        messageId: Int,
+        offset: String?
+    ): Outcome<MessageViewerPage> = Outcome.Err("poll pages unavailable")
+
+    suspend fun getReactionUsers(
+        chatId: PeerId,
+        messageId: Int,
+    ): Outcome<List<MessageViewer>> = Outcome.Err("reaction users unavailable")
+
+    suspend fun getPollVoters(
+        chatId: PeerId,
+        messageId: Int,
+    ): Outcome<List<MessageViewer>> = Outcome.Err("poll voters unavailable")
+
+    /** Outbox read date of an outgoing private message. Gated by the caller. */
+    suspend fun getOutboxReadState(
+        chatId: PeerId,
+        messageId: Int,
+    ): Outcome<OutboxReadState> = Outcome.Err("outbox read date unavailable")
+
+    /** `chat_read_mark_size_threshold` and the two receipt expire periods. */
+    suspend fun readReceiptConfig(): Outcome<ReadReceiptConfig> =
+        Outcome.Ok(ReadReceiptConfig.Fallback)
+
+    suspend fun getScheduledHistory(chatId: PeerId): Outcome<List<ScheduledMessage>> =
+        Outcome.Err("scheduled messages unavailable")
+
+    suspend fun getScheduledMessages(
+        chatId: PeerId,
+        ids: List<Int>
+    ): Outcome<List<ScheduledMessage>> =
+        Outcome.Err("scheduled messages unavailable")
+
+    suspend fun sendScheduledMessages(chatId: PeerId, ids: List<Int>): Outcome<Unit> =
+        Outcome.Err("scheduled messages unavailable")
+
+    suspend fun deleteScheduledMessages(chatId: PeerId, ids: List<Int>): Outcome<Unit> =
+        Outcome.Err("scheduled messages unavailable")
+
+    suspend fun editScheduledMessage(
+        chatId: PeerId, messageId: Int, scheduleDate: Int,
+        text: String? = null, entitiesJson: String? = null, noWebpage: Boolean = false,
+    ): Outcome<Unit> = Outcome.Err("scheduled messages unavailable")
+
+    suspend fun getCloudDrafts(): Outcome<List<CloudDraft>> =
+        Outcome.Err("cloud drafts unavailable")
+
+    suspend fun saveCloudDraft(draft: CloudDraft): Outcome<Unit> =
+        Outcome.Err("cloud drafts unavailable")
+
+    suspend fun importContacts(contacts: List<ContactImportSpec>): Outcome<ContactImportResult> =
+        Outcome.Err("contact import unavailable")
+
+    /** `contacts.resetSaved`: remove previously imported contacts from the account. */
+    suspend fun deleteSyncedContacts(): Outcome<Unit> =
+        Outcome.Err("delete synced contacts unavailable")
+
+    suspend fun sendLocationWithOptions(
+        chatId: PeerId,
+        place: GeoPlace,
+        randomId: Long,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("location send unavailable")
+
+    suspend fun sendContactWithOptions(
+        chatId: PeerId,
+        spec: ContactSendSpec,
+        randomId: Long,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("contact send unavailable")
+
+    suspend fun sendChecklistWithOptions(
+        chatId: PeerId,
+        spec: ChecklistSendSpec,
+        randomId: Long,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("checklist send unavailable")
+
+    suspend fun sendPollWithOptions(
+        chatId: PeerId,
+        spec: PollSendSpec,
+        randomId: Long,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("poll send unavailable")
+
+    suspend fun sendDiceWithOptions(
+        chatId: PeerId,
+        emoticon: String,
+        randomId: Long,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("dice send unavailable")
+
+    suspend fun sendTextWithOptions(
+        chatId: PeerId, text: String, options: MessageSendOptions,
+        randomId: Long, replyToMsgId: Int = 0, entitiesJson: String? = null, topMsgId: Int = 0,
+        webpageUrl: String? = null,
+    ): Outcome<OutgoingMessageResult> =
+        Outcome.Err("send options unavailable")
+
+    suspend fun sendText(
+        chatId: PeerId,
+        text: String,
+        replyToMsgId: Int = 0,
+        entitiesJson: String? = null,
+        topMsgId: Int = 0,
+        webpageUrl: String? = null,
+        randomId: Long = 0,
+    ): Outcome<Message>
+
+    suspend fun sendPhoto(
+        chatId: PeerId,
+        path: String,
+        caption: String,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+        entitiesJson: String? = null,
+    ): Outcome<Message>
+
+    suspend fun replaceUploadedMedia(
+        chatId: PeerId,
+        messageId: Int,
+        expectedKey: String,
+        item: UploadItem
+    ): Outcome<Message> = Outcome.Err("unsupported")
+
+    suspend fun sendUploadedMedia(
+        chatId: PeerId,
+        item: UploadItem,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+        entitiesJson: String? = null,
+    ): Outcome<Message> = Outcome.Err("unsupported")
+
+    suspend fun sendUploadedAlbum(
+        chatId: PeerId,
+        items: List<UploadItem>,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    suspend fun sendUploadedMediaWithOptions(
+        chatId: PeerId, item: UploadItem, options: MessageSendOptions,
+        replyToMsgId: Int = 0, topMsgId: Int = 0, entitiesJson: String? = null,
+    ): Outcome<OutgoingMessageResult> = Outcome.Err("unsupported")
+
+    suspend fun sendUploadedAlbumWithOptions(
+        chatId: PeerId,
+        items: List<UploadItem>,
+        options: MessageSendOptions,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<List<OutgoingMessageResult>> = Outcome.Err("unsupported")
+
+    suspend fun editText(
+        chatId: PeerId,
+        messageId: Int,
+        text: String,
+        entitiesJson: String? = null,
+    ): Outcome<Message>
+
+    suspend fun deleteMessage(chatId: PeerId, messageId: Int, revoke: Boolean): Outcome<Unit>
+
+    /** Deletes all history up to [maxId] in one server operation; [revoke] deletes for everyone where supported. */
+    suspend fun clearHistory(chatId: PeerId, maxId: Int, revoke: Boolean): Outcome<Unit> =
+        Outcome.Err("clear history unavailable")
+    suspend fun forwardMessage(
+        fromChatId: PeerId,
+        messageId: Int,
+        toChatId: PeerId,
+    ): Outcome<List<Message>>
+
+    suspend fun forwardMessages(
+        fromChatId: PeerId,
+        messageIds: List<Int>,
+        toChatId: PeerId,
+        dropAuthor: Boolean,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    suspend fun toggleTodoCompleted(
+        chatId: PeerId,
+        messageId: Int,
+        completed: List<Int>,
+        incompleted: List<Int>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun editLiveLocation(
+        chatId: PeerId,
+        messageId: Int,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        heading: Int? = null,
+        stopped: Boolean = false
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Sends a static pin, or a live location when [livePeriodSeconds] is positive. */
+    suspend fun sendLocation(
+        chatId: PeerId,
+        latitude: Double,
+        longitude: Double,
+        livePeriodSeconds: Int = 0,
+        heading: Int = 0,
+        replyToMsgId: Int? = null,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Votes in a poll; [options] are the raw option bytes from the poll payload. */
+    suspend fun removeChecklistItem(
+        chatId: PeerId,
+        messageId: Int,
+        edit: ChecklistTextEdit
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun editChecklistText(
+        chatId: PeerId,
+        messageId: Int,
+        edit: ChecklistTextEdit
+    ): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun editChecklistTitle(chatId: PeerId, messageId: Int, title: String): Outcome<Unit> =
+        Outcome.Err("checklist editing unavailable")
+
+    suspend fun closePoll(chatId: PeerId, messageId: Int): Outcome<Unit> =
+        Outcome.Err("poll close unavailable")
+
+    suspend fun sendPollVote(
+        chatId: PeerId,
+        messageId: Int,
+        options: List<ByteArray>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Appends checklist items, continuing ids from [firstId]. */
+    suspend fun appendChecklistItems(
+        chatId: PeerId,
+        messageId: Int,
+        firstId: Int,
+        titles: List<String>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun getSavedGifs(): Outcome<List<SavedGif>> =
+        Outcome.Err("unsupported")
+
+    suspend fun sendSavedGif(
+        chatId: PeerId,
+        documentId: Long,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<Message> = Outcome.Err("unsupported")
+
+    suspend fun sendSticker(
+        chatId: PeerId,
+        setId: Long,
+        accessHash: Long,
+        documentId: Long,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        randomId: Long,
+    ): Outcome<Message> = Outcome.Err("unsupported")
+
+    suspend fun sendReaction(
+        chatId: PeerId,
+        messageId: Int,
+        emoticon: String = "",
+        documentId: Long = 0L,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun getDiscussionMessage(
+        chatId: PeerId,
+        messageId: Int,
+    ): Outcome<DiscussionRef> = Outcome.Err("unsupported")
+
+    suspend fun getRecentReactions(): Outcome<List<ReactionChoice>> =
+        Outcome.Err("unsupported")
+
+    suspend fun getReplies(
+        chatId: PeerId,
+        msgId: Int,
+        limit: Int,
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    suspend fun getNewerRepliesPage(
+        chatId: PeerId,
+        msgId: Int,
+        limit: Int,
+        offsetId: Int,
+    ): Outcome<HistoryPage> =
+        getReplies(chatId, msgId, limit, offsetId, addOffset = -limit).asNewerPage()
+
+    /** https://core.telegram.org/method/messages.getUnreadMentions */
+    suspend fun getUnreadMentions(
+        chatId: PeerId,
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 1,
+        topMsgId: Int = 0,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/messages.readMentions */
+    suspend fun readMentions(chatId: PeerId, topMsgId: Int = 0): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    /** Acknowledges only the supplied mention/reaction messages. */
+    suspend fun readMessageContents(chatId: PeerId, messageIds: List<Int>): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/messages.getUnreadReactions */
+    suspend fun getUnreadReactions(
+        chatId: PeerId,
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 1,
+        topMsgId: Int = 0,
+    ): Outcome<List<Message>> = Outcome.Err("unsupported")
+
+    /** https://core.telegram.org/method/messages.readReactions */
+    suspend fun readReactions(chatId: PeerId, topMsgId: Int = 0): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun searchGifs(
+        chatId: PeerId,
+        query: String,
+        offset: String = "",
+    ): Outcome<InlineBotResults> = Outcome.Err("gif search unavailable")
+
+    suspend fun getFilteredReactionUsersPage(
+        chatId: PeerId,
+        messageId: Int,
+        offset: String?,
+        filter: ReactionChoice?,
+    ): Outcome<MessageViewerPage> = Outcome.Err("filtered reaction pages unavailable")
+
+    suspend fun searchMessagesPageInTopic(
+        chatId: PeerId,
+        topicId: Int,
+        query: String = "",
+        filter: String = "",
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 40,
+    ): Outcome<MessagePage> = Outcome.Err("topic search unavailable")
+
+    suspend fun saveRichCloudDraft(draft: CloudDraft, markdown: String): Outcome<Unit> =
+        Outcome.Err("rich cloud drafts unavailable")
+
+    suspend fun sendRichMessage(
+        chatId: PeerId,
+        markdown: String,
+        options: MessageSendOptions,
+        randomId: Long,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> = Outcome.Err("rich message unavailable")
+
+    suspend fun editRichMessage(
+        chatId: PeerId,
+        messageId: Int,
+        markdown: String,
+    ): Outcome<Unit> = Outcome.Err("rich message unavailable")
+
+    suspend fun fetchEditableRichDocument(
+        chatId: PeerId,
+        messageId: Int,
+        revision: Long,
+    ): Outcome<String?> = Outcome.Err("rich message unavailable")
+
+    suspend fun getRichMessagePolicy(): Outcome<RichMessagePolicy> =
+        Outcome.Err("rich message policy unavailable")
+}
+
+private fun Outcome<List<Message>>.asNewerPage(): Outcome<HistoryPage> =
+    when (this) {
+        is Outcome.Err -> this
+        is Outcome.Ok -> Outcome.Ok(HistoryPage(value, value.size, value.maxOfOrNull { it.id.id }))
+    }

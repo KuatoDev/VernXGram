@@ -328,4 +328,5 @@
     <string name="service_paid_token_used">Použitý token platenej správy</string>
     <string name="call_voice_action">Hlasový hovor</string>
     <string name="call_video_action">Videohovor</string>
+    <string name="peer_picker_selected">Vybrané</string>
 </resources>

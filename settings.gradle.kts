@@ -38,6 +38,7 @@ include(":core:common")
 include(":core:models")
 include(":core:ui")
 include(":core:database")
+include(":core:groupcall")
 include(":core:markup")
 
 include(":feature:auth")

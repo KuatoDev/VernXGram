@@ -2,7 +2,7 @@ use crate::{UpdateBatchDto, UpdateDrainDto};
 
 #[cfg(target_os = "android")]
 #[allow(unsafe_code)]
-#[jni::jni_mangle("org.monogram.mtproto.MtprotoNativeLoader")]
+#[jni::jni_mangle("id.vern.xgram.mtproto.MtprotoNativeLoader")]
 pub extern "system" fn init_platform_verifier<'caller>(
     mut unowned_env: jni::EnvUnowned<'caller>,
     _this: jni::objects::JObject<'caller>,
@@ -2005,6 +2005,84 @@ pub fn send_secret_text(
     ttl_seconds: i32,
 ) -> Result<crate::SecretSendResultDto, MtprotoError> {
     crate::secret_chat::send_secret_text(handle, state_json, text, ttl_seconds)
+}
+
+#[uniffi::export]
+pub fn send_secret_media(
+    handle: u64,
+    state_json: String,
+    media: crate::SecretMediaDto,
+    file_path: String,
+    caption: String,
+    ttl_seconds: i32,
+) -> Result<crate::SecretSendResultDto, MtprotoError> {
+    crate::secret_chat::send_secret_media(handle, state_json, media, file_path, caption, ttl_seconds)
+}
+
+#[uniffi::export]
+pub fn send_secret_sticker(
+    handle: u64,
+    state_json: String,
+    set_id: i64,
+    set_access_hash: i64,
+    document_id: i64,
+    ttl_seconds: i32,
+) -> Result<crate::SecretSendResultDto, MtprotoError> {
+    crate::secret_chat::send_secret_sticker(
+        handle,
+        state_json,
+        set_id,
+        set_access_hash,
+        document_id,
+        ttl_seconds,
+    )
+}
+
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn download_secret_media(
+    handle: u64,
+    file_id: i64,
+    file_access_hash: i64,
+    file_size: i64,
+    file_dc_id: i32,
+    file_key_fingerprint: i32,
+    key: Vec<u8>,
+    iv: Vec<u8>,
+    size: i64,
+    dest_path: String,
+) -> Result<i64, MtprotoError> {
+    crate::secret_chat::download_secret_media(
+        handle,
+        file_id,
+        file_access_hash,
+        file_size,
+        file_dc_id,
+        file_key_fingerprint,
+        key,
+        iv,
+        size,
+        dest_path,
+    )
+}
+
+#[uniffi::export]
+pub fn download_secret_external(
+    handle: u64,
+    document_id: i64,
+    access_hash: i64,
+    dc_id: i32,
+    size: i64,
+    dest_path: String,
+) -> Result<i64, MtprotoError> {
+    crate::secret_chat::download_secret_external(
+        handle,
+        document_id,
+        access_hash,
+        dc_id,
+        size,
+        dest_path,
+    )
 }
 
 #[uniffi::export]
@@ -4221,6 +4299,7 @@ pub fn discard_call(
     duration: i32,
     reason: String,
     connection_id: i64,
+    conference_slug: Option<String>,
 ) -> Result<Option<crate::PhoneCallDto>, MtprotoError> {
     crate::calls::discard_call(
         handle,
@@ -4230,6 +4309,7 @@ pub fn discard_call(
         duration,
         reason,
         connection_id,
+        conference_slug,
     )
 }
 

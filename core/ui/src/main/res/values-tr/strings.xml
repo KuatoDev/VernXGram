@@ -294,4 +294,5 @@
     <string name="service_paid_token_used">Ücretli mesaj belirteci kullanıldı</string>
     <string name="call_voice_action">Sesli arama</string>
     <string name="call_video_action">Görüntülü arama</string>
+    <string name="peer_picker_selected">Seçildi</string>
 </resources>

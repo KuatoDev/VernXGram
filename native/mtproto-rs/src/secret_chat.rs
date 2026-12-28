@@ -9,16 +9,23 @@
 
 use mono_proto::codec::{BoxedDecode, Decoder, Encoder, Limits, TlEncode};
 use mono_proto::latest::api::{
-    Bool, EncryptedChat, InputEncryptedChat, InputEncryptedChatConstructor, InputUser,
-    InputUserConstructor, MessagesAcceptEncryptionRequest, MessagesDhConfig,
-    MessagesDiscardEncryptionRequest, MessagesGetDhConfigRequest, MessagesReadEncryptedHistoryRequest,
-    MessagesRequestEncryptionRequest, MessagesSendEncryptedRequest,
-    MessagesSendEncryptedServiceRequest, MessagesSentEncryptedMessage, True, TrueConstructor,
+    Bool, Document, EncryptedChat, InputDocumentFileLocationConstructor, InputEncryptedChat,
+    InputEncryptedChatConstructor, InputEncryptedFile, InputEncryptedFileConstructor,
+    InputEncryptedFileLocationConstructor, InputEncryptedFileUploadedConstructor, InputFileLocation,
+    InputStickerSet, InputStickerSetIdConstructor, InputUser, InputUserConstructor,
+    MessagesAcceptEncryptionRequest, MessagesDhConfig, MessagesDiscardEncryptionRequest,
+    MessagesGetDhConfigRequest, MessagesGetStickerSetRequest, MessagesReadEncryptedHistoryRequest,
+    MessagesRequestEncryptionRequest, MessagesSendEncryptedFileRequest,
+    MessagesSendEncryptedRequest, MessagesSendEncryptedServiceRequest,
+    MessagesSentEncryptedMessage, MessagesStickerSet, PhotoSize, True, TrueConstructor,
+    UploadFile, UploadGetFileRequest, UploadSaveBigFilePartRequest, UploadSaveFilePartRequest,
     Vector, VectorConstructor,
 };
 use mono_proto_client::access::{ensure_ready, with_interactive_client_mut};
 use mono_proto_client::media_download::with_peer_refresh;
-use mono_proto_client::session::call_with_migrate;
+use mono_proto_client::session::{
+    call_with_migrate, copy_authorization_to_dc, is_foreign_auth_key_failure,
+};
 use mono_proto_client::state::ClientState;
 use mono_proto_crypto::{
     Direction, aes_ige_decrypt_in_place, aes_ige_encrypt_in_place, auth_key_id, constant_time_eq,
@@ -26,6 +33,8 @@ use mono_proto_crypto::{
     validate_dh_parameters, validate_dh_public_value,
 };
 use mono_proto_runtime::api_invoke::invoke_api;
+use mono_proto_runtime::rpc::{LiveTransport, with_live_transport};
+use mono_proto_session::Snapshot;
 use mono_proto_types::events::{SecretChatDto, SecretEncryptedMessageDto};
 use mono_proto_types::peers::{PeerKind, require_usable_peer};
 use num_bigint::BigUint;
@@ -40,6 +49,12 @@ const REKEY_AFTER_SECONDS: i64 = 7 * 86_400;
 const MAX_RETAINED_SENT: usize = 50;
 const MAX_WAITING: usize = 64;
 const INITIAL_PEER_LAYER: i32 = 46;
+/// Oldest secret-chat schema that exists in the TL (layer 8, bare
+/// `decryptedMessage`/`decryptedMessageService`, MTProto 1.0 crypto).
+/// A peer declaring less has no valid payload format at all.
+const MIN_PEER_LAYER: i32 = 8;
+const FILE_PART_SIZE: usize = 512 * 1024;
+const BIG_FILE_THRESHOLD: usize = 10 * 1024 * 1024;
 
 fn failed(name: &str) -> MtprotoError {
     MtprotoError::Message(format!("SECRET_CHAT_FAILED:{name}"))
@@ -74,6 +89,25 @@ struct SentPayload {
     /// of the app inventing a local one.
     #[serde(default)]
     server_date: i32,
+    /// Encrypted-file attachment for `messages.sendEncryptedFile`;
+    /// absent for plain/service payloads and external documents.
+    #[serde(default)]
+    file: Option<SentFile>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+struct SentFile {
+    upload_id: i64,
+    parts: i32,
+    md5_checksum: String,
+    key_fingerprint: i32,
+    /// Server-assigned `encryptedFile` identity after transmit; a
+    /// Resend reuses it through `inputEncryptedFile` instead of
+    /// re-uploading the same ciphertext.
+    #[serde(default)]
+    sent_file_id: i64,
+    #[serde(default)]
+    sent_access_hash: i64,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -83,6 +117,14 @@ struct WaitingMessage {
     date: i32,
     bytes: Vec<u8>,
     file_id: i64,
+    #[serde(default)]
+    file_access_hash: i64,
+    #[serde(default)]
+    file_size: i64,
+    #[serde(default)]
+    file_dc_id: i32,
+    #[serde(default)]
+    file_key_fingerprint: i32,
     /// A Resend action already handled immediately on arrival; when the
     /// gap fills it only advances the seq counter, never re-handles.
     #[serde(default)]
@@ -153,6 +195,18 @@ struct SecretState {
     outgoing_since_rekey: i32,
     #[serde(default)]
     new_key_seen: bool,
+    /// False while `peer_layer` is only the official initial assumption
+    /// (46); the first real layer information replaces it even when it
+    /// is lower, afterwards the peer layer is monotone.
+    #[serde(default)]
+    peer_layer_known: bool,
+    /// True once an MTProto 2.0 payload (or layer >= 73) was received;
+    /// MTProto 1.0 decryption is never tried again after that.
+    #[serde(default)]
+    mtproto2_seen: bool,
+    /// Peer layer our last reserved NotifyLayer was encoded for.
+    #[serde(default)]
+    notified_layer: i32,
 }
 
 impl SecretState {
@@ -230,6 +284,51 @@ pub struct SecretChatResultDto {
     pub sent_dates: Vec<SecretSentDateDto>,
 }
 
+/// One `decryptedMessageMedia*` payload. `kind` is photo, video,
+/// document, audio, external_document, geo, contact, venue or webpage.
+/// For file kinds `key`/`iv` are the one-time AES-IGE file key from
+/// inside the encrypted message; they never leave the device except
+/// inside that encrypted payload.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct SecretMediaDto {
+    pub kind: String,
+    pub caption: String,
+    pub mime_type: String,
+    pub file_name: String,
+    pub size: i64,
+    pub width: i32,
+    pub height: i32,
+    pub duration: i32,
+    pub thumb: Vec<u8>,
+    pub thumb_w: i32,
+    pub thumb_h: i32,
+    pub key: Vec<u8>,
+    pub iv: Vec<u8>,
+    pub voice: bool,
+    pub waveform: Vec<u8>,
+    pub title: String,
+    pub performer: String,
+    pub alt: String,
+    pub animated: bool,
+    pub round_message: bool,
+    pub sticker_set_short_name: String,
+    pub external_id: i64,
+    pub external_access_hash: i64,
+    pub external_dc_id: i32,
+    pub external_date: i32,
+    pub lat: f64,
+    pub long: f64,
+    pub phone_number: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub user_id: i64,
+    pub venue_title: String,
+    pub venue_address: String,
+    pub venue_provider: String,
+    pub venue_id: String,
+    pub url: String,
+}
+
 #[derive(Clone, uniffi::Record)]
 pub struct SecretPlainMessageDto {
     pub random_id: i64,
@@ -238,6 +337,15 @@ pub struct SecretPlainMessageDto {
     pub date: i32,
     pub service_action: String,
     pub service_ttl_seconds: i32,
+    /// Decrypted media, when the message carries one.
+    pub media: Option<SecretMediaDto>,
+    /// `encryptedFile` identity from the update, for download; 0 when
+    /// the message has no attached encrypted file.
+    pub file_id: i64,
+    pub file_access_hash: i64,
+    pub file_size: i64,
+    pub file_dc_id: i32,
+    pub file_key_fingerprint: i32,
 }
 
 #[derive(uniffi::Record)]
@@ -259,6 +367,8 @@ pub struct SecretSendResultDto {
     /// Named failure; empty means success. On failure the state still
     /// carries the burned seq_no so it is never reused.
     pub error: String,
+    /// Media as transmitted (with its file key), for local display.
+    pub media: Option<SecretMediaDto>,
 }
 
 /// Official key visualization hash: first 128 bits of SHA-1 of the initial
@@ -470,6 +580,9 @@ pub fn prepare_secret_chat_request(
                 pending_noop: false,
                 outgoing_since_rekey: 0,
                 new_key_seen: false,
+                peer_layer_known: false,
+                mtproto2_seen: false,
+                notified_layer: 0,
             });
             Ok(())
         })
@@ -605,6 +718,9 @@ pub fn prepare_secret_chat_accept(
             pending_noop: false,
             outgoing_since_rekey: 0,
             new_key_seen: false,
+        peer_layer_known: true,
+        mtproto2_seen: true,
+        notified_layer: 216,
         });
         Ok(())
     })?;
@@ -835,6 +951,7 @@ enum OutgoingBody {
         random_id: i64,
         ttl: i32,
         text: String,
+        media: Option<SecretMediaDto>,
     },
     Service {
         random_id: i64,
@@ -842,169 +959,14 @@ enum OutgoingBody {
     },
 }
 
-macro_rules! encode_action_with_schema {
-    ($module:ident, $action:expr) => {{
-        use mono_proto::secret_chat::$module::{
-            DecryptedMessageAction, DecryptedMessageActionAbortKeyConstructor,
-            DecryptedMessageActionAcceptKeyConstructor, DecryptedMessageActionCommitKeyConstructor,
-            DecryptedMessageActionNoopConstructor, DecryptedMessageActionNotifyLayerConstructor,
-            DecryptedMessageActionReadMessagesConstructor,
-            DecryptedMessageActionRequestKeyConstructor, DecryptedMessageActionResendConstructor,
-            DecryptedMessageActionSetMessageTtlConstructor,
-        };
-        match $action {
-            InternalAction::NotifyLayer(layer) => {
-                DecryptedMessageAction::DecryptedMessageActionNotifyLayer(
-                    DecryptedMessageActionNotifyLayerConstructor { layer: *layer },
-                )
-            }
-            InternalAction::SetTtl(ttl_seconds) => {
-                DecryptedMessageAction::DecryptedMessageActionSetMessageTtl(
-                    DecryptedMessageActionSetMessageTtlConstructor {
-                        ttl_seconds: *ttl_seconds,
-                    },
-                )
-            }
-            InternalAction::Resend(start_seq_no, end_seq_no) => {
-                DecryptedMessageAction::DecryptedMessageActionResend(
-                    DecryptedMessageActionResendConstructor {
-                        start_seq_no: *start_seq_no,
-                        end_seq_no: *end_seq_no,
-                    },
-                )
-            }
-            InternalAction::RequestKey(exchange_id, g_a) => {
-                DecryptedMessageAction::DecryptedMessageActionRequestKey(
-                    DecryptedMessageActionRequestKeyConstructor {
-                        exchange_id: *exchange_id,
-                        g_a: g_a.clone(),
-                    },
-                )
-            }
-            InternalAction::AcceptKey(exchange_id, g_b, key_fingerprint) => {
-                DecryptedMessageAction::DecryptedMessageActionAcceptKey(
-                    DecryptedMessageActionAcceptKeyConstructor {
-                        exchange_id: *exchange_id,
-                        g_b: g_b.clone(),
-                        key_fingerprint: *key_fingerprint,
-                    },
-                )
-            }
-            InternalAction::CommitKey(exchange_id, key_fingerprint) => {
-                DecryptedMessageAction::DecryptedMessageActionCommitKey(
-                    DecryptedMessageActionCommitKeyConstructor {
-                        exchange_id: *exchange_id,
-                        key_fingerprint: *key_fingerprint,
-                    },
-                )
-            }
-            InternalAction::AbortKey(exchange_id) => {
-                DecryptedMessageAction::DecryptedMessageActionAbortKey(
-                    DecryptedMessageActionAbortKeyConstructor {
-                        exchange_id: *exchange_id,
-                    },
-                )
-            }
-            InternalAction::ReadMessages(random_ids) => {
-                DecryptedMessageAction::DecryptedMessageActionReadMessages(
-                    DecryptedMessageActionReadMessagesConstructor {
-                        random_ids: Box::new(Vector::Vector(VectorConstructor {
-                            field_0: random_ids.len() as u32,
-                            field_1: random_ids.clone(),
-                        })),
-                    },
-                )
-            }
-            InternalAction::Noop => DecryptedMessageAction::DecryptedMessageActionNoop(
-                DecryptedMessageActionNoopConstructor {},
-            ),
-            _ => return Err(failed("service_action_unsupported")),
-        }
-    }};
-}
+#[path = "secret_chat_media.rs"]
+mod media_codec;
 
-macro_rules! encode_old_schema {
-    ($module:ident, $body:expr, $layer:expr, $in_seq_no:expr, $out_seq_no:expr, $random_bytes:expr) => {{
-        use mono_proto::secret_chat::$module::{
-            DecryptedMessage, DecryptedMessageConstructor, DecryptedMessageLayer,
-            DecryptedMessageLayerConstructor, DecryptedMessageServiceConstructor,
-        };
-        let message = match $body {
-            OutgoingBody::Text {
-                random_id,
-                ttl,
-                text,
-            } => DecryptedMessage::DecryptedMessage(DecryptedMessageConstructor {
-                flags: 0,
-                random_id: *random_id,
-                ttl: *ttl,
-                message: text.clone(),
-                media: None,
-                entities: None,
-                via_bot_name: None,
-                reply_to_random_id: None,
-            }),
-            OutgoingBody::Service { random_id, action } => {
-                DecryptedMessage::DecryptedMessageService(DecryptedMessageServiceConstructor {
-                    random_id: *random_id,
-                    action: Box::new(encode_action_with_schema!($module, action)),
-                })
-            }
-        };
-        DecryptedMessageLayer::DecryptedMessageLayer(DecryptedMessageLayerConstructor {
-            random_bytes: $random_bytes,
-            layer: $layer,
-            in_seq_no: $in_seq_no,
-            out_seq_no: $out_seq_no,
-            message: Box::new(message),
-        })
-    }};
-}
-
-macro_rules! encode_new_schema {
-    ($body:expr, $layer:expr, $in_seq_no:expr, $out_seq_no:expr, $random_bytes:expr) => {{
-        use mono_proto::secret_chat::layer_216::{
-            DecryptedMessage, DecryptedMessageConstructor, DecryptedMessageLayer,
-            DecryptedMessageLayerConstructor, DecryptedMessageServiceConstructor,
-        };
-        let message = match $body {
-            OutgoingBody::Text {
-                random_id,
-                ttl,
-                text,
-            } => DecryptedMessage::DecryptedMessage(DecryptedMessageConstructor {
-                flags: 0,
-                no_webpage: None,
-                silent: None,
-                random_id: *random_id,
-                ttl: *ttl,
-                message: text.clone(),
-                media: None,
-                entities: None,
-                via_bot_name: None,
-                reply_to_random_id: None,
-                grouped_id: None,
-            }),
-            OutgoingBody::Service { random_id, action } => {
-                DecryptedMessage::DecryptedMessageService(DecryptedMessageServiceConstructor {
-                    random_id: *random_id,
-                    action: Box::new(encode_action_with_schema!(layer_216, action)),
-                })
-            }
-        };
-        DecryptedMessageLayer::DecryptedMessageLayer(DecryptedMessageLayerConstructor {
-            random_bytes: $random_bytes,
-            layer: $layer,
-            in_seq_no: $in_seq_no,
-            out_seq_no: $out_seq_no,
-            message: Box::new(message),
-        })
-    }};
-}
-
-/// Encrypt one outgoing body at the given raw out seq. The declared layer
-/// is the peer layer (initialised to the official 46 before NotifyLayer),
-/// capped at our layer, and the payload shape matches that layer range.
+/// Encrypt one outgoing body at the given raw out seq. The declared
+/// layer is the peer layer (initialised to the official 46 before
+/// NotifyLayer), capped at our layer, and the payload shape and
+/// crypto match that layer: MTProto 1.0 below layer 46, MTProto 2.0
+/// from 46 on (peers below 73 try 1.0 first, then 2.0).
 fn encrypt_payload(
     state: &SecretState,
     body: &OutgoingBody,
@@ -1018,39 +980,44 @@ fn encrypt_payload(
     } else {
         state.peer_layer
     };
-    if peer_layer < INITIAL_PEER_LAYER {
-        return Err(failed("peer_layer_unsupported"));
+    if peer_layer < MIN_PEER_LAYER {
+        return Err(failed("peer_layer_below_minimum"));
     }
-    let layer = peer_layer.min(MY_LAYER);
     let in_seq_no = state.in_count * 2 + state.peer_parity();
     let mut random_bytes = vec![0_u8; 15];
     fill_random(&mut random_bytes).map_err(|_| failed("random_unavailable"))?;
-    let mut encoder = Encoder::new();
-    match layer {
-        46..=65 => encode_old_schema!(layer_46, body, layer, in_seq_no, out_seq_no, random_bytes)
-            .encode(&mut encoder),
-        66..=72 => encode_old_schema!(layer_66, body, layer, in_seq_no, out_seq_no, random_bytes)
-            .encode(&mut encoder),
-        _ => encode_new_schema!(body, layer, in_seq_no, out_seq_no, random_bytes)
-            .encode(&mut encoder),
-    }
-    .map_err(|_| failed("payload_encode"))?;
-    let body_bytes = encoder.into_bytes();
+    let body_bytes = media_codec::encode_body(peer_layer, body, in_seq_no, out_seq_no, &random_bytes)?;
     let mut plaintext = Vec::with_capacity(body_bytes.len() + 32);
     plaintext.extend_from_slice(&(body_bytes.len() as i32).to_le_bytes());
     plaintext.extend_from_slice(&body_bytes);
-    // Padding: at least 12 random bytes, total a multiple of 16.
-    let mut padding = 12 + (16 - (plaintext.len() + 12) % 16) % 16;
-    if padding < 12 {
-        padding += 16;
-    }
-    let start = plaintext.len();
-    plaintext.resize(start + padding, 0);
-    fill_random(&mut plaintext[start..]).map_err(|_| failed("random_unavailable"))?;
-    let dir = direction(state.admin, true);
-    let msg_key = message_key(&state.key, &plaintext, dir).map_err(|_| failed("msg_key"))?;
-    let (aes_key, aes_iv) =
-        message_aes_key_iv(&state.key, &msg_key, dir).map_err(|_| failed("aes_key_iv"))?;
+    let originator = state.admin;
+    let (msg_key, aes_key, aes_iv) = if peer_layer < INITIAL_PEER_LAYER {
+        // MTProto 1.0: 0..15 random padding bytes to a multiple of 16,
+        // msg_key over the unpadded plaintext.
+        let msg_key = media_codec::mtproto1_msg_key(&plaintext);
+        let padding = (16 - plaintext.len() % 16) % 16;
+        let start = plaintext.len();
+        plaintext.resize(start + padding, 0);
+        if padding > 0 {
+            fill_random(&mut plaintext[start..]).map_err(|_| failed("random_unavailable"))?;
+        }
+        let (aes_key, aes_iv) = media_codec::mtproto1_aes_key_iv(&state.key, &msg_key, originator);
+        (msg_key, aes_key, aes_iv)
+    } else {
+        // Padding: at least 12 random bytes, total a multiple of 16.
+        let mut padding = 12 + (16 - (plaintext.len() + 12) % 16) % 16;
+        if padding < 12 {
+            padding += 16;
+        }
+        let start = plaintext.len();
+        plaintext.resize(start + padding, 0);
+        fill_random(&mut plaintext[start..]).map_err(|_| failed("random_unavailable"))?;
+        let dir = direction(state.admin, true);
+        let msg_key = message_key(&state.key, &plaintext, dir).map_err(|_| failed("msg_key"))?;
+        let (aes_key, aes_iv) =
+            message_aes_key_iv(&state.key, &msg_key, dir).map_err(|_| failed("aes_key_iv"))?;
+        (msg_key, aes_key, aes_iv)
+    };
     aes_ige_encrypt_in_place(&mut plaintext, &aes_key, &aes_iv)
         .map_err(|_| failed("aes_ige_encrypt"))?;
     let mut wire = Vec::with_capacity(24 + plaintext.len());
@@ -1066,7 +1033,7 @@ enum DecodedBody {
         random_id: i64,
         ttl: i32,
         text: String,
-        has_media: bool,
+        media: Option<SecretMediaDto>,
     },
     Service {
         random_id: i64,
@@ -1085,131 +1052,12 @@ enum KeyUsed {
 #[derive(Debug)]
 struct DecodedLayer {
     layer: i32,
+    bare: bool,
+    mtproto2: bool,
     in_seq_no: i32,
     out_seq_no: i32,
     body: DecodedBody,
     key_used: KeyUsed,
-}
-
-/// Declared layer inside the wrapper, peeked before choosing the exact
-/// schema to decode with: constructor id, TL bytes, then layer.
-fn peek_declared_layer(body: &[u8]) -> Option<i32> {
-    if body.len() < 4 {
-        return None;
-    }
-    let first = *body.get(4)?;
-    let (length, header) = if first == 254 {
-        let raw = body.get(5..8)?;
-        (
-            usize::from(raw[0]) | (usize::from(raw[1]) << 8) | (usize::from(raw[2]) << 16),
-            4,
-        )
-    } else {
-        (usize::from(first), 1)
-    };
-    let padded = (header + length + 3) / 4 * 4;
-    let offset = 4 + padded;
-    let raw = body.get(offset..offset + 4)?;
-    Some(i32::from_le_bytes(raw.try_into().ok()?))
-}
-
-macro_rules! decode_with_schema {
-    ($module:ident, $body:expr) => {{
-        use mono_proto::secret_chat::$module::{
-            DecryptedMessage, DecryptedMessageAction, DecryptedMessageLayer,
-            DecryptedMessageMedia,
-        };
-        let mut decoder =
-            Decoder::new($body, Limits::default()).map_err(|_| failed("payload_decode"))?;
-        let decoded = DecryptedMessageLayer::decode_boxed(&mut decoder)
-            .map_err(|_| failed("payload_decode"))?;
-        decoder.finish().map_err(|_| failed("payload_decode"))?;
-        let DecryptedMessageLayer::DecryptedMessageLayer(layer) = decoded;
-        let body = match *layer.message {
-            DecryptedMessage::DecryptedMessage(message) => DecodedBody::Text {
-                random_id: message.random_id,
-                ttl: message.ttl,
-                text: message.message,
-                has_media: match message.media {
-                    None => false,
-                    Some(media) => !matches!(
-                        *media,
-                        DecryptedMessageMedia::DecryptedMessageMediaEmpty(_)
-                    ),
-                },
-            },
-            DecryptedMessage::DecryptedMessageService(service) => DecodedBody::Service {
-                random_id: service.random_id,
-                #[allow(unreachable_patterns)]
-                action: match *service.action {
-                    DecryptedMessageAction::DecryptedMessageActionNotifyLayer(a) => {
-                        InternalAction::NotifyLayer(a.layer)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionSetMessageTtl(a) => {
-                        InternalAction::SetTtl(a.ttl_seconds)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionResend(a) => {
-                        InternalAction::Resend(a.start_seq_no, a.end_seq_no)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionRequestKey(a) => {
-                        InternalAction::RequestKey(a.exchange_id, a.g_a)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionAcceptKey(a) => {
-                        InternalAction::AcceptKey(a.exchange_id, a.g_b, a.key_fingerprint)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionCommitKey(a) => {
-                        InternalAction::CommitKey(a.exchange_id, a.key_fingerprint)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionAbortKey(a) => {
-                        InternalAction::AbortKey(a.exchange_id)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionReadMessages(a) => {
-                        let Vector::Vector(ids) = *a.random_ids;
-                        InternalAction::ReadMessages(ids.field_1)
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionDeleteMessages(_) => {
-                        InternalAction::DeleteMessages
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionScreenshotMessages(_) => {
-                        InternalAction::ScreenshotMessages
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionFlushHistory(_) => {
-                        InternalAction::FlushHistory
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionTyping(_) => {
-                        InternalAction::Typing
-                    }
-                    DecryptedMessageAction::DecryptedMessageActionNoop(_) => {
-                        InternalAction::Noop
-                    }
-                    _ => InternalAction::Unsupported,
-                },
-            },
-        };
-        DecodedLayer {
-            layer: layer.layer,
-            in_seq_no: layer.in_seq_no,
-            out_seq_no: layer.out_seq_no,
-            body,
-            key_used: KeyUsed::Current,
-        }
-    }};
-}
-
-fn decode_payload_body(body: &[u8]) -> Result<DecodedLayer, MtprotoError> {
-    let declared = peek_declared_layer(body).ok_or_else(|| failed("payload_decode"))?;
-    if declared < INITIAL_PEER_LAYER {
-        return Err(failed("peer_layer_unsupported"));
-    }
-    Ok(match declared {
-        46..=65 => decode_with_schema!(layer_46, body),
-        66..=72 => decode_with_schema!(layer_66, body),
-        73..=100 => decode_with_schema!(layer_73, body),
-        101..=142 => decode_with_schema!(layer_101, body),
-        143 => decode_with_schema!(layer_143, body),
-        144..=215 => decode_with_schema!(layer_144, body),
-        _ => decode_with_schema!(layer_216, body),
-    })
 }
 
 fn decrypt_payload(
@@ -1246,31 +1094,56 @@ fn decrypt_payload(
     }
     let msg_key: [u8; 16] = bytes[8..24].try_into().unwrap();
     let dir = direction(state.admin, false);
+    // MTProto 1.0 is tried only while the peer layer is below 73 (or
+    // still unknown) and no 2.0 payload has been seen; the msg_key
+    // check decides, so a downgrade cannot be forced afterwards.
+    let try_mtproto1 = !state.mtproto2_seen && (!state.peer_layer_known || state.peer_layer < 73);
     for (key, key_used) in candidates {
-        let (aes_key, aes_iv) =
-            message_aes_key_iv(key, &msg_key, dir).map_err(|_| failed("aes_key_iv"))?;
-        let mut plaintext = bytes[24..].to_vec();
-        aes_ige_decrypt_in_place(&mut plaintext, &aes_key, &aes_iv)
-            .map_err(|_| failed("aes_ige_decrypt"))?;
-        let expected =
-            message_key(key, &plaintext, dir).map_err(|_| failed("msg_key"))?;
-        if !constant_time_eq(&expected, &msg_key) {
-            continue;
+        for mtproto2 in [true, false] {
+            if !mtproto2 && !try_mtproto1 {
+                continue;
+            }
+            let (aes_key, aes_iv) = if mtproto2 {
+                message_aes_key_iv(key, &msg_key, dir).map_err(|_| failed("aes_key_iv"))?
+            } else {
+                media_codec::mtproto1_aes_key_iv(key, &msg_key, !state.admin)
+            };
+            let mut plaintext = bytes[24..].to_vec();
+            aes_ige_decrypt_in_place(&mut plaintext, &aes_key, &aes_iv)
+                .map_err(|_| failed("aes_ige_decrypt"))?;
+            if plaintext.len() < 4 {
+                continue;
+            }
+            let length = i32::from_le_bytes(plaintext[..4].try_into().unwrap());
+            if length <= 0 || 4 + length as usize > plaintext.len() {
+                continue;
+            }
+            let padding = plaintext.len() - 4 - length as usize;
+            let expected = if mtproto2 {
+                if !(12..=1024).contains(&padding) {
+                    continue;
+                }
+                message_key(key, &plaintext, dir).map_err(|_| failed("msg_key"))?
+            } else {
+                if padding > 15 {
+                    continue;
+                }
+                media_codec::mtproto1_msg_key(&plaintext[..4 + length as usize])
+            };
+            if !constant_time_eq(&expected, &msg_key) {
+                continue;
+            }
+            let raw = media_codec::decode_body(&plaintext[4..4 + length as usize])?;
+            return Ok(DecodedLayer {
+                layer: raw.layer,
+                bare: raw.bare,
+                mtproto2,
+                in_seq_no: raw.in_seq_no,
+                out_seq_no: raw.out_seq_no,
+                body: raw.body,
+                key_used,
+            });
         }
-        if plaintext.len() < 4 {
-            return Err(failed("payload_length_invalid"));
-        }
-        let length = i32::from_le_bytes(plaintext[..4].try_into().unwrap());
-        if length <= 0 || 4 + length as usize > plaintext.len() {
-            return Err(failed("payload_length_invalid"));
-        }
-        let padding = plaintext.len() - 4 - length as usize;
-        if !(12..=1024).contains(&padding) {
-            return Err(failed("payload_padding_invalid"));
-        }
-        let mut decoded = decode_payload_body(&plaintext[4..4 + length as usize])?;
-        decoded.key_used = key_used;
-        return Ok(decoded);
     }
     Err(failed("msg_key_mismatch"))
 }
@@ -1283,6 +1156,15 @@ fn reserve_payload(
     state: &mut SecretState,
     body: &OutgoingBody,
     kind: &str,
+) -> Result<i64, MtprotoError> {
+    reserve_payload_with_file(state, body, kind, None)
+}
+
+fn reserve_payload_with_file(
+    state: &mut SecretState,
+    body: &OutgoingBody,
+    kind: &str,
+    file: Option<SentFile>,
 ) -> Result<i64, MtprotoError> {
     let random_id = match body {
         OutgoingBody::Text { random_id, .. } => *random_id,
@@ -1297,6 +1179,7 @@ fn reserve_payload(
         transmitted: false,
         kind: kind.into(),
         server_date: 0,
+        file,
     });
     state.out_count += 1;
     state.messages_since_rekey += 1;
@@ -1321,16 +1204,37 @@ fn trim_retained(state: &mut SecretState) {
     }
 }
 
+/// Queue our NotifyLayer for the peer's format. A peer below layer 17
+/// has no NotifyLayer action in its schema, so nothing is sent and the
+/// peer layer counts as notified; a later layer upgrade re-queues it.
+fn queue_notify_layer(state: &mut SecretState) {
+    if (MIN_PEER_LAYER..17).contains(&state.peer_layer) {
+        state.notified_layer = state.peer_layer;
+        state.pending_notify_layer = false;
+    } else if state.notified_layer != state.peer_layer {
+        state.pending_notify_layer = true;
+    }
+}
+
 fn reserve_service(
     state: &mut SecretState,
     action: InternalAction,
     kind: &str,
 ) -> Result<(), MtprotoError> {
+    let is_notify = matches!(action, InternalAction::NotifyLayer(_));
+    if is_notify && (MIN_PEER_LAYER..17).contains(&state.peer_layer) {
+        state.notified_layer = state.peer_layer;
+        state.pending_notify_layer = false;
+        return Ok(());
+    }
     let body = OutgoingBody::Service {
         random_id: random_i64()?,
         action,
     };
     reserve_payload(state, &body, kind)?;
+    if is_notify {
+        state.notified_layer = state.peer_layer;
+    }
     Ok(())
 }
 
@@ -1338,9 +1242,42 @@ fn transmit_payload(
     client: &mut ClientState,
     state: &SecretState,
     payload: &SentPayload,
-) -> Result<i32, MtprotoError> {
+) -> Result<(i32, Option<(i64, i64)>), MtprotoError> {
     let peer = input_chat(state);
-    let sent: MessagesSentEncryptedMessage = if payload.service {
+    let sent: MessagesSentEncryptedMessage = if let Some(file) = &payload.file {
+        // First transmit references the uploaded ciphertext; a Resend
+        // after a successful transmit reuses the server-assigned
+        // encryptedFile identity instead of the consumed upload.
+        let input_file = if file.sent_file_id != 0 {
+            InputEncryptedFile::InputEncryptedFile(InputEncryptedFileConstructor {
+                id: file.sent_file_id,
+                access_hash: file.sent_access_hash,
+            })
+        } else {
+            InputEncryptedFile::InputEncryptedFileUploaded(
+                InputEncryptedFileUploadedConstructor {
+                    id: file.upload_id,
+                    parts: file.parts,
+                    md5_checksum: file.md5_checksum.clone(),
+                    key_fingerprint: file.key_fingerprint,
+                },
+            )
+        };
+        call_with_migrate(client, |client| {
+            invoke_api(
+                &mut client.snapshot,
+                client.api_id,
+                MessagesSendEncryptedFileRequest {
+                    flags: 0,
+                    silent: None,
+                    peer: Box::new(peer.clone()),
+                    random_id: payload.random_id,
+                    data: payload.data.clone(),
+                    file: Box::new(input_file.clone()),
+                },
+            )
+        })?
+    } else if payload.service {
         call_with_migrate(client, |client| {
             invoke_api(
                 &mut client.snapshot,
@@ -1368,8 +1305,16 @@ fn transmit_payload(
         })?
     };
     Ok(match sent {
-        MessagesSentEncryptedMessage::MessagesSentEncryptedMessage(m) => m.date,
-        MessagesSentEncryptedMessage::MessagesSentEncryptedFile(m) => m.date,
+        MessagesSentEncryptedMessage::MessagesSentEncryptedMessage(m) => (m.date, None),
+        MessagesSentEncryptedMessage::MessagesSentEncryptedFile(m) => {
+            let identity = match m.file.as_ref() {
+                mono_proto::latest::api::EncryptedFile::EncryptedFile(f) => {
+                    Some((f.id, f.access_hash))
+                }
+                mono_proto::latest::api::EncryptedFile::EncryptedFileEmpty(_) => None,
+            };
+            (m.date, identity)
+        }
     })
 }
 
@@ -1382,6 +1327,7 @@ fn maybe_start_rekey(state: &mut SecretState) -> Result<(), MtprotoError> {
             && state.key_created_at > 0
             && now_seconds() - state.key_created_at >= REKEY_AFTER_SECONDS);
     if !due
+        || state.peer_layer < 20
         || state.outgoing_exchange.is_some()
         || state.incoming_exchange.is_some()
         || !state.waiting.is_empty()
@@ -1436,6 +1382,7 @@ pub fn send_secret_text(
                 random_id,
                 ttl,
                 text: text.clone(),
+                media: None,
             },
             "text",
         )?;
@@ -1449,7 +1396,460 @@ pub fn send_secret_text(
             Ok(()) => String::new(),
             Err(error) => error.to_string(),
         },
+        media: None,
     })
+}
+
+fn bool_ok(result: Bool, name: &str) -> Result<(), MtprotoError> {
+    match result {
+        Bool::BoolTrue(_) => Ok(()),
+        Bool::BoolFalse(_) => Err(failed(name)),
+    }
+}
+
+/// Upload ciphertext in `upload.saveFilePart` pieces (big-file pieces
+/// above 10 MB) and return the `inputEncryptedFileUploaded` identity.
+fn upload_encrypted_file(
+    client: &mut ClientState,
+    ciphertext: &[u8],
+    key_fingerprint: i32,
+) -> Result<SentFile, MtprotoError> {
+    let upload_id = random_i64()?;
+    let parts = ciphertext.len().div_ceil(FILE_PART_SIZE) as i32;
+    let big = ciphertext.len() > BIG_FILE_THRESHOLD;
+    for part in 0..parts {
+        let start = part as usize * FILE_PART_SIZE;
+        let end = (start + FILE_PART_SIZE).min(ciphertext.len());
+        let bytes = ciphertext[start..end].to_vec();
+        let result: Bool = call_with_migrate(client, |client| {
+            if big {
+                invoke_api(
+                    &mut client.snapshot,
+                    client.api_id,
+                    UploadSaveBigFilePartRequest {
+                        file_id: upload_id,
+                        file_part: part,
+                        file_total_parts: parts,
+                        bytes: bytes.clone(),
+                    },
+                )
+            } else {
+                invoke_api(
+                    &mut client.snapshot,
+                    client.api_id,
+                    UploadSaveFilePartRequest {
+                        file_id: upload_id,
+                        file_part: part,
+                        bytes: bytes.clone(),
+                    },
+                )
+            }
+        })?;
+        bool_ok(result, "media_upload_part_rejected")?;
+    }
+    Ok(SentFile {
+        upload_id,
+        parts,
+        md5_checksum: if big {
+            String::new()
+        } else {
+            media_codec::md5_hex(ciphertext)
+        },
+        key_fingerprint,
+        sent_file_id: 0,
+        sent_access_hash: 0,
+    })
+}
+
+/// Put the caption where the peer's schema can carry it. Photo, video
+/// and document gain a media caption field at layer 45; below that the
+/// caption rides the message text. `decryptedMessageMediaAudio` has no
+/// caption field at any layer, so audio always rides the text.
+fn place_caption(
+    peer_layer: i32,
+    mut media: SecretMediaDto,
+    caption: String,
+) -> (String, SecretMediaDto) {
+    if peer_layer >= 45 && media.kind != "audio" {
+        media.caption = caption;
+        (String::new(), media)
+    } else {
+        media.caption = String::new();
+        (caption, media)
+    }
+}
+
+/// Encrypt and upload one media file, then reserve its secret payload
+/// (the one-time file key/iv travel inside the encrypted message).
+/// The app persists the returned state, then flush transmits
+/// `messages.sendEncryptedFile`.
+pub fn send_secret_media(
+    handle: u64,
+    state_json: String,
+    mut media: SecretMediaDto,
+    file_path: String,
+    caption: String,
+    ttl_seconds: i32,
+) -> Result<SecretSendResultDto, MtprotoError> {
+    let mut state = SecretState::from_json(&state_json)?;
+    if state.status != "active" {
+        return Err(failed(&format!("send_not_active_{}", state.status)));
+    }
+    if !matches!(media.kind.as_str(), "photo" | "video" | "document" | "audio") {
+        return Err(failed("media_kind_unknown"));
+    }
+    if state.peer_layer < MIN_PEER_LAYER {
+        return Err(failed("peer_layer_below_minimum"));
+    }
+    let plaintext = std::fs::read(&file_path).map_err(|_| failed("media_file_unreadable"))?;
+    if plaintext.is_empty() {
+        return Err(failed("media_file_empty"));
+    }
+    if state.peer_layer < 143 && plaintext.len() > i32::MAX as usize {
+        return Err(failed("media_too_large_for_peer_layer"));
+    }
+    media.size = plaintext.len() as i64;
+    let (ciphertext, key, iv) = media_codec::encrypt_file(&plaintext)?;
+    let fingerprint = media_codec::file_key_fingerprint(&key, &iv);
+    let sent_file = with_interactive_client_mut(handle, |client| {
+        ensure_ready(client)?;
+        upload_encrypted_file(client, &ciphertext, fingerprint)
+    })?;
+    media.key = key;
+    media.iv = iv;
+    let (text, media) = place_caption(state.peer_layer, media, caption);
+    let ttl = if ttl_seconds >= 0 {
+        ttl_seconds
+    } else {
+        state.ttl_seconds
+    };
+    let random_id = random_i64()?;
+    let send_result = (|| -> Result<(), MtprotoError> {
+        maybe_start_rekey(&mut state)?;
+        reserve_payload_with_file(
+            &mut state,
+            &OutgoingBody::Text {
+                random_id,
+                ttl,
+                text: text.clone(),
+                media: Some(media.clone()),
+            },
+            "media",
+            Some(sent_file),
+        )?;
+        Ok(())
+    })();
+    Ok(SecretSendResultDto {
+        state_json: state.to_json()?,
+        random_id,
+        date: 0,
+        error: match send_result {
+            Ok(()) => String::new(),
+            Err(error) => error.to_string(),
+        },
+        media: Some(media),
+    })
+}
+
+/// Resolve a sticker document from its set and reserve it as
+/// `decryptedMessageMediaExternalDocument` (no file upload; the peer
+/// downloads the public document by id/access_hash).
+pub fn send_secret_sticker(
+    handle: u64,
+    state_json: String,
+    set_id: i64,
+    set_access_hash: i64,
+    document_id: i64,
+    ttl_seconds: i32,
+) -> Result<SecretSendResultDto, MtprotoError> {
+    let mut state = SecretState::from_json(&state_json)?;
+    if state.status != "active" {
+        return Err(failed(&format!("send_not_active_{}", state.status)));
+    }
+    if state.peer_layer < 23 {
+        return Err(failed("media_sticker_unsupported_at_peer_layer"));
+    }
+    let media = with_interactive_client_mut(handle, |client| {
+        ensure_ready(client)?;
+        let response: MessagesStickerSet = call_with_migrate(client, |client| {
+            invoke_api(
+                &mut client.snapshot,
+                client.api_id,
+                MessagesGetStickerSetRequest {
+                    stickerset: Box::new(InputStickerSet::InputStickerSetId(
+                        InputStickerSetIdConstructor {
+                            id: set_id,
+                            access_hash: set_access_hash,
+                        },
+                    )),
+                    hash: 0,
+                },
+            )
+        })?;
+        let MessagesStickerSet::MessagesStickerSet(body) = response else {
+            return Err(failed("sticker_set_not_modified"));
+        };
+        let Vector::Vector(documents) = *body.documents;
+        let document = documents
+            .field_1
+            .iter()
+            .find_map(|doc| match doc.as_ref() {
+                Document::Document(d) if d.id == document_id => Some(d),
+                _ => None,
+            })
+            .ok_or_else(|| failed("sticker_document_not_found"))?;
+        let mut media = SecretMediaDto {
+            kind: "external_document".into(),
+            mime_type: document.mime_type.clone(),
+            size: document.size,
+            external_id: document.id,
+            external_access_hash: document.access_hash,
+            external_dc_id: document.dc_id,
+            external_date: document.date,
+            sticker_set_short_name: match body.set.as_ref() {
+                mono_proto::latest::api::StickerSet::StickerSet(set) => set.short_name.clone(),
+            },
+            ..Default::default()
+        };
+        if let Some(thumbs) = &document.thumbs {
+            let Vector::Vector(thumbs) = thumbs.as_ref();
+            for thumb in &thumbs.field_1 {
+                if let PhotoSize::PhotoCachedSize(cached) = thumb.as_ref() {
+                    media.thumb = cached.bytes.clone();
+                    media.thumb_w = cached.w;
+                    media.thumb_h = cached.h;
+                    break;
+                }
+            }
+        }
+        let Vector::Vector(attributes) = document.attributes.as_ref();
+        for attribute in &attributes.field_1 {
+            match attribute.as_ref() {
+                mono_proto::latest::api::DocumentAttribute::DocumentAttributeSticker(a) => {
+                    media.alt = a.alt.clone();
+                }
+                mono_proto::latest::api::DocumentAttribute::DocumentAttributeImageSize(a) => {
+                    media.width = a.w;
+                    media.height = a.h;
+                }
+                mono_proto::latest::api::DocumentAttribute::DocumentAttributeAnimated(_) => {
+                    media.animated = true;
+                }
+                _ => {}
+            }
+        }
+        Ok(media)
+    })?;
+    let ttl = if ttl_seconds >= 0 {
+        ttl_seconds
+    } else {
+        state.ttl_seconds
+    };
+    let random_id = random_i64()?;
+    let send_result = (|| -> Result<(), MtprotoError> {
+        maybe_start_rekey(&mut state)?;
+        reserve_payload(
+            &mut state,
+            &OutgoingBody::Text {
+                random_id,
+                ttl,
+                text: String::new(),
+                media: Some(media.clone()),
+            },
+            "media",
+        )?;
+        Ok(())
+    })();
+    Ok(SecretSendResultDto {
+        state_json: state.to_json()?,
+        random_id,
+        date: 0,
+        error: match send_result {
+            Ok(()) => String::new(),
+            Err(error) => error.to_string(),
+        },
+        media: Some(media),
+    })
+}
+
+/// Target DC of a `FILE_MIGRATE_<dc>` error, in either the normalised
+/// form `invoke_api` returns or the raw `RPC 303:` form.
+fn file_migrate_dc(error: &MtprotoError) -> Option<i32> {
+    let MtprotoError::Message(message) = error else {
+        return None;
+    };
+    let rest = message.split("FILE_MIGRATE_").nth(1)?;
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse::<i32>().ok().filter(|dc| *dc > 0)
+}
+
+/// Download `upload.getFile` parts from the DC that holds the file.
+/// `dc_id` is the file's own DC (0 when unknown, so start at home); a
+/// foreign DC gets its own lane snapshot through
+/// export/importAuthorization and its own transport slot, so the home
+/// session never moves. `FILE_MIGRATE_<dc>` moves only this lane and
+/// retries the same offset at the named DC.
+fn download_file_bytes(
+    client: &mut ClientState,
+    location: InputFileLocation,
+    expected_size: i64,
+    dc_id: i32,
+) -> Result<Vec<u8>, MtprotoError> {
+    let mut output = Vec::new();
+    let mut target_dc = dc_id;
+    let mut lane: Option<Snapshot> = None;
+    let mut lane_transport: Option<LiveTransport> = None;
+    let mut migrations = 0;
+    let mut auth_retried_dc = 0;
+    loop {
+        let offset = output.len() as i64;
+        let chunk = loop {
+            if lane.is_none() && target_dc > 0 && target_dc != client.snapshot.dc_id {
+                lane = Some(with_live_transport(&mut lane_transport, || {
+                    copy_authorization_to_dc(client, target_dc)
+                })?);
+            }
+            let request = UploadGetFileRequest {
+                flags: 0,
+                precise: None,
+                cdn_supported: None,
+                location: Box::new(location.clone()),
+                offset,
+                limit: FILE_PART_SIZE as i32,
+            };
+            let result: Result<UploadFile, MtprotoError> = match lane.as_mut() {
+                Some(snapshot) => {
+                    let api_id = client.api_id;
+                    with_live_transport(&mut lane_transport, || {
+                        invoke_api(snapshot, api_id, request)
+                    })
+                }
+                None => call_with_migrate(client, |client| {
+                    invoke_api(&mut client.snapshot, client.api_id, request.clone())
+                }),
+            };
+            match result {
+                Ok(UploadFile::UploadFile(file)) => break file.bytes,
+                Ok(UploadFile::UploadFileCdnRedirect(_)) => {
+                    return Err(failed("media_cdn_redirect_unsupported"));
+                }
+                Err(error) => {
+                    if let Some(dc) = file_migrate_dc(&error) {
+                        if migrations >= 3 {
+                            return Err(error);
+                        }
+                        migrations += 1;
+                        target_dc = dc;
+                        lane = None;
+                        lane_transport = None;
+                        continue;
+                    }
+                    // A cached foreign-DC auth key the server no longer
+                    // accepts: evict it and re-export once for that DC.
+                    if lane.is_some()
+                        && auth_retried_dc != target_dc
+                        && is_foreign_auth_key_failure(&error)
+                    {
+                        auth_retried_dc = target_dc;
+                        client.dc_auth_keys.remove(&target_dc);
+                        lane = None;
+                        lane_transport = None;
+                        continue;
+                    }
+                    return Err(error);
+                }
+            }
+        };
+        if chunk.is_empty() {
+            break;
+        }
+        output.extend_from_slice(&chunk);
+        if expected_size > 0 && output.len() as i64 >= expected_size {
+            break;
+        }
+        if chunk.len() < FILE_PART_SIZE {
+            break;
+        }
+    }
+    Ok(output)
+}
+
+fn write_download(dest_path: &str, bytes: &[u8]) -> Result<i64, MtprotoError> {
+    if let Some(parent) = std::path::Path::new(dest_path).parent() {
+        std::fs::create_dir_all(parent).map_err(|_| failed("media_download_write_failed"))?;
+    }
+    std::fs::write(dest_path, bytes).map_err(|_| failed("media_download_write_failed"))?;
+    Ok(bytes.len() as i64)
+}
+
+/// Download an attached encrypted file (`inputEncryptedFileLocation`),
+/// verify its key fingerprint against the key/iv from inside the
+/// secret message, decrypt, and write the plaintext to `dest_path`.
+#[allow(clippy::too_many_arguments)]
+pub fn download_secret_media(
+    handle: u64,
+    file_id: i64,
+    file_access_hash: i64,
+    file_size: i64,
+    file_dc_id: i32,
+    file_key_fingerprint: i32,
+    key: Vec<u8>,
+    iv: Vec<u8>,
+    size: i64,
+    dest_path: String,
+) -> Result<i64, MtprotoError> {
+    if media_codec::file_key_fingerprint(&key, &iv) != file_key_fingerprint {
+        return Err(failed("media_file_fingerprint_mismatch"));
+    }
+    let ciphertext = with_interactive_client_mut(handle, |client| {
+        ensure_ready(client)?;
+        download_file_bytes(
+            client,
+            InputFileLocation::InputEncryptedFileLocation(
+                InputEncryptedFileLocationConstructor {
+                    id: file_id,
+                    access_hash: file_access_hash,
+                },
+            ),
+            file_size,
+            file_dc_id,
+        )
+    })?;
+    let plaintext = media_codec::decrypt_file(&ciphertext, &key, &iv, size)?;
+    write_download(&dest_path, &plaintext)
+}
+
+/// Download an external document (sticker) by id/access_hash. The
+/// secret-chat schema carries no file_reference, so an expired
+/// reference surfaces as the server's named error.
+pub fn download_secret_external(
+    handle: u64,
+    document_id: i64,
+    access_hash: i64,
+    dc_id: i32,
+    size: i64,
+    dest_path: String,
+) -> Result<i64, MtprotoError> {
+    let bytes = with_interactive_client_mut(handle, |client| {
+        ensure_ready(client)?;
+        download_file_bytes(
+            client,
+            InputFileLocation::InputDocumentFileLocation(
+                InputDocumentFileLocationConstructor {
+                    id: document_id,
+                    access_hash,
+                    file_reference: Vec::new(),
+                    thumb_size: String::new(),
+                },
+            ),
+            size,
+            dc_id,
+        )
+    })?;
+    if size > 0 && bytes.len() as i64 != size {
+        return Err(failed("media_file_size_invalid"));
+    }
+    write_download(&dest_path, &bytes)
 }
 
 pub fn set_secret_ttl(
@@ -1594,7 +1994,7 @@ fn validate_seq(state: &SecretState, layer: &DecodedLayer) -> Result<(), String>
 /// outstanding for it. Returns a named error when reserving fails, in
 /// which case flush retries from the waiting queue.
 fn queue_resend_request(state: &mut SecretState, error: &mut String) {
-    if state.waiting.is_empty() || state.status != "active" {
+    if state.waiting.is_empty() || state.status != "active" || state.peer_layer < 17 {
         return;
     }
     let expected_seq = state.in_count * 2 + state.peer_parity();
@@ -1645,13 +2045,17 @@ pub fn process_secret_message(
             return process_result(&state, Vec::new(), error.to_string());
         }
     };
-    // Parity violations abort the chat immediately per protocol.
-    if let Err(error) = validate_parity(&state, &layer) {
-        abort_chat(&mut state);
-        return process_result(&state, Vec::new(), error);
+    // Bare layer-8 payloads carry no seq numbers; ordering and parity
+    // rules start with the layer-17 wrapper.
+    if !layer.bare {
+        // Parity violations abort the chat immediately per protocol.
+        if let Err(error) = validate_parity(&state, &layer) {
+            abort_chat(&mut state);
+            return process_result(&state, Vec::new(), error);
+        }
     }
     let expected_seq = state.in_count * 2 + state.peer_parity();
-    if layer.out_seq_no < expected_seq {
+    if !layer.bare && layer.out_seq_no < expected_seq {
         // Repeated message: drop without checking its contents.
         return process_result(
             &state,
@@ -1659,12 +2063,14 @@ pub fn process_secret_message(
             "SECRET_CHAT_FAILED:duplicate_seq_no".into(),
         );
     }
-    if let Err(error) = validate_in_seq(&state, &layer) {
-        abort_chat(&mut state);
-        return process_result(&state, Vec::new(), error);
+    if !layer.bare {
+        if let Err(error) = validate_in_seq(&state, &layer) {
+            abort_chat(&mut state);
+            return process_result(&state, Vec::new(), error);
+        }
     }
     let mut error = String::new();
-    if layer.out_seq_no > expected_seq {
+    if !layer.bare && layer.out_seq_no > expected_seq {
         if state.waiting.iter().any(|held| held.seq_no == layer.out_seq_no) {
             return process_result(
                 &state,
@@ -1697,6 +2103,10 @@ pub fn process_secret_message(
                 date: incoming.date,
                 bytes: incoming.bytes.clone(),
                 file_id: incoming.file_id,
+                file_access_hash: incoming.file_access_hash,
+                file_size: incoming.file_size,
+                file_dc_id: incoming.file_dc_id,
+                file_key_fingerprint: incoming.file_key_fingerprint,
                 handled,
             });
             state.waiting.sort_by_key(|held| held.seq_no);
@@ -1708,16 +2118,36 @@ pub fn process_secret_message(
         return process_result(&state, Vec::new(), error);
     }
     let mut plains: Vec<SecretPlainMessageDto> = Vec::new();
-    let mut current = Some((layer, incoming.date, incoming.file_id, false));
-    while let Some((layer, date, file_id, handled)) = current.take() {
-        state.peer_ack_raw = (layer.in_seq_no - state.parity()) / 2;
+    let incoming_file = (
+        incoming.file_id,
+        incoming.file_access_hash,
+        incoming.file_size,
+        incoming.file_dc_id,
+        incoming.file_key_fingerprint,
+    );
+    let mut current = Some((layer, incoming.date, incoming_file, false));
+    while let Some((layer, date, file, handled)) = current.take() {
+        if !layer.bare {
+            state.peer_ack_raw = (layer.in_seq_no - state.parity()) / 2;
+        }
         state.in_count += 1;
         state.last_incoming_date = state.last_incoming_date.max(date);
         if layer.layer > MY_LAYER && error.is_empty() {
             error = "SECRET_CHAT_FAILED:peer_layer_newer_than_supported".into();
         }
-        // Peer layer is monotone: a lower declared layer never lowers it.
-        state.peer_layer = state.peer_layer.max(layer.layer);
+        if layer.mtproto2 || layer.layer >= 73 {
+            state.mtproto2_seen = true;
+        }
+        // The first real layer information replaces the initial 46
+        // assumption even when lower; afterwards it is monotone.
+        if !state.peer_layer_known {
+            state.peer_layer = layer.layer;
+            state.peer_layer_known = true;
+        } else {
+            state.peer_layer = state.peer_layer.max(layer.layer);
+        }
+        // Our layer must be (re)notified in the peer's own format.
+        queue_notify_layer(&mut state);
         if layer.key_used == KeyUsed::IncomingExchange {
             // First message under the new key before CommitKey: switch
             // now and answer Noop so the peer can discard the old key.
@@ -1738,33 +2168,34 @@ pub fn process_secret_message(
                 random_id,
                 ttl,
                 text,
-                has_media,
+                media,
             } => {
                 if !state.unread_random_ids.contains(&random_id) {
                     state.unread_random_ids.push(random_id);
                 }
-                if has_media || file_id != 0 {
-                    // Unsupported media: the caption is not delivered as a
-                    // partial text message.
-                    error = "SECRET_CHAT_FAILED:media_unsupported".into();
-                    plains.push(SecretPlainMessageDto {
-                        random_id,
-                        text: String::new(),
-                        ttl_seconds: ttl,
-                        date,
-                        service_action: "media_unsupported".into(),
-                        service_ttl_seconds: 0,
-                    });
-                } else {
-                    plains.push(SecretPlainMessageDto {
-                        random_id,
-                        text,
-                        ttl_seconds: ttl,
-                        date,
-                        service_action: String::new(),
-                        service_ttl_seconds: 0,
-                    });
+                let needs_file = media.as_ref().is_some_and(|m| {
+                    matches!(m.kind.as_str(), "photo" | "video" | "document" | "audio")
+                });
+                if needs_file && file.0 == 0 && error.is_empty() {
+                    error = "SECRET_CHAT_FAILED:media_file_missing".into();
                 }
+                if media.is_none() && file.0 != 0 && error.is_empty() {
+                    error = "SECRET_CHAT_FAILED:media_missing_for_file".into();
+                }
+                plains.push(SecretPlainMessageDto {
+                    random_id,
+                    text,
+                    ttl_seconds: ttl,
+                    date,
+                    service_action: String::new(),
+                    service_ttl_seconds: 0,
+                    media,
+                    file_id: file.0,
+                    file_access_hash: file.1,
+                    file_size: file.2,
+                    file_dc_id: file.3,
+                    file_key_fingerprint: file.4,
+                });
             }
             DecodedBody::Service { random_id, action } => {
                 let (action_name, service_ttl) = if handled {
@@ -1779,6 +2210,12 @@ pub fn process_secret_message(
                     date,
                     service_action: action_name,
                     service_ttl_seconds: service_ttl,
+                    media: None,
+                    file_id: 0,
+                    file_access_hash: 0,
+                    file_size: 0,
+                    file_dc_id: 0,
+                    file_key_fingerprint: 0,
                 });
             }
         }
@@ -1795,7 +2232,18 @@ pub fn process_secret_message(
             match decrypt_payload(&state, &held.bytes) {
                 Ok(next_layer) => match validate_seq(&state, &next_layer) {
                     Ok(()) => {
-                        current = Some((next_layer, held.date, held.file_id, held.handled));
+                        current = Some((
+                            next_layer,
+                            held.date,
+                            (
+                                held.file_id,
+                                held.file_access_hash,
+                                held.file_size,
+                                held.file_dc_id,
+                                held.file_key_fingerprint,
+                            ),
+                            held.handled,
+                        ));
                     }
                     Err(validation_error) => {
                         // A waiting message that fails validation aborts
@@ -1867,10 +2315,17 @@ pub fn flush_secret_pending(
                     continue;
                 }
                 let payload = state.sent[index].clone();
-                let server_date = transmit_payload(client, &state, &payload)?;
+                let (server_date, file_identity) =
+                    transmit_payload(client, &state, &payload)?;
                 state.sent[index].transmitted = true;
                 if server_date > 0 {
                     state.sent[index].server_date = server_date;
+                }
+                if let (Some(sent_file), Some((file_id, access_hash))) =
+                    (&mut state.sent[index].file, file_identity)
+                {
+                    sent_file.sent_file_id = file_id;
+                    sent_file.sent_access_hash = access_hash;
                 }
                 if payload.kind == "commit_key" {
                     if let Some(exchange) = state.outgoing_exchange.take() {
@@ -2059,10 +2514,21 @@ fn handle_action(
 ) -> (String, i32) {
     match action {
         InternalAction::NotifyLayer(layer) => {
-            if layer < INITIAL_PEER_LAYER {
-                *error = "SECRET_CHAT_FAILED:peer_layer_unsupported".into();
+            if layer < MIN_PEER_LAYER {
+                // No secret-chat schema exists below layer 8; the chat
+                // cannot proceed in a format the peer understands.
+                *error = "SECRET_CHAT_FAILED:peer_layer_below_minimum".into();
             } else {
-                state.peer_layer = state.peer_layer.max(layer);
+                if !state.peer_layer_known {
+                    state.peer_layer = layer;
+                    state.peer_layer_known = true;
+                } else {
+                    state.peer_layer = state.peer_layer.max(layer);
+                }
+                if layer >= 73 {
+                    state.mtproto2_seen = true;
+                }
+                queue_notify_layer(state);
                 if layer > MY_LAYER {
                     *error = "SECRET_CHAT_FAILED:peer_layer_newer_than_supported".into();
                 }

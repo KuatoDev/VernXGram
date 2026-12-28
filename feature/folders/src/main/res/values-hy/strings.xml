@@ -5,7 +5,6 @@
     <string name="folders_refresh">Թարմացնել</string>
     <string name="folders_loading">Թղթապանակները բեռնվում են</string>
     <string name="folders_empty">Թղթապանակներ չկան</string>
-    <string name="folders_list_heading">Զրույցների թղթապանակներ</string>
     <string name="folders_all_chats">Բոլոր զրույցները</string>
     <string name="folders_pinned">Ամրացված թղթապանակ</string>
     <string name="folders_reorder">Փոխել թղթապանակների հերթականությունը</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Ներառված զրույցներ</string>
     <string name="folders_exclude_chats">Բացառված զրույցներ</string>
     <string name="folders_show_all_chats">Ցուցադրել «Բոլոր զրույցները» թղթապանակը</string>
-    <string name="folders_show_all_chats_sub">Ցուցադրել «Բոլոր զրույցները» ներդիրը թղթապանակների շարքում</string>
     <string name="folders_folder_icon">Թղթապանակի պատկերակ</string>
     <string name="folders_folder_icon_change">Փոխել թղթապանակի պատկերակը</string>
     <string name="folders_shared_title">Համատեղ թղթապանակ</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Ընտրեք միանալու զրույցները</string>
     <string name="folders_tags_heading">Թղթապանակների պիտակներ (Premium)</string>
     <string name="folders_tags_title">Ցուցադրել թղթապանակների պիտակները</string>
-    <string name="folders_tags_sub">Premium. գունավոր թղթապանակի անուն չատերի կողքին</string>
     <string name="folders_suggested_heading">Առաջարկվող թղթապանակներ</string>
     <string name="folders_suggested_add">Ավելացնել</string>
+    <string name="folders_untitled_chat">Զրույց</string>
+    <string name="folders_shared_invite_link">Հրավերի հղում</string>
 </resources>

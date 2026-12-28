@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.core.common"
+    namespace = "id.vern.xgram.core.common"
     compileSdk {
         version = release(37)
     }

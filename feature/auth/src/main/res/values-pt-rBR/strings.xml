@@ -9,7 +9,6 @@
     <string name="auth_country_selected">País: %1$s</string>
     <string name="auth_phone_hint">55 11 91234 5678</string>
     <string name="auth_test_server">Servidor de teste</string>
-    <string name="auth_test_server_sub">Usar o servidor de teste do Telegram</string>
     <string name="auth_code_title">Digite o código</string>
     <string name="auth_code_label">Código</string>
     <string name="auth_send_code">Avançar</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Cadastrar-se</string>
     <string name="auth_sign_up_prompt">Ainda não há conta para este número. Digite seu nome para criar uma.</string>
     <string name="auth_sign_up_title">Criar conta</string>
+    <string name="auth_cancel">Cancelar</string>
 </resources>

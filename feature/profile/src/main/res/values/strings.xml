@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_title">Profile</string>
-    <string name="profile_avatar">Profile photo</string>
     <string name="profile_back">Back</string>
-    <string name="profile_refresh">Refresh</string>
-    <string name="profile_loading">Loading profile</string>
     <string name="profile_username">@%1$s</string>
     <string name="profile_username_label">Username</string>
     <string name="profile_about_label">Bio</string>
-    <string name="profile_kind_user">User</string>
     <string name="profile_kind_bot">Bot</string>
-    <string name="profile_kind_chat">Group</string>
     <string name="profile_kind_group">Group</string>
     <string name="profile_kind_channel">Channel</string>
     <string name="profile_phone_label">Phone</string>
     <string name="profile_phone_detail">%1$s · %2$s</string>
     <string name="profile_members_label">Members</string>
-    <string name="profile_online_label">Online</string>
-    <string name="profile_common_chats_label">Groups in common</string>
     <string name="profile_verified">Verified</string>
     <string name="profile_scam">Scam</string>
-    <string name="profile_self_badge">You</string>
-    <string name="profile_empty_about">No bio</string>
     <string name="profile_message">Message</string>
     <string name="profile_open_channel">Open channel</string>
     <string name="profile_open_group">Open group</string>
@@ -34,12 +24,7 @@
     <string name="profile_retry_avatar">Retry profile photo</string>
     <string name="profile_members_count">%1$d members</string>
     <string name="profile_subscribers_count">%1$d subscribers</string>
-    <string name="profile_subscribers_label">Subscribers</string>
-    <string name="profile_username_empty">Not set</string>
-    <string name="profile_id_label">Telegram ID</string>
-    <string name="profile_type_label">Type</string>
     <string name="profile_tab_members">Members</string>
-    <string name="profile_tab_subscribers">Subscribers</string>
     <string name="profile_tab_media">Media</string>
     <string name="profile_tab_files">Files</string>
     <string name="profile_tab_links">Links</string>
@@ -106,7 +91,7 @@
     <string name="profile_manage_search">Search</string>
     <string name="profile_manage_loading_contacts">Loading…</string>
     <string name="profile_manage_member_actions">Member actions</string>
-    <string name="profile_manage_missing_invitees">Could not add: %1$s</string>
+    <string name="profile_manage_missing_invitees">Couldn\'t add %1$d people</string>
     <string name="profile_manage_remove_member">Remove member</string>
     <string name="profile_manage_remove_confirm">Remove %1$s from this group or channel?</string>
     <string name="profile_manage_revoke_history">Delete their messages</string>
@@ -172,7 +157,6 @@
     <string name="profile_extras_save">Save</string>
     <string name="profile_extras_not_set">Not set</string>
     <string name="profile_extras_emoji_status">Emoji status</string>
-    <string name="profile_extras_emoji_status_current">Current status</string>
     <string name="profile_extras_emoji_status_empty">No emoji statuses available</string>
     <string name="profile_extras_birthday">Birthday</string>
     <string name="profile_extras_birthday_day">Day</string>
@@ -192,7 +176,6 @@
     <string name="profile_extras_color_background_clear">Clear background emoji</string>
     <string name="profile_extras_usernames">Usernames</string>
     <string name="profile_extras_usernames_empty">No additional usernames</string>
-    <string name="profile_extras_username_editable">Editable</string>
     <string name="profile_extras_username_collectible">Collectible</string>
     <string name="profile_extras_username_move_up">Move up</string>
     <string name="profile_extras_username_move_down">Move down</string>
@@ -360,7 +343,6 @@
     <string name="gm_welcome_message">Welcome message</string>
     <string name="gm_welcome_new">New welcome message</string>
     <string name="gm_background_emoji">Background emoji</string>
-    <string name="gm_call_raise_hand_unavailable">Raise hand needs joining the call, which FAILED above: no group-call media engine yet. Admins can still lower hands of joined participants.</string>
     <string name="gm_detail_avg_chars">avg chars %1$s</string>
     <string name="gm_detail_banned">banned %1$s</string>
     <string name="gm_detail_call">call %1$s</string>
@@ -403,7 +385,7 @@
     <string name="gm_send_as_default_note">The default applies to messages sent from the composer: the server uses it when no per-message sender is set.</string>
     <string name="gm_send_as_per_message_failed">Per-message send-as picker FAILED: the composer has no send-as field yet, only the server default above.</string>
     <string name="gm_stars_withdrawal_disabled">Withdrawal is disabled for this channel right now.</string>
-    <string name="gm_stats_graph_failed">Graph FAILED: %1$s</string>
+    <string name="gm_stats_graph_failed">Couldn\'t load this chart</string>
     <string name="gm_suggested_accepted">Accepted</string>
     <string name="gm_suggested_approve">Approve</string>
     <string name="gm_suggested_comment">Rejection comment</string>
@@ -467,4 +449,33 @@
     <string name="gm_value_on">on</string>
     <string name="gm_value_off">off</string>
     <string name="gm_reactions_paid_unknown">Paid reactions (current state unknown; toggling sets it)</string>
+    <string name="gm_call_join_video">Join with video</string>
+    <string name="gm_call_joining">Joining…</string>
+    <string name="gm_call_connected">Connected</string>
+    <string name="gm_call_media_failed">Media connection failed</string>
+    <string name="gm_call_leave">Leave</string>
+    <string name="gm_call_video_off">Video off</string>
+    <string name="gm_call_switch_camera">Switch camera</string>
+    <string name="gm_call_permission_denied">Microphone permission is needed to join</string>
+    <string name="profile_unknown_user">Unknown user</string>
+    <string name="profile_unknown_group">Unknown group</string>
+    <string name="profile_unknown_channel">Unknown channel</string>
+    <string name="profile_unknown_bot">Unknown bot</string>
+    <string name="profile_unknown_transaction">Unknown transaction</string>
+    <string name="profile_members_online_count">%1$d members, %2$d online</string>
+    <string name="profile_online_count">%1$d online</string>
+    <string name="profile_manage_loading">Loading…</string>
+    <string name="profile_extras_music_untitled">Untitled track</string>
+    <string name="gm_on">On</string>
+    <string name="gm_sign_messages_toggle">Add author name to posts</string>
+    <string name="gm_join_by_request_toggle">Require approval to join</string>
+    <string name="gm_color_apply_to">Apply to</string>
+    <string name="gm_linked_pick">Choose…</string>
+    <string name="gm_log_filter">Filter</string>
+    <string name="gm_log_action_unknown">Admin action</string>
+    <string name="gm_reactions_paid_keep">Keep current</string>
+    <string name="gm_emoji_pack">Emoji pack</string>
+    <string name="profile_stop_bot">Stop bot</string>
+    <string name="profile_restart_bot">Restart bot</string>
+    <string name="profile_stop_bot_confirm_title">Stop bot?</string>
 </resources>

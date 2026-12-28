@@ -9,7 +9,6 @@
     <string name="auth_country_selected">Країна: %1$s</string>
     <string name="auth_phone_hint">380 67 123 4567</string>
     <string name="auth_test_server">Тестовий сервер</string>
-    <string name="auth_test_server_sub">Використовувати тестовий сервер Telegram</string>
     <string name="auth_code_title">Код</string>
     <string name="auth_code_label">Код</string>
     <string name="auth_send_code">Далі</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Зареєструватися</string>
     <string name="auth_sign_up_prompt">Для цього номера ще немає облікового запису. Введіть ім\'я, щоб створити його.</string>
     <string name="auth_sign_up_title">Створити обліковий запис</string>
+    <string name="auth_cancel">Скасувати</string>
 </resources>

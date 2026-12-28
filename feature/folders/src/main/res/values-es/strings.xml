@@ -5,7 +5,6 @@
     <string name="folders_refresh">Actualizar</string>
     <string name="folders_loading">Cargando carpetas</string>
     <string name="folders_empty">No hay carpetas</string>
-    <string name="folders_list_heading">Carpetas de chats</string>
     <string name="folders_all_chats">Todos los chats</string>
     <string name="folders_pinned">Carpeta fijada</string>
     <string name="folders_reorder">Reordenar carpeta</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Chats incluidos</string>
     <string name="folders_exclude_chats">Chats excluidos</string>
     <string name="folders_show_all_chats">Mostrar carpeta «Todos los chats»</string>
-    <string name="folders_show_all_chats_sub">Mostrar la pestaña «Todos los chats» en la fila de carpetas</string>
     <string name="folders_folder_icon">Icono de carpeta</string>
     <string name="folders_folder_icon_change">Cambiar icono de carpeta</string>
     <string name="folders_shared_title">Carpeta compartida</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Elige los chats a los que unirte</string>
     <string name="folders_tags_heading">Etiquetas de carpetas (Premium)</string>
     <string name="folders_tags_title">Mostrar etiquetas de carpetas</string>
-    <string name="folders_tags_sub">Premium: nombre de carpeta en color junto a los chats</string>
     <string name="folders_suggested_heading">Carpetas sugeridas</string>
     <string name="folders_suggested_add">Añadir</string>
+    <string name="folders_untitled_chat">Chat</string>
+    <string name="folders_shared_invite_link">Enlace de invitación</string>
 </resources>

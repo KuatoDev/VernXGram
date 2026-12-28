@@ -16,9 +16,9 @@ On a dedicated English (US) emulator, from the repo root (use `gradlew.bat`
 on Windows), run the same phases as CI:
 
 ```sh
-./gradlew :app:generateBaselineProfile -PtargetAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=org.monogram.benchmark.BaselineProfileGenerator
+./gradlew :app:generateBaselineProfile -PtargetAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=id.vern.xgram.benchmark.BaselineProfileGenerator
 test -s app/src/main/generated/baselineProfiles/baseline-prof.txt
-./gradlew :benchmark:connectedBenchmarkPerformanceAndroidTest -PtargetAbi=x86_64 -PskipNativeBuild=true -Pandroid.testInstrumentationRunnerArguments.class=org.monogram.benchmark.StartupBenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+./gradlew :benchmark:connectedBenchmarkPerformanceAndroidTest -PtargetAbi=x86_64 -PskipNativeBuild=true -Pandroid.testInstrumentationRunnerArguments.class=id.vern.xgram.benchmark.StartupBenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
 ```
 
 In PowerShell, pass each `-Pandroid.testInstrumentationRunnerArguments...`

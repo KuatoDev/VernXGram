@@ -277,4 +277,5 @@
     <string name="service_paid_token_used">有料メッセージのトークンが使用されました</string>
     <string name="call_voice_action">音声通話</string>
     <string name="call_video_action">ビデオ通話</string>
+    <string name="peer_picker_selected">選択済み</string>
 </resources>

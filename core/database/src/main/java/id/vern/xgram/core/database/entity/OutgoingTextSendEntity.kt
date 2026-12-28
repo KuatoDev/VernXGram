@@ -1,0 +1,20 @@
+package id.vern.xgram.core.database.entity
+
+import androidx.room.Embedded
+import androidx.room.Entity
+
+// MessageEntity schema changes must also migrate the embedded outbox columns.
+@Entity(tableName = "outgoing_text_sends", primaryKeys = ["randomId"])
+data class OutgoingTextSendEntity(
+    val randomId: Long,
+    @Embedded(prefix = "message_") val message: MessageEntity,
+    val silent: Boolean,
+    val noWebpage: Boolean,
+    val scheduleDate: Int?,
+    val webpageUrl: String?,
+    val phase: OutgoingSendPhase = OutgoingSendPhase.READY,
+    /** Per-message send-as peer; null sends as the account/default. */
+    val sendAsId: Long? = null,
+)
+
+enum class OutgoingSendPhase { READY, IN_FLIGHT, UNCERTAIN, FAILED }

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.network.bridge"
+    namespace = "id.vern.xgram.network.bridge"
     compileSdk {
         version = release(37)
     }

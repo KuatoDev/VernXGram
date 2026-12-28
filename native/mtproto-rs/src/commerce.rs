@@ -488,13 +488,17 @@ pub fn get_saved_star_gifts(
                 SavedStarGift::SavedStarGift(item) => {
                     let mut row = gift_row(&item.gift)?;
                     row.extra = format!(
-                        "{} date={} msg_id={} saved_id={} can_upgrade={} unsaved={} collections={}",
+                        "{} date={} msg_id={} saved_id={} can_upgrade={} unsaved={} name_hidden={} convert_stars={} upgrade_stars={} transfer_stars={} collections={}",
                         row.extra,
                         item.date,
                         item.msg_id.unwrap_or(0),
                         item.saved_id.unwrap_or(0),
                         item.can_upgrade.is_some(),
                         item.unsaved.is_some(),
+                        item.name_hidden.is_some(),
+                        item.convert_stars.unwrap_or(0),
+                        item.upgrade_stars.unwrap_or(0),
+                        item.transfer_stars.unwrap_or(0),
                         item.collection_id
                             .as_ref()
                             .map(|ids| vector_items(ids)
@@ -1322,90 +1326,6 @@ pub fn get_premium_promo(handle: u64) -> Result<Vec<CommerceRowDto>, MtprotoErro
                 .collect::<Result<Vec<_>, _>>()?,
         );
         Ok(rows)
-    })
-}
-
-#[uniffi::export]
-pub fn get_premium_gift_code_options(
-    handle: u64,
-) -> Result<Vec<CommerceRowDto>, MtprotoError> {
-    with_state(handle, |state| {
-        let options: Vector<Box<PremiumGiftCodeOption>> = rpc(
-            state,
-            PaymentsGetPremiumGiftCodeOptionsRequest {
-                flags: 0,
-                boost_peer: None,
-            },
-        )?;
-        Ok(vector_boxed_items(&options)
-            .map(|option| match option {
-                PremiumGiftCodeOption::PremiumGiftCodeOption(option) => Ok(CommerceRowDto {
-                    id: option.store_product.clone().unwrap_or_default(),
-                    title: format!("{} users x {} months", option.users, option.months),
-                    subtitle: option.currency.clone(),
-                    amount: option.amount,
-                    extra: format!("store_quantity={}", option.store_quantity.unwrap_or(0)),
-                }),
-                _ => Err(unknown("PremiumGiftCodeOption")),
-            })
-            .collect::<Result<Vec<_>, _>>()?)
-    })
-}
-
-#[uniffi::export]
-pub fn get_stars_gift_options(
-    handle: u64,
-    peer_id: i64,
-) -> Result<Vec<CommerceRowDto>, MtprotoError> {
-    with_state(handle, |state| {
-        let user = if peer_id == 0 {
-            None
-        } else {
-            Some(Box::new(input_user(state, peer_id)?))
-        };
-        let options: Vector<Box<StarsGiftOption>> = rpc(
-            state,
-            PaymentsGetStarsGiftOptionsRequest {
-                flags: if user.is_some() {
-                    PaymentsGetStarsGiftOptionsRequest::USER_ID_FLAG
-                } else {
-                    0
-                },
-                user_id: user,
-            },
-        )?;
-        Ok(vector_boxed_items(&options)
-            .map(|option| match option {
-                StarsGiftOption::StarsGiftOption(option) => Ok(CommerceRowDto {
-                    id: option.store_product.clone().unwrap_or_default(),
-                    title: format!("{} stars", option.stars),
-                    subtitle: option.currency.clone(),
-                    amount: option.amount,
-                    extra: format!("stars={}", option.stars),
-                }),
-                _ => Err(unknown("StarsGiftOption")),
-            })
-            .collect::<Result<Vec<_>, _>>()?)
-    })
-}
-
-#[uniffi::export]
-pub fn get_stars_topup_options(handle: u64) -> Result<Vec<CommerceRowDto>, MtprotoError> {
-    with_state(handle, |state| {
-        let options: Vector<Box<StarsTopupOption>> =
-            rpc(state, PaymentsGetStarsTopupOptionsRequest {})?;
-        Ok(vector_boxed_items(&options)
-            .map(|option| match option {
-                StarsTopupOption::StarsTopupOption(option) => Ok(CommerceRowDto {
-                    id: option.store_product.clone().unwrap_or_default(),
-                    title: format!("{} stars", option.stars),
-                    subtitle: option.currency.clone(),
-                    amount: option.amount,
-                    extra: format!("stars={}", option.stars),
-                }),
-                _ => Err(unknown("StarsTopupOption")),
-            })
-            .collect::<Result<Vec<_>, _>>()?)
     })
 }
 
@@ -3387,5 +3307,309 @@ pub fn send_paid_media_upload(
             },
         )?;
         Ok(())
+    })
+}
+
+/// Card checkout with a saved card (`payments.sendPaymentForm` +
+/// `inputPaymentCredentialsSaved`). When the account has a Two-Step
+/// Verification password, [password] is turned into an SRP proof and
+/// exchanged for a temporary password (`account.getTmpPassword`); the
+/// password and proof are never persisted or logged. An empty [password]
+/// sends an empty temporary password, which the server accepts only when
+/// no password is set. New-card entry needs payment-provider tokenization
+/// and stays outside this layer.
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn send_payment_form(
+    handle: u64,
+    form_id: i64,
+    peer_id: i64,
+    msg_id: i32,
+    slug: String,
+    requested_info_id: Option<String>,
+    shipping_option_id: Option<String>,
+    saved_credentials_id: String,
+    password: String,
+    tip_amount: i64,
+) -> Result<PaymentResultDto, MtprotoError> {
+    if saved_credentials_id.trim().is_empty() {
+        return Err(MtprotoError::Message(
+            "FAILED card-checkout: no saved card selected".into(),
+        ));
+    }
+    if tip_amount < 0 {
+        return Err(MtprotoError::Message(format!(
+            "FAILED card-checkout: tip {tip_amount} is negative"
+        )));
+    }
+    with_state(handle, |state| {
+        let invoice = invoice_input(state, peer_id, msg_id, slug)?;
+        let tmp_password: Vec<u8> = if password.is_empty() {
+            Vec::new()
+        } else {
+            let response: AccountPassword = rpc(state, AccountGetPasswordRequest {})?;
+            let AccountPassword::AccountPassword(account) = response;
+            let Some(algo) = account.current_algo else {
+                return Err(MtprotoError::Message(
+                    "FAILED card-checkout: a password was entered but the account has no Two-Step Verification password".into(),
+                ));
+            };
+            let PasswordKdfAlgo::PasswordKdfAlgoSha256sha256pbkdf2hmacsha512iter100000Sha256ModPow(
+                algo,
+            ) = *algo
+            else {
+                return Err(MtprotoError::Message(
+                    "FAILED card-checkout: unsupported password KDF (client outdated?)".into(),
+                ));
+            };
+            let srp_b = account.srp_b.ok_or_else(|| {
+                MtprotoError::Message("FAILED card-checkout: missing srp_B".into())
+            })?;
+            let srp_id = account.srp_id.ok_or_else(|| {
+                MtprotoError::Message("FAILED card-checkout: missing srp_id".into())
+            })?;
+            let proof = mono_proto_runtime::srp::input_check_password(
+                &password, &algo, &srp_b, srp_id,
+            )
+            .map_err(MtprotoError::Message)?;
+            let tmp: AccountTmpPassword = rpc(
+                state,
+                AccountGetTmpPasswordRequest {
+                    password: Box::new(proof),
+                    period: 3600,
+                },
+            )?;
+            match tmp {
+                AccountTmpPassword::AccountTmpPassword(tmp) => tmp.tmp_password,
+                _ => return Err(unknown("account.TmpPassword")),
+            }
+        };
+        let mut flags = 0;
+        if requested_info_id.is_some() {
+            flags |= PaymentsSendPaymentFormRequest::REQUESTED_INFO_ID_FLAG;
+        }
+        if shipping_option_id.is_some() {
+            flags |= PaymentsSendPaymentFormRequest::SHIPPING_OPTION_ID_FLAG;
+        }
+        if tip_amount > 0 {
+            flags |= PaymentsSendPaymentFormRequest::TIP_AMOUNT_FLAG;
+        }
+        let result: PaymentsPaymentResult = rpc(
+            state,
+            PaymentsSendPaymentFormRequest {
+                flags,
+                form_id,
+                invoice: Box::new(invoice),
+                requested_info_id,
+                shipping_option_id,
+                credentials: Box::new(InputPaymentCredentials::InputPaymentCredentialsSaved(
+                    InputPaymentCredentialsSavedConstructor {
+                        id: saved_credentials_id,
+                        tmp_password,
+                    },
+                )),
+                tip_amount: (tip_amount > 0).then_some(tip_amount),
+            },
+        )?;
+        payment_result_dto(result)
+    })
+}
+
+/// Current Telegram Business settings from `users.getFullUser` (self), one
+/// row per section so the UI can show what is set before editing. Unset
+/// sections come back with amount -1 / empty fields.
+#[uniffi::export]
+pub fn get_business_settings(handle: u64) -> Result<Vec<CommerceRowDto>, MtprotoError> {
+    with_state(handle, |state| {
+        let full = self_user_full(state)?;
+        let mut rows = Vec::new();
+        let greeting = match full.business_greeting_message.as_deref() {
+            Some(BusinessGreetingMessage::BusinessGreetingMessage(message)) => CommerceRowDto {
+                id: "greeting".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: message.shortcut_id as i64,
+                extra: format!("days={}", message.no_activity_days),
+            },
+            Some(_) => return Err(unknown("BusinessGreetingMessage")),
+            None => CommerceRowDto {
+                id: "greeting".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: -1,
+                extra: String::new(),
+            },
+        };
+        rows.push(greeting);
+        let away = match full.business_away_message.as_deref() {
+            Some(BusinessAwayMessage::BusinessAwayMessage(message)) => {
+                let schedule = match &*message.schedule {
+                    BusinessAwayMessageSchedule::BusinessAwayMessageScheduleAlways(_) => {
+                        "always".to_string()
+                    }
+                    BusinessAwayMessageSchedule::BusinessAwayMessageScheduleOutsideWorkHours(
+                        _,
+                    ) => "outside_work_hours".to_string(),
+                    BusinessAwayMessageSchedule::BusinessAwayMessageScheduleCustom(custom) => {
+                        format!("custom:{}:{}", custom.start_date, custom.end_date)
+                    }
+                    _ => return Err(unknown("BusinessAwayMessageSchedule")),
+                };
+                CommerceRowDto {
+                    id: "away".into(),
+                    title: String::new(),
+                    subtitle: String::new(),
+                    amount: message.shortcut_id as i64,
+                    extra: format!(
+                        "schedule={} offline_only={}",
+                        schedule,
+                        message.offline_only.is_some()
+                    ),
+                }
+            }
+            Some(_) => return Err(unknown("BusinessAwayMessage")),
+            None => CommerceRowDto {
+                id: "away".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: -1,
+                extra: String::new(),
+            },
+        };
+        rows.push(away);
+        let work_hours = match full.business_work_hours.as_deref() {
+            Some(BusinessWorkHours::BusinessWorkHours(hours)) => {
+                let open = vector_boxed_items(&hours.weekly_open)
+                    .map(|range| match range {
+                        BusinessWeeklyOpen::BusinessWeeklyOpen(range) => {
+                            Ok(format!("{}-{}", range.start_minute, range.end_minute))
+                        }
+                        _ => Err(unknown("BusinessWeeklyOpen")),
+                    })
+                    .collect::<Result<Vec<_>, _>>()?
+                    .join(",");
+                CommerceRowDto {
+                    id: "work_hours".into(),
+                    title: hours.timezone_id.clone(),
+                    subtitle: String::new(),
+                    amount: 0,
+                    extra: format!("open={} open_now={}", open, hours.open_now.is_some()),
+                }
+            }
+            Some(_) => return Err(unknown("BusinessWorkHours")),
+            None => CommerceRowDto {
+                id: "work_hours".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: -1,
+                extra: String::new(),
+            },
+        };
+        rows.push(work_hours);
+        let location = match full.business_location.as_deref() {
+            Some(BusinessLocation::BusinessLocation(location)) => {
+                let (lat, long) = match location.geo_point.as_deref() {
+                    Some(GeoPoint::GeoPoint(point)) => (point.lat, point.long),
+                    Some(GeoPoint::GeoPointEmpty(_)) | None => (0.0, 0.0),
+                    Some(_) => return Err(unknown("GeoPoint")),
+                };
+                CommerceRowDto {
+                    id: "location".into(),
+                    title: location.address.clone(),
+                    subtitle: String::new(),
+                    amount: 0,
+                    extra: format!("lat={lat} long={long}"),
+                }
+            }
+            Some(_) => return Err(unknown("BusinessLocation")),
+            None => CommerceRowDto {
+                id: "location".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: -1,
+                extra: String::new(),
+            },
+        };
+        rows.push(location);
+        let intro = match full.business_intro.as_deref() {
+            Some(BusinessIntro::BusinessIntro(intro)) => CommerceRowDto {
+                id: "intro".into(),
+                title: intro.title.clone(),
+                subtitle: intro.description.clone(),
+                amount: 0,
+                extra: format!("sticker={}", intro.sticker.is_some()),
+            },
+            Some(_) => return Err(unknown("BusinessIntro")),
+            None => CommerceRowDto {
+                id: "intro".into(),
+                title: String::new(),
+                subtitle: String::new(),
+                amount: -1,
+                extra: String::new(),
+            },
+        };
+        rows.push(intro);
+        rows.push(CommerceRowDto {
+            id: "paid_messages".into(),
+            title: String::new(),
+            subtitle: String::new(),
+            amount: full.send_paid_messages_stars.unwrap_or(-1),
+            extra: String::new(),
+        });
+        Ok(rows)
+    })
+}
+
+/// Messages inside one quick reply shortcut
+/// (`messages.getQuickReplyMessages`), for picking which message to send
+/// or delete instead of typing a message id.
+#[uniffi::export]
+pub fn get_quick_reply_messages(
+    handle: u64,
+    shortcut_id: i32,
+) -> Result<Vec<CommerceRowDto>, MtprotoError> {
+    with_state(handle, |state| {
+        let result: MessagesMessages = rpc(
+            state,
+            MessagesGetQuickReplyMessagesRequest {
+                flags: 0,
+                shortcut_id,
+                id: None,
+                hash: 0,
+            },
+        )?;
+        let messages = match &result {
+            MessagesMessages::MessagesMessages(messages) => &messages.messages,
+            MessagesMessages::MessagesMessagesSlice(messages) => &messages.messages,
+            MessagesMessages::MessagesChannelMessages(messages) => &messages.messages,
+            MessagesMessages::MessagesMessagesNotModified(_) => {
+                return Err(MtprotoError::Message(
+                    "FAILED quick-reply-messages-not-modified: hash not tracked".into(),
+                ));
+            }
+            _ => return Err(unknown("messages.Messages")),
+        };
+        let mut rows = Vec::new();
+        for message in vector_boxed_items(messages) {
+            match message {
+                Message::Message(message) => rows.push(CommerceRowDto {
+                    id: message.id.to_string(),
+                    title: message.message.clone(),
+                    subtitle: String::new(),
+                    amount: message.date as i64,
+                    extra: format!("media={}", message.media.is_some()),
+                }),
+                Message::MessageService(message) => rows.push(CommerceRowDto {
+                    id: message.id.to_string(),
+                    title: String::new(),
+                    subtitle: String::new(),
+                    amount: message.date as i64,
+                    extra: "service=true".into(),
+                }),
+                Message::MessageEmpty(_) => {}
+                _ => return Err(unknown("Message")),
+            }
+        }
+        Ok(rows)
     })
 }

@@ -44,6 +44,9 @@ fn test_state(admin: bool, key: Vec<u8>) -> SecretState {
         pending_noop: false,
         outgoing_since_rekey: 0,
         new_key_seen: false,
+        peer_layer_known: true,
+        mtproto2_seen: true,
+        notified_layer: 216,
     }
 }
 
@@ -52,6 +55,7 @@ fn text_message(random_id: i64, text: &str, ttl: i32) -> OutgoingBody {
         random_id,
         ttl,
         text: text.into(),
+        media: None,
     }
 }
 
@@ -66,6 +70,10 @@ fn incoming(random_id: i64, date: i32, bytes: Vec<u8>) -> SecretEncryptedMessage
         date,
         bytes,
         file_id: 0,
+        file_access_hash: 0,
+        file_size: 0,
+        file_dc_id: 0,
+        file_key_fingerprint: 0,
     }
 }
 
@@ -85,12 +93,12 @@ fn encrypt_decrypt_roundtrip_both_directions() {
             random_id,
             ttl,
             text,
-            has_media,
+            media,
         } => {
             assert_eq!(text, "halo");
             assert_eq!(ttl, 60);
             assert_eq!(random_id, 11);
-            assert!(!has_media);
+            assert!(media.is_none());
         }
         _ => panic!("expected text message"),
     }
@@ -159,13 +167,15 @@ fn seq_validation_rejects_wrong_parity_and_ahead_in_seq() {
     let state = test_state(true, key);
     let wrong_parity = DecodedLayer {
         layer: 216,
+        bare: false,
+        mtproto2: true,
         in_seq_no: 1,
         out_seq_no: 1,
         body: DecodedBody::Text {
             random_id: 1,
             ttl: 0,
             text: "x".into(),
-            has_media: false,
+            media: None,
         },
         key_used: KeyUsed::Current,
     };
@@ -174,13 +184,15 @@ fn seq_validation_rejects_wrong_parity_and_ahead_in_seq() {
         .contains("seq_parity_invalid"));
     let ahead = DecodedLayer {
         layer: 216,
+        bare: false,
+        mtproto2: true,
         in_seq_no: 3,
         out_seq_no: 0,
         body: DecodedBody::Text {
             random_id: 1,
             ttl: 0,
             text: "x".into(),
-            has_media: false,
+            media: None,
         },
         key_used: KeyUsed::Current,
     };
@@ -217,6 +229,7 @@ fn partial_resend_aborts_chat_not_sent() {
         transmitted: true,
         kind: "text".into(),
         server_date: 0,
+        file: None,
     });
     let mut error = String::new();
     handle_action(&mut state, InternalAction::Resend(1, 5), &mut error);
@@ -297,6 +310,7 @@ fn concurrent_resend_handled_immediately_and_once() {
             transmitted: true,
             kind: "text".into(),
             server_date: 0,
+            file: None,
         });
     }
     let text = encrypt_payload(&admin, &text_message(51, "first", 0), 1).unwrap();
@@ -420,6 +434,7 @@ fn concurrent_rekey_smaller_ignored_larger_wins_equal_aborts_both() {
         transmitted: false,
         kind: "request_key".into(),
         server_date: 0,
+        file: None,
     });
     state.out_count = 1;
     let mut error = String::new();
@@ -506,12 +521,22 @@ fn layer_initialises_46_old_shapes_encode_and_peer_layer_monotone() {
         let layer = decrypt_payload(&peer, &wire).unwrap();
         assert_eq!(layer.layer, declared, "peer_layer {peer_layer}");
     }
+    // Below 46 the old schema + MTProto 1.0 is used; below the layer-8
+    // minimum there is no valid format at all.
     let mut admin = test_state(true, key.clone());
     admin.peer_layer = 45;
+    let mut old_peer = test_state(false, key.clone());
+    old_peer.peer_layer = 45;
+    old_peer.mtproto2_seen = false;
+    let wire = encrypt_payload(&admin, &text_message(91, "x", 0), 1).unwrap();
+    let layer = decrypt_payload(&old_peer, &wire).unwrap();
+    assert_eq!(layer.layer, 45);
+    assert!(!layer.mtproto2);
+    admin.peer_layer = 7;
     let error = encrypt_payload(&admin, &text_message(91, "x", 0), 1)
         .unwrap_err()
         .to_string();
-    assert!(error.contains("peer_layer_unsupported"), "{error}");
+    assert!(error.contains("peer_layer_below_minimum"), "{error}");
 
     // A packet declaring a lower layer never lowers peer_layer.
     let mut peer = test_state(false, key.clone());
@@ -612,6 +637,7 @@ fn flush_reports_server_dates_and_reserved_text_has_no_date() {
         transmitted: true,
         kind: "text".into(),
         server_date: 1_700_000_123,
+        file: None,
     });
     state.sent.push(SentPayload {
         seq_no: 2,
@@ -621,6 +647,7 @@ fn flush_reports_server_dates_and_reserved_text_has_no_date() {
         transmitted: true,
         kind: "noop".into(),
         server_date: 1_700_000_124,
+        file: None,
     });
     let flushed = flush_secret_pending(0, state.to_json().unwrap()).unwrap();
     assert!(flushed.error.is_empty(), "{}", flushed.error);
@@ -636,4 +663,406 @@ fn flush_reports_server_dates_and_reserved_text_has_no_date() {
         .replace(",\"server_date\":1700000124", "");
     let restored = SecretState::from_json(&legacy).unwrap();
     assert!(restored.sent.iter().all(|sent| sent.server_date == 0));
+}
+
+fn media_message(random_id: i64, media: SecretMediaDto) -> OutgoingBody {
+    OutgoingBody::Text {
+        random_id,
+        ttl: 60,
+        text: String::new(),
+        media: Some(media),
+    }
+}
+
+fn sample_media(kind: &str) -> SecretMediaDto {
+    SecretMediaDto {
+        kind: kind.into(),
+        caption: "keterangan".into(),
+        mime_type: match kind {
+            "photo" => "image/jpeg",
+            "video" => "video/mp4",
+            "audio" => "audio/ogg",
+            "external_document" => "image/webp",
+            _ => "application/pdf",
+        }
+        .into(),
+        file_name: "berkas.pdf".into(),
+        size: 123_456,
+        width: 800,
+        height: 600,
+        duration: 12,
+        thumb: vec![1, 2, 3, 4],
+        thumb_w: 90,
+        thumb_h: 68,
+        key: vec![7_u8; 32],
+        iv: vec![9_u8; 32],
+        voice: kind == "audio",
+        waveform: vec![1, 2, 3],
+        alt: "🔥".into(),
+        external_id: 555,
+        external_access_hash: 777,
+        external_dc_id: 2,
+        external_date: 1_700_000_000,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn md5_and_file_crypto_vectors() {
+    assert_eq!(media_codec::md5_hex(b""), "d41d8cd98f00b204e9800998ecf8427e");
+    assert_eq!(media_codec::md5_hex(b"abc"), "900150983cd24fb0d6963f7d28e17f72");
+    assert_eq!(
+        media_codec::md5_hex(b"The quick brown fox jumps over the lazy dog"),
+        "9e107d9d372bb6826bd81d3542a419d6"
+    );
+    let plaintext: Vec<u8> = (0..100_003).map(|i| (i % 251) as u8).collect();
+    let (ciphertext, key, iv) = media_codec::encrypt_file(&plaintext).unwrap();
+    assert_eq!(ciphertext.len() % 16, 0);
+    assert!(ciphertext.len() >= plaintext.len());
+    let fingerprint = media_codec::file_key_fingerprint(&key, &iv);
+    let digest = media_codec::md5(&[key.clone(), iv.clone()].concat());
+    assert_eq!(
+        fingerprint,
+        i32::from_le_bytes(digest[..4].try_into().unwrap())
+            ^ i32::from_le_bytes(digest[4..8].try_into().unwrap())
+    );
+    let decrypted =
+        media_codec::decrypt_file(&ciphertext, &key, &iv, plaintext.len() as i64).unwrap();
+    assert_eq!(decrypted, plaintext);
+    // Wrong key must not reproduce the plaintext.
+    let wrong = media_codec::decrypt_file(&ciphertext, &[1_u8; 32], &iv, 64).unwrap();
+    assert_ne!(wrong, plaintext[..64]);
+}
+
+#[test]
+fn media_roundtrip_every_peer_layer() {
+    let key: Vec<u8> = (0..256).map(|i| i as u8).collect();
+    for peer_layer in [8, 17, 20, 23, 45, 46, 66, 73, 101, 143, 216] {
+        for kind in ["photo", "video", "document", "audio"] {
+            let mut admin = test_state(true, key.clone());
+            admin.peer_layer = peer_layer;
+            let mut peer = test_state(false, key.clone());
+            peer.peer_layer = peer_layer;
+            peer.mtproto2_seen = peer_layer >= 46;
+            let media = sample_media(kind);
+            let wire = encrypt_payload(&admin, &media_message(301, media.clone()), 1).unwrap();
+            let layer = decrypt_payload(&peer, &wire)
+                .unwrap_or_else(|e| panic!("layer {peer_layer} kind {kind}: {e}"));
+            match layer.body {
+                DecodedBody::Text { media: decoded, .. } => {
+                    let decoded = decoded.expect("media present");
+                    assert_eq!(decoded.kind, kind, "layer {peer_layer}");
+                    assert_eq!(decoded.size, media.size, "layer {peer_layer} {kind}");
+                    assert_eq!(decoded.key, media.key, "layer {peer_layer} {kind}");
+                    assert_eq!(decoded.iv, media.iv, "layer {peer_layer} {kind}");
+                    if peer_layer >= 45 && kind != "audio" {
+                        assert_eq!(decoded.caption, "keterangan", "layer {peer_layer} {kind}");
+                    }
+                }
+                _ => panic!("expected text body"),
+            }
+        }
+        // Sticker external document exists from layer 23.
+        let mut admin = test_state(true, key.clone());
+        admin.peer_layer = peer_layer;
+        let result = encrypt_payload(
+            &admin,
+            &media_message(302, sample_media("external_document")),
+            1,
+        );
+        if peer_layer < 23 {
+            assert!(
+                result.unwrap_err().to_string().contains("media_sticker_unsupported"),
+                "layer {peer_layer}"
+            );
+        } else {
+            let mut peer = test_state(false, key.clone());
+            peer.peer_layer = peer_layer;
+            peer.mtproto2_seen = peer_layer >= 46;
+            let layer = decrypt_payload(&peer, &result.unwrap()).unwrap();
+            match layer.body {
+                DecodedBody::Text { media: decoded, .. } => {
+                    let decoded = decoded.expect("media present");
+                    assert_eq!(decoded.kind, "external_document");
+                    assert_eq!(decoded.external_id, 555);
+                    assert_eq!(decoded.external_access_hash, 777);
+                }
+                _ => panic!("expected text body"),
+            }
+        }
+    }
+}
+
+#[test]
+fn manual_codec_matches_generated_schema() {
+    use mono_proto::codec::{BoxedDecode, Decoder, Limits};
+    // Layer 216 photo with caption, decoded by the generated types.
+    let body = media_codec::encode_body(
+        216,
+        &media_message(401, sample_media("photo")),
+        0,
+        1,
+        &[3_u8; 15],
+    )
+    .unwrap();
+    let mut decoder = Decoder::new(&body, Limits::default()).unwrap();
+    let decoded =
+        mono_proto::secret_chat::layer_216::DecryptedMessageLayer::decode_boxed(&mut decoder)
+            .unwrap();
+    decoder.finish().unwrap();
+    let mono_proto::secret_chat::layer_216::DecryptedMessageLayer::DecryptedMessageLayer(layer) =
+        decoded;
+    assert_eq!(layer.layer, 216);
+    match *layer.message {
+        mono_proto::secret_chat::layer_216::DecryptedMessage::DecryptedMessage(message) => {
+            assert_eq!(message.random_id, 401);
+            match *message.media.expect("media") {
+                mono_proto::secret_chat::layer_216::DecryptedMessageMedia::DecryptedMessageMediaPhoto(photo) => {
+                    assert_eq!(photo.caption, "keterangan");
+                    assert_eq!(photo.size, 123_456);
+                    assert_eq!(photo.key, vec![7_u8; 32]);
+                }
+                _ => panic!("expected photo"),
+            }
+        }
+        _ => panic!("expected message"),
+    }
+    // Layer 23 external document, decoded by the generated types.
+    let body = media_codec::encode_body(
+        23,
+        &media_message(402, sample_media("external_document")),
+        0,
+        1,
+        &[3_u8; 15],
+    )
+    .unwrap();
+    let mut decoder = Decoder::new(&body, Limits::default()).unwrap();
+    let decoded =
+        mono_proto::secret_chat::layer_23::DecryptedMessageLayer::decode_boxed(&mut decoder)
+            .unwrap();
+    decoder.finish().unwrap();
+    let mono_proto::secret_chat::layer_23::DecryptedMessageLayer::DecryptedMessageLayer(layer) =
+        decoded;
+    match *layer.message {
+        mono_proto::secret_chat::layer_23::DecryptedMessage::DecryptedMessage(message) => {
+            match *message.media {
+                mono_proto::secret_chat::layer_23::DecryptedMessageMedia::DecryptedMessageMediaExternalDocument(doc) => {
+                    assert_eq!(doc.id, 555);
+                    assert_eq!(doc.access_hash, 777);
+                    assert_eq!(doc.dc_id, 2);
+                }
+                _ => panic!("expected external document"),
+            }
+        }
+        _ => panic!("expected message"),
+    }
+    // Bare layer-8 service + notifyLayer action, generated decode of
+    // the service wrapper shape.
+    let body = media_codec::encode_body(
+        8,
+        &service_message(403, InternalAction::SetTtl(30)),
+        0,
+        1,
+        &[3_u8; 15],
+    )
+    .unwrap();
+    let mut decoder = Decoder::new(&body, Limits::default()).unwrap();
+    let decoded =
+        mono_proto::secret_chat::layer_8::DecryptedMessage::decode_boxed(&mut decoder).unwrap();
+    decoder.finish().unwrap();
+    match decoded {
+        mono_proto::secret_chat::layer_8::DecryptedMessage::DecryptedMessageService(service) => {
+            assert_eq!(service.random_id, 403);
+        }
+        _ => panic!("expected service"),
+    }
+}
+
+#[test]
+fn old_peer_notify_and_media_process_end_to_end() {
+    let key: Vec<u8> = (0..256).map(|i| i as u8).collect();
+    // Our side starts from the official assumption (46, unknown).
+    let mut ours = test_state(false, key.clone());
+    ours.peer_layer = 46;
+    ours.peer_layer_known = false;
+    ours.mtproto2_seen = false;
+    ours.notified_layer = 46;
+    // Old peer (layer 20) notifies inside the wrapper, MTProto 1.0.
+    let mut old = test_state(true, key.clone());
+    old.peer_layer = 20;
+    let notify = encrypt_payload(
+        &old,
+        &service_message(501, InternalAction::NotifyLayer(20)),
+        1,
+    )
+    .unwrap();
+    let result = process_secret_message(0, ours.to_json().unwrap(), incoming(501, 10, notify))
+        .unwrap();
+    assert!(result.error.is_empty(), "{}", result.error);
+    let state = SecretState::from_json(&result.state_json).unwrap();
+    assert_eq!(state.peer_layer, 20);
+    assert!(state.peer_layer_known);
+    assert!(state.pending_notify_layer);
+    // Flush materialises our NotifyLayer in the peer's format.
+    let flushed = flush_secret_pending(0, result.state_json).unwrap();
+    let state = SecretState::from_json(&flushed.state_json).unwrap();
+    let payload = state
+        .sent
+        .iter()
+        .find(|sent| sent.kind == "notify_layer" && !sent.transmitted)
+        .expect("notify payload reserved");
+    let mut old_view = test_state(true, key.clone());
+    old_view.peer_layer = 20;
+    old_view.mtproto2_seen = false;
+    let layer = decrypt_payload(&old_view, &payload.data).unwrap();
+    assert_eq!(layer.layer, 20);
+    assert!(!layer.mtproto2);
+    // Incoming photo from the old peer is delivered with its file
+    // identity, not dropped as unsupported.
+    let photo = encrypt_payload(&old, &media_message(502, sample_media("photo")), 3).unwrap();
+    let mut with_file = incoming(502, 11, photo);
+    with_file.file_id = 9001;
+    with_file.file_access_hash = 4242;
+    with_file.file_size = 123_472;
+    with_file.file_dc_id = 2;
+    with_file.file_key_fingerprint = -12345;
+    let result = process_secret_message(0, flushed.state_json, with_file).unwrap();
+    assert!(result.error.is_empty(), "{}", result.error);
+    let plain = &result.messages[0];
+    assert_eq!(plain.media.as_ref().unwrap().kind, "photo");
+    assert_eq!(plain.file_id, 9001);
+    assert_eq!(plain.file_access_hash, 4242);
+    // Bare layer-8 text from a very old peer: no seq wrapper.
+    let mut ancient = test_state(true, key.clone());
+    ancient.peer_layer = 8;
+    let bare = encrypt_payload(&ancient, &text_message(503, "halo lama", 0), 5).unwrap();
+    let result = process_secret_message(0, result.state_json, incoming(503, 12, bare)).unwrap();
+    assert!(result.error.is_empty(), "{}", result.error);
+    assert_eq!(result.messages[0].text, "halo lama");
+    // A NotifyLayer value below the layer-8 minimum is named, never
+    // raw. The wrapper stays at layer 20: below 17 the action does not
+    // exist in the schema at all.
+    let mut below = test_state(true, key.clone());
+    below.peer_layer = 20;
+    let wire = encrypt_payload(
+        &below,
+        &service_message(504, InternalAction::NotifyLayer(7)),
+        7,
+    )
+    .unwrap();
+    let result = process_secret_message(0, result.state_json, incoming(504, 13, wire)).unwrap();
+    assert!(
+        result.error.contains("peer_layer_below_minimum"),
+        "{}",
+        result.error
+    );
+}
+
+#[test]
+fn file_migrate_dc_parses_only_file_migration() {
+    assert_eq!(
+        file_migrate_dc(&MtprotoError::Message("FILE_MIGRATE_4".into())),
+        Some(4)
+    );
+    assert_eq!(
+        file_migrate_dc(&MtprotoError::Message("RPC 303: FILE_MIGRATE_2".into())),
+        Some(2)
+    );
+    assert_eq!(
+        file_migrate_dc(&MtprotoError::Message("MIGRATE_4".into())),
+        None
+    );
+    assert_eq!(
+        file_migrate_dc(&MtprotoError::Message("FILE_MIGRATE_0".into())),
+        None
+    );
+}
+
+#[test]
+fn notify_layer_never_sent_below_layer_17() {
+    let key: Vec<u8> = (0..256).map(|i| i as u8).collect();
+    for peer_layer in [8, 16] {
+        let mut state = test_state(false, key.clone());
+        state.peer_layer = peer_layer;
+        state.notified_layer = 0;
+        state.pending_notify_layer = true;
+        reserve_service(&mut state, notify_layer_action(), "notify_layer").unwrap();
+        assert!(state.sent.is_empty(), "layer {peer_layer}");
+        assert_eq!(state.notified_layer, peer_layer);
+        assert!(!state.pending_notify_layer);
+        // The codec itself refuses the action in that schema too.
+        let error = media_codec::encode_body(
+            peer_layer,
+            &service_message(601, InternalAction::NotifyLayer(216)),
+            0,
+            1,
+            &[3_u8; 15],
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains("service_action_unsupported_at_peer_layer"),
+            "layer {peer_layer}: {error}"
+        );
+    }
+    // From layer 17 the notification is reserved as before.
+    let mut state = test_state(false, key.clone());
+    state.peer_layer = 17;
+    state.notified_layer = 0;
+    reserve_service(&mut state, notify_layer_action(), "notify_layer").unwrap();
+    assert_eq!(state.sent.len(), 1);
+    assert_eq!(state.notified_layer, 17);
+
+    // End to end: a bare layer-8 message teaches us the peer layer and
+    // counts as notified without queueing a NotifyLayer payload.
+    let mut ours = test_state(false, key.clone());
+    ours.peer_layer = 46;
+    ours.peer_layer_known = false;
+    ours.mtproto2_seen = false;
+    ours.notified_layer = 46;
+    let mut ancient = test_state(true, key);
+    ancient.peer_layer = 8;
+    let bare = encrypt_payload(&ancient, &text_message(602, "halo lama", 0), 1).unwrap();
+    let result = process_secret_message(0, ours.to_json().unwrap(), incoming(602, 10, bare))
+        .unwrap();
+    assert!(result.error.is_empty(), "{}", result.error);
+    let state = SecretState::from_json(&result.state_json).unwrap();
+    assert_eq!(state.peer_layer, 8);
+    assert_eq!(state.notified_layer, 8);
+    assert!(!state.pending_notify_layer);
+    assert!(state.sent.iter().all(|sent| sent.kind != "notify_layer"));
+}
+
+#[test]
+fn audio_caption_rides_message_text_at_every_layer() {
+    let key: Vec<u8> = (0..256).map(|i| i as u8).collect();
+    for peer_layer in [8, 44, 45, 216] {
+        let (text, media) = place_caption(peer_layer, sample_media("audio"), "suara".into());
+        assert_eq!(text, "suara", "layer {peer_layer}");
+        assert!(media.caption.is_empty(), "layer {peer_layer}");
+        let mut admin = test_state(true, key.clone());
+        admin.peer_layer = peer_layer;
+        let mut peer = test_state(false, key.clone());
+        peer.peer_layer = peer_layer;
+        peer.mtproto2_seen = peer_layer >= 46;
+        let body = OutgoingBody::Text {
+            random_id: 701,
+            ttl: 0,
+            text,
+            media: Some(media),
+        };
+        let wire = encrypt_payload(&admin, &body, 1).unwrap();
+        let layer = decrypt_payload(&peer, &wire).unwrap();
+        match layer.body {
+            DecodedBody::Text { text, media, .. } => {
+                assert_eq!(text, "suara", "layer {peer_layer}");
+                assert_eq!(media.expect("audio media").kind, "audio");
+            }
+            _ => panic!("expected text body"),
+        }
+    }
+    // Photo keeps the media caption field from layer 45.
+    let (text, media) = place_caption(216, sample_media("photo"), "foto".into());
+    assert!(text.is_empty());
+    assert_eq!(media.caption, "foto");
 }

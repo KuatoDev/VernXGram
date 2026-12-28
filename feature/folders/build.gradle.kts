@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.feature.folders"
+    namespace = "id.vern.xgram.feature.folders"
     compileSdk {
         version = release(37)
     }

@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.feature.chats"
+    namespace = "id.vern.xgram.feature.chats"
     compileSdk {
         version = release(37)
     }
@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.mvikotlin)
     implementation(libs.mvikotlin.coroutines)
     implementation(project(":core:ui"))
+    implementation(project(":core:groupcall"))
     implementation(project(":network:bridge"))
     implementation(project(":network:http"))
     implementation(libs.coil.compose)

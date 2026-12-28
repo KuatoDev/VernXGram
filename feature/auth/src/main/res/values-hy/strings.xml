@@ -9,7 +9,6 @@
     <string name="auth_country_selected">Երկիր՝ %1$s</string>
     <string name="auth_phone_hint">374 91 123456</string>
     <string name="auth_test_server">Փորձարկման սերվեր</string>
-    <string name="auth_test_server_sub">Օգտագործել Telegram-ի փորձնական սերվերը</string>
     <string name="auth_code_title">Մուտքագրեք կոդը</string>
     <string name="auth_code_label">Կոդ</string>
     <string name="auth_send_code">Հաջորդը</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Գրանցվել</string>
     <string name="auth_sign_up_prompt">Այս համարի համար հաշիվ դեռ չկա։ Մուտքագրեք ձեր անունը՝ ստեղծելու համար։</string>
     <string name="auth_sign_up_title">Ստեղծել հաշիվ</string>
+    <string name="auth_cancel">Չեղարկել</string>
 </resources>

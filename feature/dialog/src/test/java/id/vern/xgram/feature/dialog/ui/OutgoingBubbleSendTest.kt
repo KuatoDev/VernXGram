@@ -1,0 +1,123 @@
+package id.vern.xgram.feature.dialog.ui
+
+import org.junit.Assert.*
+import org.junit.Test
+import id.vern.xgram.core.database.entity.OutgoingSendPhase
+import id.vern.xgram.core.database.entity.OutgoingTextSendEntity
+import id.vern.xgram.core.database.toEntity
+import id.vern.xgram.core.models.Message
+import id.vern.xgram.core.models.MessageId
+import id.vern.xgram.core.models.PeerId
+
+class OutgoingBubbleSendTest {
+    private val message = Message(
+        id = MessageId(PeerId(5), -1), senderId = null, text = "Pending", date = 10,
+        outgoing = true, pending = true, randomId = 42,
+    )
+
+    private fun row() = OutgoingTextSendEntity(42, message.toEntity(), false, false, null, null)
+
+    @Test
+    fun restoredSendAppearsOnceAndAcknowledgementSuppressesLocalCopy() {
+        val row = row()
+        assertEquals(
+            listOf(message),
+            outgoingHistoryMessages(emptyList(), listOf(row), emptyList())
+        )
+        assertEquals(
+            listOf(message),
+            outgoingHistoryMessages(listOf(message), listOf(row), emptyList())
+        )
+        val sent = message.copy(id = MessageId(PeerId(5), 100), pending = false)
+        assertEquals(listOf(sent), outgoingHistoryMessages(listOf(sent), listOf(row), emptyList()))
+        val sentWithoutRandomId = sent.copy(randomId = null)
+        assertEquals(
+            listOf(sentWithoutRandomId),
+            outgoingHistoryMessages(listOf(sentWithoutRandomId), listOf(row), emptyList()),
+        )
+    }
+
+    @Test
+    fun scheduledSendStaysOutsideNormalHistory() {
+        assertTrue(
+            outgoingHistoryMessages(
+                emptyList(),
+                listOf(row().copy(scheduleDate = 1000)),
+                emptyList()
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun mediaAlbumRestoresEachItemAndSharesTheBatchRetry() {
+        val batch = id.vern.xgram.core.database.entity.OutgoingMediaBatchEntity(
+            77,
+            5,
+            10,
+            false,
+            null,
+            true,
+            OutgoingSendPhase.FAILED
+        )
+        val source = id.vern.xgram.core.database.RetainedMediaSource("fixture", 1, "hash")
+        val first = id.vern.xgram.core.database.entity.OutgoingMediaItemEntity(
+            42,
+            77,
+            0,
+            "image/jpeg",
+            source,
+            message.toEntity()
+        )
+        val secondMessage = message.copy(id = MessageId(PeerId(5), -2), randomId = 43)
+        val second = first.copy(randomId = 43, position = 1, message = secondMessage.toEntity())
+        val send = id.vern.xgram.core.database.entity.OutgoingMediaSend(batch, listOf(first, second))
+        assertEquals(
+            listOf(message, secondMessage),
+            outgoingHistoryMessages(emptyList(), emptyList(), listOf(send))
+        )
+        for (item in listOf(message, secondMessage)) {
+            assertEquals(
+                OutgoingBubbleSend(77, OutgoingSendPhase.FAILED, true),
+                outgoingBubbleSend(item, emptyList(), listOf(send))
+            )
+        }
+        assertTrue(
+            outgoingHistoryMessages(
+                emptyList(),
+                emptyList(),
+                listOf(send.copy(batch = batch.copy(scheduleDate = 1000)))
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun acknowledgementKeepsTheOutgoingIdentityForTheStatusTransition() {
+        val state =
+            id.vern.xgram.feature.dialog.DialogStore.State(PeerId(5), messages = listOf(message))
+        val sent = message.copy(id = MessageId(PeerId(5), 100), randomId = null, pending = false)
+        val result = with(id.vern.xgram.feature.dialog.store.DialogReducer) {
+            state.reduce(id.vern.xgram.feature.dialog.store.Msg.ReplacePending(-1, sent))
+        }
+        assertEquals(1, result.messages.size)
+        assertEquals(sent.id, result.messages.single().id)
+        assertEquals(message.randomId, result.messages.single().randomId)
+        assertFalse(result.messages.single().pending)
+    }
+
+    @Test
+    fun failureStateRemainsAttachedToTheMatchingBubble() {
+        for (phase in OutgoingSendPhase.entries) {
+            assertEquals(
+                OutgoingBubbleSend(42, phase, false),
+                outgoingBubbleSend(message, listOf(row().copy(phase = phase)), emptyList())
+            )
+        }
+        assertNull(
+            outgoingBubbleSend(
+                message.copy(randomId = 99, id = MessageId(PeerId(5), -2)),
+                listOf(row()),
+                emptyList()
+            )
+        )
+    }
+}

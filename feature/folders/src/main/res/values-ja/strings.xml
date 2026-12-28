@@ -5,7 +5,6 @@
     <string name="folders_refresh">更新</string>
     <string name="folders_loading">フォルダを読み込み中</string>
     <string name="folders_empty">フォルダはありません</string>
-    <string name="folders_list_heading">チャットフォルダ</string>
     <string name="folders_all_chats">すべてのチャット</string>
     <string name="folders_pinned">ピン留めフォルダ</string>
     <string name="folders_reorder">フォルダの並び替え</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">含めるチャット</string>
     <string name="folders_exclude_chats">除外するチャット</string>
     <string name="folders_show_all_chats">「すべてのチャット」フォルダを表示</string>
-    <string name="folders_show_all_chats_sub">フォルダ行に「すべてのチャット」タブを表示</string>
     <string name="folders_folder_icon">フォルダアイコン</string>
     <string name="folders_folder_icon_change">フォルダアイコンを変更</string>
     <string name="folders_shared_title">共有フォルダ</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">参加するチャットを選択</string>
     <string name="folders_tags_heading">フォルダタグ (Premium)</string>
     <string name="folders_tags_title">フォルダタグを表示</string>
-    <string name="folders_tags_sub">Premium：チャットの横に色付きフォルダ名</string>
     <string name="folders_suggested_heading">おすすめフォルダ</string>
     <string name="folders_suggested_add">追加</string>
+    <string name="folders_untitled_chat">チャット</string>
+    <string name="folders_shared_invite_link">招待リンク</string>
 </resources>

@@ -328,4 +328,5 @@
     <string name="service_paid_token_used">Використано токен платного повідомлення</string>
     <string name="call_voice_action">Голосовий виклик</string>
     <string name="call_video_action">Відеовиклик</string>
+    <string name="peer_picker_selected">Вибрано</string>
 </resources>

@@ -35,7 +35,7 @@
     <string name="call_history_missed">Բաց թողնված</string>
     <string name="call_history_empty">Դեռ զանգեր չկան</string>
     <string name="call_history_missed_empty">Բաց թողնված զանգեր չկան</string>
-    <string name="call_history_failed">Չհաջողվեց բեռնել զանգերի պատմությունը՝ %1$s</string>
+    <string name="call_history_failed">Չհաջողվեց բեռնել զանգերի պատմությունը</string>
     <string name="call_history_load_more">Բեռնել ավելին</string>
     <string name="call_history_call_back">Հետ զանգել</string>
     <string name="call_history_call_back_video">Հետ տեսազանգել</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Ուղարկել</string>
     <string name="call_rating_skip">Բաց թողնել</string>
     <string name="call_rating_stars">%1$d 5 աստղից</string>
-    <string name="call_rating_failed">Չհաջողվեց ուղարկել գնահատականը՝ %1$s</string>
+    <string name="call_rating_failed">Չհաջողվեց ուղարկել գնահատականը</string>
     <string name="call_add_participant">Ավելացնել մասնակից</string>
-    <string name="call_add_participant_failed">Չհաջողվեց ավելացնել մասնակից. մասնակից ավելացնելը այս 1:1 զանգը տեղափոխում է Telegram-ի կոնֆերանս (խմբային) զանգի, որը այս տարբերակը դեռ չի աջակցում</string>
     <string name="call_history_locked_peer">Կողպված չաթ</string>
     <string name="call_history_locked_notice">Այս չաթը կողպված է։ Բացեք պահոցը՝ այն բացելու կամ հետ զանգելու համար։</string>
+    <string name="call_conference_title">Կոնֆերանս զանգ</string>
+    <string name="call_conference_connecting">Ստեղծվում է կոնֆերանս զանգ…</string>
+    <string name="call_conference_you">դու</string>
+    <string name="call_conference_leave">Լքել կոնֆերանսը</string>
+    <string name="call_add_participant_empty">Ավելացնելու կոնտակտներ չկան</string>
+    <string name="call_back">Հետ</string>
+    <string name="call_discard_failed">Չհաջողվեց ճիշտ ավարտել զանգը</string>
+    <string name="call_camera_switch_failed">Չհաջողվեց փոխել տեսախցիկը</string>
+    <string name="call_screen_share_failed">Էկրանի համօգտագործումը չհաջողվեց</string>
+    <string name="call_audio_route_unavailable">Այդ աուդիո ելքը հասանելի չէ</string>
 </resources>

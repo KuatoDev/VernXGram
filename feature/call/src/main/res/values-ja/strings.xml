@@ -35,7 +35,7 @@
     <string name="call_history_missed">不在着信</string>
     <string name="call_history_empty">通話履歴はありません</string>
     <string name="call_history_missed_empty">不在着信はありません</string>
-    <string name="call_history_failed">通話履歴を読み込めませんでした: %1$s</string>
+    <string name="call_history_failed">通話履歴を読み込めませんでした</string>
     <string name="call_history_load_more">さらに読み込む</string>
     <string name="call_history_call_back">折り返し電話</string>
     <string name="call_history_call_back_video">折り返しビデオ通話</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">送信</string>
     <string name="call_rating_skip">スキップ</string>
     <string name="call_rating_stars">5つ星中%1$d</string>
-    <string name="call_rating_failed">評価を送信できませんでした: %1$s</string>
+    <string name="call_rating_failed">評価を送信できませんでした</string>
     <string name="call_add_participant">参加者を追加</string>
-    <string name="call_add_participant_failed">参加者の追加に失敗しました。参加者を追加するとこの1対1通話はTelegramのカンファレンス（グループ）通話に移行しますが、このビルドはまだ対応していません</string>
     <string name="call_history_locked_peer">ロックされたチャット</string>
     <string name="call_history_locked_notice">このチャットはロックされています。開くか折り返し電話するには保管庫のロックを解除してください。</string>
+    <string name="call_conference_title">会議通話</string>
+    <string name="call_conference_connecting">会議通話を作成中…</string>
+    <string name="call_conference_you">あなた</string>
+    <string name="call_conference_leave">会議から退出</string>
+    <string name="call_add_participant_empty">追加できる連絡先がありません</string>
+    <string name="call_back">戻る</string>
+    <string name="call_discard_failed">通話を正常に終了できませんでした</string>
+    <string name="call_camera_switch_failed">カメラを切り替えられませんでした</string>
+    <string name="call_screen_share_failed">画面共有に失敗しました</string>
+    <string name="call_audio_route_unavailable">その音声出力は利用できません</string>
 </resources>

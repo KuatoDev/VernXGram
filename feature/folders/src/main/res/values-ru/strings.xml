@@ -5,7 +5,6 @@
     <string name="folders_refresh">Обновить</string>
     <string name="folders_loading">Загрузка папок</string>
     <string name="folders_empty">Нет папок</string>
-    <string name="folders_list_heading">Папки чатов</string>
     <string name="folders_all_chats">Все чаты</string>
     <string name="folders_pinned">Закреплённая папка</string>
     <string name="folders_reorder">Изменить порядок папок</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">Включённые чаты</string>
     <string name="folders_exclude_chats">Исключённые чаты</string>
     <string name="folders_show_all_chats">Показывать папку «Все чаты»</string>
-    <string name="folders_show_all_chats_sub">Отображать вкладку «Все чаты» в списке папок</string>
     <string name="folders_folder_icon">Значок папки</string>
     <string name="folders_folder_icon_change">Изменить значок папки</string>
     <string name="folders_shared_title">Общая папка</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">Выберите чаты для вступления</string>
     <string name="folders_tags_heading">Теги папок (Premium)</string>
     <string name="folders_tags_title">Показывать теги папок</string>
-    <string name="folders_tags_sub">Premium: цветное название папки рядом с чатами</string>
     <string name="folders_suggested_heading">Предлагаемые папки</string>
     <string name="folders_suggested_add">Добавить</string>
+    <string name="folders_untitled_chat">Чат</string>
+    <string name="folders_shared_invite_link">Ссылка-приглашение</string>
 </resources>

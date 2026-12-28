@@ -7,6 +7,7 @@
 
 mod api_invoke;
 mod bot_menu;
+mod bot_ops;
 mod commerce;
 mod call_dh;
 mod calls;
@@ -51,8 +52,10 @@ pub use media_creation::*;
 pub use group_manage::*;
 pub use qr::QrCodeMatrix;
 pub use commerce::*;
+pub use bot_ops::*;
 pub use secret_chat::{
-    SecretChatResultDto, SecretPlainMessageDto, SecretProcessResultDto, SecretSendResultDto,
+    SecretChatResultDto, SecretMediaDto, SecretPlainMessageDto, SecretProcessResultDto,
+    SecretSendResultDto,
 };
 pub use text_tools::*;
 

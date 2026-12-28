@@ -9,7 +9,6 @@
     <string name="auth_country_selected">国: %1$s</string>
     <string name="auth_phone_hint">81 90 1234 5678</string>
     <string name="auth_test_server">テストサーバー</string>
-    <string name="auth_test_server_sub">Telegram のテストサーバーを使用</string>
     <string name="auth_code_title">コードを入力</string>
     <string name="auth_code_label">コード</string>
     <string name="auth_send_code">次へ</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">登録</string>
     <string name="auth_sign_up_prompt">この番号のアカウントはまだありません。名前を入力して作成してください。</string>
     <string name="auth_sign_up_title">アカウントを作成</string>
+    <string name="auth_cancel">キャンセル</string>
 </resources>

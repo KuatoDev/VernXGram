@@ -5,7 +5,6 @@
     <string name="folders_refresh">刷新</string>
     <string name="folders_loading">正在加载文件夹</string>
     <string name="folders_empty">暂无文件夹</string>
-    <string name="folders_list_heading">聊天文件夹</string>
     <string name="folders_all_chats">全部聊天</string>
     <string name="folders_pinned">已置顶文件夹</string>
     <string name="folders_reorder">调整文件夹顺序</string>
@@ -32,7 +31,6 @@
     <string name="folders_include_chats">包含的聊天</string>
     <string name="folders_exclude_chats">排除的聊天</string>
     <string name="folders_show_all_chats">显示“全部聊天”文件夹</string>
-    <string name="folders_show_all_chats_sub">在文件夹栏中显示“全部聊天”标签页</string>
     <string name="folders_folder_icon">文件夹图标</string>
     <string name="folders_folder_icon_change">更改文件夹图标</string>
     <string name="folders_shared_title">共享文件夹</string>
@@ -71,7 +69,8 @@
     <string name="folders_shared_choose_join">选择要加入的聊天</string>
     <string name="folders_tags_heading">文件夹标签 (Premium)</string>
     <string name="folders_tags_title">显示文件夹标签</string>
-    <string name="folders_tags_sub">Premium：聊天旁显示彩色文件夹名称</string>
     <string name="folders_suggested_heading">建议文件夹</string>
     <string name="folders_suggested_add">添加</string>
+    <string name="folders_untitled_chat">聊天</string>
+    <string name="folders_shared_invite_link">邀请链接</string>
 </resources>

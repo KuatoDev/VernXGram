@@ -11,7 +11,9 @@ use mono_proto::latest::api::{
     InputUserConstructor, Message, MessageAction, MessagesFilter, MessagesMessages,
     MessagesSearchRequest, Peer, PhoneAcceptCallRequest, PhoneCallDiscardReason,
     PhoneCallDiscardReasonBusyConstructor, PhoneCallDiscardReasonDisconnectConstructor,
-    PhoneCallDiscardReasonHangupConstructor, PhoneCallDiscardReasonMissedConstructor,
+    PhoneCallDiscardReasonHangupConstructor,
+    PhoneCallDiscardReasonMigrateConferenceCallConstructor,
+    PhoneCallDiscardReasonMissedConstructor,
     PhoneCallProtocol, PhoneCallProtocolConstructor, PhoneConfirmCallRequest,
     PhoneDiscardCallRequest, PhoneGetCallConfigRequest, PhonePhoneCall,
     PhoneReceivedCallRequest, PhoneRequestCallRequest, PhoneSaveCallDebugRequest,
@@ -89,7 +91,10 @@ fn input_call(id: i64, access_hash: i64) -> Box<InputPhoneCall> {
     }))
 }
 
-fn discard_reason(name: &str) -> Result<Box<PhoneCallDiscardReason>, MtprotoError> {
+fn discard_reason(
+    name: &str,
+    conference_slug: Option<&str>,
+) -> Result<Box<PhoneCallDiscardReason>, MtprotoError> {
     let reason = match name {
         "missed" => PhoneCallDiscardReason::PhoneCallDiscardReasonMissed(
             PhoneCallDiscardReasonMissedConstructor {},
@@ -103,6 +108,21 @@ fn discard_reason(name: &str) -> Result<Box<PhoneCallDiscardReason>, MtprotoErro
         "busy" => PhoneCallDiscardReason::PhoneCallDiscardReasonBusy(
             PhoneCallDiscardReasonBusyConstructor {},
         ),
+        "migrate_conference_call" => {
+            let slug = conference_slug
+                .filter(|slug| !slug.is_empty())
+                .ok_or_else(|| {
+                    MtprotoError::Message(
+                        "migrate_conference_call discard requires the conference slug"
+                            .into(),
+                    )
+                })?;
+            PhoneCallDiscardReason::PhoneCallDiscardReasonMigrateConferenceCall(
+                PhoneCallDiscardReasonMigrateConferenceCallConstructor {
+                    slug: slug.to_owned(),
+                },
+            )
+        }
         other => {
             return Err(MtprotoError::Message(format!(
                 "unknown call discard reason {other}"
@@ -262,8 +282,9 @@ pub fn discard_call(
     duration: i32,
     reason: String,
     connection_id: i64,
+    conference_slug: Option<String>,
 ) -> Result<Option<PhoneCallDto>, MtprotoError> {
-    let reason = discard_reason(&reason)?;
+    let reason = discard_reason(&reason, conference_slug.as_deref())?;
     with_client_mut(handle, |state| {
         ensure_ready(state)?;
         let response: Updates = call_with_migrate(state, |state| {

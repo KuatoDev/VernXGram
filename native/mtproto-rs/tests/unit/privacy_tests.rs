@@ -110,36 +110,123 @@ fn allow_bots_maps_to_true() {
 }
 
 #[test]
-fn unrepresentable_rule_combinations_fail_by_name() {
-    let disallow_contacts = [
-        PrivacyRule::PrivacyValueDisallowContacts(PrivacyValueDisallowContactsConstructor {}),
-        PrivacyRule::PrivacyValueAllowAll(PrivacyValueAllowAllConstructor {}),
-    ];
-    let error = dto_from_rules(PrivacyKeyDto::PhoneNumber, &refs(&disallow_contacts), &[])
-        .unwrap_err()
-        .to_string();
-    assert!(error.contains("PRIVACY_RULES_UNSUPPORTED"), "{error}");
-    assert!(error.contains("privacyValueDisallowContacts"), "{error}");
+fn my_contacts_pair_reads_as_my_contacts_in_either_order() {
+    // Telegram writes My contacts as allowContacts + disallowAll; this is
+    // the combination the server returns for phone number, last seen and
+    // calls, and it must never fail to load.
+    for rules in [
+        [
+            PrivacyRule::PrivacyValueAllowContacts(PrivacyValueAllowContactsConstructor {}),
+            PrivacyRule::PrivacyValueDisallowAll(PrivacyValueDisallowAllConstructor {}),
+        ],
+        [
+            PrivacyRule::PrivacyValueDisallowAll(PrivacyValueDisallowAllConstructor {}),
+            PrivacyRule::PrivacyValueAllowContacts(PrivacyValueAllowContactsConstructor {}),
+        ],
+    ] {
+        for key in [
+            PrivacyKeyDto::AddedByPhone,
+            PrivacyKeyDto::StatusTimestamp,
+            PrivacyKeyDto::PhoneCall,
+        ] {
+            let dto = dto_from_rules(key, &refs(&rules), &[]).unwrap();
+            assert_eq!(dto.audience, PrivacyAudienceDto::MyContacts);
+            assert!(!dto.disallow_contacts);
+        }
+    }
+}
 
-    let no_audience = [allow_users(vec![11])];
-    let error = dto_from_rules(PrivacyKeyDto::Birthday, &refs(&no_audience), &[])
-        .unwrap_err()
-        .to_string();
-    assert!(error.contains("PRIVACY_RULES_UNSUPPORTED"), "{error}");
-    assert!(error.contains("no audience rule"), "{error}");
+#[test]
+fn every_audience_combination_maps_without_error() {
+    let allow_all = || PrivacyRule::PrivacyValueAllowAll(PrivacyValueAllowAllConstructor {});
+    let allow_contacts =
+        || PrivacyRule::PrivacyValueAllowContacts(PrivacyValueAllowContactsConstructor {});
+    let disallow_contacts =
+        || PrivacyRule::PrivacyValueDisallowContacts(PrivacyValueDisallowContactsConstructor {});
+    let disallow_all =
+        || PrivacyRule::PrivacyValueDisallowAll(PrivacyValueDisallowAllConstructor {});
 
-    let conflicting = [
-        PrivacyRule::PrivacyValueAllowAll(PrivacyValueAllowAllConstructor {}),
+    // allowAll wins over every other audience rule; disallowContacts is
+    // carried so everybody-except-contacts round-trips.
+    let dto = dto_from_rules(
+        PrivacyKeyDto::Forwards,
+        &refs(&[disallow_all(), allow_contacts(), allow_all()]),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Everybody);
+    assert!(!dto.disallow_contacts);
+
+    let dto = dto_from_rules(
+        PrivacyKeyDto::Forwards,
+        &refs(&[disallow_contacts(), allow_all()]),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Everybody);
+    assert!(dto.disallow_contacts);
+
+    // disallowContacts cancels a bare allowContacts audience.
+    let dto = dto_from_rules(
+        PrivacyKeyDto::PhoneNumber,
+        &refs(&[allow_contacts(), disallow_contacts(), disallow_all()]),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Nobody);
+    assert!(dto.disallow_contacts);
+
+    let dto = dto_from_rules(
+        PrivacyKeyDto::PhoneNumber,
+        &refs(&[disallow_contacts(), disallow_all()]),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Nobody);
+    assert!(dto.disallow_contacts);
+
+    // No audience rule at all (exceptions only, or empty) means Nobody:
+    // no matching rule denies.
+    let dto = dto_from_rules(PrivacyKeyDto::Birthday, &refs(&[allow_users(vec![11])]), &[])
+        .unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Nobody);
+    assert_eq!(dto.always_allow_user_ids, vec![11]);
+
+    let dto = dto_from_rules(PrivacyKeyDto::Birthday, &[], &[]).unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::Nobody);
+
+    // Both bot rules together: the restrictive one wins, either order.
+    for rules in [
+        [
+            PrivacyRule::PrivacyValueAllowBots(PrivacyValueAllowBotsConstructor {}),
+            PrivacyRule::PrivacyValueDisallowBots(PrivacyValueDisallowBotsConstructor {}),
+            allow_all(),
+        ],
+        [
+            PrivacyRule::PrivacyValueDisallowBots(PrivacyValueDisallowBotsConstructor {}),
+            PrivacyRule::PrivacyValueAllowBots(PrivacyValueAllowBotsConstructor {}),
+            allow_all(),
+        ],
+    ] {
+        let dto = dto_from_rules(PrivacyKeyDto::Forwards, &refs(&rules), &[]).unwrap();
+        assert_eq!(dto.bots, Some(false));
+    }
+}
+
+#[test]
+fn duplicate_exception_rules_are_carried_once() {
+    let rules = [
+        allow_users(vec![11, 12]),
+        allow_users(vec![12, 13]),
+        disallow_users(vec![14]),
+        disallow_users(vec![14]),
+        PrivacyRule::PrivacyValueAllowContacts(PrivacyValueAllowContactsConstructor {}),
         PrivacyRule::PrivacyValueDisallowAll(PrivacyValueDisallowAllConstructor {}),
     ];
-    assert!(dto_from_rules(PrivacyKeyDto::Forwards, &refs(&conflicting), &[]).is_err());
-
-    let both_bots = [
-        PrivacyRule::PrivacyValueAllowBots(PrivacyValueAllowBotsConstructor {}),
-        PrivacyRule::PrivacyValueDisallowBots(PrivacyValueDisallowBotsConstructor {}),
-        PrivacyRule::PrivacyValueAllowAll(PrivacyValueAllowAllConstructor {}),
-    ];
-    assert!(dto_from_rules(PrivacyKeyDto::Forwards, &refs(&both_bots), &[]).is_err());
+    let dto = dto_from_rules(PrivacyKeyDto::About, &refs(&rules), &[]).unwrap();
+    assert_eq!(dto.audience, PrivacyAudienceDto::MyContacts);
+    assert_eq!(dto.always_allow_user_ids, vec![11, 12, 13]);
+    assert_eq!(dto.never_allow_user_ids, vec![14]);
 }
 
 fn settings_value() -> PrivacySettingsDto {
@@ -153,6 +240,7 @@ fn settings_value() -> PrivacySettingsDto {
         allow_close_friends: false,
         allow_premium: false,
         bots: None,
+        disallow_contacts: false,
     }
 }
 
@@ -254,6 +342,76 @@ fn input_rules_order_disallow_before_allow_and_audience_last() {
             "disallowChatParticipants",
             "allowChatParticipants",
             "allowAll",
+        ]
+    );
+}
+
+fn input_rule_names(rules: &[Box<InputPrivacyRule>]) -> Vec<&'static str> {
+    rules
+        .iter()
+        .map(|rule| match rule.as_ref() {
+            InputPrivacyRule::InputPrivacyValueAllowAll(_) => "allowAll",
+            InputPrivacyRule::InputPrivacyValueAllowContacts(_) => "allowContacts",
+            InputPrivacyRule::InputPrivacyValueDisallowAll(_) => "disallowAll",
+            InputPrivacyRule::InputPrivacyValueDisallowContacts(_) => "disallowContacts",
+            InputPrivacyRule::InputPrivacyValueAllowUsers(_) => "allowUsers",
+            InputPrivacyRule::InputPrivacyValueDisallowUsers(_) => "disallowUsers",
+            InputPrivacyRule::InputPrivacyValueAllowChatParticipants(_) => {
+                "allowChatParticipants"
+            }
+            InputPrivacyRule::InputPrivacyValueDisallowChatParticipants(_) => {
+                "disallowChatParticipants"
+            }
+            InputPrivacyRule::InputPrivacyValueAllowCloseFriends(_) => "allowCloseFriends",
+            InputPrivacyRule::InputPrivacyValueAllowPremium(_) => "allowPremium",
+            InputPrivacyRule::InputPrivacyValueAllowBots(_) => "allowBots",
+            InputPrivacyRule::InputPrivacyValueDisallowBots(_) => "disallowBots",
+        })
+        .collect()
+}
+
+#[test]
+fn saved_rules_use_telegrams_canonical_audience_tail() {
+    let mut value = settings_value();
+    value.audience = PrivacyAudienceDto::MyContacts;
+    let built = build_input_rules(&value, Vec::new(), Vec::new()).unwrap();
+    assert_eq!(input_rule_names(&built), vec!["allowContacts", "disallowAll"]);
+
+    value.audience = PrivacyAudienceDto::Nobody;
+    let built = build_input_rules(&value, Vec::new(), Vec::new()).unwrap();
+    assert_eq!(input_rule_names(&built), vec!["disallowAll"]);
+
+    value.audience = PrivacyAudienceDto::Everybody;
+    value.disallow_contacts = true;
+    let built = build_input_rules(&value, Vec::new(), Vec::new()).unwrap();
+    assert_eq!(input_rule_names(&built), vec!["disallowContacts", "allowAll"]);
+}
+
+#[test]
+fn parsed_combinations_save_back_equivalent_rules() {
+    // Parse the server combination, save it back, and parse the saved
+    // shape again: audience and flags must be stable.
+    let server_rules = [
+        disallow_users(vec![13]),
+        allow_users(vec![11]),
+        PrivacyRule::PrivacyValueAllowCloseFriends(PrivacyValueAllowCloseFriendsConstructor {}),
+        PrivacyRule::PrivacyValueAllowPremium(PrivacyValueAllowPremiumConstructor {}),
+        PrivacyRule::PrivacyValueDisallowBots(PrivacyValueDisallowBotsConstructor {}),
+        PrivacyRule::PrivacyValueAllowContacts(PrivacyValueAllowContactsConstructor {}),
+        PrivacyRule::PrivacyValueDisallowAll(PrivacyValueDisallowAllConstructor {}),
+    ];
+    let dto = dto_from_rules(PrivacyKeyDto::PhoneCall, &refs(&server_rules), &[]).unwrap();
+    let built = build_input_rules(&dto, vec![input_user(11)], vec![input_user(13)]).unwrap();
+    assert_eq!(
+        input_rule_names(&built),
+        vec![
+            "disallowUsers",
+            "allowUsers",
+            "allowCloseFriends",
+            "allowPremium",
+            "disallowBots",
+            "allowContacts",
+            "disallowAll",
         ]
     );
 }

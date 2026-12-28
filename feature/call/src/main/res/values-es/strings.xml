@@ -35,7 +35,7 @@
     <string name="call_history_missed">Perdidas</string>
     <string name="call_history_empty">Aún no hay llamadas</string>
     <string name="call_history_missed_empty">No hay llamadas perdidas</string>
-    <string name="call_history_failed">No se pudo cargar el historial de llamadas: %1$s</string>
+    <string name="call_history_failed">No se pudo cargar el historial de llamadas</string>
     <string name="call_history_load_more">Cargar más</string>
     <string name="call_history_call_back">Devolver la llamada</string>
     <string name="call_history_call_back_video">Devolver la videollamada</string>
@@ -53,9 +53,18 @@
     <string name="call_rating_send">Enviar</string>
     <string name="call_rating_skip">Omitir</string>
     <string name="call_rating_stars">%1$d de 5 estrellas</string>
-    <string name="call_rating_failed">No se pudo enviar la valoración: %1$s</string>
+    <string name="call_rating_failed">No se pudo enviar la valoración</string>
     <string name="call_add_participant">Añadir participante</string>
-    <string name="call_add_participant_failed">No se pudo añadir participante: añadir un participante migra esta llamada 1:1 a una llamada de conferencia (grupal) de Telegram, que esta versión aún no admite</string>
     <string name="call_history_locked_peer">Chat bloqueado</string>
     <string name="call_history_locked_notice">Este chat está bloqueado. Desbloquea la bóveda para abrirlo o devolver la llamada.</string>
+    <string name="call_conference_title">Llamada en conferencia</string>
+    <string name="call_conference_connecting">Creando llamada en conferencia…</string>
+    <string name="call_conference_you">tú</string>
+    <string name="call_conference_leave">Salir de la conferencia</string>
+    <string name="call_add_participant_empty">No hay contactos para añadir</string>
+    <string name="call_back">Atrás</string>
+    <string name="call_discard_failed">No se pudo finalizar la llamada correctamente</string>
+    <string name="call_camera_switch_failed">No se pudo cambiar de cámara</string>
+    <string name="call_screen_share_failed">No se pudo compartir la pantalla</string>
+    <string name="call_audio_route_unavailable">Esa salida de audio no está disponible</string>
 </resources>

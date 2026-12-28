@@ -9,7 +9,6 @@
     <string name="auth_country_selected">Krajina: %1$s</string>
     <string name="auth_phone_hint">421 900 123 456</string>
     <string name="auth_test_server">Testovací server</string>
-    <string name="auth_test_server_sub">Použiť testovací server Telegramu</string>
     <string name="auth_code_title">Zadajte kód</string>
     <string name="auth_code_label">Kód</string>
     <string name="auth_send_code">Ďalej</string>
@@ -57,4 +56,5 @@
     <string name="auth_sign_up">Registrovať sa</string>
     <string name="auth_sign_up_prompt">Pre toto číslo ešte neexistuje účet. Zadajte svoje meno a vytvorte ho.</string>
     <string name="auth_sign_up_title">Vytvoriť účet</string>
+    <string name="auth_cancel">Zrušiť</string>
 </resources>

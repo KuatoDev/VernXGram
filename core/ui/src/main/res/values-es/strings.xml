@@ -294,4 +294,5 @@
     <string name="service_paid_token_used">Se usó el token de mensaje de pago</string>
     <string name="call_voice_action">Llamada de voz</string>
     <string name="call_video_action">Videollamada</string>
+    <string name="peer_picker_selected">Seleccionado</string>
 </resources>

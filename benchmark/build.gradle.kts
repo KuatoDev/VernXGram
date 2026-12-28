@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.macrobenchmark"
+    namespace = "id.vern.xgram.macrobenchmark"
     compileSdk { version = release(37) }
     targetProjectPath = ":app"
     defaultConfig {

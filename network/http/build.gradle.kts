@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "org.monogram.network.http"
+    namespace = "id.vern.xgram.network.http"
     compileSdk {
         version = release(37)
     }
