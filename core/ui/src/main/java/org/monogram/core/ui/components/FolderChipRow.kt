@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -212,8 +211,6 @@ fun FolderFloatingTabBar(
     selectedId: Int?,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
-    onManage: (() -> Unit)? = null,
-    manageContentDescription: String? = null,
     onLongPress: ((FolderChipItem) -> Unit)? = null,
 ) {
     RecompositionProbe("FolderFloatingTabBar")
@@ -262,13 +259,19 @@ fun FolderFloatingTabBar(
     }
 
     BoxWithConstraints(modifier = modifier) {
-        // Symmetric geometry, identical for every selected position: 4.dp edge
-        // padding on both sides, 2.dp between every pair of slots, one 30.dp
-        // slot per icon-only tab and for the manage tab, and 8.dp padding on
-        // both sides of the selected pill's content. Only the label flexes: it
-        // is capped to whatever width those fixed parts leave inside the
-        // available (screen-centered, FAB-clear) width, so no slot is clipped
-        // at one edge while the other edge keeps its padding.
+        // Symmetric geometry, identical for every selected position: one
+        // padding value on all four sides, because the 44.dp tabs inside the
+        // 56.dp bar leave 6.dp above and below and the row keeps the same
+        // 6.dp at both edges. Tab bounds are measured in the row's content
+        // area, after this padding, while the indicator is drawn from the
+        // wrapping Box's edge, so the indicator adds barPadding back on both
+        // axes. 2.dp between every pair of slots, one 30.dp slot per
+        // icon-only tab, and 8.dp padding on both sides of the selected
+        // pill's content. Only the label flexes: it is capped to whatever
+        // width those fixed parts leave inside the available
+        // (screen-centered, FAB-clear) width, so no slot is clipped at one
+        // edge while the other edge keeps its padding.
+        val barPadding = 6.dp
         val selectedFolder = folders.firstOrNull { it.id == selectedId }
         val fontScale = LocalDensity.current.fontScale
         val badgeReserve = if (
@@ -283,8 +286,8 @@ fun FolderFloatingTabBar(
         } else {
             0.dp
         }
-        val slotCount = folders.size + if (onManage != null) 1 else 0
-        val fixedWidth = 8.dp + 2.dp * (slotCount - 1) + 30.dp * (slotCount - 1) +
+        val slotCount = folders.size
+        val fixedWidth = barPadding * 2 + 2.dp * (slotCount - 1) + 30.dp * (slotCount - 1) +
             40.dp + badgeReserve
         val labelMaxWidth = if (maxWidth == Dp.Infinity) {
             160.dp
@@ -292,8 +295,8 @@ fun FolderFloatingTabBar(
             (maxWidth - fixedWidth).coerceIn(24.dp, 160.dp)
         }
         Surface(
-            // Pinned, not derived from the 44.dp tabs plus 6.dp padding, so the
-            // bar height stays exactly FolderFloatingTabBarHeight.
+            // Pinned, not derived from the 44.dp tabs plus barPadding above
+            // and below, so the bar height stays FolderFloatingTabBarHeight.
             modifier = Modifier.height(FolderFloatingTabBarHeight),
             shape = CircleShape,
             color = barColor,
@@ -311,11 +314,15 @@ fun FolderFloatingTabBar(
                     Box {
                         if (indicatorPlaced && selectedBounds != null) {
                             val density = LocalDensity.current
+                            val barPaddingPx = with(density) { barPadding.roundToPx() }
                             Box(
                                 modifier = Modifier
                                     .align(AbsoluteAlignment.TopLeft)
                                     .absoluteOffset {
-                                        IntOffset(indicatorX.value.roundToInt(), selectedBounds.y)
+                                        IntOffset(
+                                            indicatorX.value.roundToInt() + barPaddingPx,
+                                            selectedBounds.y + barPaddingPx,
+                                        )
                                     }
                                     .width(with(density) { indicatorWidth.value.toDp() })
                                     .height(with(density) { selectedBounds.height.toDp() })
@@ -327,7 +334,7 @@ fun FolderFloatingTabBar(
                         }
                         Row(
                             modifier = Modifier
-                                .padding(horizontal = 4.dp, vertical = 6.dp)
+                                .padding(barPadding)
                                 .selectableGroup(),
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -343,12 +350,6 @@ fun FolderFloatingTabBar(
                                         val key = folder.id ?: ALL_CHATS_KEY
                                         if (tabBounds[key] != bounds) tabBounds[key] = bounds
                                     },
-                                )
-                            }
-                            if (onManage != null) {
-                                FolderManageTab(
-                                    onManage = onManage,
-                                    contentDescription = manageContentDescription,
                                 )
                             }
                         }
@@ -412,6 +413,9 @@ private fun FolderTab(
                     stiffness = Spring.StiffnessMediumLow,
                 ),
             )
+            // Bounds are relative to the bar row's content area, inside its
+            // padding, so the caller adds barPadding back when drawing the
+            // indicator from the wrapping Box's edge.
             .onGloballyPositioned { coordinates ->
                 val position = coordinates.positionInParent()
                 onBounds(
@@ -467,37 +471,6 @@ private fun FolderTab(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FolderManageTab(
-    onManage: () -> Unit,
-    contentDescription: String?,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .width(30.dp)
-            .height(44.dp)
-            .clip(CircleShape)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(),
-                role = Role.Button,
-                onClick = onManage,
-            )
-            .semantics {
-                contentDescription?.let { this.contentDescription = it }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            Icons.Outlined.Add,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

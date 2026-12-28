@@ -1643,8 +1643,6 @@ private fun FloatingFolderBar(
                     chips = chips,
                     selectedId = selectedId,
                     onSelect = onSelectFolder,
-                    onManage = if (folderManagementEnabled) onManageFolders else null,
-                    manageContentDescription = if (folderManagementEnabled) manageFoldersLabel else null,
                     onLongPress = if (folderManagementEnabled) onFolderLongPress else null,
                 )
             }
