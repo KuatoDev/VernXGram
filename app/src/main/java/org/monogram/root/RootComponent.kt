@@ -111,7 +111,7 @@ class RootComponent(
     private val loadAccountDetails: suspend (Long, suspend (SettingsAccountDetails) -> Unit) -> Unit = { _, _ -> },
     private val onSwitchAccount: suspend (Long) -> Unit = {},
     private val onRemoveAccount: suspend (Long) -> Unit = {},
-    appContext: Context? = null,
+    private val appContext: Context? = null,
 ) : ComponentContext by componentContext {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
