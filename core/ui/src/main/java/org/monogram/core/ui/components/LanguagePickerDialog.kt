@@ -1,7 +1,6 @@
 package org.monogram.core.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -194,20 +193,9 @@ private fun LanguagePickerContent(
                         .clip(RoundedCornerShape(12.dp))
                         .background(
                             if (checked) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                MaterialTheme.colorScheme.secondaryContainer
                             } else {
                                 Color.Transparent
-                            },
-                        )
-                        .then(
-                            if (checked) {
-                                Modifier.border(
-                                    1.5.dp,
-                                    MaterialTheme.colorScheme.primary,
-                                    RoundedCornerShape(12.dp),
-                                )
-                            } else {
-                                Modifier
                             },
                         )
                         .selectable(

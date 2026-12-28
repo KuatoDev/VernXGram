@@ -10,7 +10,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -474,16 +473,15 @@ private fun CallControls(
                             if (muted) R.string.call_unmute else R.string.call_mute,
                         ),
                         container = if (muted) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
                         content = if (muted) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        selected = muted,
                         onClick = { component.setMuted(!muted) },
                     )
                     AudioRouteButton(
@@ -500,16 +498,15 @@ private fun CallControls(
                             if (videoEnabled) R.string.call_video_off else R.string.call_video_on,
                         ),
                         container = if (videoEnabled) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         },
                         content = if (videoEnabled) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        selected = videoEnabled,
                         onClick = {
                             if (videoEnabled) {
                                 component.setVideoEnabled(false)
@@ -554,14 +551,13 @@ private fun AudioRouteButton(route: AudioRoute, onSelect: (AudioRoute) -> Unit) 
             container = if (route == AudioRoute.EARPIECE) {
                 MaterialTheme.colorScheme.surfaceVariant
             } else {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                MaterialTheme.colorScheme.secondaryContainer
             },
             content = if (route == AudioRoute.EARPIECE) {
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.onSecondaryContainer
             },
-            selected = route != AudioRoute.EARPIECE,
             onClick = { expanded = true },
         )
         DropdownMenu(
@@ -613,12 +609,10 @@ private fun RouteItem(
             .clip(itemShape)
             .then(
                 if (selected) {
-                    Modifier
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                            itemShape,
-                        )
-                        .border(1.dp, MaterialTheme.colorScheme.primary, itemShape)
+                    Modifier.background(
+                        MaterialTheme.colorScheme.secondaryContainer,
+                        itemShape,
+                    )
                 } else {
                     Modifier
                 },
@@ -626,11 +620,11 @@ private fun RouteItem(
         colors = MenuDefaults.itemColors(
             textColor = MaterialTheme.colorScheme.onSurface,
             leadingIconColor = if (selected) {
-                MaterialTheme.colorScheme.primary
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            trailingIconColor = MaterialTheme.colorScheme.primary,
+            trailingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
@@ -649,20 +643,11 @@ private fun CallActionButton(
     description: String,
     container: Color,
     content: Color,
-    selected: Boolean = false,
     onClick: () -> Unit,
 ) {
     FilledIconButton(
         onClick = onClick,
-        modifier = Modifier
-            .size(64.dp)
-            .then(
-                if (selected) {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                } else {
-                    Modifier
-                },
-            ),
+        modifier = Modifier.size(64.dp),
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = container,

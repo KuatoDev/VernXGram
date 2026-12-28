@@ -1,7 +1,6 @@
 package org.monogram.feature.auth.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -224,17 +223,10 @@ private fun CountryPicker(
                                 .clip(rowShape)
                                 .then(
                                     if (selected) {
-                                        Modifier
-                                            .background(
-                                                color = MaterialTheme.colorScheme.primary
-                                                    .copy(alpha = 0.14f),
-                                                shape = rowShape,
-                                            )
-                                            .border(
-                                                width = 1.dp,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shape = rowShape,
-                                            )
+                                        Modifier.background(
+                                            color = MaterialTheme.colorScheme.secondaryContainer,
+                                            shape = rowShape,
+                                        )
                                     } else {
                                         Modifier
                                     },

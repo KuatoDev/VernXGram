@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -36,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -844,19 +842,6 @@ internal fun NotificationChatModeDialog(
                     CHAT_MUTE_CHOICES.forEachIndexed { index, choice ->
                         FilterChip(
                             selected = index == selectedMute,
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = index == selectedMute,
-                                borderColor = MaterialTheme.colorScheme.outlineVariant,
-                                selectedBorderColor = MaterialTheme.colorScheme.primary,
-                                borderWidth = 1.dp,
-                                selectedBorderWidth = 1.dp,
-                            ),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor =
-                                    lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
-                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                            ),
                             onClick = {
                                 component.onNotification(
                                     NotificationsStore.Intent.SetPeerMode(

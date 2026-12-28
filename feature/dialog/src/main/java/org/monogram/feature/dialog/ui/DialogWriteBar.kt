@@ -737,18 +737,6 @@ private fun LinkPreviewWriteBar(
                                 selectedShape = RoundedCornerShape(percent = 50),
                                 pressedShape = RoundedCornerShape(percent = 50),
                             ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = selected,
-                                borderColor = MaterialTheme.colorScheme.outlineVariant,
-                                selectedBorderColor = MaterialTheme.colorScheme.primary,
-                                borderWidth = 1.dp,
-                                selectedBorderWidth = 1.dp,
-                            ),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
                         )
                     }
                 }
@@ -1125,18 +1113,6 @@ private fun ComposerFormattingActions(
                 shape = RoundedCornerShape(percent = 50),
                 selectedShape = RoundedCornerShape(percent = 50),
                 pressedShape = RoundedCornerShape(percent = 50),
-            ),
-            border = FilterChipDefaults.filterChipBorder(
-                enabled = true,
-                selected = draftFormatting,
-                borderColor = MaterialTheme.colorScheme.outlineVariant,
-                selectedBorderColor = MaterialTheme.colorScheme.primary,
-                borderWidth = 1.dp,
-                selectedBorderWidth = 1.dp,
-            ),
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ),
         )
     }

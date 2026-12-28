@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -495,12 +494,6 @@ private fun FolderChip(
     FilterChip(
         selected = selected,
         onClick = { onSelect(folder.id) },
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            selectedBorderColor = MaterialTheme.colorScheme.primary,
-            selectedBorderWidth = 1.5.dp,
-        ),
         label = {
             Text(
                 text = folder.label,
@@ -509,11 +502,6 @@ private fun FolderChip(
             )
         },
         modifier = longPress,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
         leadingIcon = if (selected) {
             { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
         } else {

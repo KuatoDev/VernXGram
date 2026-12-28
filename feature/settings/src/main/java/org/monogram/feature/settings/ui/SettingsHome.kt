@@ -129,7 +129,6 @@ internal fun LazyListScope.homeItems(
                 iconColor = MaterialTheme.colorScheme.primary,
                 position = if (index == 0) ItemPosition.TOP else ItemPosition.MIDDLE,
                 selected = active,
-                showSelectedBorder = false,
                 titleColor = if (active) {
                     MaterialTheme.colorScheme.onSecondaryContainer
                 } else {

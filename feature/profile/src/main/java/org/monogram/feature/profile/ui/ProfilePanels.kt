@@ -82,22 +82,6 @@ internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePane
                         }
                     },
                     shapes = FilterChipDefaults.shapes(),
-                    colors = if (selected) {
-                        FilterChipDefaults.filterChipColors(
-                            selectedContainerColor =
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
-                        )
-                    } else {
-                        FilterChipDefaults.filterChipColors()
-                    },
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = selected,
-                        selectedBorderColor = MaterialTheme.colorScheme.primary,
-                        selectedBorderWidth = 1.dp,
-                    ),
                 )
             }
         }

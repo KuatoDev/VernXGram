@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -439,7 +437,7 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
             )
             val containerColor by animateColorAsState(
                 if (selected) {
-                    lerp(colors.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f)
+                    colors.secondaryContainer
                 } else {
                     colors.surfaceContainerHigh
                 },
@@ -450,17 +448,6 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
                     .fillMaxWidth()
                     .clip(shape)
                     .background(containerColor)
-                    .then(
-                        if (selected) {
-                            Modifier.border(
-                                width = 1.dp,
-                                color = colors.primary,
-                                shape = shape,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
                     .selectable(selected, enabled = enabled, role = Role.RadioButton) {
                         onSelect(value)
                     }
@@ -473,13 +460,13 @@ private fun ProviderPicker(provider: String, enabled: Boolean, onSelect: (String
                     text = stringResource(label),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.Bold else null,
-                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                 )
                 if (selected) {
                     Icon(
                         Icons.Outlined.Check,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(20.dp),
                     )
                 }

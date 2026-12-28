@@ -2,7 +2,6 @@
 
 package org.monogram.core.ui.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ButtonDefaults
@@ -67,25 +65,8 @@ fun SettingsChoiceGroup(
                 modifier = Modifier
                     .weight(1f)
                     .height(ButtonDefaults.MediumContainerHeight)
-                    .then(
-                        if (selected) {
-                            Modifier.border(
-                                1.5.dp,
-                                MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(percent = 50),
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
                     .semantics { role = Role.RadioButton },
                 shapes = shapes,
-                colors = ToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
                 contentPadding = SettingsChoicePadding,
             ) {
                 val leading = if (selected) Icons.Outlined.Check else option.icon

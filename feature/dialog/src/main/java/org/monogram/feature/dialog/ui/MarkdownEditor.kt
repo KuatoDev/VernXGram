@@ -584,8 +584,8 @@ internal fun MarkdownEditorScreen(
                                     enabled = hasSelection,
                                     shapes = ExpressiveDefaults.iconButtonShapes(),
                                     colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
-                                        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                                        containerColor = if (selected) scheme.secondaryContainer else scheme.surfaceContainer,
+                                        contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
                                     ),
                                 ) { Icon(image, stringResource(label)) }
                             }

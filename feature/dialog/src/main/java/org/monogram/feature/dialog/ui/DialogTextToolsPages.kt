@@ -578,14 +578,14 @@ private fun AiComposerPage(
                     AiTextTab.Proofread -> Icons.Outlined.Spellcheck to R.string.dialog_tools_proofread
                 }
                 val container by androidx.compose.animation.animateColorAsState(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                     label = "aiModeContainer",
                 )
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(18.dp),
                     color = container,
-                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {
                     Column(
                         Modifier.fillMaxWidth()
@@ -641,13 +641,13 @@ private fun AiComposerPage(
                     items(tools.tones, key = AiTextTone::key) { item ->
                         val selected = tone == item.key
                         val container by androidx.compose.animation.animateColorAsState(
-                            if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
                             label = "toneContainer",
                         )
                         Surface(
                             shape = RoundedCornerShape(18.dp),
                             color = container,
-                            contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         ) {
                             Column(
                                 Modifier.widthIn(min = 64.dp)
@@ -831,7 +831,7 @@ private fun TextTonesPage(
                     )
                     component.backTextToolsScreen()
                 },
-                color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                 shape = cardShape,
             ) {
               Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -849,7 +849,7 @@ private fun TextTonesPage(
                         }
                     }
                     Text(tone.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (active) Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    if (active) Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             if (!tone.key.startsWith("default:")) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

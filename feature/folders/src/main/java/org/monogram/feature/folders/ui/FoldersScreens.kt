@@ -41,7 +41,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -556,30 +555,6 @@ fun FoldersEditorScreen(
                                     imageVector = if (chip.selected) Icons.Outlined.Check else chip.icon,
                                     contentDescription = null,
                                     modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            colors = if (chip.selected) {
-                                FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor =
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedLeadingIconColor =
-                                        MaterialTheme.colorScheme.primary,
-                                )
-                            } else {
-                                FilterChipDefaults.filterChipColors()
-                            },
-                            border = if (chip.selected) {
-                                FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = true,
-                                    selectedBorderColor = MaterialTheme.colorScheme.primary,
-                                    selectedBorderWidth = 1.dp,
-                                )
-                            } else {
-                                FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = false,
                                 )
                             },
                         )

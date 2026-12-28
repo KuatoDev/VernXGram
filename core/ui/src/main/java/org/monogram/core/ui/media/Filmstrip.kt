@@ -2,7 +2,6 @@ package org.monogram.core.ui.media
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Interpolatable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -207,12 +205,7 @@ private fun AlbumThumbnail(
         modifier = modifier
             .clearAndSetSemantics {}
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .border(
-                if (selected) 2.dp else 0.dp,
-                if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                shape,
-            ),
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         // The model has no reveal state: spoiler thumbnails stay hidden.
         if (!item.spoiler) {

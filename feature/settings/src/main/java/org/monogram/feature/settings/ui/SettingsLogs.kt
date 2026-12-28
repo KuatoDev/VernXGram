@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -158,18 +157,6 @@ internal fun SettingsLogs(
                         label = { Text(stringResource(filter.label)) },
                         modifier = Modifier.testTag("logs-filter-${filter.name}"),
                         shapes = FilterChipDefaults.shapes(),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = kind == filter.kind,
-                            borderColor = MaterialTheme.colorScheme.outlineVariant,
-                            selectedBorderColor = MaterialTheme.colorScheme.primary,
-                            borderWidth = 1.dp,
-                            selectedBorderWidth = 1.dp,
-                        ),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
-                            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                        ),
                     )
                 }
             }

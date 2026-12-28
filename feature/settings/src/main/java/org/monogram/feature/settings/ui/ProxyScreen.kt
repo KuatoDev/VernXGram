@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +72,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -810,28 +808,9 @@ private fun ProxyChoiceGroup(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .then(
-                        if (selected == index) {
-                            Modifier.border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.primary.copy(
-                                    alpha = if (itemEnabled) 1f else 0.38f,
-                                ),
-                                shape = RoundedCornerShape(percent = 50),
-                            )
-                        } else {
-                            Modifier
-                        },
-                    )
                     .semantics { role = Role.RadioButton },
                 shapes =
                     ToggleButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
-                colors = ToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
-                    checkedContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             ) {
                 Text(

@@ -3,7 +3,6 @@ package org.monogram.core.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -152,20 +151,9 @@ fun FolderIconPickerSheet(
                             .clip(itemShape)
                             .background(
                                 if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer
+                                    MaterialTheme.colorScheme.secondaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                            )
-                            .then(
-                                if (isSelected) {
-                                    Modifier.border(
-                                        1.5.dp,
-                                        MaterialTheme.colorScheme.primary,
-                                        itemShape,
-                                    )
-                                } else {
-                                    Modifier
                                 },
                             )
                             .selectable(
@@ -185,7 +173,7 @@ fun FolderIconPickerSheet(
                             contentDescription = null,
                             modifier = Modifier.size(24.dp),
                             tint = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.onSecondaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },

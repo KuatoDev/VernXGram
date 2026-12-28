@@ -3,9 +3,7 @@ package org.monogram.feature.settings.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -814,7 +812,6 @@ private fun AccentPicker(
         items(AccentPreset.entries, key = { it.name }) { accent ->
             val active = accent == preset
             val selected = !dynamic && active
-            val ringWidth by animateDpAsState(if (selected) 2.5.dp else 0.dp, label = "accent-ring")
             val name = stringResource(
                 when (accent) {
                     AccentPreset.Monogram -> R.string.settings_accent_monogram
@@ -844,19 +841,7 @@ private fun AccentPicker(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .then(
-                            if (ringWidth > 0.dp) {
-                                Modifier.border(
-                                    width = ringWidth,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = CircleShape,
-                                )
-                            } else {
-                                Modifier
-                            },
-                        ),
+                    modifier = Modifier.size(48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(

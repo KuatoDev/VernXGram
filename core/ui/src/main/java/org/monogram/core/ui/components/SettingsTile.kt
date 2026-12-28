@@ -35,11 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -56,107 +51,6 @@ private val RowHorizontalPadding = 16.dp
 private val RowVerticalPadding = 12.dp
 private val RowIconGap = 16.dp
 private val DividerInset = RowHorizontalPadding + RowIconSize + RowIconGap
-
-/**
- * Accent border around a selected grouped segment. The whole perimeter is drawn,
- * including the join edge, so selection reads as tint plus border.
- */
-private fun Modifier.selectedGroupBorder(position: ItemPosition, color: Color): Modifier =
-    drawWithContent {
-        drawContent()
-        val width = 1.5.dp.toPx()
-        val top = position == ItemPosition.TOP || position == ItemPosition.STANDALONE
-        val bottom = position == ItemPosition.BOTTOM || position == ItemPosition.STANDALONE
-        drawSegmentedStroke(
-            color = color,
-            width = width,
-            inset = width / 2f,
-            topRadius = if (top) SettingsGroupCorner.toPx() else 0f,
-            bottomRadius = if (bottom) SettingsGroupCorner.toPx() else 0f,
-            drawTop = true,
-            drawBottom = true,
-        )
-    }
-
-/** Full-perimeter stroke inside the bounds, with separate top/bottom corner radii. */
-private fun DrawScope.drawSegmentedStroke(
-    color: Color,
-    width: Float,
-    inset: Float,
-    topRadius: Float,
-    bottomRadius: Float,
-    drawTop: Boolean = true,
-    drawBottom: Boolean = true,
-) {
-    val topR = topRadius.coerceAtMost(size.height / 2f)
-    val bottomR = bottomRadius.coerceAtMost(size.height / 2f)
-    if (drawTop) {
-        drawLine(color, Offset(topR, inset), Offset(size.width - topR, inset), width)
-        if (topR > width / 2f) {
-            drawArc(
-                color = color,
-                startAngle = 180f,
-                sweepAngle = 90f,
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = Size(topR * 2f - width, topR * 2f - width),
-                style = Stroke(width),
-            )
-            drawArc(
-                color = color,
-                startAngle = 270f,
-                sweepAngle = 90f,
-                useCenter = false,
-                topLeft = Offset(size.width - topR * 2f + inset, inset),
-                size = Size(topR * 2f - width, topR * 2f - width),
-                style = Stroke(width),
-            )
-        }
-    }
-    if (drawBottom) {
-        drawLine(
-            color,
-            Offset(bottomR, size.height - inset),
-            Offset(size.width - bottomR, size.height - inset),
-            width,
-        )
-        if (bottomR > width / 2f) {
-            drawArc(
-                color = color,
-                startAngle = 90f,
-                sweepAngle = 90f,
-                useCenter = false,
-                topLeft = Offset(inset, size.height - bottomR * 2f + inset),
-                size = Size(bottomR * 2f - width, bottomR * 2f - width),
-                style = Stroke(width),
-            )
-            drawArc(
-                color = color,
-                startAngle = 0f,
-                sweepAngle = 90f,
-                useCenter = false,
-                topLeft = Offset(
-                    size.width - bottomR * 2f + inset,
-                    size.height - bottomR * 2f + inset,
-                ),
-                size = Size(bottomR * 2f - width, bottomR * 2f - width),
-                style = Stroke(width),
-            )
-        }
-    }
-    drawLine(
-        color,
-        Offset(inset, if (drawTop) topR else 0f),
-        Offset(inset, size.height - if (drawBottom) bottomR else 0f),
-        width,
-    )
-    drawLine(
-        color,
-        Offset(size.width - inset, if (drawTop) topR else 0f),
-        Offset(size.width - inset, size.height - if (drawBottom) bottomR else 0f),
-        width,
-    )
-}
 
 @Composable
 fun appearanceSwitchColors(): SwitchColors {
@@ -225,10 +119,6 @@ fun SettingsCard(
     modifier: Modifier = Modifier,
     position: ItemPosition = ItemPosition.STANDALONE,
     selected: Boolean? = null,
-    // Only the Settings account row opts out of the accent border; its
-    // selected state is the Material 3 secondaryContainer indicator alone.
-    // Every other selected card keeps the border exactly as before.
-    showSelectedBorder: Boolean = true,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -274,16 +164,6 @@ fun SettingsCard(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
-            .then(
-                if (selected == true && showSelectedBorder) {
-                    Modifier.selectedGroupBorder(
-                        position,
-                        MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .then(
                 when {
                     onLongClick != null && enabled -> {
@@ -445,7 +325,6 @@ fun SettingsTile(
     onClick: (() -> Unit)?,
     enabled: Boolean = true,
     selected: Boolean? = null,
-    showSelectedBorder: Boolean = true,
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -454,7 +333,6 @@ fun SettingsTile(
     SettingsCard(
         position = position,
         selected = selected,
-        showSelectedBorder = showSelectedBorder,
         enabled = enabled,
         onClick = onClick,
         onLongClick = onLongClick,

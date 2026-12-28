@@ -1,7 +1,6 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -332,26 +331,15 @@ internal fun EmojiStickerGifPanel(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
-                                    .then(
-                                        if (isSelected) {
-                                            Modifier.border(
-                                                width = 1.dp,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shape = RoundedCornerShape(percent = 50),
-                                            )
-                                        } else {
-                                            Modifier
-                                        },
-                                    )
                                     .semantics { contentDescription = item.second },
                                 shape = RoundedCornerShape(percent = 50),
                                 color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f)
+                                    MaterialTheme.colorScheme.secondaryContainer
                                 } else {
                                     Color.Transparent
                                 },
                                 contentColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                    MaterialTheme.colorScheme.onSecondaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
@@ -972,17 +960,6 @@ private fun PreviewButton(
         onClick = onClick,
         modifier = Modifier
             .size(PickerMetrics.ChipSize.dp)
-            .then(
-                if (selected) {
-                    Modifier.border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = RoundedCornerShape(percent = 50),
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .semantics { contentDescription = description },
         shape = RoundedCornerShape(percent = 50),
         color = if (selected) {

@@ -239,17 +239,6 @@ fun AppMenuItem(
                 .heightIn(min = AppMenuDefaults.ItemMinHeight)
                 .clip(AppMenuDefaults.ItemShape)
                 .then(
-                    if (selected == true) {
-                        Modifier.border(
-                            1.5.dp,
-                            MaterialTheme.colorScheme.primary.copy(alpha = disabledAlpha),
-                            AppMenuDefaults.ItemShape,
-                        )
-                    } else {
-                        Modifier
-                    },
-                )
-                .then(
                     if (selected != null) {
                         Modifier.semantics {
                             this.selected = selected

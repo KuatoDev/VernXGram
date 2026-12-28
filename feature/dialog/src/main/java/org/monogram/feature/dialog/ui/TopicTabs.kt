@@ -1,7 +1,6 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -192,20 +191,9 @@ private fun TopicTab(
             .clip(RoundedCornerShape(percent = 50))
             .background(
                 if (selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                    MaterialTheme.colorScheme.secondaryContainer
                 } else {
                     Color.Transparent
-                },
-            )
-            .then(
-                if (selected) {
-                    Modifier.border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                        shape = RoundedCornerShape(percent = 50),
-                    )
-                } else {
-                    Modifier
                 },
             )
             .clickable(onClick = onClick)
@@ -233,7 +221,7 @@ private fun TopicTab(
                 text = topic.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -250,8 +238,8 @@ private fun TopicTab(
                 .height(3.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(
-                    // The selected tab is already marked by its tint and accent
-                    // border; an accent underline would be a second line marker.
+                    // The selected tab is already marked by its indicator fill;
+                    // an accent underline would be a second line marker.
                     // The track stays for unselected tabs and keeps the height.
                     if (selected) {
                         Color.Transparent

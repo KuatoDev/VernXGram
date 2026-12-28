@@ -215,11 +215,6 @@ internal fun PeerListSheet(
                             selectedShape = RoundedCornerShape(percent = 50),
                             pressedShape = RoundedCornerShape(percent = 50),
                         ),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
                     )
                 }
             }

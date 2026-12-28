@@ -1,7 +1,6 @@
 package org.monogram.feature.dialog.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.CircularProgressIndicator
@@ -138,11 +138,6 @@ internal fun TopicEditorDialog(
                                     .size(40.dp)
                                     .clip(CircleShape)
                                     .background(Color(0xFF000000L or color.toLong()))
-                                    .border(
-                                        width = if (selected) 3.dp else 0.dp,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        shape = CircleShape,
-                                    )
                                     .clickable(enabled = !saving) {
                                         iconColor = color
                                         iconEmojiId = null
@@ -151,7 +146,17 @@ internal fun TopicEditorDialog(
                                         this.selected = selected
                                         contentDescription = color.toString(16)
                                     },
-                            )
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = Color.Black,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -191,14 +196,12 @@ internal fun TopicEditorDialog(
                                     modifier = Modifier
                                         .size(44.dp)
                                         .clip(CircleShape)
-                                        .border(
-                                            width = if (selected) 3.dp else 1.dp,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.primary
+                                        .background(
+                                            if (selected) {
+                                                MaterialTheme.colorScheme.secondaryContainer
                                             } else {
-                                                MaterialTheme.colorScheme.outlineVariant
+                                                Color.Transparent
                                             },
-                                            shape = CircleShape,
                                         )
                                         .clickable(enabled = !saving) { iconEmojiId = documentId }
                                         .semantics { this.selected = selected },
