@@ -1,6 +1,6 @@
 use mono_proto::latest::api::{
     InputRichMessage, InputRichMessageMarkdownConstructor, PageBlock, PageListItem, PageTableCell,
-    RichMessage, RichText,
+    PageTableRow, RichMessage, RichText,
 };
 use mono_proto_types::peers::vector_boxed_items;
 
@@ -270,6 +270,7 @@ fn table_to_markdown(
     }
     let mut rows: Vec<Vec<String>> = Vec::new();
     for row in vector_boxed_items(&body.rows) {
+        let PageTableRow::PageTableRow(row) = row;
         let mut cells = Vec::new();
         for cell in vector_boxed_items(&row.cells) {
             cells.push(table_cell(cell)?);
