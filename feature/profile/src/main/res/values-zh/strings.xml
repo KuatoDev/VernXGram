@@ -55,4 +55,10 @@
     <string name="profile_show_more">显示更多</string>
     <string name="profile_media_photo">图片</string>
     <string name="profile_media_video">视频</string>
+    <string name="profile_edit">编辑资料</string>
+    <string name="profile_edit_first_name">名</string>
+    <string name="profile_edit_last_name">姓</string>
+    <string name="profile_edit_photo">更换照片</string>
+    <string name="profile_edit_save">保存</string>
+    <string name="profile_edit_cancel">取消</string>
 </resources>

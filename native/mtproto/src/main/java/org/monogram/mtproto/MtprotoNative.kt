@@ -542,6 +542,20 @@ interface MtprotoNative {
     ): List<MessageDto>
 
     @Throws(MtprotoException::class)
+    fun pinMessage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        pinned: Boolean,
+    ): Unit = throw MtprotoException.Message("pin message requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun canPinMessages(
+        handle: Long,
+        chatId: Long,
+    ): Boolean = throw MtprotoException.Message("pin rights require native rebuild")
+
+    @Throws(MtprotoException::class)
     fun getMessageReadParticipants(
         handle: Long,
         chatId: Long,
@@ -1009,6 +1023,31 @@ interface MtprotoNative {
         handle: Long,
         peerId: Long,
     ): ProfileDto
+
+    @Throws(MtprotoException::class)
+    fun updateSelfName(
+        handle: Long,
+        firstName: String,
+        lastName: String,
+    )
+
+    @Throws(MtprotoException::class)
+    fun updateSelfBio(
+        handle: Long,
+        about: String,
+    )
+
+    @Throws(MtprotoException::class)
+    fun updateSelfUsername(
+        handle: Long,
+        username: String,
+    )
+
+    @Throws(MtprotoException::class)
+    fun uploadSelfPhoto(
+        handle: Long,
+        item: UploadItemDto,
+    )
 
     @Throws(MtprotoException::class)
     fun getGroupAdminTags(

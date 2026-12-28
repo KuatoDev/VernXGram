@@ -18,6 +18,7 @@ import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
+import org.monogram.core.models.UploadItem
 
 interface ProfileOps {
     suspend fun getProfile(peerId: PeerId): Outcome<Profile>
@@ -30,6 +31,16 @@ interface ProfileOps {
     }
 
     fun invalidateProfile(peerId: PeerId) {}
+
+    suspend fun updateSelfName(firstName: String, lastName: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun updateSelfBio(bio: String): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun updateSelfUsername(username: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun uploadSelfPhoto(item: UploadItem): Outcome<Unit> = Outcome.Err("unsupported")
 
     suspend fun animatedEmojiMax(): Outcome<Int> = Outcome.Ok(0)
 

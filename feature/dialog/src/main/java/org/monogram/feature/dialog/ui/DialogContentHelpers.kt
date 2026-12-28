@@ -83,6 +83,9 @@ internal fun messageMenuActions(
         canSummarize = state.canSummarizeMessage(message),
         canEdit = message.outgoing && message.id.id > 0 && message.id.id !in state.checklistMutations && !message.pending && (!message.text.isNullOrBlank() || message.checklist != null) && (if (message.checklist != null) state.canCreateChecklist else state.canSendPlain),
         canDelete = canDeleteMessage(state, message),
+        canPin = sourceShape && !state.left &&
+            (state.chatId.value > 0 || state.canPinMessages),
+        isPinned = state.pinnedMessages.any { it.id.id == message.id.id },
         canForward = canForward,
         forwardRestricted = sourceShape && state.canForward && message.noforwards,
     )

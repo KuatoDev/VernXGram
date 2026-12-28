@@ -148,6 +148,8 @@
     <string name="dialog_jump_mention">Okunmamış bahsetmeye git</string>
     <string name="dialog_jump_unread_reaction">Okunmamış tepkiye git</string>
     <string name="dialog_pinned">Sabitlenmiş mesaj</string>
+    <string name="dialog_pin_message">Sabitle</string>
+    <string name="dialog_unpin_message">Sabitlemeyi kaldır</string>
     <string name="dialog_pinned_list">Sabitlenmiş mesajlar</string>
     <string name="dialog_pinned_count">%1$d / %2$d</string>
     <string name="dialog_pinned_list_count">Sabitlenmiş mesajlar (%1$d)</string>

@@ -485,6 +485,79 @@ pub fn archive_chat(handle: u64, chat_id: i64, archived: bool) -> Result<(), Mtp
     mono_proto_client::management::archive_chat(handle, chat_id, archived)
 }
 
+#[uniffi::export]
+pub fn pin_message(
+    handle: u64,
+    chat_id: i64,
+    message_id: i32,
+    pinned: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::management::pin_message(handle, chat_id, message_id, pinned, false, false)
+}
+
+/// Whether the account may pin messages in this chat. Private chats allow
+/// both parties; groups and channels require the creator or the
+/// `pin_messages` admin right, read from the full-chat object because no
+/// narrower rights model reaches the UI.
+#[uniffi::export]
+pub fn can_pin_messages(handle: u64, chat_id: i64) -> Result<bool, MtprotoError> {
+    use mono_proto::latest::api::{
+        ChannelsGetFullChannelRequest, Chat, ChatAdminRights, InputChannel,
+        InputChannelConstructor, MessagesChatFull, MessagesGetFullChatRequest,
+    };
+    use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
+
+    fn pin_right(rights: Option<&ChatAdminRights>) -> bool {
+        matches!(
+            rights,
+            Some(ChatAdminRights::ChatAdminRights(rights)) if rights.pin_messages.is_some()
+        )
+    }
+
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::access::ensure_ready(state)?;
+        let peer = require_usable_peer(&state.peers, chat_id)?.clone();
+        if peer.kind == PeerKind::User {
+            return Ok(true);
+        }
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            let response: MessagesChatFull = match peer.kind {
+                PeerKind::Chat => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    MessagesGetFullChatRequest { chat_id: peer.id },
+                )?,
+                PeerKind::Channel => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    ChannelsGetFullChannelRequest {
+                        channel: Box::new(InputChannel::InputChannel(
+                            InputChannelConstructor {
+                                channel_id: peer.id,
+                                access_hash: peer.access_hash,
+                            },
+                        )),
+                    },
+                )?,
+                PeerKind::User => return Ok(true),
+            };
+            let MessagesChatFull::MessagesChatFull(full) = response;
+            Ok(vector_boxed_items(&full.chats).any(|chat| match chat {
+                Chat::Chat(chat) => {
+                    chat.id == peer.id
+                        && (chat.creator.is_some() || pin_right(chat.admin_rights.as_deref()))
+                }
+                Chat::Channel(channel) => {
+                    channel.id == peer.id
+                        && (channel.creator.is_some()
+                            || pin_right(channel.admin_rights.as_deref()))
+                }
+                _ => false,
+            }))
+        })
+    })
+}
+
 fn archive_settings_dto(
     settings: &mono_proto::latest::api::GlobalPrivacySettingsConstructor,
 ) -> crate::ArchiveSettingsDto {
@@ -1425,6 +1498,31 @@ pub fn decrypt_push_payload(secret: Vec<u8>, payload: String) -> Result<String, 
 #[uniffi::export]
 pub fn get_profile(handle: u64, peer_id: i64) -> Result<ProfileDto, MtprotoError> {
     mono_proto_client::dispatch::get_profile(handle, peer_id)
+}
+
+#[uniffi::export]
+pub fn update_self_name(
+    handle: u64,
+    first_name: String,
+    last_name: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::update_self_name(handle, &first_name, &last_name, || true)
+        .map(|_| ())
+}
+
+#[uniffi::export]
+pub fn update_self_bio(handle: u64, about: String) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::update_self_bio(handle, &about, || true)
+}
+
+#[uniffi::export]
+pub fn update_self_username(handle: u64, username: String) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::update_self_username(handle, &username, || true).map(|_| ())
+}
+
+#[uniffi::export]
+pub fn upload_self_photo(handle: u64, item: UploadItemDto) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::upload_self_photo(handle, item, || true)
 }
 
 #[uniffi::export]

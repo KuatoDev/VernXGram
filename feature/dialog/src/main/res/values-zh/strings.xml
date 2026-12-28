@@ -146,6 +146,8 @@
     <string name="dialog_jump_mention">跳到未读提及</string>
     <string name="dialog_jump_unread_reaction">跳到未读反应</string>
     <string name="dialog_pinned">置顶消息</string>
+    <string name="dialog_pin_message">置顶</string>
+    <string name="dialog_unpin_message">取消置顶</string>
     <string name="dialog_pinned_list">置顶消息</string>
     <string name="dialog_pinned_count">%1$d / %2$d</string>
     <string name="dialog_pinned_list_count">置顶消息（%1$d）</string>

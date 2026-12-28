@@ -19,9 +19,11 @@ import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
+import org.monogram.core.models.UploadItem
+import org.monogram.network.bridge.message.toDto
+import org.monogram.network.bridge.message.toModel as toMessageModel
 import org.monogram.network.bridge.session.DispatchClass
 import org.monogram.network.bridge.session.SessionCore
-import org.monogram.network.bridge.message.toModel as toMessageModel
 
 internal class ProfileApi(
     private val core: SessionCore,
@@ -105,6 +107,42 @@ internal class ProfileApi(
     override suspend fun getProfile(peerId: PeerId): Outcome<Profile> = loadProfile(peerId, background = false)
 
     override suspend fun getProfileInBackground(peerId: PeerId): Outcome<Profile> = loadProfile(peerId, background = true)
+
+    override suspend fun updateSelfName(firstName: String, lastName: String): Outcome<Unit> =
+        editSelfProfile("updateSelfName failed") { handle ->
+            core.native.updateSelfName(handle, firstName, lastName)
+        }
+
+    override suspend fun updateSelfBio(bio: String): Outcome<Unit> =
+        editSelfProfile("updateSelfBio failed") { handle ->
+            core.native.updateSelfBio(handle, bio)
+        }
+
+    override suspend fun updateSelfUsername(username: String): Outcome<Unit> =
+        editSelfProfile("updateSelfUsername failed") { handle ->
+            core.native.updateSelfUsername(handle, username)
+        }
+
+    override suspend fun uploadSelfPhoto(item: UploadItem): Outcome<Unit> =
+        editSelfProfile("uploadSelfPhoto failed") { handle ->
+            core.native.uploadSelfPhoto(handle, item.toDto())
+        }
+
+    private suspend fun editSelfProfile(
+        fallback: String,
+        block: (Long) -> Unit,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite(fallback) { handle ->
+            block(handle)
+            synchronized(cacheLock) { cache.entries.removeAll { it.value.profile.isSelf } }
+            core.invalidateProfile(0L)
+            core.invalidateProfiles()
+        }
+    }
 
     override fun invalidateProfile(peerId: PeerId) {
         val removed = synchronized(cacheLock) { cache.remove(peerId.value) }

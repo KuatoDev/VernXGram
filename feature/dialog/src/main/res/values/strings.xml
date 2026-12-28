@@ -161,6 +161,8 @@
     <string name="dialog_jump_mention">Jump to unread mention</string>
     <string name="dialog_jump_unread_reaction">Jump to unread reaction</string>
     <string name="dialog_pinned">Pinned message</string>
+    <string name="dialog_pin_message">Pin</string>
+    <string name="dialog_unpin_message">Unpin</string>
     <string name="dialog_pinned_list">Pinned messages</string>
     <string name="dialog_pinned_count">%1$d of %2$d</string>
     <string name="dialog_pinned_list_count">Pinned messages (%1$d)</string>

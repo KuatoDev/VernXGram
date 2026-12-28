@@ -55,4 +55,10 @@
     <string name="profile_show_more">Show more</string>
     <string name="profile_media_photo">Photo</string>
     <string name="profile_media_video">Video</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_edit_first_name">First name</string>
+    <string name="profile_edit_last_name">Last name</string>
+    <string name="profile_edit_photo">Change photo</string>
+    <string name="profile_edit_save">Save</string>
+    <string name="profile_edit_cancel">Cancel</string>
 </resources>

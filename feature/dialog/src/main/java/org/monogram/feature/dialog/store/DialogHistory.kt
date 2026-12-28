@@ -69,6 +69,7 @@ internal suspend fun DialogExecutor.hydratePinned(generation: Int = historyGen) 
 }
 
 internal fun DialogExecutor.loadPinned(force: Boolean = false) {
+    loadPinAccess()
     if (!force && pinnedRequested) return
     if (!force && snapshot().pinnedMessages.isNotEmpty()) {
         pinnedRequested = true
@@ -90,6 +91,32 @@ internal fun DialogExecutor.loadPinned(force: Boolean = false) {
                 }
             }
         }
+}
+
+internal fun DialogExecutor.loadPinAccess(force: Boolean = false) {
+    if (chatId.value > 0) return
+    if (!force && pinAccessRequested) return
+    pinAccessRequested = true
+    work.launch {
+        when (val result = client.canPinMessages(chatId)) {
+            is Outcome.Ok -> emit(Msg.CanPinMessages(result.value))
+            // Unproven rights keep the pin option hidden.
+            is Outcome.Err -> emit(Msg.CanPinMessages(false))
+        }
+    }
+}
+
+internal fun DialogExecutor.pinMessage(messageId: Int, pinned: Boolean) {
+    if (messageId <= 0) return
+    work.launch {
+        when (val result = client.pinMessage(chatId, messageId, pinned)) {
+            is Outcome.Ok -> loadPinned(force = true)
+            is Outcome.Err -> {
+                handleError(result.telegramError, true)
+                loadPinAccess(force = true)
+            }
+        }
+    }
 }
 
 internal fun DialogExecutor.nextPinned() {

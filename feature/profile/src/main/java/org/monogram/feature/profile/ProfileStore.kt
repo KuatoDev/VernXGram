@@ -20,6 +20,7 @@ import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMember
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
+import org.monogram.core.models.UploadItem
 import org.monogram.network.bridge.MtprotoClient
 
 /** A selectable section of the profile screen. */
@@ -39,6 +40,15 @@ interface ProfileStore : Store<ProfileStore.Intent, ProfileStore.State, Nothing>
         data object Refresh : Intent
         data class SelectPanel(val panel: ProfilePanel) : Intent
         data class LoadMore(val panel: ProfilePanel) : Intent
+        data class SaveSelfProfile(
+            val firstName: String,
+            val lastName: String,
+            val bio: String,
+            val username: String,
+            val photo: UploadItem?,
+        ) : Intent
+
+        data object ClearEditError : Intent
     }
 
     data class State(
@@ -64,6 +74,9 @@ interface ProfileStore : Store<ProfileStore.Intent, ProfileStore.State, Nothing>
         val commonChats: List<Chat> = emptyList(),
         val commonChatsCount: Int = 0,
         val commonChatsLoading: Boolean = false,
+        val editSaving: Boolean = false,
+        val editError: String? = null,
+        val editSavedCount: Int = 0,
     )
 }
 
@@ -119,6 +132,9 @@ internal class ProfileStoreFactory(
         data class MembersUnavailable(val value: Boolean) : Msg
         data class CommonChatsLoading(val value: Boolean) : Msg
         data class CommonChatsLoaded(val chats: List<Chat>, val total: Int) : Msg
+        data class EditSaving(val value: Boolean) : Msg
+        data class EditError(val value: String?) : Msg
+        data object EditSaved : Msg
     }
 
     private inner class ExecutorImpl :
@@ -136,6 +152,41 @@ internal class ProfileStoreFactory(
                     ProfilePanel.Members -> loadMembers(reset = false)
                     ProfilePanel.CommonGroups -> Unit
                 }
+                is ProfileStore.Intent.SaveSelfProfile -> saveSelfProfile(intent)
+                ProfileStore.Intent.ClearEditError -> dispatch(Msg.EditError(null))
+            }
+        }
+
+        private fun saveSelfProfile(intent: ProfileStore.Intent.SaveSelfProfile) {
+            val profile = state().profile
+            if (profile == null || !profile.isSelf || state().editSaving) return
+            dispatch(Msg.EditSaving(true))
+            dispatch(Msg.EditError(null))
+            scope.launch {
+                var applied = false
+                suspend fun step(result: Outcome<Unit>): Boolean = when (result) {
+                    is Outcome.Ok -> {
+                        applied = true
+                        true
+                    }
+
+                    is Outcome.Err -> {
+                        dispatch(Msg.EditError(result.message))
+                        false
+                    }
+                }
+                val firstName = intent.firstName.trim()
+                val lastName = intent.lastName.trim()
+                val username = intent.username.trim().removePrefix("@").trim()
+                val nameChanged = firstName != profile.firstName.orEmpty().trim() ||
+                    lastName != profile.lastName.orEmpty().trim()
+                val ok = (!nameChanged || step(client.updateSelfName(firstName, lastName))) &&
+                    (intent.bio == profile.about.orEmpty() || step(client.updateSelfBio(intent.bio))) &&
+                    (username == profile.username.orEmpty() || step(client.updateSelfUsername(username))) &&
+                    (intent.photo == null || step(client.uploadSelfPhoto(intent.photo)))
+                dispatch(Msg.EditSaving(false))
+                if (ok) dispatch(Msg.EditSaved)
+                if (ok || applied) load(initial = false)
             }
         }
 
@@ -464,6 +515,9 @@ internal class ProfileStoreFactory(
                 commonChats = msg.chats,
                 commonChatsCount = maxOf(msg.total, msg.chats.size),
             ).withPanels()
+            is Msg.EditSaving -> copy(editSaving = msg.value)
+            is Msg.EditError -> copy(editError = msg.value)
+            Msg.EditSaved -> copy(editSavedCount = editSavedCount + 1, editError = null)
         }
 
         /**

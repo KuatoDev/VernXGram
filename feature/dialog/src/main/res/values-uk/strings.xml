@@ -152,6 +152,8 @@
     <string name="dialog_jump_mention">До непрочитаної згадки</string>
     <string name="dialog_jump_unread_reaction">До непрочитаної реакції</string>
     <string name="dialog_pinned">Закріплене повідомлення</string>
+    <string name="dialog_pin_message">Закріпити</string>
+    <string name="dialog_unpin_message">Відкріпити</string>
     <string name="dialog_pinned_list">Закріплені</string>
     <string name="dialog_pinned_count">%1$d з %2$d</string>
     <string name="dialog_pinned_list_count">Закріплені повідомлення (%1$d)</string>

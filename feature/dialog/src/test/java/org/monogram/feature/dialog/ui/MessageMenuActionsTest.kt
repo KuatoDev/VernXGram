@@ -60,6 +60,34 @@ class MessageMenuActionsTest {
         assertFalse(messageMenuActions(state, message(pending = true)).providerRequired)
     }
 
+    @Test
+    fun privateMessageCanPinAndUnpin() {
+        val pin = messageMenuActions(state(), message())
+        assertTrue(pin.canPin)
+        assertFalse(pin.isPinned)
+        val pinned = messageMenuActions(
+            state().copy(pinnedMessages = listOf(message())),
+            message(),
+        )
+        assertTrue(pinned.canPin)
+        assertTrue(pinned.isPinned)
+    }
+
+    @Test
+    fun groupPinNeedsProvenPinRight() {
+        val group = state().copy(chatId = PeerId(-100), isGroup = true)
+        assertFalse(messageMenuActions(group, message()).canPin)
+        assertTrue(
+            messageMenuActions(group.copy(canPinMessages = true), message()).canPin,
+        )
+        assertFalse(
+            messageMenuActions(
+                group.copy(canPinMessages = true),
+                message(pending = true),
+            ).canPin,
+        )
+    }
+
     private fun state(canForward: Boolean = true) =
         DialogStore.State(
             chatId = PeerId(1),

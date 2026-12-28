@@ -33,6 +33,7 @@ dependencies {
     implementation(project(":network:bridge"))
     implementation(project(":network:http"))
     implementation(libs.coil.compose)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
 

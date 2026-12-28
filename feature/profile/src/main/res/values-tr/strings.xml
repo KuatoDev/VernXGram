@@ -55,4 +55,10 @@
     <string name="profile_show_more">Daha fazla göster</string>
     <string name="profile_media_photo">Fotoğraf</string>
     <string name="profile_media_video">Video</string>
+    <string name="profile_edit">Profili düzenle</string>
+    <string name="profile_edit_first_name">Ad</string>
+    <string name="profile_edit_last_name">Soyad</string>
+    <string name="profile_edit_photo">Fotoğrafı değiştir</string>
+    <string name="profile_edit_save">Kaydet</string>
+    <string name="profile_edit_cancel">İptal</string>
 </resources>

@@ -48,6 +48,7 @@ import uniffi.monogram_mtproto.animatedEmojiMax as nativeAnimatedEmojiMax
 import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
 import uniffi.monogram_mtproto.archiveChat as nativeArchiveChat
+import uniffi.monogram_mtproto.canPinMessages as nativeCanPinMessages
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
 import uniffi.monogram_mtproto.clearHistory as nativeClearHistory
@@ -129,6 +130,7 @@ import uniffi.monogram_mtproto.markDialogUnread as nativeMarkDialogUnread
 import uniffi.monogram_mtproto.peekMessageInlineThumb as nativePeekMessageInlineThumb
 import uniffi.monogram_mtproto.peekPeerInlineThumb as nativePeekPeerInlineThumb
 import uniffi.monogram_mtproto.pendingUpdateBatches as nativePendingUpdateBatches
+import uniffi.monogram_mtproto.pinMessage as nativePinMessage
 import uniffi.monogram_mtproto.pingProxy as nativePingProxy
 import uniffi.monogram_mtproto.readDiscussion as nativeReadDiscussion
 import uniffi.monogram_mtproto.readHistory as nativeReadHistory
@@ -184,7 +186,11 @@ import uniffi.monogram_mtproto.updateFolder as nativeUpdateFolder
 import uniffi.monogram_mtproto.updateFolderOrder as nativeUpdateFolderOrder
 import uniffi.monogram_mtproto.updateLazySyncConfig as nativeUpdateLazySyncConfig
 import uniffi.monogram_mtproto.updateNotifySettings as nativeUpdateNotifySettings
+import uniffi.monogram_mtproto.updateSelfBio as nativeUpdateSelfBio
+import uniffi.monogram_mtproto.updateSelfName as nativeUpdateSelfName
+import uniffi.monogram_mtproto.updateSelfUsername as nativeUpdateSelfUsername
 import uniffi.monogram_mtproto.updateStatus as nativeUpdateStatus
+import uniffi.monogram_mtproto.uploadSelfPhoto as nativeUploadSelfPhoto
 
 object MtprotoNativeUniFfi : MtprotoNative {
     override fun getDeviceSessions(handle: Long) = nativeGetDeviceSessions(handle.toULong())
@@ -767,6 +773,18 @@ object MtprotoNativeUniFfi : MtprotoNative {
         limit: Int,
     ): List<MessageDto> = nativeGetPinnedMessages(handle.toULong(), chatId, limit)
 
+    override fun pinMessage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        pinned: Boolean,
+    ) = nativePinMessage(handle.toULong(), chatId, messageId, pinned)
+
+    override fun canPinMessages(
+        handle: Long,
+        chatId: Long,
+    ): Boolean = nativeCanPinMessages(handle.toULong(), chatId)
+
     override fun getMessageReadParticipants(
         handle: Long,
         chatId: Long,
@@ -1333,6 +1351,27 @@ object MtprotoNativeUniFfi : MtprotoNative {
         handle: Long,
         peerId: Long,
     ): ProfileDto = nativeGetProfile(handle.toULong(), peerId)
+
+    override fun updateSelfName(
+        handle: Long,
+        firstName: String,
+        lastName: String,
+    ) = nativeUpdateSelfName(handle.toULong(), firstName, lastName)
+
+    override fun updateSelfBio(
+        handle: Long,
+        about: String,
+    ) = nativeUpdateSelfBio(handle.toULong(), about)
+
+    override fun updateSelfUsername(
+        handle: Long,
+        username: String,
+    ) = nativeUpdateSelfUsername(handle.toULong(), username)
+
+    override fun uploadSelfPhoto(
+        handle: Long,
+        item: UploadItemDto,
+    ) = nativeUploadSelfPhoto(handle.toULong(), item)
 
     override fun getGroupAdminTags(
         handle: Long,

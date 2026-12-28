@@ -320,6 +320,7 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
         )
 
         is Msg.PinnedIndex -> copy(pinnedIndex = msg.value)
+        is Msg.CanPinMessages -> copy(canPinMessages = msg.value)
         is Msg.Error -> copy(error = msg.value)
         is Msg.HistoryError -> copy(historyError = msg.value)
         is Msg.HistoryRetrying -> copy(historyRetrying = msg.value)

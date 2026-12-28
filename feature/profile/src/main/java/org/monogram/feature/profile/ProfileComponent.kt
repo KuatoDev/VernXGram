@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
 import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.UploadItem
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.http.MediaRepository
 
@@ -47,4 +48,16 @@ class ProfileComponent(
     fun onSelectPanel(panel: ProfilePanel) = store.accept(ProfileStore.Intent.SelectPanel(panel))
 
     fun onLoadMore(panel: ProfilePanel) = store.accept(ProfileStore.Intent.LoadMore(panel))
+
+    fun onSaveSelfProfile(
+        firstName: String,
+        lastName: String,
+        bio: String,
+        username: String,
+        photo: UploadItem?,
+    ) = store.accept(
+        ProfileStore.Intent.SaveSelfProfile(firstName, lastName, bio, username, photo),
+    )
+
+    fun onClearEditError() = store.accept(ProfileStore.Intent.ClearEditError)
 }

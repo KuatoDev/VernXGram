@@ -280,6 +280,30 @@ internal class MessageApi(
         }
     }
 
+    override suspend fun pinMessage(
+        chatId: PeerId,
+        messageId: Int,
+        pinned: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("pinMessage failed") { activeHandle ->
+            core.native.pinMessage(activeHandle, chatId.value, messageId, pinned)
+        }
+    }
+
+    override suspend fun canPinMessages(chatId: PeerId): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("canPinMessages failed") { activeHandle ->
+            core.native.canPinMessages(activeHandle, chatId.value)
+        }
+    }
+
     override suspend fun getMessageViewers(
         chatId: PeerId,
         messageId: Int,

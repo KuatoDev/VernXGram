@@ -233,6 +233,11 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val messageId: Int,
         ) : Intent
 
+        data class PinMessage(
+            val messageId: Int,
+            val pinned: Boolean,
+        ) : Intent
+
         data object NextPinned : Intent
 
         data object OpenPinnedList : Intent
@@ -477,6 +482,8 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val blockedByMe: Boolean = false,
         val canForward: Boolean = true,
         val canDeleteOthers: Boolean = false,
+        /** Creator or `pin_messages` admin right, proven by the server object. */
+        val canPinMessages: Boolean = false,
         val clearingHistory: Boolean = false,
         val canManageTopics: Boolean = false,
         val searchQuery: String = "",

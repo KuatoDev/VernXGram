@@ -148,6 +148,8 @@
     <string name="dialog_jump_mention">Ir a mención no leída</string>
     <string name="dialog_jump_unread_reaction">Ir a reacción no leída</string>
     <string name="dialog_pinned">Mensaje fijado</string>
+    <string name="dialog_pin_message">Fijar</string>
+    <string name="dialog_unpin_message">Desfijar</string>
     <string name="dialog_pinned_list">Mensajes fijados</string>
     <string name="dialog_pinned_count">%1$d de %2$d</string>
     <string name="dialog_pinned_list_count">Mensajes fijados (%1$d)</string>

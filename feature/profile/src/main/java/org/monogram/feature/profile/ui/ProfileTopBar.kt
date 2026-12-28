@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -34,6 +35,8 @@ internal fun ProfileTopBar(
     showCallActions: Boolean = false,
     onVoiceCall: () -> Unit = {},
     onVideoCall: () -> Unit = {},
+    showEditAction: Boolean = false,
+    onEdit: () -> Unit = {},
 ) {
     val enterFade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val enterScale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -71,6 +74,14 @@ internal fun ProfileTopBar(
             }
         },
         actions = {
+            if (showEditAction) {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = stringResource(R.string.profile_edit),
+                    )
+                }
+            }
             if (showCallActions) {
                 IconButton(onClick = onVoiceCall) {
                     Icon(

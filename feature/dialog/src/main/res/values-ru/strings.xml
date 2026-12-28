@@ -196,6 +196,8 @@
     <string name="dialog_jump_mention">К непрочитанному упоминанию</string>
     <string name="dialog_jump_unread_reaction">К непрочитанной реакции</string>
     <string name="dialog_pinned">Закреплённое сообщение</string>
+    <string name="dialog_pin_message">Закрепить</string>
+    <string name="dialog_unpin_message">Открепить</string>
     <string name="dialog_pinned_list">Закреплённые</string>
     <string name="dialog_pinned_count">%1$d из %2$d</string>
     <string name="dialog_pinned_list_count">Закреплённые сообщения (%1$d)</string>

@@ -55,4 +55,10 @@
     <string name="profile_show_more">Ցույց տալ ավելին</string>
     <string name="profile_media_photo">Լուսանկար</string>
     <string name="profile_media_video">Տեսանյութ</string>
+    <string name="profile_edit">Խմբագրել պրոֆիլը</string>
+    <string name="profile_edit_first_name">Անուն</string>
+    <string name="profile_edit_last_name">Ազգանուն</string>
+    <string name="profile_edit_photo">Փոխել լուսանկարը</string>
+    <string name="profile_edit_save">Պահպանել</string>
+    <string name="profile_edit_cancel">Չեղարկել</string>
 </resources>

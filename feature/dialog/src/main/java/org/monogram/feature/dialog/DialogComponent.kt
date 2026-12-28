@@ -535,6 +535,11 @@ class DialogComponent(
 
     fun onSaveScroll(messageId: Int) = store.accept(DialogStore.Intent.SaveScroll(messageId))
 
+    fun onPinMessage(
+        messageId: Int,
+        pinned: Boolean,
+    ) = store.accept(DialogStore.Intent.PinMessage(messageId, pinned))
+
     fun onNextPinned() = store.accept(DialogStore.Intent.NextPinned)
 
     fun onOpenPinnedList() = store.accept(DialogStore.Intent.OpenPinnedList)

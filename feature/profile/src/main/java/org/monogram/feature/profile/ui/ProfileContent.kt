@@ -89,6 +89,10 @@ fun ProfileContent(
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     var showAvatar by rememberSaveable { mutableStateOf(false) }
+    var showEdit by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.editSavedCount) {
+        if (state.editSavedCount > 0) showEdit = false
+    }
     var selectedMedia by remember { mutableStateOf<Message?>(null) }
     var avatarAttempt by remember(profile?.id?.value) { mutableIntStateOf(0) }
     val avatarCacheKey = profile?.avatarCacheKey?.let { cacheKey ->
@@ -142,6 +146,11 @@ fun ProfileContent(
                     profile.kind !in setOf("chat", "group", "channel"),
                 onVoiceCall = { component.onStartCall(video = false) },
                 onVideoCall = { component.onStartCall(video = true) },
+                showEditAction = profile?.isSelf == true,
+                onEdit = {
+                    component.onClearEditError()
+                    showEdit = true
+                },
             )
         },
     ) { inner ->
@@ -232,6 +241,15 @@ fun ProfileContent(
                 }
             }
         }
+    }
+    if (showEdit && profile != null && profile.isSelf) {
+        ProfileEditDialog(
+            profile = profile,
+            saving = state.editSaving,
+            error = state.editError,
+            onDismiss = { showEdit = false },
+            onSave = component::onSaveSelfProfile,
+        )
     }
     if (showAvatar) {
         MediaPreviewViewer(

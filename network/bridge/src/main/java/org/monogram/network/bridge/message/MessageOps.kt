@@ -96,6 +96,13 @@ interface MessageOps {
 
     suspend fun getPinnedMessages(chatId: PeerId, limit: Int = 40): Outcome<List<Message>>
 
+    suspend fun pinMessage(chatId: PeerId, messageId: Int, pinned: Boolean): Outcome<Unit> =
+        Outcome.Err("pin message unavailable")
+
+    /** Creator or `pin_messages` admin right; private chats always allow pinning. */
+    suspend fun canPinMessages(chatId: PeerId): Outcome<Boolean> =
+        Outcome.Err("pin rights unavailable")
+
     /** Per-user viewers of an outgoing group message. Gated by the caller. */
     suspend fun getMessageViewers(
         chatId: PeerId,

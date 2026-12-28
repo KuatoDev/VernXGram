@@ -152,6 +152,8 @@
     <string name="dialog_jump_mention">Prejsť na neprečítanú zmienku</string>
     <string name="dialog_jump_unread_reaction">Prejsť na neprečítanú reakciu</string>
     <string name="dialog_pinned">Pripnutá správa</string>
+    <string name="dialog_pin_message">Pripnúť</string>
+    <string name="dialog_unpin_message">Odpnúť</string>
     <string name="dialog_pinned_list">Pripnuté správy</string>
     <string name="dialog_pinned_count">%1$d z %2$d</string>
     <string name="dialog_pinned_list_count">Pripnuté správy (%1$d)</string>

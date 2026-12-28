@@ -55,4 +55,10 @@
     <string name="profile_show_more">Zobraziť viac</string>
     <string name="profile_media_photo">Fotka</string>
     <string name="profile_media_video">Video</string>
+    <string name="profile_edit">Upraviť profil</string>
+    <string name="profile_edit_first_name">Meno</string>
+    <string name="profile_edit_last_name">Priezvisko</string>
+    <string name="profile_edit_photo">Zmeniť fotografiu</string>
+    <string name="profile_edit_save">Uložiť</string>
+    <string name="profile_edit_cancel">Zrušiť</string>
 </resources>

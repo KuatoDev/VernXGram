@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.runtime.Composable
@@ -43,6 +44,8 @@ data class MessageMenuActions(
     val canForward: Boolean,
     val canTranslate: Boolean = false,
     val canSummarize: Boolean = false,
+    val canPin: Boolean = false,
+    val isPinned: Boolean = false,
     val forwardRestricted: Boolean,
     val translationError: TelegramError? = null,
     val providerRequired: Boolean = false,
@@ -59,6 +62,7 @@ fun MessageActionMenu(
     onEdit: (Message) -> Unit,
     onDelete: (Message) -> Unit,
     onForward: (Message) -> Unit,
+    onPin: (Message, Boolean) -> Unit = { _, _ -> },
     onTranslate: (Message) -> Unit = {},
     onRetryTranslationAvailability: () -> Unit = {},
     onSummarize: (Message) -> Unit = {},
@@ -139,6 +143,22 @@ fun MessageActionMenu(
                             icon = Icons.AutoMirrored.Outlined.Reply,
                             onClick = {
                                 onReply(target)
+                                onDismiss()
+                            },
+                        )
+                    }
+                    if (actions.canPin) {
+                        AppMenuItem(
+                            text = stringResource(
+                                if (actions.isPinned) {
+                                    R.string.dialog_unpin_message
+                                } else {
+                                    R.string.dialog_pin_message
+                                },
+                            ),
+                            icon = Icons.Outlined.PushPin,
+                            onClick = {
+                                onPin(target, !actions.isPinned)
                                 onDismiss()
                             },
                         )

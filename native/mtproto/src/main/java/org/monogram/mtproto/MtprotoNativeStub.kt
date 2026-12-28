@@ -165,6 +165,14 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun pinMessage(handle: Long, chatId: Long, messageId: Int, pinned: Boolean) {
+        nativeUnavailable()
+    }
+
+    override fun canPinMessages(handle: Long, chatId: Long): Boolean {
+        nativeUnavailable()
+    }
+
     override fun sendTextMessage(
         handle: Long,
         chatId: Long,
@@ -345,6 +353,22 @@ object MtprotoNativeStub : MtprotoNative {
     }
 
     override fun getProfile(handle: Long, peerId: Long): ProfileDto {
+        nativeUnavailable()
+    }
+
+    override fun updateSelfName(handle: Long, firstName: String, lastName: String) {
+        nativeUnavailable()
+    }
+
+    override fun updateSelfBio(handle: Long, about: String) {
+        nativeUnavailable()
+    }
+
+    override fun updateSelfUsername(handle: Long, username: String) {
+        nativeUnavailable()
+    }
+
+    override fun uploadSelfPhoto(handle: Long, item: UploadItemDto) {
         nativeUnavailable()
     }
 

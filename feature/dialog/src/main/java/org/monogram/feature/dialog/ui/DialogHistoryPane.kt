@@ -518,6 +518,9 @@ internal fun ColumnScope.DialogHistoryPane(
                         state.canSendPhotos,
                         state.canForward,
                         state.canDeleteOthers,
+                        state.canPinMessages,
+                        state.pinnedMessages,
+                        state.left,
                         state.isSelf,
                         state.canCreateChecklist,
                         state.checklistMutations,
@@ -546,6 +549,9 @@ internal fun ColumnScope.DialogHistoryPane(
                             canSendPhotos = state.canSendPhotos,
                             canForward = state.canForward,
                             canDeleteOthers = state.canDeleteOthers,
+                            canPinMessages = state.canPinMessages,
+                            pinnedMessages = state.pinnedMessages,
+                            left = state.left,
                             isSelf = state.isSelf,
                             canCreateChecklist = state.canCreateChecklist,
                             checklistMutations = state.checklistMutations,
@@ -811,6 +817,9 @@ private data class HistoryRenderSlice(
     val canSendPhotos: Boolean,
     val canForward: Boolean,
     val canDeleteOthers: Boolean,
+    val canPinMessages: Boolean,
+    val pinnedMessages: List<Message>,
+    val left: Boolean,
     val isSelf: Boolean,
     val canCreateChecklist: Boolean,
     val checklistMutations: Set<Int>,
@@ -838,6 +847,9 @@ private data class HistoryRenderSlice(
             canSendPhotos = canSendPhotos,
             canForward = canForward,
             canDeleteOthers = canDeleteOthers,
+            canPinMessages = canPinMessages,
+            pinnedMessages = pinnedMessages,
+            left = left,
             textTools = textTools,
         ),
         message,
@@ -1241,6 +1253,9 @@ private fun HistoryMessagesLazyList(
                                     )
                                 },
                                 onDelete = { onDeleteIds(listOf(it.id.id)) },
+                                onPin = { pinnedMessage, pinned ->
+                                    component.onPinMessage(pinnedMessage.id.id, pinned)
+                                },
                                 onForward = component::onForwardPick,
                                 onReact = { emoji, doc ->
                                     component.onReact(message.id.id, emoji, doc)

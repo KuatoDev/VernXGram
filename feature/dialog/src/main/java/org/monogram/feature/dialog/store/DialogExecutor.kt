@@ -138,6 +138,7 @@ internal class DialogExecutor(
     internal var activeOlderRequestId: Int? = null
     internal var pinnedRequested = false
     internal var pinnedLoadJob: Job? = null
+    internal var pinAccessRequested = false
     internal var cachedOlderTail: List<Message> = emptyList()
 
     internal val olderPageAdmission = HistoryPageAdmission()
@@ -814,6 +815,10 @@ internal class DialogExecutor(
                 scope.launch {
                     warmup?.setDialogScroll(chatId, intent.messageId)
                 }
+            }
+
+            is DialogStore.Intent.PinMessage -> {
+                pinMessage(intent.messageId, intent.pinned)
             }
 
             DialogStore.Intent.NextPinned -> {

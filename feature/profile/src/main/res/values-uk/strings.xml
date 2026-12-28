@@ -55,4 +55,10 @@
     <string name="profile_show_more">Показати ще</string>
     <string name="profile_media_photo">Фото</string>
     <string name="profile_media_video">Відео</string>
+    <string name="profile_edit">Редагувати профіль</string>
+    <string name="profile_edit_first_name">Ім\'я</string>
+    <string name="profile_edit_last_name">Прізвище</string>
+    <string name="profile_edit_photo">Змінити фото</string>
+    <string name="profile_edit_save">Зберегти</string>
+    <string name="profile_edit_cancel">Скасувати</string>
 </resources>
