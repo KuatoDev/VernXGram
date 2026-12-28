@@ -7884,6 +7884,75 @@ class DialogForumStoreTest {
         }
 
     @Test
+    fun toggleMuteWritesPeerNotifySettingsAndFailureKeepsState() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            Dispatchers.setMain(dispatcher)
+            val chatId = PeerId(-100)
+            val warmup = FakeWarmup()
+            warmup.storedChats[chatId.value] =
+                Chat(
+                    id = chatId,
+                    title = "News",
+                    isChannel = true,
+                    muted = false,
+                    muteOverride = false,
+                )
+            val client =
+                FakeClient().apply {
+                    notifyByKind =
+                        mapOf(
+                            "users" to NotifySettings(),
+                            "chats" to NotifySettings(),
+                            "broadcasts" to NotifySettings(),
+                        )
+                    notifyOk = true
+                    profileKindOverride = "channel"
+                    profileAccess = null
+                }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup,
+                    sessionStore = null,
+                    chatId = chatId,
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            try {
+                advanceUntilIdle()
+                assertFalse(store.state.muted)
+                store.accept(DialogStore.Intent.ToggleMute)
+                advanceUntilIdle()
+                assertTrue(store.state.muted)
+                assertEquals(
+                    Triple("peer", NotifySettings(muteUntil = Int.MAX_VALUE), chatId),
+                    client.notifyUpdates.last(),
+                )
+                assertTrue(warmup.upsertedChats.last().muted)
+                assertTrue(client.notedChats.last().muted)
+                store.accept(DialogStore.Intent.ToggleMute)
+                advanceUntilIdle()
+                assertFalse(store.state.muted)
+                assertEquals(
+                    Triple("peer", NotifySettings(muteUntil = 0), chatId),
+                    client.notifyUpdates.last(),
+                )
+                assertFalse(warmup.upsertedChats.last().muted)
+                assertFalse(client.notedChats.last().muted)
+                client.notifyOk = false
+                store.accept(DialogStore.Intent.ToggleMute)
+                advanceUntilIdle()
+                assertFalse(store.state.muted)
+                assertNotNull(store.state.error)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
     fun joinPublishesTheChatListRow() =
         runTest {
             val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -9825,6 +9894,7 @@ class DialogForumStoreTest {
 
         var notifyByKind: Map<String, NotifySettings> = emptyMap()
         var notifyOk = false
+        val notifyUpdates = mutableListOf<Triple<String, NotifySettings, PeerId>>()
         var joinOk = false
         val notedChats = mutableListOf<Chat>()
 
@@ -9870,7 +9940,10 @@ class DialogForumStoreTest {
             peerKind: String,
             settings: NotifySettings,
             chatId: PeerId,
-        ): Outcome<Unit> = if (notifyOk) Outcome.Ok(Unit) else Outcome.Err("unsupported")
+        ): Outcome<Unit> {
+            notifyUpdates += Triple(peerKind, settings, chatId)
+            return if (notifyOk) Outcome.Ok(Unit) else Outcome.Err("unsupported")
+        }
 
         var senderProfileGate: CompletableDeferred<Unit>? = null
 

@@ -526,6 +526,8 @@ class DialogComponent(
 
     fun onReadOnlyBar() = store.accept(DialogStore.Intent.ReadOnlyBar)
 
+    fun onToggleMute() = store.accept(DialogStore.Intent.ToggleMute)
+
     fun onRetryFailed() = store.accept(DialogStore.Intent.RetryFailed)
 
     fun onSearch(query: String) = store.accept(DialogStore.Intent.Search(query))

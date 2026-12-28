@@ -1227,6 +1227,10 @@ internal class DialogExecutor(
             DialogStore.Intent.ReadOnlyBar -> {
                 readOnlyBar()
             }
+
+            DialogStore.Intent.ToggleMute -> {
+                setDialogMuted(!state().muted)
+            }
         }
     }
 

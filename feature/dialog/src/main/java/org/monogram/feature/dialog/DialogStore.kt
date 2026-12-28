@@ -495,6 +495,9 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         data object ClearCopyText : Intent
 
         data object ReadOnlyBar : Intent
+
+        /** Mute or unmute this chat, opposite of the currently shown mute state. */
+        data object ToggleMute : Intent
     }
 
     data class State(
