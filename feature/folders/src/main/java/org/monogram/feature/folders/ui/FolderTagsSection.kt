@@ -1,0 +1,232 @@
+package org.monogram.feature.folders.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import org.monogram.core.common.Outcome
+import org.monogram.core.models.Folder
+import org.monogram.core.models.FolderTags
+import org.monogram.core.models.SuggestedFolder
+import org.monogram.core.ui.FolderTagPalette
+import org.monogram.core.ui.components.ItemPosition
+import org.monogram.core.ui.components.SectionHeader
+import org.monogram.core.ui.components.SettingsCard
+import org.monogram.feature.folders.R
+
+@Composable
+internal fun FolderTagsAndSuggestedSection(
+    folders: List<Folder>,
+    loadTags: suspend () -> Outcome<FolderTags>,
+    setTagsEnabled: suspend (Boolean) -> Outcome<Unit>,
+    setFolderColor: suspend (Int, Int?) -> Outcome<Unit>,
+    loadSuggested: suspend () -> Outcome<List<SuggestedFolder>>,
+    addSuggested: suspend (String) -> Outcome<Unit>,
+    onFoldersChanged: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var tags by remember { mutableStateOf<FolderTags?>(null) }
+    var suggested by remember { mutableStateOf<List<SuggestedFolder>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun reload() {
+        scope.launch {
+            when (val result = loadTags()) {
+                is Outcome.Ok -> tags = result.value
+                is Outcome.Err -> error = result.message
+            }
+            when (val result = loadSuggested()) {
+                is Outcome.Ok -> suggested = result.value
+                is Outcome.Err -> error = result.message
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { reload() }
+
+    Column {
+        SectionHeader(text = stringResource(R.string.folders_tags_heading))
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.folders_tags_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.folders_tags_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = tags?.tagsEnabled == true,
+                    enabled = tags != null && !busy,
+                    onCheckedChange = { enabled ->
+                        busy = true
+                        error = null
+                        scope.launch {
+                            when (val result = setTagsEnabled(enabled)) {
+                                is Outcome.Ok -> {
+                                    onFoldersChanged()
+                                    reload()
+                                }
+                                is Outcome.Err -> error = result.message
+                            }
+                            busy = false
+                        }
+                    },
+                )
+            }
+        }
+        if (tags?.tagsEnabled == true) {
+            folders.filter { it.id > 1 }.forEach { folder ->
+                SettingsCard(position = ItemPosition.STANDALONE) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = folder.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        FolderTagPalette.colors.forEachIndexed { index, color ->
+                            val selected = tags?.colors?.get(folder.id) == index
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .padding(2.dp)
+                                    .background(color, CircleShape)
+                                    .then(
+                                        if (selected) {
+                                            Modifier.border(
+                                                2.dp,
+                                                MaterialTheme.colorScheme.onSurface,
+                                                CircleShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                                    .clickable(enabled = !busy) {
+                                        busy = true
+                                        error = null
+                                        scope.launch {
+                                            when (
+                                                val result = setFolderColor(
+                                                    folder.id,
+                                                    if (selected) null else index,
+                                                )
+                                            ) {
+                                                is Outcome.Ok -> {
+                                                    onFoldersChanged()
+                                                    reload()
+                                                }
+                                                is Outcome.Err -> error = result.message
+                                            }
+                                            busy = false
+                                        }
+                                    },
+                            )
+                            Spacer(Modifier.width(4.dp))
+                        }
+                    }
+                }
+            }
+        }
+        if (suggested.isNotEmpty()) {
+            SectionHeader(text = stringResource(R.string.folders_suggested_heading))
+            suggested.forEach { item ->
+                SettingsCard(position = ItemPosition.STANDALONE) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            if (item.description.isNotBlank()) {
+                                Text(
+                                    text = item.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        TextButton(
+                            enabled = !busy,
+                            onClick = {
+                                busy = true
+                                error = null
+                                scope.launch {
+                                    when (val result = addSuggested(item.title)) {
+                                        is Outcome.Ok -> {
+                                            onFoldersChanged()
+                                            reload()
+                                        }
+                                        is Outcome.Err -> error = result.message
+                                    }
+                                    busy = false
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.folders_suggested_add))
+                        }
+                    }
+                }
+            }
+        }
+        error?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+}

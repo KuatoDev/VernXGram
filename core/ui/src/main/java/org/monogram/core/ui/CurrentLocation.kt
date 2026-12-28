@@ -53,12 +53,28 @@ fun lastKnownLocation(context: Context): Pair<Double, Double>? {
         .maxByOrNull { it.time }?.let { it.latitude to it.longitude }
 }
 
+/** A device location fix with its reported accuracy radius, when present. */
+data class CurrentLocationFix(
+    val latitude: Double,
+    val longitude: Double,
+    /** Horizontal accuracy radius in metres, when the provider reported one. */
+    val accuracyRadiusMeters: Int?,
+)
+
 @Suppress("MissingPermission")
 suspend fun currentLocation(
     context: Context,
     timeoutMs: Long = 8_000,
     allowCached: Boolean = true,
-): Pair<Double, Double>? = withContext(Dispatchers.IO) {
+): Pair<Double, Double>? =
+    currentLocationFix(context, timeoutMs, allowCached)?.let { it.latitude to it.longitude }
+
+@Suppress("MissingPermission")
+suspend fun currentLocationFix(
+    context: Context,
+    timeoutMs: Long = 8_000,
+    allowCached: Boolean = true,
+): CurrentLocationFix? = withContext(Dispatchers.IO) {
     if (!locationPermitted(context)) return@withContext null
     val manager = locationManager(context) ?: return@withContext null
     val providers = try {
@@ -86,7 +102,20 @@ suspend fun currentLocation(
             .filter { allowCached || SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos in 0..30_000_000_000L }
             .maxByOrNull { it.time }
     }
-    listOfNotNull(fresh, cached).maxByOrNull { it.time }?.let { it.latitude to it.longitude }
+    listOfNotNull(fresh, cached).maxByOrNull { it.time }?.let { location ->
+        CurrentLocationFix(
+            latitude = location.latitude,
+            longitude = location.longitude,
+            // Rounded up, never truncated: the radius must cover the
+            // reported accuracy, not understate it.
+            accuracyRadiusMeters = if (location.hasAccuracy()) {
+                kotlin.math.ceil(location.accuracy.toDouble()).toInt()
+                    .takeIf { it > 0 }
+            } else {
+                null
+            },
+        )
+    }
 }
 
 @Suppress("MissingPermission")

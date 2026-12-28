@@ -36,7 +36,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import org.monogram.core.common.ChatLock
+import org.monogram.core.common.secureWindowRequired
 import org.monogram.core.ui.components.MediaPreviewWindow
 
 /**
@@ -254,7 +254,7 @@ private class ViewerWindowState(private val window: Window) {
                 android.util.Log.d("MediaViewerHDR", "window colorMode=$requestedMode")
             }
         }
-        if (secure || wasSecure || ChatLock.requiresSecureWindow()) {
+        if (secure || wasSecure || secureWindowRequired()) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -267,7 +267,7 @@ private class ViewerWindowState(private val window: Window) {
         // may have opened since and now needs the flag for the locked chats
         // behind the viewer; clearing it here would expose them to
         // screenshots and the recents thumbnail.
-        if (wasSecure || ChatLock.requiresSecureWindow()) {
+        if (wasSecure || secureWindowRequired()) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

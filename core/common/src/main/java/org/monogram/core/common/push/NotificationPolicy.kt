@@ -89,7 +89,12 @@ fun decideNotification(
         return hidden(kind)
     }
     val chatId = payload.chatId
-    if (chatId != null && chatId == openChatId && payload.topicId == openTopicId && appInForeground) {
+    // An incoming call is not a message in the open chat: it must still
+    // ring full-screen while the caller's chat is open. Mute and
+    // folder-mute below still suppress it.
+    if (payload.locKey != "PHONE_CALL_REQUEST" &&
+        chatId != null && chatId == openChatId && payload.topicId == openTopicId && appInForeground
+    ) {
         return NotificationDecision(
             show = false,
             preview = false,

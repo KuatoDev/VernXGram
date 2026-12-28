@@ -95,4 +95,19 @@
     <string name="invite_fake">偽物</string>
     <string name="invite_request_sent">参加リクエストを送信しました。参加するには管理者の承認が必要です。</string>
     <string name="invite_close">閉じる</string>
+    <string name="browser_back">戻る</string>
+    <string name="browser_close">閉じる</string>
+    <string name="browser_forward">進む</string>
+    <string name="browser_open_external">ブラウザで開く</string>
+    <string name="browser_reload">再読み込み</string>
+    <string name="live_location_channel">ライブロケーション</string>
+    <string name="live_location_text">ライブロケーションを共有中</string>
+    <string name="live_location_title">ライブロケーション</string>
+    <string name="passcode_label">パスコード</string>
+    <string name="passcode_locked_out">試行回数が多すぎます。後でもう一度お試しください。</string>
+    <string name="passcode_prompt">パスコードを入力してロック解除</string>
+    <string name="passcode_title">パスコードロック</string>
+    <string name="passcode_unlock">ロック解除</string>
+    <string name="passcode_use_device">指紋またはデバイスPINを使用</string>
+    <string name="passcode_wrong">パスコードが違います</string>
 </resources>

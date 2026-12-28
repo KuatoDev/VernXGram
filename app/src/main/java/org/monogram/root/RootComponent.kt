@@ -34,6 +34,7 @@ import org.monogram.MonogramApp.PendingAccountAuthorization
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
+import org.monogram.secret.SecretChatManager
 import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.common.push.PushRegistration
 import org.monogram.core.common.telegram.TelegramLink
@@ -52,7 +53,8 @@ import org.monogram.core.ui.ImageCache
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.feature.auth.AuthComponent
 import org.monogram.feature.call.CallComponent
-import org.monogram.feature.call.CallController
+import org.monogram.feature.call.CallHistoryComponent
+import org.monogram.feature.call.CallRatingState
 import org.monogram.feature.call.CallSession
 import org.monogram.feature.call.CallState
 import org.monogram.feature.call.isLive
@@ -113,15 +115,11 @@ class RootComponent(
 ) : ComponentContext by componentContext {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    // One call session per account root; bubbles never ring or place calls.
+    // One call session per account client, shared with the push
+    // coordinator so a push-woken call is the call this root answers;
+    // bubbles never ring or place calls.
     private val callSession: CallSession? = if (appContext != null && bubbleChatId == null) {
-        CallSession(
-            context = appContext,
-            controller = CallController(appContext, client, scope),
-            client = client,
-            sessionStore = sessionStore,
-            mediaRepository = mediaRepository,
-        )
+        CallSession.obtain(appContext, client, sessionStore, mediaRepository)
     } else {
         null
     }
@@ -274,6 +272,7 @@ class RootComponent(
         peer: PeerId,
         forum: Boolean,
         messageId: Int = 0,
+        replyToMessageId: Int = 0,
     ) {
         if (ChatLock.blocksOpen(peer.value)) {
             ChatLock.requestUnlock(peer.value)
@@ -283,6 +282,7 @@ class RootComponent(
             chatId = peer.value,
             isForum = forum,
             jumpToMessageId = messageId,
+            replyToMessageId = replyToMessageId,
         )
         navigation.navigate { configurations ->
             chatSelectionStack(configurations, destination, listDetailVisible)
@@ -340,6 +340,32 @@ class RootComponent(
                 configurations,
                 Config.Call(peer.value, video = state.isVideo(), outgoing = outgoing),
             )
+        }
+    }
+
+    /**
+     * Brings the call screen forward for a pending rating prompt, e.g.
+     * after declining/ending from the notification with no UI open: the
+     * prompt is on top when the user next opens the app.
+     */
+    fun openRatingScreen() {
+        val session = callSession ?: return
+        if (stack.value.active.configuration.isAuthArea()) return
+        if (stack.value.active.configuration is Config.Call) return
+        if (session.controller.state.value.isLive()) return
+        if (session.controller.rating.value is CallRatingState.Idle) return
+        val peer = session.peerInfo.value.peerId?.value ?: 0L
+        navigation.navigate { configurations ->
+            configurations.filterNot { it is Config.Call } +
+                Config.Call(peer, video = false, outgoing = false)
+        }
+    }
+
+    /** Calls tab: server call log. */
+    fun openCallHistory() {
+        if (stack.value.active.configuration.isAuthArea()) return
+        navigation.navigate { configurations ->
+            uniqueStack(configurations, Config.CallHistory)
         }
     }
 
@@ -628,8 +654,23 @@ class RootComponent(
         }
     }
 
-    private val durableUpdateSink = warmup?.let { AccountDurableUpdateSink(it) { !expiringSession } }
-        ?: DurableUpdateSink { false }
+    private val secretChatManager: SecretChatManager?
+        get() {
+            val context = appContext ?: return null
+            val accountUserId = activeAccountUserId ?: return null
+            return SecretChatManager.obtain(
+                context = context,
+                client = client,
+                accountKey = accountUserId.toString(),
+            )
+        }
+
+    private val durableUpdateSink = warmup?.let { cache ->
+        AccountDurableUpdateSink(
+            cache = cache,
+            onSecretUpdate = { update -> secretChatManager?.onUpdate(update) ?: false },
+        ) { !expiringSession }
+    } ?: DurableUpdateSink { false }
 
     init {
         if (startOnHome && accountSwitchDestination != null && bubbleChatId == null) {
@@ -699,6 +740,16 @@ class RootComponent(
                     }
                 }
             }
+            scope.launch {
+                session.controller.rating.collect { rating ->
+                    if (rating !is CallRatingState.Idle &&
+                        !session.controller.state.value.isLive() &&
+                        !stack.value.active.configuration.isAuthArea()
+                    ) {
+                        openRatingScreen()
+                    }
+                }
+            }
         }
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             client.sessionLost().collect { expireSession() }
@@ -709,11 +760,10 @@ class RootComponent(
         scope.launch {
             client.updates().collect { update ->
                 if (expiringSession) return@collect
-                if (update is MtprotoUpdate.PhoneCallChanged ||
-                    update is MtprotoUpdate.PhoneCallSignalingData
-                ) {
-                    callSession?.controller?.onUpdate(update)
-                }
+                // Phone-call updates are forwarded by the account's push
+                // coordinator, which also exists when FCM started the
+                // process with no UI; forwarding here too would deliver
+                // every signaling packet twice.
                 try {
                     when (update) {
                         is MtprotoUpdate.SyncState -> {
@@ -793,6 +843,13 @@ class RootComponent(
                                 update.stillUnread,
                             )
                         }
+
+                        // Secret updates are processed only on the durable
+                        // sink path, never again from the live flow.
+                        is MtprotoUpdate.SecretChatChanged,
+                        is MtprotoUpdate.SecretMessageReceived,
+                        is MtprotoUpdate.SecretChatTyping,
+                        is MtprotoUpdate.SecretMessagesRead -> Unit
 
                         else -> {
                             Unit
@@ -1024,6 +1081,7 @@ class RootComponent(
                         onOpenChat = ::openChatFromList,
                         onOpenProfile = ::openProfile,
                         onOpenSettings = { openSettings() },
+                        onOpenCalls = ::openCallHistory,
                         onOpenProxy = { openSettings(openProxy = true) },
                         onOpenFolders = { openSettings(openFolders = true) },
                         accountMenuItems = accountMenuItems,
@@ -1043,8 +1101,10 @@ class RootComponent(
                     warmup = warmup,
                     sessionStore = sessionStore,
                     mediaRepository = mediaRepository,
+                    secretChatGateway = { secretChatManager },
                     chatId = PeerId(config.chatId),
                     jumpToMessageId = config.jumpToMessageId,
+                    replyToMessageId = config.replyToMessageId,
                     threadTopMsgId = config.threadTopMsgId,
                     isForum = config.isForum,
                     markup = NativeMarkupParser(),
@@ -1192,6 +1252,18 @@ class RootComponent(
                 }
             }
 
+            Config.CallHistory -> {
+                Child.CallHistory(
+                    CallHistoryComponent(
+                        componentContext = context,
+                        client = client,
+                        onBack = { navigation.pop() },
+                        onOpenChat = { peer -> openChatFromProfile(peer) },
+                        onStartCall = ::startCall,
+                    ),
+                )
+            }
+
             is Config.Settings -> {
                 Child.Settings(
                     folders = FoldersComponent(
@@ -1283,6 +1355,10 @@ class RootComponent(
             val component: CallComponent,
         ) : Child()
 
+        class CallHistory(
+            val component: CallHistoryComponent,
+        ) : Child()
+
         class Settings(
             val folders: FoldersComponent,
             createComponent: () -> SettingsComponent,
@@ -1314,6 +1390,7 @@ class RootComponent(
         data class Dialog(
             val chatId: Long,
             val jumpToMessageId: Int = 0,
+            val replyToMessageId: Int = 0,
             val threadTopMsgId: Int = 0,
             val isForum: Boolean? = null,
             val incomingShareId: Long = 0L,
@@ -1336,6 +1413,9 @@ class RootComponent(
             val video: Boolean = false,
             val outgoing: Boolean = false,
         ) : Config
+
+        @Serializable
+        data object CallHistory : Config
 
         @Serializable
         data class Settings(
@@ -1456,9 +1536,10 @@ class HomeComponent(
     sessionStore: SessionMetadataStore?,
     mediaRepository: MediaRepository?,
     notificationLocal: NotificationLocalStore? = null,
-    onOpenChat: (PeerId, Boolean, Int) -> Unit,
+    onOpenChat: (PeerId, Boolean, Int, Int) -> Unit,
     onOpenProfile: (PeerId) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCalls: () -> Unit = {},
     onOpenProxy: () -> Unit = {},
     onOpenFolders: () -> Unit,
     accountMenuItems: StateFlow<List<AccountMenuItem>?>,
@@ -1503,6 +1584,7 @@ class HomeComponent(
         onOpenProfile = onOpenProfile,
         onOpenSelfProfile = { onOpenProfile(PeerId(0L)) },
         onOpenSettings = onOpenSettings,
+        onOpenCalls = onOpenCalls,
         onOpenProxy = onOpenProxy,
         onOpenFolders = onOpenFolders,
         accountMenuItems = accountMenuItems,

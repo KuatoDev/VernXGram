@@ -7,8 +7,13 @@ import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
 import kotlinx.coroutines.launch
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.BlockedPeer
+import org.monogram.core.models.Chat
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.PrivacyKey
+import org.monogram.core.models.PrivacySettingsValue
 import org.monogram.core.models.ReactionChoice
+import org.monogram.core.models.SearchPeer
+import org.monogram.network.bridge.DialogOffset
 import org.monogram.network.bridge.MtprotoClient
 
 interface PrivacySettingsStore :
@@ -21,6 +26,10 @@ interface PrivacySettingsStore :
         data class Unblock(val peerId: PeerId) : Intent
 
         data class SetDefaultReaction(val emoticon: String) : Intent
+
+        data class RetryPrivacy(val key: PrivacyKey) : Intent
+
+        data class UpdatePrivacy(val value: PrivacySettingsValue) : Intent
     }
 
     data class State(
@@ -34,6 +43,14 @@ interface PrivacySettingsStore :
         val savingReaction: Boolean = false,
         val unblockingId: Long? = null,
         val error: String? = null,
+        val privacy: Map<PrivacyKey, PrivacySettingsValue> = emptyMap(),
+        val privacyLoading: Set<PrivacyKey> = emptySet(),
+        val privacySaving: Set<PrivacyKey> = emptySet(),
+        val privacyErrors: Map<PrivacyKey, String> = emptyMap(),
+        val exceptionContacts: List<SearchPeer> = emptyList(),
+        val exceptionChats: List<Chat> = emptyList(),
+        val exceptionPeersLoading: Boolean = false,
+        val exceptionPeersError: String? = null,
     )
 }
 
@@ -64,12 +81,17 @@ internal class PrivacySettingsStoreFactory(
                 is PrivacySettingsStore.Intent.Unblock -> unblock(intent.peerId)
                 is PrivacySettingsStore.Intent.SetDefaultReaction ->
                     setDefaultReaction(intent.emoticon)
+
+                is PrivacySettingsStore.Intent.RetryPrivacy -> loadPrivacy(intent.key)
+                is PrivacySettingsStore.Intent.UpdatePrivacy -> updatePrivacy(intent.value)
             }
         }
 
         private fun refresh() {
             if (state().loading) return
             dispatch(state().copy(loading = true, error = null))
+            PrivacyKey.entries.forEach { loadPrivacy(it) }
+            loadExceptionPeers()
             scope.launch {
                 when (val blocked = client.getBlockedPeers(0)) {
                     is Outcome.Ok -> dispatch(
@@ -142,6 +164,124 @@ internal class PrivacySettingsStoreFactory(
                         state().copy(unblockingId = null, error = result.message),
                     )
                 }
+            }
+        }
+
+        private fun loadPrivacy(key: PrivacyKey) {
+            if (key in state().privacyLoading || key in state().privacySaving) return
+            dispatch(
+                state().copy(
+                    privacyLoading = state().privacyLoading + key,
+                    privacyErrors = state().privacyErrors - key,
+                ),
+            )
+            scope.launch {
+                when (val result = client.getPrivacySettings(key)) {
+                    is Outcome.Ok -> dispatch(
+                        state().copy(
+                            privacy = state().privacy + (key to result.value),
+                            privacyLoading = state().privacyLoading - key,
+                        ),
+                    )
+
+                    is Outcome.Err -> dispatch(
+                        state().copy(
+                            privacyLoading = state().privacyLoading - key,
+                            privacyErrors = state().privacyErrors +
+                                (key to "PRIVACY_LOAD_FAILED_${key.name}: ${result.message}"),
+                        ),
+                    )
+                }
+            }
+        }
+
+        private fun updatePrivacy(value: PrivacySettingsValue) {
+            val key = value.key
+            if (key in state().privacySaving || key in state().privacyLoading ||
+                key !in state().privacy
+            ) {
+                return
+            }
+            dispatch(
+                state().copy(
+                    privacySaving = state().privacySaving + key,
+                    privacyErrors = state().privacyErrors - key,
+                ),
+            )
+            scope.launch {
+                when (val result = client.setPrivacySettings(value)) {
+                    is Outcome.Ok -> dispatch(
+                        state().copy(
+                            privacy = state().privacy + (key to result.value),
+                            privacySaving = state().privacySaving - key,
+                        ),
+                    )
+
+                    is Outcome.Err -> dispatch(
+                        state().copy(
+                            privacySaving = state().privacySaving - key,
+                            privacyErrors = state().privacyErrors +
+                                (key to "PRIVACY_SAVE_FAILED_${key.name}: ${result.message}"),
+                        ),
+                    )
+                }
+            }
+        }
+
+        private fun loadExceptionPeers() {
+            if (state().exceptionPeersLoading) return
+            dispatch(
+                state().copy(exceptionPeersLoading = true, exceptionPeersError = null),
+            )
+            scope.launch {
+                var failure: String? = null
+                when (val contacts = client.getContacts()) {
+                    is Outcome.Ok -> dispatch(
+                        state().copy(exceptionContacts = contacts.value),
+                    )
+
+                    is Outcome.Err -> failure =
+                        "PRIVACY_EXCEPTION_CONTACTS_LOAD_FAILED: ${contacts.message}"
+                }
+                val collectedChats = mutableListOf<Chat>()
+                val seenOffsets = mutableSetOf<DialogOffset>()
+                var page = client.getChatsPage()
+                while (true) {
+                    when (val result = page) {
+                        is Outcome.Ok -> {
+                            collectedChats += result.value.chats
+                            val offset = result.value.nextOffset
+                            if (offset == null || result.value.terminal == true ||
+                                !seenOffsets.add(offset)
+                            ) {
+                                break
+                            }
+                            page = client.loadDialogCatalogPage(
+                                0,
+                                offset.date,
+                                offset.id,
+                                offset.peerId,
+                            )
+                        }
+
+                        is Outcome.Err -> {
+                            failure = failure
+                                ?: "PRIVACY_EXCEPTION_CHATS_LOAD_FAILED: ${result.message}"
+                            break
+                        }
+                    }
+                }
+                dispatch(
+                    state().copy(
+                        exceptionChats = collectedChats.distinctBy { it.id },
+                    ),
+                )
+                dispatch(
+                    state().copy(
+                        exceptionPeersLoading = false,
+                        exceptionPeersError = failure,
+                    ),
+                )
             }
         }
 

@@ -13,6 +13,7 @@ import org.monogram.core.models.TextEntities
 import org.monogram.core.models.UploadItem
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.network.bridge.message.MessageOps
+import org.monogram.network.bridge.secret.SecretOps
 
 private val supportedCaptionEntities = setOf(
     "bold",
@@ -40,6 +41,7 @@ private val supportedCaptionEntities = setOf(
 internal suspend fun sendRetainedMedia(
     cache: OfflineWarmup, client: MessageOps, row: OutgoingMediaSend,
     removeLinkTracking: Boolean = AppearanceSettings.state.value.removeLinkTracking,
+    secretClient: SecretOps? = null,
 ): Outcome<Unit> {
     val epoch = cache.outgoingAccountEpoch()
     val prepared = prepareOutgoing {
@@ -85,28 +87,58 @@ internal suspend fun sendRetainedMedia(
     val items = prepared.map { it.first }
     prepareOutgoing { check(cache.outgoingAccountIsCurrent(epoch)) }
     val first = row.items.minBy { it.position }.message
-    val options =
-        MessageSendOptions(silent = row.batch.silent, scheduleDate = row.batch.scheduleDate)
+    val options = MessageSendOptions(
+        silent = row.batch.silent,
+        scheduleDate = row.batch.scheduleDate,
+        mediaSpoiler = row.batch.mediaSpoiler,
+        mediaTtlSeconds = row.batch.mediaTtlSeconds,
+    )
+    if (options.hasSecretMedia && secretClient == null) {
+        return Outcome.Err("secret media send unavailable")
+    }
     return if (row.batch.album) {
-        when (val result = client.sendUploadedAlbumWithOptions(
-            PeerId(row.batch.chatId),
-            items,
-            options,
-            replyToMsgId = first.replyToMsgId ?: 0,
-            topMsgId = first.replyToTopId ?: 0
-        )) {
+        val result = if (options.mediaSpoiler) {
+            secretClient!!.sendUploadedAlbumSpoiler(
+                PeerId(row.batch.chatId),
+                items,
+                options,
+                replyToMsgId = first.replyToMsgId ?: 0,
+                topMsgId = first.replyToTopId ?: 0
+            )
+        } else {
+            client.sendUploadedAlbumWithOptions(
+                PeerId(row.batch.chatId),
+                items,
+                options,
+                replyToMsgId = first.replyToMsgId ?: 0,
+                topMsgId = first.replyToTopId ?: 0
+            )
+        }
+        when (result) {
             is Outcome.Ok -> Outcome.Ok(Unit)
             is Outcome.Err -> result
         }
     } else {
-        when (val result = client.sendUploadedMediaWithOptions(
-            PeerId(row.batch.chatId),
-            items.single(),
-            options,
-            replyToMsgId = first.replyToMsgId ?: 0,
-            topMsgId = first.replyToTopId ?: 0,
-            entitiesJson = prepared.single().second
-        )) {
+        val result = if (options.hasSecretMedia) {
+            secretClient!!.sendUploadedMediaSecret(
+                PeerId(row.batch.chatId),
+                items.single(),
+                options,
+                replyToMsgId = first.replyToMsgId ?: 0,
+                topMsgId = first.replyToTopId ?: 0,
+                entitiesJson = prepared.single().second
+            )
+        } else {
+            client.sendUploadedMediaWithOptions(
+                PeerId(row.batch.chatId),
+                items.single(),
+                options,
+                replyToMsgId = first.replyToMsgId ?: 0,
+                topMsgId = first.replyToTopId ?: 0,
+                entitiesJson = prepared.single().second
+            )
+        }
+        when (result) {
             is Outcome.Ok -> Outcome.Ok(Unit)
             is Outcome.Err -> result
         }

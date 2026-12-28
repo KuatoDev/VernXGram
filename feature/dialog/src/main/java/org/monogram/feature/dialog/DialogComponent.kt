@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.serializer
+import org.monogram.core.common.SecretChatGateway
 import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
@@ -64,8 +65,10 @@ class DialogComponent(
     private val warmup: OfflineWarmup?,
     sessionStore: SessionMetadataStore?,
     val mediaRepository: MediaRepository?,
+    val secretChatGateway: () -> SecretChatGateway? = { null },
     val chatId: PeerId,
     private val jumpToMessageId: Int = 0,
+    private val replyToMessageId: Int = 0,
     private val threadTopMsgId: Int = 0,
     private val isForum: Boolean? = null,
     val markup: MarkupParser = KotlinMarkupParser(),
@@ -118,6 +121,12 @@ class DialogComponent(
     val liveLocationBusy: StateFlow<Set<Int>> = mutableLiveBusy
     private val mutableLiveFailed = MutableStateFlow<Set<Int>>(emptySet())
     val liveLocationActionFailed: StateFlow<Set<Int>> = mutableLiveFailed
+    private val mutableSwipeReplyError = MutableStateFlow<String?>(null)
+    val swipeReplyError: StateFlow<String?> = mutableSwipeReplyError
+
+    fun onDismissSwipeReplyError() {
+        mutableSwipeReplyError.value = null
+    }
 
     fun onResumeLiveLocation(messageId: Int) = changeLiveLocation(messageId, true)
 
@@ -366,6 +375,24 @@ class DialogComponent(
         preloadScope.launch(Dispatchers.Default) {
             SystemEmojiCatalog.warm()
         }
+        if (replyToMessageId > 0) {
+            preloadScope.launch {
+                when (val result = client.getMessage(chatId, replyToMessageId)) {
+                    is org.monogram.core.common.Outcome.Ok -> {
+                        val message = result.value
+                        if (message != null) {
+                            withContext(Dispatchers.Main) {
+                                onReply(message, focusComposer = true)
+                            }
+                        } else {
+                            mutableSwipeReplyError.value = ""
+                        }
+                    }
+                    is org.monogram.core.common.Outcome.Err ->
+                        mutableSwipeReplyError.value = result.message
+                }
+            }
+        }
     }
 
     fun onPickerDocumentsVisible(
@@ -527,6 +554,17 @@ class DialogComponent(
     fun onReadOnlyBar() = store.accept(DialogStore.Intent.ReadOnlyBar)
 
     fun onToggleMute() = store.accept(DialogStore.Intent.ToggleMute)
+
+    fun onMediaCreation(action: MediaCreationAction) =
+        store.accept(DialogStore.Intent.MediaCreation(action))
+
+    val premiumAvailable: Boolean get() = isPremium()
+    fun onBlockStateChanged(blocked: Boolean) =
+        store.accept(DialogStore.Intent.BlockStateChanged(blocked))
+    fun onLoadAutoDelete() = store.accept(DialogStore.Intent.LoadAutoDelete)
+
+    fun onSetAutoDelete(periodSeconds: Int) =
+        store.accept(DialogStore.Intent.SetAutoDelete(periodSeconds))
 
     fun onRetryFailed() = store.accept(DialogStore.Intent.RetryFailed)
 
@@ -759,13 +797,22 @@ class DialogComponent(
         messageId: Int,
         button: org.monogram.core.models.ReplyButton,
         fromKeyboard: Boolean,
-    ) = store.accept(DialogStore.Intent.BotButton(messageId, button, fromKeyboard))
+        buttonIndex: Int = -1,
+    ) = store.accept(
+        DialogStore.Intent.BotButton(messageId, button, fromKeyboard, buttonIndex),
+    )
 
     fun onClearBotNotice() = store.accept(DialogStore.Intent.ClearBotNotice)
 
     fun onDismissBotAlert() = store.accept(DialogStore.Intent.DismissBotAlert)
 
     fun onClearBotUrl() = store.accept(DialogStore.Intent.ClearBotUrl)
+    fun onConfirmBotPayment() = store.accept(DialogStore.Intent.ConfirmBotPayment)
+    fun onCancelBotPayment() = store.accept(DialogStore.Intent.CancelBotPayment)
+    fun onConfirmBotLogin(writeAllowed: Boolean, sharePhoneNumber: Boolean) =
+        store.accept(DialogStore.Intent.ConfirmBotLogin(writeAllowed, sharePhoneNumber))
+    fun onCancelBotLogin() = store.accept(DialogStore.Intent.CancelBotLogin)
+    fun onClearBotKeyboardRequest() = store.accept(DialogStore.Intent.ClearBotKeyboardRequest)
 
     fun onClearCopyText() = store.accept(DialogStore.Intent.ClearCopyText)
 

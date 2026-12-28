@@ -21,6 +21,11 @@ class CallComponent(
     val controller: CallController get() = session.controller
     val state: StateFlow<CallState> get() = controller.state
     val engineState: StateFlow<CallEngineState> get() = controller.engine.state
+    val ratingState: StateFlow<CallRatingState> get() = controller.rating
+    val discardInFlight: StateFlow<Int> get() = controller.discardInFlight
+    val discardError: StateFlow<String?> get() = controller.discardError
+    val remoteScreencastTrack: StateFlow<org.webrtc.VideoTrack?>
+        get() = controller.engine.remoteScreencastTrack
     val peerInfo: StateFlow<CallPeerInfo> get() = session.peerInfo
 
     private var outgoingStarted = false
@@ -40,5 +45,11 @@ class CallComponent(
     fun setVideoEnabled(enabled: Boolean) = controller.engine.setVideoEnabled(enabled)
     fun switchCamera(): Boolean = controller.engine.switchCamera()
     fun setAudioRoute(route: AudioRoute): Boolean = controller.engine.setAudioRoute(route)
+    fun startScreenShare(projectionData: android.content.Intent): Boolean =
+        controller.engine.startScreenShare(projectionData)
+
+    fun stopScreenShare() = controller.engine.stopScreenShare()
+    fun submitRating(stars: Int, comment: String) = controller.submitRating(stars, comment)
+    fun dismissRating() = controller.dismissRating()
     fun close() = onClose()
 }

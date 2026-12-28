@@ -96,4 +96,19 @@
     <string name="invite_fake">Fake</string>
     <string name="invite_request_sent">Join request sent. An admin must approve it before you can join.</string>
     <string name="invite_close">Close</string>
+    <string name="browser_back">Back</string>
+    <string name="browser_close">Close</string>
+    <string name="browser_forward">Forward</string>
+    <string name="browser_open_external">Open in browser</string>
+    <string name="browser_reload">Reload</string>
+    <string name="live_location_channel">Live location</string>
+    <string name="live_location_text">Sharing your live location</string>
+    <string name="live_location_title">Live location</string>
+    <string name="passcode_label">Passcode</string>
+    <string name="passcode_locked_out">Too many attempts. Try again later.</string>
+    <string name="passcode_prompt">Enter your passcode to unlock</string>
+    <string name="passcode_title">Passcode lock</string>
+    <string name="passcode_unlock">Unlock</string>
+    <string name="passcode_use_device">Use fingerprint or device PIN</string>
+    <string name="passcode_wrong">Wrong passcode</string>
 </resources>

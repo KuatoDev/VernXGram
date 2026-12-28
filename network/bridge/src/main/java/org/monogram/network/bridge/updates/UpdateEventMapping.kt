@@ -3,7 +3,9 @@ package org.monogram.network.bridge.updates
 import org.monogram.core.common.AppLog
 import org.monogram.core.models.PeerId
 import org.monogram.network.bridge.MtprotoUpdate
+import org.monogram.core.models.SecretIncomingMessage
 import org.monogram.network.bridge.calls.toModel as toCallModel
+import org.monogram.network.bridge.secret.toModel as toSecretModel
 import org.monogram.network.bridge.chat.toChatModels
 import uniffi.monogram_mtproto.UpdateEventDto
 import org.monogram.network.bridge.message.toModel as toDraftModel
@@ -183,6 +185,32 @@ internal fun UpdateEventDto.toMtprotoUpdates(): List<MtprotoUpdate> = when (val 
 
     is UpdateEventDto.PhoneCallSignalingData -> {
         listOf(MtprotoUpdate.PhoneCallSignalingData(event.phoneCallId, event.data))
+    }
+
+    is UpdateEventDto.SecretChatChanged -> {
+        listOf(MtprotoUpdate.SecretChatChanged(event.chat.toSecretModel()))
+    }
+
+    is UpdateEventDto.SecretMessageReceived -> {
+        listOf(
+            MtprotoUpdate.SecretMessageReceived(
+                SecretIncomingMessage(
+                    randomId = event.message.randomId,
+                    chatId = event.message.chatId,
+                    date = event.message.date,
+                    bytes = event.message.bytes,
+                    fileId = event.message.fileId,
+                ),
+            ),
+        )
+    }
+
+    is UpdateEventDto.SecretChatTyping -> {
+        listOf(MtprotoUpdate.SecretChatTyping(event.chatId))
+    }
+
+    is UpdateEventDto.SecretMessagesRead -> {
+        listOf(MtprotoUpdate.SecretMessagesRead(event.chatId, event.maxDate))
     }
 }
 

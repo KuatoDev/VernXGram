@@ -96,4 +96,19 @@
     <string name="invite_fake">Կեղծ</string>
     <string name="invite_request_sent">Միանալու հարցումը ուղարկվել է։ Ադմինը պետք է հաստատի այն, նախքան կարողանաք միանալ։</string>
     <string name="invite_close">Փակել</string>
+    <string name="browser_back">Հետ</string>
+    <string name="browser_close">Փակել</string>
+    <string name="browser_forward">Առաջ</string>
+    <string name="browser_open_external">Բացել բրաուզերում</string>
+    <string name="browser_reload">Վերբեռնել</string>
+    <string name="live_location_channel">Ուղիղ տեղադրություն</string>
+    <string name="live_location_text">Կիսում եք ձեր ուղիղ տեղադրությունը</string>
+    <string name="live_location_title">Ուղիղ տեղադրություն</string>
+    <string name="passcode_label">Գաղտնաբառ</string>
+    <string name="passcode_locked_out">Չափազանց շատ փորձեր։ Փորձեք ավելի ուշ։</string>
+    <string name="passcode_prompt">Մուտքագրեք գաղտնաբառը՝ բացելու համար</string>
+    <string name="passcode_title">Գաղտնաբառի կողպեք</string>
+    <string name="passcode_unlock">Բացել</string>
+    <string name="passcode_use_device">Օգտագործել մատնահետք կամ սարքի PIN</string>
+    <string name="passcode_wrong">Սխալ գաղտնաբառ</string>
 </resources>

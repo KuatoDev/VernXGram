@@ -319,6 +319,10 @@ data class Message(
     val replyMarkup: ReplyMarkup? = null,
     val checklist: Checklist? = null,
     val mediaPreviewRestricted: Boolean = true,
+    /** Media spoiler flag from the wire media, not a caption entity. */
+    val mediaSpoiler: Boolean = false,
+    /** Self-destruct timer in seconds; Int.MAX_VALUE is view-once. */
+    val mediaTtlSeconds: Int? = null,
     val summaryFromLanguage: String? = null,
     val isRich: Boolean = false,
 )
@@ -604,6 +608,12 @@ sealed class AuthState {
     ) : AuthState()
 
     data object AwaitingPassword : AuthState()
+
+    /** Code verified, but no account exists yet: collect a name and sign up. */
+    data class AwaitingSignUp(
+        val phone: String,
+        val phoneCodeHash: String,
+    ) : AuthState()
 
     data class Authorized(
         val session: AuthSession,

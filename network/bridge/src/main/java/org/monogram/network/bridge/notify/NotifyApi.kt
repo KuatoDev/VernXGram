@@ -142,6 +142,32 @@ internal class NotifyApi(
             }
     }
 
+    override suspend fun setNotifyMute(
+        chatId: PeerId,
+        muteUntil: Int,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core
+            .rpc("account.updateNotifySettings mute failed") { activeHandle ->
+                core.native.setNotifyMute(activeHandle, chatId.value, muteUntil)
+            }.also { result ->
+                if (result is Outcome.Ok) {
+                    core.notifySettingsGeneration.incrementAndGet()
+                    core.notifyExceptionsGeneration.incrementAndGet()
+                    core.localUpdates.emit(
+                        MtprotoUpdate.NotifySettingsChanged(
+                            peerKind = "peer",
+                            chatId = chatId,
+                            muteUntil = muteUntil,
+                        ),
+                    )
+                }
+            }
+    }
+
     override suspend fun resetNotifySettings(): Outcome<Unit> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected

@@ -31,11 +31,13 @@ import org.monogram.core.models.WebpagePreview
 import org.monogram.feature.dialog.DialogTextToolsState
 import org.monogram.feature.dialog.DraftMention
 import org.monogram.feature.dialog.InlineBotQuery
+import org.monogram.feature.dialog.MediaCreationState
 import org.monogram.feature.dialog.MentionCandidate
 import org.monogram.feature.dialog.ViewerPageState
 
 internal sealed interface Msg {
     data class TextTools(val value: DialogTextToolsState) : Msg
+    data class MediaCreation(val value: MediaCreationState) : Msg
     data class Loading(val value: Boolean) : Msg
     data class LoadingOlder(val value: Boolean, val prefetch: Boolean = false) : Msg
     data class LoadingNewer(val value: Boolean) : Msg
@@ -120,6 +122,11 @@ internal sealed interface Msg {
     data class MessageEdited(val value: Message) : Msg
     data class MessagesDeleted(val ids: Set<Int>) : Msg
     data class ClearingHistory(val value: Boolean) : Msg
+    data class AutoDeletePeriod(val value: Int) : Msg
+    data class AutoDeleteBusy(val value: Boolean) : Msg
+    data class AutoDeleteError(val value: String?) : Msg
+    data class AutoDeleteQueued(val value: Int?) : Msg
+    data class AutoDeleteFailedPeriod(val value: Int?) : Msg
     data class HistoryCleared(val maxId: Int) : Msg
     data class Append(val value: Message) : Msg
     data class HasOlder(val value: Boolean) : Msg
@@ -242,6 +249,9 @@ internal sealed interface Msg {
 
     data class BotNotice(val text: String?, val alert: Boolean = false) : Msg
     data class BotUrl(val value: String?) : Msg
+    data class BotPayment(val value: org.monogram.feature.dialog.BotPaymentConfirmation?) : Msg
+    data class BotLogin(val value: org.monogram.feature.dialog.BotLoginConfirmation?) : Msg
+    data class BotKeyboardRequest(val value: String?) : Msg
     data class CopyText(val value: String?) : Msg
     data class KeyboardDismissedKey(val value: String?) : Msg
     data class InlineQuery(val value: InlineBotQuery?) : Msg

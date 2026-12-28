@@ -1332,7 +1332,7 @@ class NetcodePerfHarnessTest {
                                 client,
                                 app.warmup,
                                 app.sessionStore,
-                                onOpenChat = { _, _, _ -> },
+                                onOpenChat = { _, _, _, _ -> },
                             ).also { it.onFolderBadgeFiltersChanged(folders) }
                         }
                     markFolderStage("catalog")

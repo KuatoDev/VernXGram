@@ -34,6 +34,20 @@ class PushPayloadTest {
     }
 
     @Test
+    fun phoneCallRequestCarriesCallId() {
+        val payload = parsePushPayload(
+            "{\"loc_key\":\"PHONE_CALL_REQUEST\",\"loc_args\":[\"Ada\"]," +
+                "\"custom\":{\"from_id\":7,\"call_id\":\"9001\"}}",
+        )
+        assertEquals(9001L, payload.callId)
+        assertEquals(7L, payload.chatId)
+        val noCall = parsePushPayload(
+            "{\"loc_key\":\"MESSAGE_TEXT\",\"custom\":{\"from_id\":7}}",
+        )
+        assertEquals(null, noCall.callId)
+    }
+
+    @Test
     fun tokenTypesMatchTelegramDocs() {
         assertEquals(2, PushTokenType.Fcm.code)
         assertEquals(4, PushTokenType.Simple.code)

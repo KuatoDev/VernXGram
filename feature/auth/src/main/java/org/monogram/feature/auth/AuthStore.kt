@@ -17,7 +17,7 @@ import org.monogram.core.models.AuthState
 import org.monogram.core.models.PasskeyCredential
 import org.monogram.core.models.PasskeyLoginOptions
 import org.monogram.core.models.QrLogin
-import org.monogram.network.bridge.session.SessionOps
+import org.monogram.network.bridge.MtprotoClient
 
 interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> {
     sealed interface Intent {
@@ -29,6 +29,9 @@ interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> 
         data object ResendCode : Intent
         data object SignIn : Intent
         data class SubmitPassword(val password: String) : Intent
+        data class FirstNameChanged(val value: String) : Intent
+        data class LastNameChanged(val value: String) : Intent
+        data object SignUp : Intent
         data object BackToPhone : Intent
         data object StartPasskeyLogin : Intent
         class PasskeyResult(val credential: PasskeyCredential?, val failed: Boolean = false, val missing: Boolean = false, val clientDataMismatch: Boolean = false) : Intent
@@ -47,6 +50,7 @@ interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> 
             val codeLength: Int = 5,
         ) : Phase
         data object PasswordEntry : Phase
+        data class SignUpEntry(val phone: String, val phoneCodeHash: String) : Phase
         data class Authorized(val session: AuthSession) : Phase
     }
 
@@ -65,6 +69,8 @@ interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> 
         val phone: String = "",
         val code: String = "",
         val password: String = "",
+        val firstName: String = "",
+        val lastName: String = "",
         val phase: Phase = Phase.PhoneEntry,
         val loading: Boolean = false,
         val error: Error? = null,
@@ -82,7 +88,7 @@ interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> 
 
 internal class AuthStoreFactory(
     private val storeFactory: StoreFactory,
-    private val client: SessionOps,
+    private val client: MtprotoClient,
     private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
 ) {
     fun create(): AuthStore =
@@ -100,6 +106,8 @@ internal class AuthStoreFactory(
         data class Phone(val value: String) : Msg
         data class Code(val value: String) : Msg
         data class Password(val value: String) : Msg
+        data class FirstName(val value: String) : Msg
+        data class LastName(val value: String) : Msg
         data class Loading(val value: Boolean) : Msg
         data class Error(val value: AuthStore.Error?) : Msg
         data class Phase(val value: AuthStore.Phase) : Msg
@@ -139,6 +147,9 @@ internal class AuthStoreFactory(
                 is AuthStore.Intent.PhoneChanged -> dispatch(Msg.Phone(intent.value))
                 is AuthStore.Intent.CodeChanged -> dispatch(Msg.Code(intent.value))
                 is AuthStore.Intent.PasswordChanged -> dispatch(Msg.Password(intent.value))
+                is AuthStore.Intent.FirstNameChanged -> dispatch(Msg.FirstName(intent.value))
+                is AuthStore.Intent.LastNameChanged -> dispatch(Msg.LastName(intent.value))
+                AuthStore.Intent.SignUp -> signUp()
                 is AuthStore.Intent.SetTestDc -> {
                     dispatch(Msg.UseTestDc(intent.enabled))
                     scope.launch { client.setTestDc(intent.enabled) }
@@ -400,6 +411,16 @@ internal class AuthStoreFactory(
                         AuthState.AwaitingPassword -> {
                             dispatch(Msg.Phase(AuthStore.Phase.PasswordEntry))
                         }
+                        is AuthState.AwaitingSignUp -> {
+                            dispatch(
+                                Msg.Phase(
+                                    AuthStore.Phase.SignUpEntry(
+                                        auth.phone,
+                                        auth.phoneCodeHash,
+                                    ),
+                                ),
+                            )
+                        }
                         else -> dispatch(
                             Msg.Error(
                                 AuthStore.Error.Rpc(
@@ -422,6 +443,32 @@ internal class AuthStoreFactory(
                             dispatch(Msg.Error(AuthStore.Error.Rpc(rpc)))
                         }
                     }
+                }
+                dispatch(Msg.Loading(false))
+            }
+        }
+
+        private fun signUp() {
+            val phase = state().phase as? AuthStore.Phase.SignUpEntry ?: return
+            val firstName = state().firstName.trim()
+            if (firstName.isEmpty() || state().loading) return
+            dispatch(Msg.Loading(true))
+            dispatch(Msg.Error(null))
+            scope.launch {
+                when (
+                    val result = client.signUp(
+                        phone = phase.phone,
+                        phoneCodeHash = phase.phoneCodeHash,
+                        firstName = firstName,
+                        lastName = state().lastName.trim(),
+                    )
+                ) {
+                    is Outcome.Ok -> {
+                        dispatch(Msg.Phase(AuthStore.Phase.Authorized(result.value.session)))
+                        publish(AuthStore.Label.Authorized(result.value.session))
+                    }
+                    is Outcome.Err ->
+                        dispatch(Msg.Error(AuthStore.Error.Rpc(result.telegramError)))
                 }
                 dispatch(Msg.Loading(false))
             }
@@ -480,6 +527,8 @@ internal class AuthStoreFactory(
             is Msg.Phone -> copy(phone = msg.value, error = null)
             is Msg.Code -> copy(code = msg.value, error = null)
             is Msg.Password -> copy(password = msg.value, error = null)
+            is Msg.FirstName -> copy(firstName = msg.value, error = null)
+            is Msg.LastName -> copy(lastName = msg.value, error = null)
             is Msg.Loading -> if (msg.value) {
                 copy(loading = true, loadGeneration = loadGeneration + 1)
             } else {

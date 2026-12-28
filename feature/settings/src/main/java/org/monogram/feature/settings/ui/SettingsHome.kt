@@ -10,9 +10,11 @@ import androidx.compose.material.icons.automirrored.outlined.Help
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
@@ -172,6 +174,17 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
+    item(key = "settings-commerce") {
+        SettingsTile(
+            icon = Icons.Outlined.WorkspacePremium,
+            title = stringResource(R.string.settings_commerce),
+            subtitle = stringResource(R.string.settings_commerce_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.STANDALONE,
+            onClick = { onOpen(SettingsPage.Commerce) },
+            trailingContent = { Chevron() },
+        )
+    }
     item(key = "settings-section-settings") { SectionHeader(stringResource(R.string.settings_section_settings)) }
     item(key = "settings-appearance") {
         SettingsTile(
@@ -203,6 +216,17 @@ internal fun LazyListScope.homeItems(
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.MIDDLE,
             onClick = { onOpen(SettingsPage.Archive) },
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-stickers-gifs") {
+        SettingsTile(
+            icon = Icons.Outlined.EmojiEmotions,
+            title = stringResource(R.string.settings_stickers_gifs),
+            subtitle = stringResource(R.string.settings_stickers_gifs_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.MIDDLE,
+            onClick = { onOpen(SettingsPage.StickersGifs) },
             trailingContent = { Chevron() },
         )
     }
@@ -269,8 +293,19 @@ internal fun LazyListScope.homeItems(
             title = stringResource(R.string.settings_data),
             subtitle = stringResource(R.string.settings_data_sub),
             iconColor = MaterialTheme.colorScheme.tertiary,
-            position = ItemPosition.BOTTOM,
+            position = ItemPosition.MIDDLE,
             onClick = { onOpen(SettingsPage.Data) },
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-account") {
+        SettingsTile(
+            icon = Icons.Outlined.ManageAccounts,
+            title = stringResource(R.string.settings_account),
+            subtitle = stringResource(R.string.settings_account_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.BOTTOM,
+            onClick = { onOpen(SettingsPage.Account) },
             trailingContent = { Chevron() },
         )
     }

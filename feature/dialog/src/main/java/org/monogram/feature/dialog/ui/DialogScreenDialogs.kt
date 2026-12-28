@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.models.ReplyMarkupKind
 import org.monogram.core.models.ReplyMarkups
 import org.monogram.core.ui.media.MediaPlaybackHolder
@@ -104,6 +105,8 @@ internal fun DialogScreenDialogs(
         canSendStructured = state.canCreatePoll || state.canCreateChecklist,
         isChannel = state.isChannel,
         isGroup = state.isGroup,
+        isBot = state.isBot,
+        isSelf = state.isSelf,
         left = state.left,
         muted = state.muted,
         blockedByMe = state.blockedByMe,
@@ -198,6 +201,25 @@ internal fun DialogScreenDialogs(
             dismissButton = {
                 TextButton(onClick = component::onClearContactRequest) {
                     Text(stringResource(R.string.dialog_cancel))
+                }
+            },
+        )
+    }
+    val swipeReplyError by component.swipeReplyError.collectAsStateWithLifecycle()
+    swipeReplyError?.let { message ->
+        AlertDialog(
+            onDismissRequest = component::onDismissSwipeReplyError,
+            title = { Text(stringResource(R.string.dialog_reply)) },
+            text = {
+                Text(
+                    message.ifBlank {
+                        stringResource(R.string.dialog_swipe_reply_failed)
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = component::onDismissSwipeReplyError) {
+                    Text(stringResource(R.string.dialog_action_close))
                 }
             },
         )

@@ -174,7 +174,10 @@ internal class DialogExecutor(
     internal val configInFlight = AtomicBoolean(false)
     internal val sendSeq = AtomicInteger(0)
 
-    internal fun emit(msg: Msg) = dispatch(msg)
+    internal fun emit(msg: Msg) {
+        dispatch(msg)
+        if (msg !is Msg.MediaCreation) pruneUploadProgress()
+    }
 
     internal fun snapshot(): DialogStore.State = state()
 
@@ -183,6 +186,7 @@ internal class DialogExecutor(
 
     override fun executeAction(action: Unit) {
         observeComposerDraft()
+        observeUploadProgress()
         warmup
             ?.observeOutgoingTextSends()
             ?.onEach { rows ->
@@ -494,6 +498,10 @@ internal class DialogExecutor(
         when (intent) {
             is DialogStore.Intent.TextTools -> {
                 textTools.accept(intent.action)
+            }
+
+            is DialogStore.Intent.MediaCreation -> {
+                acceptMediaCreation(intent.action)
             }
 
             DialogStore.Intent.Refresh -> {
@@ -1205,6 +1213,7 @@ internal class DialogExecutor(
                     intent.messageId,
                     intent.button,
                     intent.fromKeyboard,
+                    intent.buttonIndex,
                 )
             }
 
@@ -1220,6 +1229,19 @@ internal class DialogExecutor(
                 dispatch(Msg.BotUrl(null))
             }
 
+            DialogStore.Intent.ConfirmBotPayment -> confirmBotPayment()
+
+            DialogStore.Intent.CancelBotPayment -> dispatch(Msg.BotPayment(null))
+
+            is DialogStore.Intent.ConfirmBotLogin -> confirmBotLogin(
+                intent.writeAllowed,
+                intent.sharePhoneNumber,
+            )
+
+            DialogStore.Intent.CancelBotLogin -> cancelBotLogin()
+
+            DialogStore.Intent.ClearBotKeyboardRequest -> dispatch(Msg.BotKeyboardRequest(null))
+
             DialogStore.Intent.ClearCopyText -> {
                 dispatch(Msg.CopyText(null))
             }
@@ -1230,6 +1252,25 @@ internal class DialogExecutor(
 
             DialogStore.Intent.ToggleMute -> {
                 setDialogMuted(!state().muted)
+            }
+
+            is DialogStore.Intent.BlockStateChanged -> {
+                dispatch(Msg.Membership(blockedByMe = intent.blocked))
+                scope.launch {
+                    sessionStore?.readProfile(chatId.value)?.let { profile ->
+                        sessionStore.upsertProfile(
+                            profile.copy(blockedByMe = intent.blocked),
+                        )
+                    }
+                }
+            }
+
+            DialogStore.Intent.LoadAutoDelete -> {
+                loadAutoDelete()
+            }
+
+            is DialogStore.Intent.SetAutoDelete -> {
+                setAutoDelete(intent.periodSeconds)
             }
         }
     }
@@ -1929,14 +1970,7 @@ internal class DialogExecutor(
     private fun setDialogMuted(muted: Boolean) {
         scope.launch {
             val until = if (muted) Int.MAX_VALUE else 0
-            when (
-                val result =
-                    client.updateNotifySettings(
-                        peerKind = "peer",
-                        settings = NotifySettings(muteUntil = until),
-                        chatId = chatId,
-                    )
-            ) {
+            when (val result = client.setNotifyMute(chatId, until)) {
                 is Outcome.Ok -> {
                     rawMuted = muted
                     muteOverride = true

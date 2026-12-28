@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Увійти з ключем доступу</string>
     <string name="auth_passkey_error">Ключ доступу недоступний. Перевірте менеджер облікових даних і довіру до застосунку та повторіть спробу</string>
     <string name="auth_passkey_missing">Ключ доступу Telegram не знайдено. Виберіть інший менеджер облікових даних або увійдіть за телефоном чи QR-кодом</string>
+    <string name="auth_first_name">Ім\'я</string>
+    <string name="auth_last_name">Прізвище (необов\'язково)</string>
+    <string name="auth_sign_up">Зареєструватися</string>
+    <string name="auth_sign_up_prompt">Для цього номера ще немає облікового запису. Введіть ім\'я, щоб створити його.</string>
+    <string name="auth_sign_up_title">Створити обліковий запис</string>
 </resources>

@@ -40,6 +40,8 @@ object ChatLock {
          * activity, and that stop must not cancel the unlock it belongs to.
          */
         val credentialPromptActive: Boolean = false,
+        /** A locked chat is in the navigation stack (reported by the root UI). */
+        val lockedChatOnScreen: Boolean = false,
     )
 
     sealed interface VerifyResult {
@@ -105,7 +107,14 @@ object ChatLock {
      * if the flag was absent when they appeared.
      */
     fun requiresSecureWindow(): Boolean =
-        mutable.value.sessionUnlocked && mutable.value.lockedIds.isNotEmpty()
+        (mutable.value.sessionUnlocked && mutable.value.lockedIds.isNotEmpty()) ||
+            mutable.value.lockedChatOnScreen
+
+    fun setLockedChatOnScreen(onScreen: Boolean) {
+        if (mutable.value.lockedChatOnScreen != onScreen) {
+            mutable.update { it.copy(lockedChatOnScreen = onScreen) }
+        }
+    }
 
     fun requestUnlock(chatId: Long) {
         mutable.update { it.copy(pending = Pending.Chat(chatId)) }
@@ -234,3 +243,12 @@ internal fun String.hexToBytes(): ByteArray? {
         null
     }
 }
+
+/**
+ * Single predicate for FLAG_SECURE: screenshot block, passcode lock screen,
+ * open chat-lock vault and a locked chat on screen. The activity that owns
+ * the window applies it; other surfaces must not clear the flag while this
+ * holds.
+ */
+fun secureWindowRequired(): Boolean =
+    AccountLocalSettings.requiresSecureWindow() || ChatLock.requiresSecureWindow()

@@ -53,6 +53,8 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
@@ -127,6 +129,7 @@ import org.monogram.core.common.home.HomeShortcutChat
 import org.monogram.core.models.ARCHIVE_FOLDER_ID
 import org.monogram.core.models.Chat
 import org.monogram.core.models.Folder
+import org.monogram.core.models.contains
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.isHiddenInternalChat
@@ -243,6 +246,16 @@ fun ChatsContent(
         }
     }
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
+    var folderTagsState by remember {
+        mutableStateOf<org.monogram.core.models.FolderTags?>(null)
+    }
+    LaunchedEffect(component, listActive) {
+        if (listActive) {
+            (component.loadFolderTags() as? org.monogram.core.common.Outcome.Ok)?.let {
+                folderTagsState = it.value
+            }
+        }
+    }
     val cancelSelection by rememberUpdatedState(onCancelSelection)
     DisposableEffect(component, selectingRecipient, listActive) {
         val callback =
@@ -262,6 +275,7 @@ fun ChatsContent(
         }
     var archiveOpen by rememberSaveable { mutableStateOf(false) }
     var contactsOpen by rememberSaveable { mutableStateOf(false) }
+    var nearbyOpen by rememberSaveable { mutableStateOf(false) }
     var createChatKind by remember { mutableStateOf<CreateChatKind?>(null) }
     var createdWithMissing by remember {
         mutableStateOf<org.monogram.core.models.CreatedChat?>(null)
@@ -279,6 +293,15 @@ fun ChatsContent(
     var lockSetupChat by remember { mutableStateOf<Chat?>(null) }
     var archiveConfirmChat by remember { mutableStateOf<Chat?>(null) }
     var deleteConfirmChat by remember { mutableStateOf<Chat?>(null) }
+    var swipeReplyFailed by remember { mutableStateOf(false) }
+    var shortcutUnsupported by remember { mutableStateOf(false) }
+    val swipeReply: (PeerId, Int) -> Unit = { chatId, lastMessageId ->
+        if (lastMessageId > 0) {
+            component.onChatReplyClick(chatId, lastMessageId)
+        } else {
+            swipeReplyFailed = true
+        }
+    }
     val stableDeleteChat: (Chat) -> Unit = remember { { chat -> deleteConfirmChat = chat } }
     val toggleChatLock: (Chat) -> Unit = { chat ->
         when {
@@ -402,13 +425,7 @@ fun ChatsContent(
                     )
                 }
                 if (!pinned) {
-                    android.widget.Toast.makeText(
-                        homeContext,
-                        homeContext.getString(
-                            R.string.chats_add_to_home_screen_unsupported,
-                        ),
-                        android.widget.Toast.LENGTH_LONG,
-                    ).show()
+                    shortcutUnsupported = true
                 }
             }
         }
@@ -581,6 +598,22 @@ fun ChatsContent(
             (folderRows + state.cachedBadgeRows + state.folderBadgeCatalogRows)
                 .distinctBy { it.id }
                 .withoutLocked(hiddenLockedIds)
+        }
+    val folderTagByChat: Map<Long, Pair<String, Int?>> =
+        remember(folders, folderTagsState, knownChatRows) {
+            val tags = folderTagsState
+            if (tags == null || !tags.tagsEnabled) {
+                emptyMap()
+            } else {
+                val colored = folders.filter { it.id > 0 && tags.colors[it.id] != null }
+                buildMap {
+                    knownChatRows.forEach { chat ->
+                        colored.firstOrNull { it.contains(chat) }?.let { folder ->
+                            put(chat.id.value, folder.title to tags.colors[folder.id])
+                        }
+                    }
+                }
+            }
         }
     // Every archive action (swipe and long-press menu, both panes) funnels
     // through here: archiving asks first, unarchiving runs at once. Nothing
@@ -868,6 +901,8 @@ fun ChatsContent(
                         onToggleSearch = { searchOpen = !searchOpen },
                         onOpenProfile = component::onOpenSelfProfile,
                         onOpenSettings = component::onOpenSettings,
+                        onOpenCalls = if (archive) null else component::onOpenCalls,
+                        callsLabel = stringResource(R.string.chats_calls),
                         onOpenProxy = component::onOpenProxy,
                         onMarkAllRead = { component.onMarkRead(markAllIds) },
                         searchLabel = stringResource(R.string.chats_search),
@@ -930,6 +965,9 @@ fun ChatsContent(
                             component::onRefresh
                         },
                 )
+                if (!archive && !searchOpen && !selectingRecipient) {
+                    StoriesBar(component)
+                }
                 Column(
                     modifier =
                         Modifier
@@ -1032,6 +1070,16 @@ fun ChatsContent(
                                 onMarkUnread = stableMarkUnread,
                                     onSetArchived = stableSetArchived,
                                     doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
+                                    swipeAction = appearance.chatSwipeAction,
+                                    onSetPinned = { chatId, pinned ->
+                                        component.onSetPinned(chatId, pinned, folderId = 1)
+                                    },
+                                    onSetMuted = component::onSetMuted,
+                                    onSwipePin = { chatId, pinned ->
+                                        component.onSetPinned(chatId, pinned, folderId = 1)
+                                    },
+                                    onSwipeReply = swipeReply,
+                                    folderTags = folderTagByChat,
                                 onClearSearch = stableQueryChanged,
                                 onLoadMore = stableLoadMore,
                                 enableIdlePaging = listActive,
@@ -1156,12 +1204,30 @@ fun ChatsContent(
                                     onMarkRead = stableMarkReadOne,
                                     onMarkUnread = stableMarkUnread,
                                     onSetArchived = stableSetArchived,
-                                    onSetPinned = if (folderId == null && !viewingArchive) {
-                                        component::onSetPinned
-                                    } else {
-                                        null
+                                    onSetPinned = { chatId, pinned ->
+                                        component.onSetPinned(
+                                            chatId,
+                                            pinned,
+                                            folderId = folderId ?: 0,
+                                        )
                                     },
                                     doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
+                                    swipeAction = appearance.chatSwipeAction,
+                                    onSetMuted = component::onSetMuted,
+                                    onSwipePin = { chatId, pinned ->
+                                        component.onSetPinned(
+                                            chatId,
+                                            pinned,
+                                            folderId = folderId ?: 0,
+                                        )
+                                    },
+                                    onSwipeReply = swipeReply,
+                                    folderPinnedIds = folders
+                                        .firstOrNull { it.id == folderId }
+                                        ?.pinnedChatIds
+                                        ?.map { it.value }
+                                        ?.toSet(),
+                                    folderTags = folderTagByChat,
                                     onClearSearch = stableQueryChanged,
                                     onLoadMore = stableLoadMore,
                                     enableIdlePaging = listActive,
@@ -1336,6 +1402,22 @@ fun ChatsContent(
                 contactsOpen = false
                 createChatKind = CreateChatKind.Channel
             },
+            onOpenNearby = {
+                contactsOpen = false
+                nearbyOpen = true
+            },
+            loadInviteText = component::loadInviteText,
+        )
+    }
+    if (nearbyOpen) {
+        NearbySheet(
+            mediaRepository = component.mediaRepository,
+            loadNearby = component::loadNearby,
+            onDismiss = { nearbyOpen = false },
+            onOpenChat = { id ->
+                nearbyOpen = false
+                stableOpenChat(id)
+            },
         )
     }
     createChatKind?.let { kind ->
@@ -1420,97 +1502,99 @@ fun ChatsContent(
     }
     deleteConfirmChat?.let { chat ->
         val kind = deleteChatKind(chat, selfPeerId)
-        if (kind != null) {
-            val chatTitle = chat.title.ifBlank { texts.untitled }
-            AlertDialog(
-                onDismissRequest = { deleteConfirmChat = null },
-                icon = {
-                    Icon(Icons.Outlined.Delete, contentDescription = null)
-                },
-                title = {
-                    Text(
-                        stringResource(
-                            when (kind) {
-                                DeleteChatKind.Channel -> R.string.chats_leave_channel
-                                DeleteChatKind.Supergroup -> R.string.chats_leave_group
-                                else -> R.string.chats_delete_chat
+        val chatTitle = if (kind == DeleteChatKind.Saved) {
+            texts.savedMessages
+        } else {
+            chat.title.ifBlank { texts.untitled }
+        }
+        AlertDialog(
+            onDismissRequest = { deleteConfirmChat = null },
+            icon = {
+                Icon(Icons.Outlined.Delete, contentDescription = null)
+            },
+            title = {
+                Text(
+                    stringResource(
+                        when (kind) {
+                            DeleteChatKind.Channel -> R.string.chats_leave_channel
+                            DeleteChatKind.Supergroup -> R.string.chats_leave_group
+                            else -> R.string.chats_delete_chat
+                        },
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    stringResource(
+                        when (kind) {
+                            DeleteChatKind.Channel, DeleteChatKind.Supergroup ->
+                                R.string.chats_leave_confirm_text
+
+                            DeleteChatKind.BasicGroup ->
+                                R.string.chats_delete_group_confirm_text
+
+                            else -> R.string.chats_delete_confirm_text
+                        },
+                        chatTitle,
+                    ),
+                )
+            },
+            confirmButton = {
+                Column {
+                    if (kind.revokeOffer) {
+                        TextButton(
+                            onClick = {
+                                deleteConfirmChat = null
+                                component.onDeleteChat(chat, revoke = true)
                             },
-                        ),
-                    )
-                },
-                text = {
-                    Text(
-                        stringResource(
-                            when (kind) {
-                                DeleteChatKind.Channel, DeleteChatKind.Supergroup ->
-                                    R.string.chats_leave_confirm_text
-
-                                DeleteChatKind.BasicGroup ->
-                                    R.string.chats_delete_group_confirm_text
-
-                                else -> R.string.chats_delete_confirm_text
+                        ) {
+                            Text(
+                                stringResource(R.string.chats_delete_for_everyone),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        TextButton(
+                            onClick = {
+                                deleteConfirmChat = null
+                                component.onDeleteChat(chat, revoke = false)
                             },
-                            chatTitle,
-                        ),
-                    )
-                },
-                confirmButton = {
-                    Column {
-                        if (kind.revokeOffer) {
-                            TextButton(
-                                onClick = {
-                                    deleteConfirmChat = null
-                                    component.onDeleteChat(chat, revoke = true)
-                                },
-                            ) {
-                                Text(
-                                    stringResource(R.string.chats_delete_for_everyone),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-                            TextButton(
-                                onClick = {
-                                    deleteConfirmChat = null
-                                    component.onDeleteChat(chat, revoke = false)
-                                },
-                            ) {
-                                Text(
-                                    stringResource(R.string.chats_delete_for_me),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-                        } else {
-                            TextButton(
-                                onClick = {
-                                    deleteConfirmChat = null
-                                    component.onDeleteChat(chat, revoke = false)
-                                },
-                            ) {
-                                Text(
-                                    stringResource(
-                                        when (kind) {
-                                            DeleteChatKind.Channel ->
-                                                R.string.chats_leave_channel
+                        ) {
+                            Text(
+                                stringResource(R.string.chats_delete_for_me),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    } else {
+                        TextButton(
+                            onClick = {
+                                deleteConfirmChat = null
+                                component.onDeleteChat(chat, revoke = false)
+                            },
+                        ) {
+                            Text(
+                                stringResource(
+                                    when (kind) {
+                                        DeleteChatKind.Channel ->
+                                            R.string.chats_leave_channel
 
-                                            DeleteChatKind.Supergroup ->
-                                                R.string.chats_leave_group
+                                        DeleteChatKind.Supergroup ->
+                                            R.string.chats_leave_group
 
-                                            else -> R.string.chats_delete_chat
-                                        },
-                                    ),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
+                                        else -> R.string.chats_delete_chat
+                                    },
+                                ),
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { deleteConfirmChat = null }) {
-                        Text(stringResource(R.string.chats_share_cancel))
-                    }
-                },
-            )
-        }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteConfirmChat = null }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
     }
     if (state.deletingChatId != null) {
         AlertDialog(
@@ -1542,6 +1626,30 @@ fun ChatsContent(
             },
         )
     }
+    if (swipeReplyFailed) {
+        AlertDialog(
+            onDismissRequest = { swipeReplyFailed = false },
+            title = { Text(stringResource(R.string.chats_swipe_reply_action)) },
+            text = { Text(stringResource(R.string.chats_swipe_reply_failed)) },
+            confirmButton = {
+                TextButton(onClick = { swipeReplyFailed = false }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
+    }
+    if (shortcutUnsupported) {
+        AlertDialog(
+            onDismissRequest = { shortcutUnsupported = false },
+            title = { Text(stringResource(R.string.chats_add_to_home_screen)) },
+            text = { Text(stringResource(R.string.chats_add_to_home_screen_unsupported)) },
+            confirmButton = {
+                TextButton(onClick = { shortcutUnsupported = false }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
+    }
     if (state.pinningChatId != null) {
         AlertDialog(
             onDismissRequest = {},
@@ -1557,6 +1665,26 @@ fun ChatsContent(
             text = { Text(failure.message) },
             confirmButton = {
                 TextButton(onClick = component::onDismissPinError) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
+    }
+    state.muteError?.let { failure ->
+        AlertDialog(
+            onDismissRequest = component::onDismissMuteError,
+            title = { Text(stringResource(R.string.chats_mute_failed)) },
+            text = {
+                Text(
+                    if (failure == org.monogram.feature.chats.MUTE_LOCKED) {
+                        stringResource(R.string.chats_mute_locked)
+                    } else {
+                        failure
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = component::onDismissMuteError) {
                     Text(stringResource(R.string.chats_share_cancel))
                 }
             },
@@ -1596,6 +1724,10 @@ internal fun ChatRowMenu(
     pinLabel: String = "",
     unpinLabel: String = "",
     onSetPinned: ((Boolean) -> Unit)? = null,
+    muted: Boolean = false,
+    muteLabel: String = "",
+    unmuteLabel: String = "",
+    onSetMuted: ((Boolean) -> Unit)? = null,
     locked: Boolean = false,
     lockChatLabel: String = "",
     removeLockLabel: String = "",
@@ -1635,6 +1767,17 @@ internal fun ChatRowMenu(
                     text = if (pinned) unpinLabel else pinLabel,
                     icon = Icons.Outlined.PushPin,
                     onClick = { onSetPinned(!pinned) },
+                )
+            }
+            if (onSetMuted != null && muteLabel.isNotBlank()) {
+                AppMenuItem(
+                    text = if (muted) unmuteLabel else muteLabel,
+                    icon = if (muted) {
+                        Icons.Outlined.Notifications
+                    } else {
+                        Icons.Outlined.NotificationsOff
+                    },
+                    onClick = { onSetMuted(!muted) },
                 )
             }
             AppMenuItem(

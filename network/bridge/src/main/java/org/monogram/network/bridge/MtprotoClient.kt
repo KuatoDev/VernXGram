@@ -11,19 +11,29 @@ import org.monogram.core.models.OutgoingMessageResult
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.PhoneCall
 import org.monogram.core.models.ScheduledMessage
+import org.monogram.network.bridge.account.AccountOps
+import org.monogram.core.models.SecretChatInfo
+import org.monogram.core.models.SecretIncomingMessage
 import org.monogram.network.bridge.calls.CallOps
+import org.monogram.network.bridge.commerce.CommerceOps
+import org.monogram.network.bridge.groupmanage.GroupManageOps
+import org.monogram.network.bridge.chat.ChatListOps
 import org.monogram.network.bridge.chat.ChatOps
+import org.monogram.network.bridge.media.MediaCreationOps
 import org.monogram.network.bridge.media.MediaOps
 import org.monogram.network.bridge.message.MessageOps
+import org.monogram.network.bridge.nearby.NearbyOps
 import org.monogram.network.bridge.notify.NotifyOps
 import org.monogram.network.bridge.profile.ProfileOps
+import org.monogram.network.bridge.secret.SecretOps
 import org.monogram.network.bridge.session.SessionOps
+import org.monogram.network.bridge.stories.StoriesOps
 import org.monogram.network.bridge.text.TextToolsOps
 import org.monogram.network.bridge.updates.UpdatesOps
 import org.monogram.network.bridge.web.WebOps
 
-interface MtprotoClient : SessionOps, ChatOps, MessageOps, ProfileOps, MediaOps, WebOps, NotifyOps,
-    UpdatesOps, TextToolsOps, CallOps {
+interface MtprotoClient : SessionOps, ChatOps, MessageOps, ProfileOps, MediaOps, MediaCreationOps, WebOps, NotifyOps,
+    UpdatesOps, TextToolsOps, CallOps, StoriesOps, NearbyOps, CommerceOps, GroupManageOps, AccountOps, ChatListOps, SecretOps {
     /** Collect from the selected account's client; cancel collection when switching accounts. */
     fun observeConnectionStatus(context: Context): Flow<ConnectionStatus> =
         flowOf(ConnectionStatus.Idle)
@@ -227,5 +237,24 @@ sealed class MtprotoUpdate {
     /** Catch-up edge from the native client. Not a banner; collectors may ignore it. */
     data class SyncState(
         val isSyncing: Boolean,
+    ) : MtprotoUpdate()
+
+    /** `updateEncryption`: secret chat handshake state changed. */
+    class SecretChatChanged(
+        val chat: SecretChatInfo,
+    ) : MtprotoUpdate()
+
+    /** `updateNewEncryptedMessage`: raw payload; qts already applied natively. */
+    class SecretMessageReceived(
+        val message: SecretIncomingMessage,
+    ) : MtprotoUpdate()
+
+    class SecretChatTyping(
+        val chatId: Int,
+    ) : MtprotoUpdate()
+
+    class SecretMessagesRead(
+        val chatId: Int,
+        val maxDate: Int,
     ) : MtprotoUpdate()
 }

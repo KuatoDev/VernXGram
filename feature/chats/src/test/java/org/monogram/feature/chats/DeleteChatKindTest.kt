@@ -2,7 +2,6 @@ package org.monogram.feature.chats
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.monogram.core.models.Chat
@@ -16,7 +15,7 @@ class DeleteChatKindTest {
     fun privateChatDeletesDialogWithRevokeOffer() {
         val kind = deleteChatKind(Chat(id = PeerId(5), title = "User"), self)
         assertEquals(DeleteChatKind.User, kind)
-        assertTrue(kind!!.revokeOffer)
+        assertTrue(kind.revokeOffer)
         assertFalse(kind.leaveOnly)
     }
 
@@ -24,11 +23,11 @@ class DeleteChatKindTest {
     fun botAndBasicGroupDeleteWithoutRevokeOffer() {
         val bot = deleteChatKind(Chat(id = PeerId(5), title = "Bot", isBot = true), self)
         assertEquals(DeleteChatKind.Bot, bot)
-        assertFalse(bot!!.revokeOffer)
+        assertFalse(bot.revokeOffer)
 
         val group = deleteChatKind(Chat(id = PeerId(-5), title = "Group", isGroup = true), self)
         assertEquals(DeleteChatKind.BasicGroup, group)
-        assertFalse(group!!.revokeOffer)
+        assertFalse(group.revokeOffer)
         assertFalse(group.leaveOnly)
     }
 
@@ -40,7 +39,7 @@ class DeleteChatKindTest {
                 self,
             )
         assertEquals(DeleteChatKind.Supergroup, supergroup)
-        assertTrue(supergroup!!.leaveOnly)
+        assertTrue(supergroup.leaveOnly)
 
         val channel =
             deleteChatKind(
@@ -48,11 +47,14 @@ class DeleteChatKindTest {
                 self,
             )
         assertEquals(DeleteChatKind.Channel, channel)
-        assertTrue(channel!!.leaveOnly)
+        assertTrue(channel.leaveOnly)
     }
 
     @Test
-    fun savedMessagesGetsNoDeleteOption() {
-        assertNull(deleteChatKind(Chat(id = self, title = "Saved"), self))
+    fun savedMessagesDeletesItsHistory() {
+        val kind = deleteChatKind(Chat(id = self, title = "Saved"), self)
+        assertEquals(DeleteChatKind.Saved, kind)
+        assertFalse(kind.revokeOffer)
+        assertFalse(kind.leaveOnly)
     }
 }

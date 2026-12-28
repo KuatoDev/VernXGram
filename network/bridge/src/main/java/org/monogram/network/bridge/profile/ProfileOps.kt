@@ -8,19 +8,27 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.GlobalMessageSearch
+import org.monogram.core.models.EmojiStatusOption
+import org.monogram.core.models.FavoriteSticker
 import org.monogram.core.models.GroupAdminRights
 import org.monogram.core.models.GroupBannedRights
 import org.monogram.core.models.GroupManagementState
 import org.monogram.core.models.InlineBotResults
+import org.monogram.core.models.ManagedStickerPack
 import org.monogram.core.models.Message
 import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMemberPage
+import org.monogram.core.models.PrivacyKey
+import org.monogram.core.models.PrivacySettingsValue
+import org.monogram.core.models.ProfileMusicTrack
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
 import org.monogram.core.models.ReactionChoice
+import org.monogram.core.models.SavedGif
 import org.monogram.core.models.ResolvedPeer
+import org.monogram.core.models.SelfProfileExtras
 import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
@@ -223,6 +231,12 @@ interface ProfileOps {
     suspend fun getBlockedPeers(offset: Int = 0): Outcome<BlockedPeersPage> =
         Outcome.Err("blocked peers unavailable")
 
+    suspend fun getPrivacySettings(key: PrivacyKey): Outcome<PrivacySettingsValue> =
+        Outcome.Err("privacy settings unavailable")
+
+    suspend fun setPrivacySettings(value: PrivacySettingsValue): Outcome<PrivacySettingsValue> =
+        Outcome.Err("privacy settings unavailable")
+
     suspend fun addContact(
         peerId: PeerId,
         firstName: String,
@@ -247,4 +261,82 @@ interface ProfileOps {
 
     suspend fun setDefaultEmojiReaction(emoticon: String): Outcome<Boolean> =
         Outcome.Err("default reaction unavailable")
+
+    suspend fun getGifCandidates(): Outcome<List<SavedGif>> =
+        Outcome.Err("saved gifs unavailable")
+
+    suspend fun setSavedGif(documentId: Long, unsave: Boolean): Outcome<Boolean> =
+        Outcome.Err("saved gifs unavailable")
+
+    suspend fun installStickerSet(
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean = false,
+    ): Outcome<Boolean> = Outcome.Err("sticker sets unavailable")
+
+    suspend fun uninstallStickerSet(setId: Long, accessHash: Long): Outcome<Boolean> =
+        Outcome.Err("sticker sets unavailable")
+
+    suspend fun setStickerSetArchived(
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Outcome<Boolean> = Outcome.Err("sticker sets unavailable")
+
+    suspend fun getTrendingStickerSets(): Outcome<List<ManagedStickerPack>> =
+        Outcome.Err("sticker sets unavailable")
+
+    suspend fun getArchivedStickerSets(): Outcome<List<ManagedStickerPack>> =
+        Outcome.Err("sticker sets unavailable")
+
+    suspend fun getFavoriteStickers(): Outcome<List<FavoriteSticker>> =
+        Outcome.Err("favorite stickers unavailable")
+
+    suspend fun getStickerCandidates(): Outcome<List<FavoriteSticker>> =
+        Outcome.Err("favorite stickers unavailable")
+
+    suspend fun setFavoriteSticker(documentId: Long, unfave: Boolean): Outcome<Boolean> =
+        Outcome.Err("favorite stickers unavailable")
+
+    suspend fun getEmojiStatusOptions(): Outcome<List<EmojiStatusOption>> =
+        Outcome.Err("emoji status unavailable")
+
+    suspend fun setEmojiStatus(
+        documentId: Long,
+        collectibleId: Long? = null,
+        until: Int? = null,
+    ): Outcome<Boolean> = Outcome.Err("emoji status unavailable")
+
+    suspend fun getDefaultBackgroundEmojis(): Outcome<List<Long>> =
+        Outcome.Err("profile color unavailable")
+
+    suspend fun getSelfProfileExtras(): Outcome<SelfProfileExtras> =
+        Outcome.Err("profile extras unavailable")
+
+    suspend fun setBirthday(day: Int, month: Int, year: Int?): Outcome<Boolean> =
+        Outcome.Err("profile extras unavailable")
+
+    suspend fun setPersonalChannel(channelId: Long): Outcome<Boolean> =
+        Outcome.Err("profile extras unavailable")
+
+    suspend fun getMusicCandidates(): Outcome<List<ProfileMusicTrack>> =
+        Outcome.Err("profile music unavailable")
+
+    suspend fun setProfileMusic(documentId: Long, unsave: Boolean): Outcome<Boolean> =
+        Outcome.Err("profile music unavailable")
+
+    suspend fun setProfileColor(
+        forProfile: Boolean,
+        color: Int?,
+        backgroundEmojiId: Long? = null,
+    ): Outcome<Boolean> = Outcome.Err("profile color unavailable")
+
+    suspend fun setUsernameActive(username: String, active: Boolean): Outcome<Boolean> =
+        Outcome.Err("collectible usernames unavailable")
+
+    suspend fun reorderUsernames(order: List<String>): Outcome<Boolean> =
+        Outcome.Err("collectible usernames unavailable")
+
+    suspend fun uploadSelfProfileVideo(item: UploadItem): Outcome<Unit> =
+        Outcome.Err("profile video unavailable")
 }

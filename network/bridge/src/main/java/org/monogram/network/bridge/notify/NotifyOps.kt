@@ -34,6 +34,11 @@ interface NotifyOps {
         chatId: PeerId = PeerId(0),
     ): Outcome<Unit> = Outcome.Err("unsupported")
 
+    suspend fun setNotifyMute(
+        chatId: PeerId,
+        muteUntil: Int,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
     suspend fun resetNotifySettings(): Outcome<Unit> = Outcome.Err("unsupported")
     suspend fun setContactJoinedSilent(silent: Boolean): Outcome<Unit> = Outcome.Err("unsupported")
     suspend fun getNotifyExceptions(compareSound: Boolean = false): Outcome<List<NotifyException>> =

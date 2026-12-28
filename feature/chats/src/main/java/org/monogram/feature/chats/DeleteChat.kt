@@ -7,9 +7,9 @@ import org.monogram.core.models.PeerId
 /**
  * How a chat-list row is removed, mirroring Telegram: private and bot chats
  * delete the dialog, a basic group is left and then deleted, and a
- * supergroup or channel is left. Saved Messages gets no option.
  */
 internal enum class DeleteChatKind {
+    Saved,
     User,
     Bot,
     BasicGroup,
@@ -27,9 +27,9 @@ internal enum class DeleteChatKind {
 internal fun deleteChatKind(
     chat: Chat,
     selfPeerId: PeerId?,
-): DeleteChatKind? =
+): DeleteChatKind =
     when {
-        chat.id == selfPeerId -> null
+        chat.id == selfPeerId -> DeleteChatKind.Saved
         chat.isChannel -> DeleteChatKind.Channel
         ForumIo.isChannelPeer(chat.id) -> DeleteChatKind.Supergroup
         chat.id.value < 0 -> DeleteChatKind.BasicGroup

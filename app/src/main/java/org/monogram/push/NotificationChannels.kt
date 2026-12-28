@@ -5,6 +5,8 @@ import android.app.NotificationChannelGroup
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import org.monogram.core.common.push.NotificationChannelPlan
 import org.monogram.core.common.push.NotificationLocalStore
@@ -176,7 +178,32 @@ object NotificationChannels {
         val base = idFor(kind, folderId)
         // Vibration/LED of a folder cannot be applied to an existing channel either, so they pick
         // the channel id: a preference change simply routes to a fresh channel.
-        val suffix = folderPreferenceSuffix(store, folderId) + suffix(sound, popup)
+        val soundKind = when (kind) {
+            PushChannelKind.Private -> "users"
+            PushChannelKind.Group -> "chats"
+            PushChannelKind.Channel -> "broadcasts"
+            else -> null
+        }
+        // Custom sound applies on folder and per-chat channels too: a
+        // folder-specific sound wins, otherwise the category sound is used.
+        // The uri hash in the channel id routes a changed sound to a fresh
+        // channel, since channel sound is immutable after creation.
+        val rawSoundUri = if (sound) {
+            folderId?.let { store.categorySoundUri("folder_$it") }
+                ?: soundKind?.let { store.categorySoundUri(it) }
+        } else {
+            null
+        }
+        // "none" is the folder sound sentinel for an explicitly silent
+        // folder channel (categories express it through server settings).
+        val silentCustomSound = rawSoundUri == "none"
+        val customSoundUri = rawSoundUri?.takeIf { !silentCustomSound }
+        val soundSuffix = when {
+            silentCustomSound -> "_snone"
+            customSoundUri != null -> "_s${customSoundUri.hashCode().toUInt().toString(16)}"
+            else -> ""
+        }
+        val suffix = folderPreferenceSuffix(store, folderId) + suffix(sound, popup) + soundSuffix
         val customBase = if (custom && chatId != 0L) "${base}_c$chatId" else base
         val id = customBase + suffix
         if (id == base || Build.VERSION.SDK_INT < 26) return id
@@ -199,6 +226,17 @@ object NotificationChannels {
             channel.enableVibration(folderVibrate)
             channel.enableLights(folderLed)
             if (folderLed) channel.lightColor = Color.CYAN
+            if (silentCustomSound) {
+                channel.setSound(null, null)
+            } else if (customSoundUri != null) {
+                channel.setSound(
+                    Uri.parse(customSoundUri),
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+            }
         } else {
             channel.setSound(null, null)
             channel.enableVibration(false)

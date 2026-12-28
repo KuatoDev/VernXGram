@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Prihlásiť sa prístupovým kľúčom</string>
     <string name="auth_passkey_error">Prístupový kľúč nie je dostupný. Skontrolujte poskytovateľa a dôveru aplikácii a skúste to znova</string>
     <string name="auth_passkey_missing">Prístupový kľúč Telegramu sa nenašiel. Vyberte iného poskytovateľa alebo sa prihláste telefónom či QR kódom</string>
+    <string name="auth_first_name">Meno</string>
+    <string name="auth_last_name">Priezvisko (voliteľné)</string>
+    <string name="auth_sign_up">Registrovať sa</string>
+    <string name="auth_sign_up_prompt">Pre toto číslo ešte neexistuje účet. Zadajte svoje meno a vytvorte ho.</string>
+    <string name="auth_sign_up_title">Vytvoriť účet</string>
 </resources>

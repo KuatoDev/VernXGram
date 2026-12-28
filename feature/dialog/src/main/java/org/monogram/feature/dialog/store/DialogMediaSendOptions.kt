@@ -32,6 +32,13 @@ internal fun DialogExecutor.queueMediaSend(text: String?, options: MessageSendOp
             options.scheduleDate, System.currentTimeMillis() / 1000
         )
     ) return
+    // Spoiler/self-destruct media is photo/video only; the timer is single-item.
+    if (options.hasSecretMedia &&
+        current.pendingAttach.any { it.kind != "photo" && it.kind != "video" }
+    ) return
+    if (options.mediaTtlSeconds != null &&
+        (options.mediaTtlSeconds <= 0 || current.pendingAttach.size != 1)
+    ) return
     val epoch = cache.outgoingAccountEpoch()
     val draft = current.cloudDraft(composerCloudDraft)
     emit(Msg.Sending(true))
@@ -63,7 +70,9 @@ internal fun DialogExecutor.queueMediaSend(text: String?, options: MessageSendOp
                     groupedId,
                     current.replyTo.takeIf { index == 0 },
                     entities,
-                    current.composerReplyId
+                    current.composerReplyId,
+                    mediaSpoiler = options.mediaSpoiler,
+                    mediaTtlSeconds = options.mediaTtlSeconds,
                 )
                 OutgoingMediaUpload(item.path, item.mimeType, pending.toEntity())
             }
@@ -74,7 +83,9 @@ internal fun DialogExecutor.queueMediaSend(text: String?, options: MessageSendOp
                     System.currentTimeMillis() / 1000,
                     options.silent,
                     options.scheduleDate,
-                    uploads.size > 1
+                    uploads.size > 1,
+                    mediaSpoiler = options.mediaSpoiler,
+                    mediaTtlSeconds = options.mediaTtlSeconds,
                 ),
                 uploads,
                 20L * 1024 * 1024 * 1024,

@@ -60,6 +60,10 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val action: TextToolsAction,
         ) : Intent
 
+        data class MediaCreation(
+            val action: MediaCreationAction,
+        ) : Intent
+
         data object Refresh : Intent
 
         data object RefreshPresence : Intent
@@ -434,6 +438,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val messageId: Int,
             val button: ReplyButton,
             val fromKeyboard: Boolean,
+            val buttonIndex: Int = -1,
         ) : Intent
 
         data class RemoveChecklistItem(
@@ -474,6 +479,19 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data object ClearBotUrl : Intent
 
+        data object ConfirmBotPayment : Intent
+
+        data object CancelBotPayment : Intent
+
+        data class ConfirmBotLogin(
+            val writeAllowed: Boolean,
+            val sharePhoneNumber: Boolean,
+        ) : Intent
+
+        data object CancelBotLogin : Intent
+
+        data object ClearBotKeyboardRequest : Intent
+
         data class LoadReadReceipts(
             val messageId: Int,
         ) : Intent
@@ -496,13 +514,20 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data object ReadOnlyBar : Intent
 
-        /** Mute or unmute this chat, opposite of the currently shown mute state. */
         data object ToggleMute : Intent
+
+        data class BlockStateChanged(val blocked: Boolean) : Intent
+        /** Load the server auto-delete period for the selector. */
+        data object LoadAutoDelete : Intent
+
+        /** Set the auto-delete period in seconds; 0 turns it off. */
+        data class SetAutoDelete(val periodSeconds: Int) : Intent
     }
 
     data class State(
         val chatId: PeerId,
         val textTools: DialogTextToolsState = DialogTextToolsState(),
+        val mediaCreation: MediaCreationState = MediaCreationState(),
         val title: String = "",
         val isSelf: Boolean = false,
         val isGroup: Boolean = false,
@@ -564,6 +589,15 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         /** Creator or `pin_messages` admin right, proven by the server object. */
         val canPinMessages: Boolean = false,
         val clearingHistory: Boolean = false,
+        /** Server auto-delete period in seconds; null until loaded, 0 is off. */
+        val autoDeletePeriod: Int? = null,
+        val autoDeleteBusy: Boolean = false,
+        /** Named auto-delete load/set failure shown inside the sheet; null is none. */
+        val autoDeleteError: String? = null,
+        /** Latest selection made while a load/set was in flight; applied next. */
+        val autoDeleteQueuedPeriod: Int? = null,
+        /** Period whose set failed; retry re-runs this set, not a load. */
+        val autoDeleteFailedPeriod: Int? = null,
         val canManageTopics: Boolean = false,
         val searchQuery: String = "",
         val searching: Boolean = false,
@@ -646,6 +680,9 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val botNotice: String? = null,
         val botAlert: Boolean = false,
         val botUrl: String? = null,
+        val botPayment: BotPaymentConfirmation? = null,
+        val botLogin: BotLoginConfirmation? = null,
+        val botKeyboardRequest: String? = null,
         val copyText: String? = null,
         val readReceiptConfig: ReadReceiptConfig = ReadReceiptConfig.Fallback,
         val messageViewers: Map<Int, MessageViewers> = emptyMap(),
@@ -767,3 +804,21 @@ private fun onAndroidMainThread(): Boolean = try {
 } catch (_: RuntimeException) {
     false
 }
+
+data class BotPaymentConfirmation(
+    val formId: Long,
+    val messageId: Int,
+    val title: String,
+    val total: Long,
+    val currency: String,
+)
+
+data class BotLoginConfirmation(
+    val messageId: Int,
+    val buttonId: Int,
+    val url: String,
+    val domain: String,
+    val requestWriteAccess: Boolean,
+    val requestPhoneNumber: Boolean,
+    val requestWallet: Boolean = false,
+)

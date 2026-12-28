@@ -191,7 +191,7 @@ class BridgeCatchupDeviceTest {
                     client,
                     cache,
                     null,
-                    onOpenChat = { _, _, _ -> },
+                    onOpenChat = { _, _, _, _ -> },
                 )
         }
         compose.setContent { MonogramTheme(dynamicColor = false) { ChatsContent(component) } }

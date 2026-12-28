@@ -98,4 +98,19 @@
     <string name="invite_fake">Фейк</string>
     <string name="invite_request_sent">Запит на приєднання надіслано. Адміністратор має схвалити його, перш ніж ви зможете приєднатися.</string>
     <string name="invite_close">Закрити</string>
+    <string name="browser_back">Назад</string>
+    <string name="browser_close">Закрити</string>
+    <string name="browser_forward">Вперед</string>
+    <string name="browser_open_external">Відкрити в браузері</string>
+    <string name="browser_reload">Оновити</string>
+    <string name="live_location_channel">Жива геолокація</string>
+    <string name="live_location_text">Ви ділитеся живою геолокацією</string>
+    <string name="live_location_title">Жива геолокація</string>
+    <string name="passcode_label">Код</string>
+    <string name="passcode_locked_out">Забагато спроб. Спробуйте пізніше.</string>
+    <string name="passcode_prompt">Введіть код для розблокування</string>
+    <string name="passcode_title">Код доступу</string>
+    <string name="passcode_unlock">Розблокувати</string>
+    <string name="passcode_use_device">Використати відбиток або PIN пристрою</string>
+    <string name="passcode_wrong">Невірний код</string>
 </resources>

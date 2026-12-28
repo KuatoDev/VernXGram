@@ -149,7 +149,7 @@ class CatchupLoadingDeviceTest {
                     client,
                     cache,
                     sessionStore = null,
-                    onOpenChat = { _, _, _ -> },
+                    onOpenChat = { _, _, _, _ -> },
                     onOpenProxy = { proxyOpens++ },
                 )
         }

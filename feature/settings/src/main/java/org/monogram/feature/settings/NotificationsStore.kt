@@ -29,6 +29,7 @@ interface NotificationsStore : Store<NotificationsStore.Intent, NotificationsSto
         data class ToggleInApp(val key: String, val enabled: Boolean) : Intent
         data class ToggleFolder(val folderId: Int, val muted: Boolean) : Intent
         data class SetSound(val kind: String, val sound: String) : Intent
+        data class SetSoundUri(val kind: String, val uri: String?) : Intent
         data class SetSilent(val kind: String, val silent: Boolean) : Intent
         data class SetCategoryVibrate(val kind: String, val enabled: Boolean) : Intent
         data class SetCategoryLed(val kind: String, val enabled: Boolean) : Intent
@@ -100,6 +101,7 @@ interface NotificationsStore : Store<NotificationsStore.Intent, NotificationsSto
         val repeatMinutes: Int = 0,
         val callsVibrate: String = "default",
         val callsRingtone: String = "default",
+        val soundUris: Map<String, String> = emptyMap(),
         val providerMode: PushProviderMode = PushProviderMode.Auto,
         val distributors: List<String> = emptyList(),
         val distributorPackage: String = "",
@@ -151,6 +153,7 @@ internal class NotificationsStoreFactory(
                     reactionsPopup = local?.categoryPopup("reactions") ?: true,
                     callsVibrate = local?.callsVibrate ?: "default",
                     callsRingtone = local?.callsRingtone ?: "default",
+                    soundUris = soundUris(local),
                     providerMode = local?.providerMode ?: PushProviderMode.Auto,
                     distributors = push?.distributors().orEmpty(),
                     distributorPackage = local?.distributorPackage.orEmpty(),
@@ -202,7 +205,19 @@ internal class NotificationsStoreFactory(
                     local?.setFolderMuted(intent.folderId, intent.muted)
                     dispatchLocal()
                 }
-                is NotificationsStore.Intent.SetSound -> updateKind(intent.kind) { it.copy(sound = intent.sound) }
+                is NotificationsStore.Intent.SetSound -> {
+                    if (intent.kind in SOUND_KINDS) {
+                        updateKind(intent.kind) { it.copy(sound = intent.sound) }
+                    }
+                }
+                is NotificationsStore.Intent.SetSoundUri -> {
+                    local?.setCategorySoundUri(intent.kind, intent.uri)
+                    if (intent.uri != null && intent.kind in SOUND_KINDS) {
+                        updateKind(intent.kind) { it.copy(sound = "default") }
+                    }
+                    push?.applyChannels()
+                    dispatchLocal()
+                }
                 is NotificationsStore.Intent.SetSilent -> updateKind(intent.kind) { it.copy(silent = intent.silent) }
                 is NotificationsStore.Intent.SetCategoryVibrate -> {
                     local?.setCategoryVibrate(intent.kind, intent.enabled)
@@ -523,6 +538,7 @@ internal class NotificationsStoreFactory(
                         reactionsPopup = local?.categoryPopup("reactions") ?: current.reactionsPopup,
                         callsVibrate = local?.callsVibrate ?: current.callsVibrate,
                         callsRingtone = local?.callsRingtone ?: current.callsRingtone,
+                        soundUris = soundUris(local, current.folders),
                         providerMode = local?.providerMode ?: current.providerMode,
                         distributors = push?.distributors().orEmpty(),
                         distributorPackage = local?.distributorPackage.orEmpty(),
@@ -577,3 +593,14 @@ internal class NotificationsStoreFactory(
         }
     }
 }
+
+
+private val SOUND_KINDS = setOf("users", "chats", "broadcasts")
+
+private fun soundUris(
+    local: NotificationLocalStore?,
+    folders: List<Folder> = emptyList(),
+): Map<String, String> =
+    (SOUND_KINDS + folders.map { "folder_${it.id}" })
+        .mapNotNull { kind -> local?.categorySoundUri(kind)?.let { kind to it } }
+        .toMap()

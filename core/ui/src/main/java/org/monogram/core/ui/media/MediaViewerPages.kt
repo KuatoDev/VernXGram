@@ -165,6 +165,7 @@ internal const val DOUBLE_TAP_SCALE = 2.5f
 @Composable
 internal fun MediaPhotoPage(
     item: MediaViewerItem,
+    active: Boolean = true,
     onToggleChrome: () -> Unit,
     onDragProgress: (Float) -> Unit,
     onDragEnd: (dismiss: Boolean) -> Unit,
@@ -174,7 +175,10 @@ internal fun MediaPhotoPage(
     onDimensionsDetected: (width: Int, height: Int) -> Unit = { _, _ -> },
 ) {
     val fullFile = (item.source as? MediaSource.Local)?.file
-    var revealed by rememberSaveable(item.id) { mutableStateOf(!item.spoiler) }
+    var revealed by remember(item.id) { mutableStateOf(!item.spoiler) }
+    LaunchedEffect(active) {
+        if (!active && item.spoiler) revealed = false
+    }
     val concealed = item.spoiler && !revealed
     val reportHdr by rememberUpdatedState(onHdrDetected)
     val reportDimensions by rememberUpdatedState(onDimensionsDetected)
@@ -276,9 +280,17 @@ internal fun MediaPhotoPage(
             }
             .pointerInput(item.id, concealed) {
                 detectTapGestures(
-                    onTap = { if (concealed) revealed = true else toggle() },
+                    onTap = {
+                        if (concealed) {
+                            MediaTtlCountdowns.shared.start(item.id, item.ttlSeconds)
+                            revealed = true
+                        } else {
+                            toggle()
+                        }
+                    },
                     onDoubleTap = { point ->
                         if (concealed) {
+                            MediaTtlCountdowns.shared.start(item.id, item.ttlSeconds)
                             revealed = true
                         } else if (scale > 1.05f) {
                             apply(Offset.Zero, 1f)
@@ -481,7 +493,7 @@ internal fun MediaVideoPage(
     label: String? = null,
     testTagPrefix: String = "media-video",
 ) {
-    var revealed by rememberSaveable(item.id) { mutableStateOf(!item.spoiler) }
+    var revealed by remember(item.id) { mutableStateOf(!item.spoiler) }
     val concealed = item.spoiler && !revealed
     var spoilerPreview by remember(item.id, item.preview) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(item.id, item.preview, concealed) {
@@ -491,6 +503,7 @@ internal fun MediaVideoPage(
     }
     LaunchedEffect(active, concealed, session.playing) {
         if (active && concealed && session.playing) session.pause()
+        if (!active && item.spoiler) revealed = false
     }
     if (concealed) {
         Box(
@@ -498,7 +511,11 @@ internal fun MediaVideoPage(
                 .fillMaxSize()
                 .testTag("media-video-spoiler")
                 .pointerInput(item.id) {
-                    detectTapGestures(onTap = { revealed = true; if (active) session.play() })
+                    detectTapGestures(onTap = {
+                        MediaTtlCountdowns.shared.start(item.id, item.ttlSeconds)
+                        revealed = true
+                        if (active) session.play()
+                    })
                 },
             contentAlignment = Alignment.Center,
         ) {

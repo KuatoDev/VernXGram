@@ -64,8 +64,14 @@ internal class SessionCore(
     internal val refreshDcSidecar: (String) -> Unit,
     internal val clock: MonotonicClock = NanoTimeClock,
     internal val initConnection: ClientInitInfo? = null,
-    internal val providerAccountId: Long? = null,
+    providerAccountId: Long? = null,
 ) : SessionOps {
+    // Bound at creation when the account is known, or on adoption when
+    // authorization reveals it; every client path for one account must
+    // agree on it.
+    @Volatile
+    internal var providerAccountId: Long? = providerAccountId
+
     override suspend fun passkeysEnabled(): Outcome<Boolean> {
         when (val result = ensureConnected()) {
             is Outcome.Err -> return result
@@ -240,6 +246,27 @@ internal class SessionCore(
 
     @Volatile
     internal var handle: Long = 0L
+
+    @Volatile
+    private var uploadProgressListener: ((Long, Int, Int, Int, Int) -> Unit)? = null
+
+    /** Upload percent is registered per native handle (account), never globally. */
+    internal fun registerUploadProgressListener(
+        listener: (Long, Int, Int, Int, Int) -> Unit,
+    ) {
+        uploadProgressListener = listener
+        val active = handle
+        if (active != 0L) {
+            runCatching { native.setUploadProgressListener(active, listener) }
+                .onFailure { error ->
+                    AppLog.warn(
+                        "media",
+                        "FAILED: upload progress listener registration: " +
+                            (error.message ?: error.javaClass.simpleName),
+                    )
+                }
+        }
+    }
 
     /** Native bootstrap (including TXT config) is valid for this handle. */
     @Volatile
@@ -1004,6 +1031,16 @@ internal class SessionCore(
                 sessionPath = sessionPath,
             )
             native.setVisibleUpdateDialog(handle, visibleDialogId)
+            uploadProgressListener?.let { listener ->
+                runCatching { native.setUploadProgressListener(handle, listener) }
+                    .onFailure { error ->
+                        AppLog.warn(
+                            "media",
+                            "FAILED: upload progress listener registration: " +
+                                (error.message ?: error.javaClass.simpleName),
+                        )
+                    }
+            }
             updatesWake.offer(Trigger.CLIENT_CREATED)
         }
     }
@@ -1278,7 +1315,7 @@ internal class SessionCore(
                 ),
             )
         } catch (e: MtprotoException.RegistrationRequired) {
-            fail(e, "auth.signIn failed")
+            Outcome.Ok(AuthState.AwaitingSignUp(phone, phoneCodeHash))
         } catch (e: MtprotoException.PasswordRequired) {
             Outcome.Ok(AuthState.AwaitingPassword)
         } catch (e: CancellationException) {
@@ -1569,7 +1606,17 @@ internal class SessionCore(
         }
         if (updatesStartedHandle == oldHandle) updatesStartedHandle = 0L
         if (updatesStartRetryHandle == oldHandle) updatesStartRetryHandle = 0L
-        if (oldHandle != 0L) native.destroyClient(oldHandle)
+        if (oldHandle != 0L) {
+            runCatching { native.setUploadProgressListener(oldHandle, null) }
+                .onFailure { error ->
+                    AppLog.warn(
+                        "media",
+                        "FAILED: upload progress listener removal: " +
+                            (error.message ?: error.javaClass.simpleName),
+                    )
+                }
+            native.destroyClient(oldHandle)
+        }
         updatesWake.offer(Trigger.CLIENT_RESET)
     }
 

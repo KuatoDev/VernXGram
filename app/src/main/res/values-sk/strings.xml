@@ -98,4 +98,19 @@
     <string name="invite_fake">Falošné</string>
     <string name="invite_request_sent">Žiadosť o pripojenie bola odoslaná. Administrátor ju musí schváliť, kým sa budete môcť pripojiť.</string>
     <string name="invite_close">Zavrieť</string>
+    <string name="browser_back">Späť</string>
+    <string name="browser_close">Zavrieť</string>
+    <string name="browser_forward">Dopredu</string>
+    <string name="browser_open_external">Otvoriť v prehliadači</string>
+    <string name="browser_reload">Obnoviť</string>
+    <string name="live_location_channel">Živá poloha</string>
+    <string name="live_location_text">Zdieľate svoju živú polohu</string>
+    <string name="live_location_title">Živá poloha</string>
+    <string name="passcode_label">Kód</string>
+    <string name="passcode_locked_out">Príliš veľa pokusov. Skúste to neskôr.</string>
+    <string name="passcode_prompt">Zadajte kód na odomknutie</string>
+    <string name="passcode_title">Zámok kódu</string>
+    <string name="passcode_unlock">Odomknúť</string>
+    <string name="passcode_use_device">Použiť odtlačok alebo PIN zariadenia</string>
+    <string name="passcode_wrong">Nesprávny kód</string>
 </resources>

@@ -20,6 +20,8 @@ import org.monogram.core.models.ReplyMarkups
 import org.monogram.core.models.StyledText
 import org.monogram.core.models.poll
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.feature.dialog.BotLoginConfirmation
+import org.monogram.feature.dialog.BotPaymentConfirmation
 
 internal fun DialogExecutor.toggleChecklist(messageId: Int, itemId: Int) = mutateChecklist(
     messageId,
@@ -356,7 +358,7 @@ internal fun DialogExecutor.sendLocation(
 }
 
 internal fun DialogExecutor.pressBotButton(
-    messageId: Int, button: ReplyButton, fromKeyboard: Boolean
+    messageId: Int, button: ReplyButton, fromKeyboard: Boolean, buttonIndex: Int = -1
 ) {
     when (button.type) {
         ReplyButtonType.Text -> {
@@ -405,8 +407,184 @@ internal fun DialogExecutor.pressBotButton(
 
         ReplyButtonType.Disabled -> Unit
         ReplyButtonType.RequestContact -> requestOwnContact()
-        ReplyButtonType.WebApp, ReplyButtonType.Login, ReplyButtonType.Game, ReplyButtonType.Pay, ReplyButtonType.RequestLocation, ReplyButtonType.RequestPoll, ReplyButtonType.RequestPeer -> emit(
-            Msg.BotNotice(button.type.name.lowercase())
+        ReplyButtonType.WebApp -> {
+            val botId = snapshot().messages.firstOrNull { it.id.id == messageId }?.senderId?.value
+                ?: chatId.value
+            work.launch {
+                when (val result = client.requestBotWebView(
+                    chatId.value, botId, "webview", button.url.orEmpty(), "", "", "android",
+                )) {
+                    is Outcome.Ok -> {
+                        if (result.value.url.isBlank()) {
+                            emit(
+                                Msg.BotNotice(
+                                    "FAILED webview-url: server returned an empty " +
+                                        "WebView URL",
+                                ),
+                            )
+                        } else {
+                            emit(
+                                Msg.BotNotice(
+                                    "FAILED webapp-bridge: opening externally without the " +
+                                        "Telegram.WebApp bridge, mini app features that need " +
+                                        "the bridge will not work",
+                                ),
+                            )
+                            emit(Msg.BotUrl(result.value.url))
+                        }
+                    }
+
+                    is Outcome.Err -> handleError(result.telegramError, false)
+                }
+            }
+        }
+
+        ReplyButtonType.Login -> {
+            val markup = snapshot().messages.firstOrNull { it.id.id == messageId }?.replyMarkup
+            val flat = markup?.rows?.flatten().orEmpty()
+            // Duplicate identical buttons: only the pressed position is the
+            // real button id; equality lookup would pick the first twin.
+            val buttonId = when {
+                buttonIndex in flat.indices && flat[buttonIndex] == button -> buttonIndex
+                buttonIndex >= 0 -> -2
+                flat.count { it == button } == 1 -> flat.indexOf(button)
+                else -> -2
+            }
+            if (buttonId == -2) {
+                emit(
+                    Msg.BotNotice(
+                        "FAILED login-button: pressed button position does not match " +
+                            "the message markup",
+                    ),
+                )
+                return
+            }
+            work.launch {
+                when (val result = client.requestUrlAuth(
+                    chatId.value, messageId, buttonId, button.url.orEmpty(),
+                )) {
+                    is Outcome.Ok -> {
+                        if (result.value.id == "accepted") {
+                            if (result.value.subtitle.isEmpty()) {
+                                emit(
+                                    Msg.BotNotice(
+                                        "FAILED login-url: server accepted the login " +
+                                            "but returned an empty URL",
+                                    ),
+                                )
+                            } else {
+                                emit(Msg.BotUrl(result.value.subtitle))
+                            }
+                        } else if (result.value.id == "default") {
+                            // urlAuthResultDefault: no auth needed, just open the URL.
+                            if (button.url.isNullOrEmpty()) {
+                                emit(
+                                    Msg.BotNotice(
+                                        "FAILED login-url: login button has an empty URL",
+                                    ),
+                                )
+                            } else {
+                                emit(Msg.BotUrl(button.url))
+                            }
+                        } else {
+                            emit(
+                                Msg.BotLogin(
+                                    BotLoginConfirmation(
+                                        messageId = messageId,
+                                        buttonId = buttonId,
+                                        url = button.url.orEmpty(),
+                                        domain = result.value.title,
+                                        requestWriteAccess =
+                                            result.value.extra.contains("write_access=true"),
+                                        requestPhoneNumber =
+                                            result.value.extra.contains("phone=true"),
+                                        requestWallet =
+                                            result.value.extra.contains("wallet=true"),
+                                    ),
+                                ),
+                            )
+                        }
+                    }
+
+                    is Outcome.Err -> handleError(result.telegramError, false)
+                }
+            }
+        }
+
+        ReplyButtonType.Game -> {
+            work.launch {
+                when (val result = client.getGameCallbackUrl(chatId.value, messageId)) {
+                    is Outcome.Ok -> {
+                        if (result.value.subtitle.isNotEmpty()) {
+                            emit(Msg.BotUrl(result.value.subtitle))
+                        } else if (result.value.title.isNotEmpty()) {
+                            emit(Msg.BotNotice(result.value.title))
+                        } else {
+                            emit(
+                                Msg.BotNotice(
+                                    "FAILED game-url: server returned an empty game URL",
+                                ),
+                            )
+                        }
+                    }
+
+                    is Outcome.Err -> handleError(result.telegramError, false)
+                }
+            }
+        }
+
+        ReplyButtonType.Pay -> {
+            work.launch {
+                when (val form = client.getPaymentForm(chatId.value, messageId, "")) {
+                    is Outcome.Ok -> {
+                        val value = form.value
+                        if (value.kind == "stars") {
+                            emit(
+                                Msg.BotPayment(
+                                    BotPaymentConfirmation(
+                                        formId = value.formId,
+                                        messageId = messageId,
+                                        title = value.title,
+                                        total = value.total,
+                                        currency = value.currency,
+                                    ),
+                                ),
+                            )
+                        } else if (value.kind == "star_gift") {
+                            emit(
+                                Msg.BotNotice(
+                                    "FAILED pay-star-gift: a star gift form must not be " +
+                                        "paid as an invoice",
+                                ),
+                            )
+                        } else {
+                            emit(
+                                Msg.BotNotice(
+                                    "FAILED provider-checkout: payment provider checkout " +
+                                        "is not integrated in this build",
+                                ),
+                            )
+                        }
+                    }
+
+                    is Outcome.Err -> handleError(form.telegramError, false)
+                }
+            }
+        }
+
+        // Real flows: the screen opens the location picker (with its
+        // permission flow) or the poll creator for these bot requests.
+        ReplyButtonType.RequestLocation -> emit(Msg.BotKeyboardRequest("location"))
+
+        ReplyButtonType.RequestPoll -> emit(Msg.BotKeyboardRequest("poll"))
+
+        ReplyButtonType.RequestPeer -> emit(
+            Msg.BotNotice(
+                "FAILED request-peer: messages.sendBotRequestedPeer needs the " +
+                    "keyboardButtonRequestPeer button_id and peer_type, which the " +
+                    "reply-markup serialization in mono-proto-types drops, so the " +
+                    "chosen peer cannot be sent to the bot in this build",
+            ),
         )
 
         ReplyButtonType.Callback -> {
@@ -447,5 +625,63 @@ internal fun DialogExecutor.requestOwnContact() {
         }
         if (spec == null) emit(Msg.BotNotice("requestcontact"))
         else emit(Msg.ContactRequest(spec))
+    }
+}
+
+internal fun DialogExecutor.confirmBotPayment() {
+    val pending = snapshot().botPayment ?: return
+    emit(Msg.BotPayment(null))
+    work.launch {
+        when (val paid = client.sendStarsPaymentForm(
+            pending.formId, chatId.value, pending.messageId, "",
+        )) {
+            is Outcome.Ok -> emit(Msg.BotNotice(paid.value.kind))
+            is Outcome.Err -> handleError(paid.telegramError, false)
+        }
+    }
+}
+
+internal fun DialogExecutor.confirmBotLogin(writeAllowed: Boolean, sharePhoneNumber: Boolean) {
+    val pending = snapshot().botLogin ?: return
+    emit(Msg.BotLogin(null))
+    work.launch {
+        when (val accepted = client.acceptUrlAuth(
+            chatId.value, pending.messageId, pending.buttonId, pending.url,
+            writeAllowed = writeAllowed, sharePhoneNumber = sharePhoneNumber,
+        )) {
+            is Outcome.Ok -> {
+                if (accepted.value.subtitle.isEmpty()) {
+                    emit(
+                        Msg.BotNotice(
+                            "FAILED login-url: server accepted the login but " +
+                                "returned an empty URL",
+                        ),
+                    )
+                } else {
+                    emit(Msg.BotUrl(accepted.value.subtitle))
+                }
+            }
+            is Outcome.Err -> handleError(accepted.telegramError, false)
+        }
+    }
+}
+
+internal fun DialogExecutor.cancelBotLogin() {
+    val pending = snapshot().botLogin ?: return
+    emit(Msg.BotLogin(null))
+    work.launch {
+        when (val declined = client.declineUrlAuth(pending.url)) {
+            is Outcome.Ok -> {
+                if (!declined.value) {
+                    emit(
+                        Msg.BotNotice(
+                            "FAILED decline-url-auth: server returned false",
+                        ),
+                    )
+                }
+            }
+
+            is Outcome.Err -> handleError(declined.telegramError, false)
+        }
     }
 }

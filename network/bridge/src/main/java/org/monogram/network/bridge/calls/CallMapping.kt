@@ -2,12 +2,16 @@ package org.monogram.network.bridge.calls
 
 import org.monogram.core.models.CallConnection
 import org.monogram.core.models.CallDhSession
+import org.monogram.core.models.CallHistoryEntry
+import org.monogram.core.models.CallHistoryPage
 import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
 import org.monogram.core.models.DhConfig
+import org.monogram.core.models.PeerId
 import org.monogram.core.models.PhoneCall
 import org.monogram.core.models.PhoneCallState
 import uniffi.monogram_mtproto.CallDhSessionDto
+import uniffi.monogram_mtproto.CallHistoryPageDto
 import uniffi.monogram_mtproto.CallKeyDto
 import uniffi.monogram_mtproto.CallProtocolDto
 import uniffi.monogram_mtproto.DhConfigDto
@@ -92,4 +96,21 @@ internal fun CallDhSessionDto.toModel() = CallDhSession(
 internal fun CallKeyDto.toModel() = CallKey(
     key = key,
     keyFingerprint = keyFingerprint,
+)
+
+internal fun CallHistoryPageDto.toModel() = CallHistoryPage(
+    entries = entries.map { entry ->
+        CallHistoryEntry(
+            messageId = entry.messageId,
+            peerId = PeerId(entry.peerId),
+            peerTitle = entry.peerTitle,
+            date = entry.date,
+            outgoing = entry.outgoing,
+            video = entry.video,
+            callId = entry.callId,
+            discardReason = entry.discardReason,
+            durationSeconds = entry.duration,
+        )
+    },
+    totalCount = totalCount,
 )

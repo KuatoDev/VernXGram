@@ -23,6 +23,8 @@ internal fun MessageDto.toModel(): Message = Message(
     editDate = editDate,
     outgoing = outgoing,
     mediaPreviewRestricted = mediaPreviewRestricted != false,
+    mediaSpoiler = mediaSpoiler == true,
+    mediaTtlSeconds = mediaTtlSeconds,
     summaryFromLanguage = summaryFromLanguage,
     isRich = isRich == true,
     mediaCacheKey = mediaCacheKey,

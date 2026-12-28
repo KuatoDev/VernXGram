@@ -322,6 +322,8 @@ internal fun ChatRow(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     onPress: ((Boolean) -> Unit)? = null,
+    folderTagLabel: String? = null,
+    folderTagColor: Int? = null,
 ) {
     RecompositionProbe("ChatRow", chat.id.value)
     val time =
@@ -445,6 +447,23 @@ internal fun ChatRow(
                             .weight(1f, fill = false)
                             .heightIn(min = ChatRowTitleLineHeight),
                 )
+                if (!folderTagLabel.isNullOrBlank()) {
+                    val tagColor = org.monogram.core.ui.FolderTagPalette.color(folderTagColor)
+                    Text(
+                        text = folderTagLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = tagColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .background(
+                                color = tagColor.copy(alpha = 0.16f),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                            )
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
                 if (chat.isVerified) {
                     Icon(
                         imageVector = Icons.Outlined.Check,

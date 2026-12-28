@@ -10,25 +10,36 @@ import org.monogram.core.models.PeerId
 import org.monogram.mtproto.MtprotoNative
 import org.monogram.mtproto.MtprotoNativeLoader
 import org.monogram.network.bridge.calls.CallOps
+import org.monogram.network.bridge.commerce.CommerceOps
+import org.monogram.network.bridge.groupmanage.GroupManageOps
+import org.monogram.network.bridge.chat.ChatListOps
 import org.monogram.network.bridge.chat.ChatOps
+import org.monogram.network.bridge.media.MediaCreationOps
 import org.monogram.network.bridge.media.MediaOps
 import org.monogram.network.bridge.message.HistoryPage
 import org.monogram.network.bridge.message.MessageOps
+import org.monogram.network.bridge.nearby.NearbyOps
 import org.monogram.network.bridge.notify.NotifyOps
 import org.monogram.network.bridge.profile.ProfileOps
+import org.monogram.network.bridge.secret.SecretOps
 import org.monogram.network.bridge.session.DcTxtBootstrap
 import org.monogram.network.bridge.session.MonotonicClock
 import org.monogram.network.bridge.session.SessionCore
 import org.monogram.network.bridge.session.SessionOps
+import org.monogram.network.bridge.stories.StoriesOps
 import org.monogram.network.bridge.text.TextToolsOps
 import org.monogram.network.bridge.updates.UpdatesOps
 import org.monogram.network.bridge.web.WebOps
 
 class BridgedMtprotoClient internal constructor(
     private val apis: ClientApis,
-) : MtprotoClient, SessionOps by apis.core, ChatOps by apis.chat, MessageOps by apis.message,
-    ProfileOps by apis.profile, MediaOps by apis.media, WebOps by apis.web,
-    NotifyOps by apis.notify, TextToolsOps by apis.textTools, UpdatesOps by apis.updates, CallOps by apis.calls {
+) : MtprotoClient,
+    SessionOps by apis.core, ChatOps by apis.chat, MessageOps by apis.message,
+    ProfileOps by apis.profile, MediaOps by apis.media, MediaCreationOps by apis.mediaCreation,
+    WebOps by apis.web, NotifyOps by apis.notify, TextToolsOps by apis.textTools,
+    UpdatesOps by apis.updates, CallOps by apis.calls, StoriesOps by apis.stories,
+    NearbyOps by apis.nearby, CommerceOps by apis.commerce, GroupManageOps by apis.groupManage,
+    AccountOps by apis.account, ChatListOps by apis.chatList, SecretOps by apis.secret {
     constructor(
         credentials: TelegramCredentials,
         sessionPath: String,
@@ -81,6 +92,11 @@ class BridgedMtprotoClient internal constructor(
 
     override fun observeConnectionStatus(context: Context): Flow<ConnectionStatus> =
         apis.core.connectionStatus.withNetworkAvailability(defaultNetworkAvailable(context.applicationContext))
+
+    /** Binds the authorized account identity once authorization reveals it. */
+    fun bindProviderAccountId(accountId: Long) {
+        apis.core.providerAccountId = accountId
+    }
 
     override suspend fun isLocallyAuthorized(): Outcome<Boolean> = apis.core.isLocallyAuthorized()
 

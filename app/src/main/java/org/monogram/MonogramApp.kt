@@ -87,6 +87,7 @@ import org.monogram.push.PushCoordinator
 import org.monogram.push.SharedPushSecret
 import org.monogram.push.startupPushOwner
 import org.monogram.root.AccountDurableUpdateSink
+import org.monogram.secret.SecretChatManager
 import org.monogram.root.CloudDraftSync
 import org.monogram.root.LiveLocationRuntime
 import org.monogram.root.OutgoingTextSync
@@ -154,6 +155,7 @@ class MonogramApp : Application() {
                             runtime.warmup,
                             runtime.client,
                             row,
+                            secretClient = runtime.client,
                         )
                     },
                 )
@@ -168,7 +170,16 @@ class MonogramApp : Application() {
                 override fun start(scope: CoroutineScope) {
                     running = true
                     runtime.client.installDurableUpdateSink(
-                        AccountDurableUpdateSink(runtime.warmup),
+                        AccountDurableUpdateSink(
+                            cache = runtime.warmup,
+                            onSecretUpdate = { update ->
+                                SecretChatManager.obtain(
+                                    this@MonogramApp,
+                                    runtime.client,
+                                    runtime.account.userId.toString(),
+                                ).onUpdate(update)
+                            },
+                        ),
                     )
                     draft.start(scope)
                     outgoing.start(scope)
@@ -244,7 +255,7 @@ class MonogramApp : Application() {
             val client = client
             val warmup = warmup
             return accountLiveLocations.getOrPut(client) {
-                LiveLocationRuntime(activityScope, warmup, sample = {
+                LiveLocationRuntime(activityScope, warmup, context = this, sample = {
                     currentLocation(
                         this,
                         allowCached = false,
@@ -518,6 +529,7 @@ class MonogramApp : Application() {
                     credentials = credentials,
                     sessionPath = account.sessionPath.absolutePath,
                     initConnection = monogramInitConnection(),
+                    providerAccountId = account.userId,
                 )
             accountClient = client
             accountRuntimeManager.adopt(
@@ -1351,6 +1363,7 @@ class MonogramApp : Application() {
                         credentials = credentials,
                         sessionPath = sessionFile.absolutePath,
                         initConnection = monogramInitConnection(),
+                        providerAccountId = currentAccount()?.userId,
                     )
                 }
                 if (runtime != null) {
@@ -1578,7 +1591,16 @@ class MonogramApp : Application() {
                                 ) { account ->
                                     val runtime = accountRuntimeManager.open(account)
                                     runtime.client.installDurableUpdateSink(
-                                        AccountDurableUpdateSink(runtime.warmup),
+                                        AccountDurableUpdateSink(
+                                            cache = runtime.warmup,
+                                            onSecretUpdate = { update ->
+                                                SecretChatManager.obtain(
+                                                    this@MonogramApp,
+                                                    runtime.client,
+                                                    runtime.account.userId.toString(),
+                                                ).onUpdate(update)
+                                            },
+                                        ),
                                     )
                                     if (runtime.client !== client) {
                                         val premium = runtime.sessionStore.readPremium()

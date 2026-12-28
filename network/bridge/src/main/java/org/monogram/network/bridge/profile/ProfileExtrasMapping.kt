@@ -1,0 +1,68 @@
+package org.monogram.network.bridge.profile
+
+import org.monogram.core.models.AccountUsername
+import org.monogram.core.models.EmojiStatusOption
+import org.monogram.core.models.FavoriteSticker
+import org.monogram.core.models.ManagedStickerPack
+import org.monogram.core.models.ProfileMusicTrack
+import org.monogram.core.models.SavedGif
+import org.monogram.core.models.SelfProfileExtras
+
+internal fun uniffi.monogram_mtproto.ManagedStickerPackDto.toModel(): ManagedStickerPack =
+    ManagedStickerPack(
+        pack = pack.toModel(),
+        archived = archived,
+        installed = installed,
+    )
+
+internal fun uniffi.monogram_mtproto.FavoriteStickerDto.toModel(): FavoriteSticker =
+    FavoriteSticker(documentId = documentId, alt = alt)
+
+internal fun uniffi.monogram_mtproto.EmojiStatusOptionDto.toModel(): EmojiStatusOption =
+    EmojiStatusOption(
+        documentId = documentId,
+        collectibleId = collectibleId,
+        until = until,
+    )
+
+internal fun uniffi.monogram_mtproto.ProfileMusicTrackDto.toModel(): ProfileMusicTrack =
+    ProfileMusicTrack(
+        documentId = documentId,
+        title = title,
+        performer = performer,
+        duration = duration,
+    )
+
+internal fun uniffi.monogram_mtproto.SavedGifDto.toSavedGifModel(): SavedGif = SavedGif(
+    documentId = documentId,
+    cacheKey = cacheKey,
+    thumbCacheKey = thumbCacheKey,
+    width = width,
+    height = height,
+    size = size,
+)
+
+internal fun uniffi.monogram_mtproto.SelfProfileExtrasDto.toModel(): SelfProfileExtras =
+    SelfProfileExtras(
+        birthdayDay = birthdayDay,
+        birthdayMonth = birthdayMonth,
+        birthdayYear = birthdayYear,
+        personalChannelId = personalChannelId,
+        personalChannelTitle = personalChannelTitle,
+        savedMusic = savedMusic?.toModel(),
+        emojiStatusDocumentId = emojiStatusDocumentId,
+        emojiStatusCollectibleId = emojiStatusCollectibleId,
+        nameColor = nameColor,
+        nameBackgroundEmojiId = nameBackgroundEmojiId,
+        nameCollectibleAccentColor = nameCollectibleAccentColor,
+        profileColor = profileColor,
+        profileBackgroundEmojiId = profileBackgroundEmojiId,
+        profileCollectibleAccentColor = profileCollectibleAccentColor,
+        usernames = usernames.map { row ->
+            AccountUsername(
+                username = row.username,
+                active = row.active,
+                editable = row.editable,
+            )
+        },
+    )

@@ -15,6 +15,24 @@ import uniffi.monogram_mtproto.GlobalMessageSearchDto
 import uniffi.monogram_mtproto.GroupAdminRightsDto
 import uniffi.monogram_mtproto.GroupBannedRightsDto
 import uniffi.monogram_mtproto.GroupManagementStateDto
+import uniffi.monogram_mtproto.AdminLogPageDto
+import uniffi.monogram_mtproto.BannedParticipantsDto
+import uniffi.monogram_mtproto.BoostListDto
+import uniffi.monogram_mtproto.BoostStatusDto
+import uniffi.monogram_mtproto.ChatStatsDto
+import uniffi.monogram_mtproto.GiveawayOptionDto
+import uniffi.monogram_mtproto.GroupCallDto
+import uniffi.monogram_mtproto.GroupCallParticipantsDto
+import uniffi.monogram_mtproto.GroupManageSettingsDto
+import uniffi.monogram_mtproto.MyBoostDto
+import uniffi.monogram_mtproto.PeerRefDto
+import uniffi.monogram_mtproto.RtmpUrlDto
+import uniffi.monogram_mtproto.StarRefBotDto
+import uniffi.monogram_mtproto.SuggestedPostDto
+import uniffi.monogram_mtproto.StarsRevenueDto
+import uniffi.monogram_mtproto.GroupStarsStatusDto
+import uniffi.monogram_mtproto.SuggestedStarRefDto
+import uniffi.monogram_mtproto.WelcomeMessageDto
 import uniffi.monogram_mtproto.HistoryPageDto
 import uniffi.monogram_mtproto.MessageDto
 import uniffi.monogram_mtproto.MtprotoException
@@ -23,6 +41,8 @@ import uniffi.monogram_mtproto.NotifySettingsDto
 import uniffi.monogram_mtproto.ParticipantRightsDto
 import uniffi.monogram_mtproto.InlineBotResultsDto
 import uniffi.monogram_mtproto.MessagesPageDto
+import uniffi.monogram_mtproto.PrivacyKeyDto
+import uniffi.monogram_mtproto.PrivacySettingsDto
 import uniffi.monogram_mtproto.ProfileDto
 import uniffi.monogram_mtproto.ReactionChoiceDto
 import uniffi.monogram_mtproto.ReactionPeersDto
@@ -595,6 +615,14 @@ object MtprotoNativeStub : MtprotoNative {
         nativeUnavailable()
     }
 
+    override fun getPrivacySettings(handle: Long, key: PrivacyKeyDto): PrivacySettingsDto {
+        nativeUnavailable()
+    }
+
+    override fun setPrivacySettings(handle: Long, value: PrivacySettingsDto): PrivacySettingsDto {
+        nativeUnavailable()
+    }
+
     override fun addContact(handle: Long, peerId: Long, firstName: String, lastName: String) {
         nativeUnavailable()
     }
@@ -704,6 +732,229 @@ object MtprotoNativeStub : MtprotoNative {
     }
 
     override fun getRichMessagePolicy(handle: Long): RichMessagePolicyDto {
+        nativeUnavailable()
+    }
+    override fun getGroupManageSettings(handle: Long, chatId: Long): GroupManageSettingsDto {
+        nativeUnavailable()
+    }
+
+    override fun setSlowMode(handle: Long, chatId: Long, seconds: Int): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setSignatures(handle: Long, chatId: Long, enabled: Boolean, profiles: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getDiscussionGroups(handle: Long, chatId: Long): List<PeerRefDto> {
+        nativeUnavailable()
+    }
+
+    override fun setDiscussionGroup(handle: Long, chatId: Long, groupChatId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setDirectMessagesPrice(handle: Long, chatId: Long, stars: Long, broadcastAllowed: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setNoForwards(handle: Long, chatId: Long, enabled: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setPreHistoryHidden(handle: Long, chatId: Long, enabled: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setGroupHistoryTtl(handle: Long, chatId: Long, period: Int): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setJoinRequest(handle: Long, chatId: Long, enabled: Boolean, applyToInvites: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setAntiSpam(handle: Long, chatId: Long, enabled: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setAvailableReactions(handle: Long, chatId: Long, mode: String, reactions: List<String>, limit: Int, allowCustom: Boolean, paidEnabled: Boolean?): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setChannelEmojiStatus(handle: Long, chatId: Long, documentId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setChannelColor(handle: Long, chatId: Long, forProfile: Boolean, color: Int, backgroundEmojiId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getBannedParticipants(handle: Long, chatId: Long, kicked: Boolean, offset: Int, limit: Int): BannedParticipantsDto {
+        nativeUnavailable()
+    }
+
+    override fun deleteGroupOrChannel(handle: Long, chatId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getWelcomeMessages(handle: Long, chatId: Long): List<WelcomeMessageDto> {
+        nativeUnavailable()
+    }
+
+    override fun sendWelcomeMessage(handle: Long, chatId: Long, message: String): Unit {
+        nativeUnavailable()
+    }
+
+    override fun deleteWelcomeMessage(handle: Long, chatId: Long, messageId: Int): Unit {
+        nativeUnavailable()
+    }
+
+    override fun deleteAllWelcomeMessages(handle: Long, chatId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun createGroupCall(handle: Long, chatId: Long, title: String?, scheduleDate: Int, rtmp: Boolean): GroupCallDto {
+        nativeUnavailable()
+    }
+
+    override fun getGroupCall(handle: Long, callId: Long, callAccessHash: Long, limit: Int): GroupCallDto {
+        nativeUnavailable()
+    }
+
+    override fun getGroupCallParticipants(handle: Long, callId: Long, callAccessHash: Long, offset: String, limit: Int): GroupCallParticipantsDto {
+        nativeUnavailable()
+    }
+
+    override fun startScheduledGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun discardGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun editGroupCallTitle(handle: Long, callId: Long, callAccessHash: Long, title: String): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setGroupCallSettings(handle: Long, callId: Long, callAccessHash: Long, joinMuted: Boolean?, messagesEnabled: Boolean?, resetInviteHash: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setGroupCallRecord(handle: Long, callId: Long, callAccessHash: Long, start: Boolean, video: Boolean, title: String?): Unit {
+        nativeUnavailable()
+    }
+
+    override fun editGroupCallParticipant(handle: Long, callId: Long, callAccessHash: Long, peerId: Long, muted: Boolean?, raiseHand: Boolean?, volume: Int?): Unit {
+        nativeUnavailable()
+    }
+
+    override fun inviteToGroupCall(handle: Long, callId: Long, callAccessHash: Long, userIds: List<Long>): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getRtmpUrl(handle: Long, chatId: Long, revoke: Boolean): RtmpUrlDto {
+        nativeUnavailable()
+    }
+
+    override fun getGroupCallJoinAs(handle: Long, chatId: Long): List<PeerRefDto> {
+        nativeUnavailable()
+    }
+
+    override fun saveGroupCallJoinAs(handle: Long, chatId: Long, joinAsId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun setGroupCallStartSubscription(handle: Long, callId: Long, callAccessHash: Long, subscribed: Boolean): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getChatStats(handle: Long, chatId: Long, broadcast: Boolean): ChatStatsDto {
+        nativeUnavailable()
+    }
+
+    override fun getAdminLog(handle: Long, chatId: Long, query: String, filter: String, maxId: Long, limit: Int): AdminLogPageDto {
+        nativeUnavailable()
+    }
+
+    override fun getSendAsPeers(handle: Long, chatId: Long): List<PeerRefDto> {
+        nativeUnavailable()
+    }
+
+    override fun saveDefaultSendAs(handle: Long, chatId: Long, sendAsId: Long): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getSimilarChannels(handle: Long, chatId: Long): List<PeerRefDto> {
+        nativeUnavailable()
+    }
+
+    override fun getBoostStatus(handle: Long, chatId: Long): BoostStatusDto {
+        nativeUnavailable()
+    }
+
+    override fun getBoostsList(handle: Long, chatId: Long, offset: String, limit: Int): BoostListDto {
+        nativeUnavailable()
+    }
+
+    override fun applyBoost(handle: Long, chatId: Long, slots: List<Int>): List<MyBoostDto> {
+        nativeUnavailable()
+    }
+
+    override fun getMyBoosts(handle: Long): List<MyBoostDto> {
+        nativeUnavailable()
+    }
+
+    override fun launchPrepaidGiveaway(handle: Long, chatId: Long, giveawayId: Long, stars: Long, quantity: Int, months: Int, untilDate: Int, onlyNewSubscribers: Boolean, winnersAreVisible: Boolean, prizeDescription: String?): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getStarsGiveawayOptions(handle: Long): List<GiveawayOptionDto> {
+        nativeUnavailable()
+    }
+
+    override fun getStarsStatus(handle: Long, chatId: Long): GroupStarsStatusDto {
+        nativeUnavailable()
+    }
+
+    override fun getStarsTransactions(handle: Long, chatId: Long, offset: String, limit: Int, inbound: Boolean): GroupStarsStatusDto {
+        nativeUnavailable()
+    }
+
+    override fun getStarsRevenue(handle: Long, chatId: Long): StarsRevenueDto {
+        nativeUnavailable()
+    }
+
+    override fun getStarsWithdrawalUrl(handle: Long, chatId: Long, password: String): String {
+        nativeUnavailable()
+    }
+
+    override fun getConnectedStarRefBots(handle: Long, chatId: Long): List<StarRefBotDto> {
+        nativeUnavailable()
+    }
+
+    override fun getSuggestedStarRefBots(handle: Long, chatId: Long): List<SuggestedStarRefDto> {
+        nativeUnavailable()
+    }
+
+    override fun connectStarRefBot(handle: Long, chatId: Long, botId: Long): List<StarRefBotDto> {
+        nativeUnavailable()
+    }
+
+    override fun editConnectedStarRefBot(handle: Long, chatId: Long, link: String, revoked: Boolean): List<StarRefBotDto> {
+        nativeUnavailable()
+    }
+
+    override fun sendSuggestedPost(handle: Long, monoforumChatId: Long, message: String, priceStars: Long, scheduleDate: Int): Unit {
+        nativeUnavailable()
+    }
+
+    override fun getSuggestedPosts(handle: Long, monoforumChatId: Long, limit: Int): List<SuggestedPostDto> {
+        nativeUnavailable()
+    }
+
+    override fun setSuggestedPostApproval(handle: Long, monoforumChatId: Long, messageId: Int, approved: Boolean, scheduleDate: Int, rejectComment: String?): Unit {
         nativeUnavailable()
     }
 }

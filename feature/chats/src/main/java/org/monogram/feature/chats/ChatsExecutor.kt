@@ -703,7 +703,7 @@ internal class ChatsExecutor(
             }
 
             is ChatsStore.Intent.SetPinned -> {
-                setPinned(intent.chatId, intent.pinned)
+                setPinned(intent.chatId, intent.pinned, intent.folderId)
             }
 
             is ChatsStore.Intent.MarkRead -> {
@@ -724,6 +724,10 @@ internal class ChatsExecutor(
                 setArchived(intent.chatId, intent.archived)
             }
 
+            is ChatsStore.Intent.SetMuted -> {
+                setMuted(intent.chatId, intent.muted)
+            }
+
             is ChatsStore.Intent.DeleteChat -> {
                 deleteChat(intent.chat, intent.revoke)
             }
@@ -734,6 +738,10 @@ internal class ChatsExecutor(
 
             ChatsStore.Intent.DismissPinError -> {
                 dispatch(Msg.PinError(null))
+            }
+
+            ChatsStore.Intent.DismissMuteError -> {
+                dispatch(Msg.MuteError(null))
             }
         }
     }
@@ -951,15 +959,16 @@ internal class ChatsExecutor(
     private fun setPinned(
         chatId: PeerId,
         pinned: Boolean,
+        folderId: Int,
     ) {
         if (ChatLock.blocksOpen(chatId.value)) return
         if (state().pinningChatId != null) return
         dispatch(Msg.Pinning(chatId))
         scope.launch {
             try {
-                when (val result = client.pinChat(chatId, pinned)) {
+                when (val result = client.pinChat(chatId, pinned, folderId)) {
                     is Outcome.Ok -> {
-                        applyPinnedEcho(chatId, pinned)
+                        if (folderId <= 1) applyPinnedEcho(chatId, pinned)
                         refresh(force = true)
                     }
 
@@ -998,6 +1007,26 @@ internal class ChatsExecutor(
                 it.copy(pinned = pinned)
             }
             warmup?.upsertChats(listOf(updated))
+        }
+    }
+
+    private fun setMuted(
+        chatId: PeerId,
+        muted: Boolean,
+    ) {
+        if (ChatLock.blocksOpen(chatId.value)) {
+            dispatch(Msg.MuteError(MUTE_LOCKED))
+            return
+        }
+        scope.launch {
+            val until = if (muted) Int.MAX_VALUE else 0
+            when (val result = client.setNotifyMute(chatId, until)) {
+                is Outcome.Ok -> applyPeerMute(chatId, until, specified = true)
+                is Outcome.Err -> {
+                    AppLog.warn("chats", result.telegramError.logLine())
+                    dispatch(Msg.MuteError(result.telegramError.message))
+                }
+            }
         }
     }
 
@@ -1057,7 +1086,7 @@ internal class ChatsExecutor(
         chat: Chat,
         revoke: Boolean,
     ) {
-        val kind = deleteChatKind(chat, state().self?.id) ?: return
+        val kind = deleteChatKind(chat, state().self?.id)
         // Deleting a locked chat needs the unlocked session, like archiving.
         if (ChatLock.blocksOpen(chat.id.value)) return
         if (state().deletingChatId != null) return
@@ -1070,7 +1099,7 @@ internal class ChatsExecutor(
                             client.leaveChat(chat.id)
 
                         DeleteChatKind.BasicGroup -> deleteBasicGroup(chat)
-                        DeleteChatKind.User, DeleteChatKind.Bot ->
+                        DeleteChatKind.Saved, DeleteChatKind.User, DeleteChatKind.Bot ->
                             deleteDialog(chat, revoke && kind.revokeOffer)
                     }
                 when (result) {

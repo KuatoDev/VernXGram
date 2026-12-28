@@ -10,19 +10,27 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
 import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.GlobalMessageSearch
+import org.monogram.core.models.EmojiStatusOption
+import org.monogram.core.models.FavoriteSticker
 import org.monogram.core.models.GroupAdminRights
 import org.monogram.core.models.GroupBannedRights
 import org.monogram.core.models.GroupManagementState
 import org.monogram.core.models.InlineBotResults
+import org.monogram.core.models.ManagedStickerPack
 import org.monogram.core.models.Message
 import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.PrivacyKey
+import org.monogram.core.models.PrivacySettingsValue
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMemberPage
+import org.monogram.core.models.ProfileMusicTrack
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
 import org.monogram.core.models.ReactionChoice
+import org.monogram.core.models.SavedGif
 import org.monogram.core.models.ResolvedPeer
+import org.monogram.core.models.SelfProfileExtras
 import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
@@ -635,6 +643,28 @@ internal class ProfileApi(
         }
     }
 
+    override suspend fun getPrivacySettings(key: PrivacyKey): Outcome<PrivacySettingsValue> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getPrivacySettings failed") { activeHandle ->
+            core.native.getPrivacySettings(activeHandle, key.toDto()).toModel()
+        }
+    }
+
+    override suspend fun setPrivacySettings(
+        value: PrivacySettingsValue,
+    ): Outcome<PrivacySettingsValue> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setPrivacySettings failed") { activeHandle ->
+            core.native.setPrivacySettings(activeHandle, value.toDto()).toModel()
+        }
+    }
+
     override suspend fun addContact(
         peerId: PeerId,
         firstName: String,
@@ -708,6 +738,227 @@ internal class ProfileApi(
         }
         return core.rpcWrite("setDefaultEmojiReaction failed") { activeHandle ->
             core.native.setDefaultEmojiReaction(activeHandle, emoticon)
+        }
+    }
+
+    override suspend fun getGifCandidates(): Outcome<List<SavedGif>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getGifCandidates failed") { handle ->
+            core.native.getGifCandidates(handle).map { it.toSavedGifModel() }
+        }
+    }
+
+    override suspend fun setSavedGif(documentId: Long, unsave: Boolean): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setSavedGif failed") { handle ->
+            core.native.setSavedGif(handle, documentId, unsave)
+        }
+    }
+
+    override suspend fun installStickerSet(
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("installStickerSet failed") { handle ->
+            core.native.installStickerSet(handle, setId, accessHash, archived)
+        }
+    }
+
+    override suspend fun uninstallStickerSet(
+        setId: Long,
+        accessHash: Long,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("uninstallStickerSet failed") { handle ->
+            core.native.uninstallStickerSet(handle, setId, accessHash)
+        }
+    }
+
+    override suspend fun setStickerSetArchived(
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setStickerSetArchived failed") { handle ->
+            core.native.setStickerSetArchived(handle, setId, accessHash, archived)
+        }
+    }
+
+    override suspend fun getTrendingStickerSets(): Outcome<List<ManagedStickerPack>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getTrendingStickerSets failed") { handle ->
+            core.native.getTrendingStickerSets(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun getArchivedStickerSets(): Outcome<List<ManagedStickerPack>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getArchivedStickerSets failed") { handle ->
+            core.native.getArchivedStickerSets(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun getFavoriteStickers(): Outcome<List<FavoriteSticker>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getFavoriteStickers failed") { handle ->
+            core.native.getFavoriteStickers(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun getStickerCandidates(): Outcome<List<FavoriteSticker>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getStickerCandidates failed") { handle ->
+            core.native.getStickerCandidates(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun setFavoriteSticker(
+        documentId: Long,
+        unfave: Boolean,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setFavoriteSticker failed") { handle ->
+            core.native.setFavoriteSticker(handle, documentId, unfave)
+        }
+    }
+
+    override suspend fun getEmojiStatusOptions(): Outcome<List<EmojiStatusOption>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getEmojiStatusOptions failed") { handle ->
+            core.native.getEmojiStatusOptions(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun setEmojiStatus(
+        documentId: Long,
+        collectibleId: Long?,
+        until: Int?,
+    ): Outcome<Boolean> = editSelfProfileResult("setEmojiStatus failed") { handle ->
+        core.native.setEmojiStatus(handle, documentId, collectibleId, until)
+    }
+
+    override suspend fun getDefaultBackgroundEmojis(): Outcome<List<Long>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getDefaultBackgroundEmojis failed") { handle ->
+            core.native.getDefaultBackgroundEmojis(handle)
+        }
+    }
+
+    override suspend fun getSelfProfileExtras(): Outcome<SelfProfileExtras> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getSelfProfileExtras failed") { handle ->
+            core.native.getSelfProfileExtras(handle).toModel()
+        }
+    }
+
+    override suspend fun setBirthday(day: Int, month: Int, year: Int?): Outcome<Boolean> =
+        editSelfProfileResult("setBirthday failed") { handle ->
+            core.native.setBirthday(handle, day, month, year)
+        }
+
+    override suspend fun setPersonalChannel(channelId: Long): Outcome<Boolean> =
+        editSelfProfileResult("setPersonalChannel failed") { handle ->
+            core.native.setPersonalChannel(handle, channelId)
+        }
+
+    override suspend fun getMusicCandidates(): Outcome<List<ProfileMusicTrack>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getMusicCandidates failed") { handle ->
+            core.native.getMusicCandidates(handle).map { it.toModel() }
+        }
+    }
+
+    override suspend fun setProfileMusic(
+        documentId: Long,
+        unsave: Boolean,
+    ): Outcome<Boolean> = editSelfProfileResult("setProfileMusic failed") { handle ->
+        core.native.setProfileMusic(handle, documentId, unsave)
+    }
+
+    override suspend fun setProfileColor(
+        forProfile: Boolean,
+        color: Int?,
+        backgroundEmojiId: Long?,
+    ): Outcome<Boolean> = editSelfProfileResult("setProfileColor failed") { handle ->
+        core.native.setProfileColor(handle, forProfile, color, backgroundEmojiId)
+    }
+
+    override suspend fun setUsernameActive(
+        username: String,
+        active: Boolean,
+    ): Outcome<Boolean> = editSelfProfileResult("setUsernameActive failed") { handle ->
+        core.native.setUsernameActive(handle, username, active)
+    }
+
+    override suspend fun reorderUsernames(order: List<String>): Outcome<Boolean> =
+        editSelfProfileResult("reorderUsernames failed") { handle ->
+            core.native.reorderUsernames(handle, order)
+        }
+
+    override suspend fun uploadSelfProfileVideo(item: UploadItem): Outcome<Unit> =
+        editSelfProfile("uploadSelfProfileVideo failed") { handle ->
+            core.native.uploadSelfProfileVideo(handle, item.toDto())
+        }
+
+    private suspend fun editSelfProfileResult(
+        fallback: String,
+        block: (Long) -> Boolean,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite(fallback) { handle ->
+            val result = block(handle)
+            synchronized(cacheLock) { cache.entries.removeAll { it.value.profile.isSelf } }
+            core.invalidateProfile(0L)
+            core.invalidateProfiles()
+            result
         }
     }
 }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.CallDhSession
 import org.monogram.core.models.CallDiscardReason
+import org.monogram.core.models.CallHistoryPage
 import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
 import org.monogram.core.models.DhConfig
@@ -207,5 +208,19 @@ internal class CallApi(
 
     override suspend fun destroyCallDh(sessionId: Long) {
         core.native.destroyCallDh(sessionId)
+    }
+
+    override suspend fun getCallHistory(
+        missedOnly: Boolean,
+        offsetId: Int,
+        limit: Int,
+    ): Outcome<CallHistoryPage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("call history failed") { handle ->
+            core.native.searchCallHistory(handle, missedOnly, offsetId, limit).toModel()
+        }
     }
 }

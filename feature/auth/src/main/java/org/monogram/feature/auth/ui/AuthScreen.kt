@@ -80,6 +80,7 @@ internal fun authStepOf(phase: AuthStore.Phase): Int? = when (phase) {
     is AuthStore.Phase.QrEntry -> 0
     is AuthStore.Phase.CodeEntry -> 1
     AuthStore.Phase.PasswordEntry -> 2
+    is AuthStore.Phase.SignUpEntry -> 2
     is AuthStore.Phase.Authorized -> null
 }
 
@@ -138,19 +139,28 @@ fun AuthScreen(
     }
 
     val canGoBack = state.phase is AuthStore.Phase.CodeEntry ||
-            state.phase is AuthStore.Phase.PasswordEntry
+            state.phase is AuthStore.Phase.PasswordEntry ||
+            state.phase is AuthStore.Phase.SignUpEntry
     val fieldError = state.error != null && !state.loading
     val errorMessage = state.error?.let { errorText(it) }
     val pasteMessage = if (pasteEmpty) stringResource(R.string.auth_paste_empty) else null
     val primaryEnabled = !state.loading && when (step) {
         1 -> state.code.length == expectedCodeLength
-        2 -> localPassword.isNotEmpty()
+        2 -> if (state.phase is AuthStore.Phase.SignUpEntry) {
+            state.firstName.isNotBlank()
+        } else {
+            localPassword.isNotEmpty()
+        }
         else -> normalizePhone(state.phone).isNotEmpty()
     }
     val actionLabel = stringResource(
         when (step) {
             1 -> R.string.auth_sign_in
-            2 -> R.string.auth_submit_password
+            2 -> if (state.phase is AuthStore.Phase.SignUpEntry) {
+                R.string.auth_sign_up
+            } else {
+                R.string.auth_submit_password
+            }
             else -> R.string.auth_send_code
         },
     )
@@ -164,6 +174,9 @@ fun AuthScreen(
 
                     AuthStore.Phase.PasswordEntry ->
                         onIntent(AuthStore.Intent.SubmitPassword(localPassword))
+
+                    is AuthStore.Phase.SignUpEntry ->
+                        onIntent(AuthStore.Intent.SignUp)
 
                     else -> onIntent(AuthStore.Intent.SendCode)
                 }
@@ -293,7 +306,37 @@ fun AuthScreen(
                                 isError = fieldError,
                             )
 
-                            2 -> AuthPasswordField(
+                            2 -> if (state.phase is AuthStore.Phase.SignUpEntry) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    androidx.compose.material3.OutlinedTextField(
+                                        value = state.firstName,
+                                        onValueChange = {
+                                            onIntent(AuthStore.Intent.FirstNameChanged(it))
+                                        },
+                                        label = {
+                                            Text(stringResource(R.string.auth_first_name))
+                                        },
+                                        singleLine = true,
+                                        enabled = !state.loading,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    androidx.compose.material3.OutlinedTextField(
+                                        value = state.lastName,
+                                        onValueChange = {
+                                            onIntent(AuthStore.Intent.LastNameChanged(it))
+                                        },
+                                        label = {
+                                            Text(stringResource(R.string.auth_last_name))
+                                        },
+                                        singleLine = true,
+                                        enabled = !state.loading,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            } else AuthPasswordField(
                                 value = localPassword,
                                 visible = passwordVisible,
                                 enabled = !state.loading,
@@ -434,13 +477,19 @@ private fun AuthStepHeader(step: Int, state: AuthStore.State) {
     val title = stringResource(
         when (step) {
             1 -> R.string.auth_code_title
-            2 -> R.string.auth_password_title
+            2 -> if (state.phase is AuthStore.Phase.SignUpEntry) {
+                R.string.auth_sign_up_title
+            } else {
+                R.string.auth_password_title
+            }
             else -> R.string.auth_title
         },
     )
     val subtitle = if (step == 1) {
         val code = state.phase as? AuthStore.Phase.CodeEntry
         if (code != null) codeSentMessage(code) else stringResource(R.string.auth_code_title)
+    } else if (step == 2 && state.phase is AuthStore.Phase.SignUpEntry) {
+        stringResource(R.string.auth_sign_up_prompt)
     } else if (step == 2) {
         stringResource(R.string.auth_password_prompt)
     } else {

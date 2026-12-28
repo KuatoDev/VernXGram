@@ -10,7 +10,8 @@ import org.junit.Before
 import org.junit.Test
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.*
-import org.monogram.network.bridge.session.SessionOps
+import java.lang.reflect.Proxy
+import org.monogram.network.bridge.MtprotoClient
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthStoreQrLoginTest {
@@ -24,7 +25,7 @@ class AuthStoreQrLoginTest {
             ),
             polls = ArrayDeque(listOf(Outcome.Ok(true))),
         )
-        val store = AuthStoreFactory(DefaultStoreFactory(), client).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), client.asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartQrLogin)
             advanceTimeBy(2_000)
@@ -57,7 +58,7 @@ class AuthStoreQrLoginTest {
             ),
             polls = ArrayDeque(listOf(Outcome.Ok(true))),
         )
-        val store = AuthStoreFactory(DefaultStoreFactory(), client).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), client.asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartQrLogin)
             advanceTimeBy(2_000)
@@ -79,7 +80,7 @@ class AuthStoreQrLoginTest {
             ),
             polls = ArrayDeque(listOf(Outcome.Ok(true))),
         )
-        val store = AuthStoreFactory(DefaultStoreFactory(), client).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), client.asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartQrLogin)
             advanceTimeBy(2_000)
@@ -95,7 +96,7 @@ class AuthStoreQrLoginTest {
             exports = ArrayDeque(listOf(Outcome.Ok(code()))),
             polls = ArrayDeque(listOf(Outcome.Err("RPC 401: SESSION_PASSWORD_NEEDED"))),
         )
-        val store = AuthStoreFactory(DefaultStoreFactory(), client).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), client.asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartQrLogin)
             advanceTimeBy(2_000)
@@ -112,37 +113,44 @@ class AuthStoreQrLoginTest {
         expires = (System.currentTimeMillis() / 1000 + 3600).toInt(),
     )
 
+    /**
+     * Fake adapted to AuthStoreFactory's MtprotoClient parameter: a proxy
+     * answering only the session methods AuthStore calls, failing loudly on
+     * anything else instead of silently succeeding.
+     */
     private class Client(
         private val exports: ArrayDeque<Outcome<QrLogin>>,
         private val polls: ArrayDeque<Outcome<Boolean>>,
-    ) : SessionOps {
+    ) {
         var exportCalls = 0
         var pollCalls = 0
 
-        override suspend fun exportLoginToken(): Outcome<QrLogin> {
-            exportCalls++
-            return exports.removeFirst()
-        }
-
-        override suspend fun pollLoginToken(): Outcome<Boolean> {
-            pollCalls++
-            return polls.removeFirst()
-        }
-
-        override suspend fun connect() = Outcome.Ok(Unit)
-        override suspend fun sendAuthCode(phone: String): Outcome<AuthState.AwaitingCode> =
-            Outcome.Err("unused")
-        override suspend fun signIn(
-            phone: String,
-            phoneCodeHash: String,
-            code: String,
-        ): Outcome<AuthState> = Outcome.Err("unused")
-        override suspend fun checkPassword(
-            password: String,
-        ): Outcome<AuthState.Authorized> =
-            Outcome.Ok(AuthState.Authorized(AuthSession(PeerId(42), 2)))
-        override fun libraryVersion() = "fixture"
-        override suspend fun logout() = Outcome.Ok(Unit)
-        override fun close() {}
+        fun asMtprotoClient(): MtprotoClient =
+            Proxy.newProxyInstance(
+                MtprotoClient::class.java.classLoader,
+                arrayOf(MtprotoClient::class.java),
+            ) { _, method, _ ->
+                when (method.name) {
+                    "exportLoginToken" -> {
+                        exportCalls++
+                        exports.removeFirst()
+                    }
+                    "pollLoginToken" -> {
+                        pollCalls++
+                        polls.removeFirst()
+                    }
+                    "checkPassword" ->
+                        Outcome.Ok(AuthState.Authorized(AuthSession(PeerId(42), 2)))
+                    "connect", "setTestDc", "logout" -> Outcome.Ok(Unit)
+                    "sendAuthCode", "signIn", "resendAuthCode", "signUp" -> Outcome.Err("unused")
+                    "usesTestDc" -> Outcome.Ok(false)
+                    "libraryVersion" -> "fixture"
+                    "close" -> Unit
+                    "toString" -> "FakeMtprotoClient"
+                    "hashCode" -> 0
+                    "equals" -> false
+                    else -> error("unexpected ${method.name}")
+                }
+            } as MtprotoClient
     }
 }

@@ -69,4 +69,9 @@
     <string name="folders_shared_add">Добавить папку</string>
     <string name="folders_shared_already">Эта папка уже есть в вашем списке папок.</string>
     <string name="folders_shared_choose_join">Выберите чаты для вступления</string>
+    <string name="folders_tags_heading">Теги папок (Premium)</string>
+    <string name="folders_tags_title">Показывать теги папок</string>
+    <string name="folders_tags_sub">Premium: цветное название папки рядом с чатами</string>
+    <string name="folders_suggested_heading">Предлагаемые папки</string>
+    <string name="folders_suggested_add">Добавить</string>
 </resources>

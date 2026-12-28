@@ -206,6 +206,15 @@ class NotificationLocalStore(
     }
 
     /** Whether notifications of this category may be shown as a heads-up popup. */
+    /** Custom notification sound URI for a category; null keeps the system default. */
+    fun categorySoundUri(kind: String): String? = prefs.getString("${kind}_sound_uri", null)
+
+    fun setCategorySoundUri(kind: String, uri: String?) {
+        prefs.edit {
+            if (uri == null) remove("${kind}_sound_uri") else putString("${kind}_sound_uri", uri)
+        }
+    }
+
     fun categoryPopup(kind: String): Boolean = prefs.getBoolean("${kind}_popup", true)
     fun setCategoryPopup(kind: String, value: Boolean) {
         prefs.edit { putBoolean("${kind}_popup", value) }

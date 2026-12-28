@@ -87,6 +87,10 @@ internal object ChatsReducer : Reducer<ChatsStore.State, Msg> {
                 if (pinError == msg.value) this else copy(pinError = msg.value)
             }
 
+            is Msg.MuteError -> {
+                if (muteError == msg.value) this else copy(muteError = msg.value)
+            }
+
             is Msg.ChatRemoved -> {
                 copy(
                     chats = chats.filterNot { it.id == msg.chatId },

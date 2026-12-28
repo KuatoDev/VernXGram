@@ -18,13 +18,23 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Forward
+import androidx.compose.material.icons.automirrored.outlined.ExitToApp
+import androidx.compose.material.icons.outlined.AddToHomeScreen
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.LocalOffer
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Translate
@@ -41,6 +51,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -169,6 +180,7 @@ internal fun DialogTopBar(
             mediaRepository?.userDownloads ?: MutableStateFlow(emptyMap())
         }.collectAsStateWithLifecycle()
         var showDownloads by remember { mutableStateOf(false) }
+        var showSecretChat by remember { mutableStateOf(false) }
         Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
                 windowInsets = WindowInsets.statusBars,
@@ -272,6 +284,15 @@ internal fun DialogTopBar(
                                 isGroup = state.isGroup,
                             )
                         }
+                        val secretGateway = component.secretChatGateway()
+                        if (showSecretChat && secretGateway != null) {
+                            SecretChatSheet(
+                                gateway = secretGateway,
+                                peerUserId = state.chatId.value,
+                                peerTitle = state.title,
+                                onDismiss = { showSecretChat = false },
+                            )
+                        }
                     }
                 },
                 navigationIcon = {
@@ -342,9 +363,13 @@ internal fun DialogTopBar(
                         )
                     }
                     val clearOffer = clearHistoryOffer(state)
-                    if (!showSearch && clearOffer.visible) {
+                    if (!showSearch) {
                         var menuExpanded by remember { mutableStateOf(false) }
                         var confirmClear by remember { mutableStateOf(false) }
+                        var overflowAction by remember {
+                            mutableStateOf<DialogOverflowAction?>(null)
+                        }
+                        var showAutoDelete by remember { mutableStateOf(false) }
                         Box {
                             if (state.clearingHistory) {
                                 CircularProgressIndicator(
@@ -394,7 +419,216 @@ internal fun DialogTopBar(
                                         },
                                     )
                                 }
+                                if (!state.isSelf && !state.isBot && state.threadTopId == 0) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.dialog_auto_delete,
+                                                ),
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Timer,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            showAutoDelete = true
+                                            component.onLoadAutoDelete()
+                                        },
+                                    )
+                                }
+                                if (!state.isSelf && !state.isBot && !state.isGroup &&
+                                    !state.isChannel && state.threadTopId == 0 &&
+                                    state.chatId.value > 0 &&
+                                    component.secretChatGateway() != null
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.dialog_secret_chat,
+                                                ),
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Lock,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            showSecretChat = true
+                                        },
+                                    )
+                                }
+                                if (state.isSelf) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(stringResource(R.string.dialog_saved_tags_title))
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.LocalOffer,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            overflowAction = DialogOverflowAction.SavedTags
+                                        },
+                                    )
+                                }
+                                if (!state.isSelf && state.chatId.value > 0 &&
+                                    !state.isGroup && !state.isChannel
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                stringResource(
+                                                    if (state.blockedByMe) {
+                                                        R.string.dialog_unblock_action
+                                                    } else {
+                                                        R.string.dialog_block_action
+                                                    },
+                                                ),
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = if (state.blockedByMe) {
+                                                    Icons.Outlined.LockOpen
+                                                } else {
+                                                    Icons.Outlined.Block
+                                                },
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            overflowAction = DialogOverflowAction.Block
+                                        },
+                                    )
+                                }
+                                if (!state.isSelf) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(stringResource(R.string.dialog_report_action))
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Flag,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            overflowAction = DialogOverflowAction.Report
+                                        },
+                                    )
+                                    if (!state.isChannel &&
+                                        (state.isBot || state.threadTopId != 0)
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    stringResource(R.string.dialog_auto_delete_title),
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Timer,
+                                                    contentDescription = null,
+                                                )
+                                            },
+                                            onClick = {
+                                                menuExpanded = false
+                                                overflowAction = DialogOverflowAction.AutoDelete
+                                            },
+                                        )
+                                    }
+                                }
                                 DropdownMenuItem(
+                                    text = {
+                                        Text(stringResource(R.string.dialog_wallpaper_title))
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Image,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        overflowAction = DialogOverflowAction.Wallpaper
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(R.string.dialog_add_to_folder_title),
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Folder,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        overflowAction = DialogOverflowAction.AddToFolder
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(stringResource(R.string.dialog_shortcut_action))
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Outlined.AddToHomeScreen,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        overflowAction = DialogOverflowAction.Shortcut
+                                    },
+                                )
+                                run {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(
+                                                    if ((state.isGroup || state.isChannel) &&
+                                                        !state.isSelf
+                                                    ) {
+                                                        R.string.dialog_leave_action
+                                                    } else {
+                                                        R.string.dialog_delete_chat_action
+                                                    },
+                                                ),
+                                                color = MaterialTheme.colorScheme.error,
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.ExitToApp,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.error,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            overflowAction = DialogOverflowAction.LeaveDelete
+                                        },
+                                    )
+                                }
+                                if (clearOffer.visible) DropdownMenuItem(
                                     text = {
                                         Text(
                                             text = stringResource(R.string.dialog_clear_history),
@@ -415,6 +649,12 @@ internal fun DialogTopBar(
                                 )
                             }
                         }
+                        DialogOverflowActionHost(
+                            action = overflowAction,
+                            state = state,
+                            component = component,
+                            onDismiss = { overflowAction = null },
+                        )
                         if (confirmClear) {
                             ClearHistoryDialog(
                                 offer = clearOffer,
@@ -422,6 +662,36 @@ internal fun DialogTopBar(
                                 onConfirm = { forEveryone ->
                                     confirmClear = false
                                     component.onClearHistory(deleteRevoke(forEveryone))
+                                },
+                            )
+                        }
+                        if (showAutoDelete) {
+                            var pendingPeriod by remember { mutableStateOf<Int?>(null) }
+                            LaunchedEffect(
+                                pendingPeriod,
+                                state.autoDeleteBusy,
+                                state.autoDeletePeriod,
+                                state.autoDeleteError,
+                            ) {
+                                val pending = pendingPeriod
+                                if (pending != null && !state.autoDeleteBusy &&
+                                    state.autoDeletePeriod == pending &&
+                                    state.autoDeleteError == null
+                                ) {
+                                    pendingPeriod = null
+                                    showAutoDelete = false
+                                }
+                            }
+                            AutoDeleteSheet(
+                                periodSeconds = state.autoDeletePeriod,
+                                busy = state.autoDeleteBusy,
+                                error = state.autoDeleteError,
+                                failedPeriodSeconds = state.autoDeleteFailedPeriod,
+                                onDismiss = { showAutoDelete = false },
+                                onRetry = { component.onLoadAutoDelete() },
+                                onSelect = { period ->
+                                    pendingPeriod = period
+                                    component.onSetAutoDelete(period)
                                 },
                             )
                         }

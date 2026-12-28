@@ -79,6 +79,12 @@ internal class LiveLocationSync(
 
     @Volatile
     private var foreground = false
+
+    /** A foreground service is holding the process for background updates. */
+    @Volatile
+    var backgroundService: Boolean = false
+
+    private val visible: Boolean get() = foreground || backgroundService
     private val epoch = cache.outgoingAccountEpoch()
     private val acquisition =
         AtomicReference<Pair<MessageId, Deferred<GeoPlace?>>?>()
@@ -125,14 +131,14 @@ internal class LiveLocationSync(
 
     suspend fun setForeground(value: Boolean) {
         foreground = value
-        if (!value) {
+        if (!value && !backgroundService) {
             acquisition.get()?.second?.cancelAndJoin()
             safePause()
         }
     }
 
     suspend fun resume(id: MessageId): Boolean {
-        if (!foreground || !permitted() || !cache.outgoingAccountIsCurrent(epoch) || blocked()) return false
+        if (!visible || !permitted() || !cache.outgoingAccountIsCurrent(epoch) || blocked()) return false
         val current = cache.liveLocation(id, epoch) ?: return false
         if (current.phase != LiveLocationPhase.PAUSED || expired(current)) return false
         val changed =
@@ -213,7 +219,7 @@ internal class LiveLocationSync(
                 continue
             }
             if (session.phase != LiveLocationPhase.ACTIVE) continue
-            if (!foreground || !permitted()) {
+            if (!visible || !permitted()) {
                 pauseActive(); return@withLock
             }
             val previous = lastAttempt[session.messageId]
@@ -223,7 +229,7 @@ internal class LiveLocationSync(
                 if (!cache.outgoingAccountIsCurrent(epoch)) return@send
                 val current = cache.liveLocation(session.messageId, epoch) ?: return@send
                 if (current.revision != session.revision || current.phase != LiveLocationPhase.ACTIVE || blocked()) return@send
-                if (!foreground || !permitted()) {
+                if (!visible || !permitted()) {
                     pauseActive(); return@send
                 }
                 if (expired(current)) {
@@ -277,7 +283,7 @@ internal class LiveLocationSync(
         val token = id to child
         acquisition.set(token)
         try {
-            if (!foreground || !permitted() || !cache.outgoingAccountIsCurrent(epoch) || cache.liveLocation(
+            if (!visible || !permitted() || !cache.outgoingAccountIsCurrent(epoch) || cache.liveLocation(
                     id,
                     epoch
                 )?.phase != LiveLocationPhase.ACTIVE

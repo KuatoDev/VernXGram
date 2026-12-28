@@ -109,7 +109,7 @@ class SignalingTranslator(
 
     /**
      * Builds the answer to a peer offer: same exchangeId, listing the
-     * offerer's audio/video contents we accept.
+     * offerer's audio/video/screencast contents we accept.
      */
     fun makeAnswer(
         offer: SignalingMessage.NegotiateChannels,
@@ -117,7 +117,7 @@ class SignalingTranslator(
         peerContents = offer.contents
         return SignalingMessage.NegotiateChannels(
             exchangeId = offer.exchangeId,
-            contents = offer.contents.filter { it.type == "audio" || it.type == "video" },
+            contents = offer.contents.filter { it.type in CONTENT_TYPES },
         )
     }
 
@@ -158,6 +158,14 @@ class SignalingTranslator(
         }
         val contents = answer.contents.map { content ->
             peerContents.firstOrNull { it.type == content.type } ?: content.copy(ssrc = 0)
+        }.toMutableList()
+        // A peer that rejects our screencast channel omits it from the
+        // answer; the synthesized answer still needs its m-line or
+        // setRemoteDescription rejects the section-count mismatch.
+        if (contents.none { it.type == "screencast" } &&
+            localSdp != null && mediaSection(localSdp, "screencast") != null
+        ) {
+            contents += SignalingMessage.Content(type = "screencast", ssrc = 0)
         }
         val peerSetup = setup.fingerprints.firstOrNull()?.setup ?: "actpass"
         return buildRemoteSdp(
@@ -181,6 +189,9 @@ class SignalingTranslator(
         fun isRelayCandidate(sdp: String): Boolean =
             sdp.removePrefix("a=").split(" ").zipWithNext()
                 .any { (key, value) -> key == "typ" && value == "relay" }
+
+        /** tgcalls content types, in local transceiver (mid) order. */
+        val CONTENT_TYPES = listOf("audio", "video", "screencast")
 
         /** The only protocol this build advertises: tgcalls 8.0.0. */
         fun callProtocol(): CallProtocol = CallProtocol(
@@ -249,7 +260,11 @@ class SignalingTranslator(
         localSdp: String?,
         setupRole: String,
     ): String? {
-        val media = contents.filter { it.type == "audio" || it.type == "video" }
+        // Mid order must match the local transceiver order
+        // (audio, video, screencast) or the answer pairs sections wrongly.
+        val media = contents
+            .filter { it.type in CONTENT_TYPES }
+            .sortedBy { CONTENT_TYPES.indexOf(it.type) }
         if (media.isEmpty()) return null
         val fingerprint = setup.fingerprints.firstOrNull() ?: return null
         val mids = media.indices.map { it.toString() }
@@ -261,11 +276,16 @@ class SignalingTranslator(
         out.append("a=group:BUNDLE ${mids.joinToString(" ")}\r\n")
         out.append("a=msid-semantic: WMS *\r\n")
         media.forEachIndexed { index, content ->
-            val template = localSdp?.let { mediaSection(it, content.type) }
+            // Screencast rides a video m-line; its codec template is the
+            // second local video section when we send one ourselves.
+            val template = localSdp?.let {
+                mediaSection(it, content.type, templateFallback = true)
+            }
             val payloads = template?.let { payloadTypes(it) }
                 ?: if (content.type == "audio") listOf("111") else listOf("96", "97")
+            val mediaType = if (content.type == "audio") "audio" else "video"
             out.append(
-                "m=${content.type} 9 UDP/TLS/RTP/SAVPF ${payloads.joinToString(" ")}\r\n",
+                "m=$mediaType 9 UDP/TLS/RTP/SAVPF ${payloads.joinToString(" ")}\r\n",
             )
             out.append("c=IN IP4 0.0.0.0\r\n")
             out.append("a=rtcp:9 IN IP4 0.0.0.0\r\n")
@@ -304,7 +324,7 @@ class SignalingTranslator(
 
     private fun localContents(localSdp: String): List<SignalingMessage.Content> {
         val contents = mutableListOf<SignalingMessage.Content>()
-        for (type in listOf("audio", "video")) {
+        for (type in CONTENT_TYPES) {
             val section = mediaSection(localSdp, type) ?: continue
             val ssrcs = section.lines()
                 .mapNotNull { line ->
@@ -327,9 +347,26 @@ class SignalingTranslator(
         return contents
     }
 
-    private fun mediaSection(sdp: String, type: String): String? {
+    /**
+     * The camera is the first video section, the screencast the second;
+     * both are `m=video` in SDP and split only by tgcalls content type.
+     * [templateFallback] is for codec templates only: a local offer must
+     * never advertise a screencast channel it does not have.
+     */
+    private fun mediaSection(
+        sdp: String,
+        type: String,
+        templateFallback: Boolean = false,
+    ): String? {
         val sections = sdp.split(Regex("(?m)^m=")).drop(1)
-        return sections.firstOrNull { it.startsWith("$type ") }?.let { "m=$it" }
+        val section = when (type) {
+            "screencast" -> sections.filter { it.startsWith("video ") }.getOrNull(1)
+                ?: sections.firstOrNull { it.startsWith("video ") }
+                    .takeIf { templateFallback }
+
+            else -> sections.firstOrNull { it.startsWith("$type ") }
+        }
+        return section?.let { "m=$it" }
     }
 
     private fun payloadTypes(section: String): List<String> {

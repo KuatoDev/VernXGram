@@ -16,9 +16,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material3.FilledTonalIconButton
@@ -68,6 +71,9 @@ internal fun AttachDock(
     onSendContact: (() -> Unit)? = null,
     onToggleRich: (() -> Unit)? = null,
     richSelected: Boolean = false,
+    onOpenCamera: (() -> Unit)? = null,
+    onRecord: (() -> Unit)? = null,
+    onCreateSticker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val actions = buildList {
@@ -121,6 +127,27 @@ internal fun AttachDock(
                     Icons.Outlined.Person,
                     R.string.dialog_contact_send,
                     it
+                )
+            )
+        }
+        onOpenCamera?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.PhotoCamera, R.string.dialog_mc_camera, it
+                )
+            )
+        }
+        onRecord?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.Mic, R.string.dialog_mc_record_voice, it
+                )
+            )
+        }
+        onCreateSticker?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.EmojiEmotions, R.string.dialog_mc_sticker_create, it
                 )
             )
         }

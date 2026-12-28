@@ -82,6 +82,7 @@ internal fun DevicesSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     var revokeHash by remember { mutableStateOf<Long?>(null) }
+    var confirmTerminateAll by remember { mutableStateOf(false) }
     val (current, others) = remember(state.sessions) { state.sessions.partition { it.current } }
     val snackbar = remember { SnackbarHostState() }
     val title = stringResource(R.string.settings_devices_linked)
@@ -201,6 +202,23 @@ internal fun DevicesSettingsContent(
                     )
                 }
             }
+            if (others.isNotEmpty()) {
+                item(key = "terminate-all") {
+                    Box(listItemMotion()) {
+                        SettingsTile(
+                            icon = Icons.AutoMirrored.Outlined.Logout,
+                            iconColor = MaterialTheme.colorScheme.error,
+                            titleColor = MaterialTheme.colorScheme.error,
+                            title = stringResource(R.string.settings_devices_terminate_all),
+                            subtitle = stringResource(
+                                R.string.settings_devices_terminate_all_sub,
+                            ),
+                            enabled = !state.loading,
+                            onClick = { confirmTerminateAll = true },
+                        )
+                    }
+                }
+            }
             if (state.sessions.isEmpty() && !state.loading && state.error == null)
                 item(key = "empty") {
                     Text(
@@ -234,6 +252,31 @@ internal fun DevicesSettingsContent(
                 }
             }
         }
+    }
+    if (confirmTerminateAll) {
+        AppAlertDialog(
+            onDismissRequest = { confirmTerminateAll = false },
+            title = { Text(stringResource(R.string.settings_devices_terminate_all)) },
+            text = {
+                Text(stringResource(R.string.settings_devices_terminate_all_confirm))
+            },
+            confirmButton = {
+                SettingsSecondaryButton(
+                    onClick = {
+                        confirmTerminateAll = false
+                        onIntent(DevicesStore.Intent.TerminateAll)
+                    },
+                    contentColor = MaterialTheme.colorScheme.error,
+                ) {
+                    Text(stringResource(R.string.settings_devices_terminate_all))
+                }
+            },
+            dismissButton = {
+                SettingsSecondaryButton(onClick = { confirmTerminateAll = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
     }
     revokeHash?.let { hash ->
         AppAlertDialog(

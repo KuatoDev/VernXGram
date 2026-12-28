@@ -17,7 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.MarkChatRead
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,6 +49,7 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.SearchPeer
+import org.monogram.core.ui.ChatSwipeAction
 import org.monogram.core.ui.components.MediaScrollGate
 import org.monogram.core.ui.media.MediaPlaybackHolder
 import org.monogram.core.ui.media.showsMiniPlayer
@@ -122,6 +126,12 @@ internal fun ChatsLazyList(
     onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
     onSetPinned: ((PeerId, Boolean) -> Unit)? = null,
     doNotUnarchiveBySwipe: Boolean = false,
+    swipeAction: ChatSwipeAction = ChatSwipeAction.Archive,
+    onSetMuted: ((PeerId, Boolean) -> Unit)? = null,
+    onSwipePin: ((PeerId, Boolean) -> Unit)? = null,
+    onSwipeReply: ((PeerId, Int) -> Unit)? = null,
+    folderTags: Map<Long, Pair<String, Int?>> = emptyMap(),
+    folderPinnedIds: Set<Long>? = null,
     onClearSearch: (String) -> Unit,
     onLoadMore: () -> Unit,
     markReadLabel: String,
@@ -330,11 +340,23 @@ internal fun ChatsLazyList(
             contentType = { _, _ -> "chat-row" },
         ) { index, id ->
             val chat = chats.chat(id) ?: return@itemsIndexed
+            val effectivePinned = folderPinnedIds?.contains(chat.id.value) ?: chat.pinned
             ArchiveSwipeRow(
                 archived = chat.archived,
+                action = swipeAction,
+                pinned = effectivePinned,
                 enabled = !selectingRecipient && !searching &&
-                    !(chat.archived && doNotUnarchiveBySwipe),
-                onSwipe = { onSetArchived(chat.id, !chat.archived) },
+                    !(swipeAction == ChatSwipeAction.Archive && chat.archived && doNotUnarchiveBySwipe),
+                onSwipe = {
+                    when (swipeAction) {
+                        ChatSwipeAction.Archive -> onSetArchived(chat.id, !chat.archived)
+                        ChatSwipeAction.Read -> onMarkRead(chat.id)
+                        ChatSwipeAction.Pin -> (onSwipePin ?: onSetPinned)?.invoke(chat.id, !effectivePinned)
+                        ChatSwipeAction.Reply ->
+                            (onSwipeReply ?: { id, _ -> onOpenChat(id) })
+                                .invoke(chat.id, chat.lastMessageId)
+                    }
+                },
                 modifier = Modifier.animateItem(
                     fadeInSpec = tween(
                         durationMillis = 220,
@@ -372,6 +394,9 @@ internal fun ChatsLazyList(
                 onMarkUnread = onMarkUnread,
                 onSetArchived = onSetArchived,
                 onSetPinned = onSetPinned,
+                pinnedOverride = folderPinnedIds?.contains(chat.id.value),
+                onSetMuted = onSetMuted,
+                folderTag = folderTags[chat.id.value],
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
                 previewLabel = previewLabel,
@@ -390,10 +415,10 @@ internal fun ChatsLazyList(
                     when (deleteChatKind(chat, selfPeerId)) {
                         DeleteChatKind.Channel -> leaveChannelLabel
                         DeleteChatKind.Supergroup -> leaveGroupLabel
-                        DeleteChatKind.User, DeleteChatKind.Bot, DeleteChatKind.BasicGroup ->
+                        DeleteChatKind.Saved, DeleteChatKind.User, DeleteChatKind.Bot,
+                        DeleteChatKind.BasicGroup ->
                             deleteChatLabel
 
-                        null -> ""
                     },
                 onDeleteChat = onDeleteChat?.let { delete -> { delete(chat) } },
                 modifier = Modifier,
@@ -485,6 +510,9 @@ internal fun ChatListItem(
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
     onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
     onSetPinned: ((PeerId, Boolean) -> Unit)? = null,
+    pinnedOverride: Boolean? = null,
+    onSetMuted: ((PeerId, Boolean) -> Unit)? = null,
+    folderTag: Pair<String, Int?>? = null,
     deleteLabel: String = "",
     onDeleteChat: (() -> Unit)? = null,
 ) {
@@ -536,6 +564,8 @@ internal fun ChatListItem(
             modifier = modifier,
             onLongClick = if (selectingRecipient) null else onThisRowMenu,
             onPress = pressHandler,
+            folderTagLabel = folderTag?.first,
+            folderTagColor = folderTag?.second,
         )
         if (!selectingRecipient) {
             AppMenuPopup(
@@ -574,13 +604,22 @@ internal fun ChatListItem(
                         onDismissRowMenu()
                         onSetArchived(chat.id, archived)
                     },
-                    pinned = chat.pinned,
+                    pinned = pinnedOverride ?: chat.pinned,
                     pinLabel = stringResource(R.string.chats_pin_action),
                     unpinLabel = stringResource(R.string.chats_unpin_action),
                     onSetPinned = onSetPinned?.let { setPinned ->
                         { pinned ->
                             onDismissRowMenu()
                             setPinned(chat.id, pinned)
+                        }
+                    },
+                    muted = chat.muted,
+                    muteLabel = stringResource(R.string.chats_mute_action),
+                    unmuteLabel = stringResource(R.string.chats_unmute_action),
+                    onSetMuted = onSetMuted?.let { setMuted ->
+                        { muted ->
+                            onDismissRowMenu()
+                            setMuted(chat.id, muted)
                         }
                     },
                     locked = locked,
@@ -612,6 +651,8 @@ internal fun ChatListItem(
 @Composable
 private fun ArchiveSwipeRow(
     archived: Boolean,
+    action: ChatSwipeAction = ChatSwipeAction.Archive,
+    pinned: Boolean = false,
     enabled: Boolean,
     onSwipe: () -> Unit,
     modifier: Modifier = Modifier,
@@ -653,10 +694,12 @@ private fun ArchiveSwipeRow(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = if (archived) {
-                            Icons.Outlined.Unarchive
-                        } else {
-                            Icons.Outlined.Inventory2
+                        imageVector = when (action) {
+                            ChatSwipeAction.Archive ->
+                                if (archived) Icons.Outlined.Unarchive else Icons.Outlined.Inventory2
+                            ChatSwipeAction.Read -> Icons.Outlined.MarkChatRead
+                            ChatSwipeAction.Pin -> Icons.Outlined.PushPin
+                            ChatSwipeAction.Reply -> Icons.AutoMirrored.Outlined.Reply
                         },
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -664,10 +707,17 @@ private fun ArchiveSwipeRow(
                     )
                     Text(
                         text = stringResource(
-                            if (archived) {
-                                R.string.chats_unarchive_action
-                            } else {
-                                R.string.chats_archive_action
+                            when (action) {
+                                ChatSwipeAction.Archive ->
+                                    if (archived) {
+                                        R.string.chats_unarchive_action
+                                    } else {
+                                        R.string.chats_archive_action
+                                    }
+                                ChatSwipeAction.Read -> R.string.chats_swipe_read_action
+                                ChatSwipeAction.Pin ->
+                                    if (pinned) R.string.chats_unpin_action else R.string.chats_pin_action
+                                ChatSwipeAction.Reply -> R.string.chats_swipe_reply_action
                             },
                         ),
                         style = MaterialTheme.typography.labelLarge,

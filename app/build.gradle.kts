@@ -279,6 +279,7 @@ dependencies {
     implementation(libs.unifiedpush.connector)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
     testImplementation(libs.ktor.client.core)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

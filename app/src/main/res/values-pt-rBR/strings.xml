@@ -96,4 +96,19 @@
     <string name="invite_fake">Falso</string>
     <string name="invite_request_sent">Solicitação de entrada enviada. Um administrador precisa aprová-la antes de você entrar.</string>
     <string name="invite_close">Fechar</string>
+    <string name="browser_back">Voltar</string>
+    <string name="browser_close">Fechar</string>
+    <string name="browser_forward">Avançar</string>
+    <string name="browser_open_external">Abrir no navegador</string>
+    <string name="browser_reload">Recarregar</string>
+    <string name="live_location_channel">Localização ao vivo</string>
+    <string name="live_location_text">Compartilhando sua localização ao vivo</string>
+    <string name="live_location_title">Localização ao vivo</string>
+    <string name="passcode_label">Código</string>
+    <string name="passcode_locked_out">Tentativas demais. Tente mais tarde.</string>
+    <string name="passcode_prompt">Digite seu código para desbloquear</string>
+    <string name="passcode_title">Bloqueio com código</string>
+    <string name="passcode_unlock">Desbloquear</string>
+    <string name="passcode_use_device">Usar impressão digital ou PIN do dispositivo</string>
+    <string name="passcode_wrong">Código incorreto</string>
 </resources>

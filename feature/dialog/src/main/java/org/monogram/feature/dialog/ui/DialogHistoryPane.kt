@@ -157,6 +157,7 @@ internal fun ColumnScope.DialogHistoryPane(
     peerListFilter: MutableState<String?>,
     clipboard: androidx.compose.ui.platform.Clipboard,
     attachScope: kotlinx.coroutines.CoroutineScope,
+    sponsoredState: SponsoredState? = null,
 ) {
     val isSearching = state.searchQuery.isNotBlank()
     val displayMessages = remember(
@@ -203,6 +204,7 @@ internal fun ColumnScope.DialogHistoryPane(
     var previousCount by rememberSaveable(state.chatId.value) { mutableIntStateOf(0) }
     var previousNewestId by rememberSaveable(state.chatId.value) { mutableStateOf<Int?>(null) }
     var menuMessageId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var extraAction by remember { mutableStateOf<Pair<Message, MessageExtraAction>?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
     val menuVisibility = remember { MutableTransitionState(false) }
     menuVisibility.targetState = menuExpanded
@@ -600,6 +602,11 @@ internal fun ColumnScope.DialogHistoryPane(
                     }
                     val onOpenDeleteIds = remember { { ids: List<Int> -> pendingDeleteIds = ids } }
                     val onDismissMenu = remember { { menuExpanded = false } }
+                    val onExtraAction = remember {
+                        { message: Message, action: MessageExtraAction ->
+                            extraAction = message to action
+                        }
+                    }
                     HistoryMessagesLazyList(
                         slice = slice,
                         listState = listState,
@@ -630,6 +637,16 @@ internal fun ColumnScope.DialogHistoryPane(
                         onOpenReactionUsers = onOpenReactionsList,
                         onOpenPollVoters = onOpenPollVotersList,
                         onDeleteIds = onOpenDeleteIds,
+                        sponsoredState = sponsoredState?.takeIf { !isSearching },
+                        onExtraAction = onExtraAction,
+                    )
+                    MessageExtraActionHost(
+                        action = extraAction?.second,
+                        message = extraAction?.first,
+                        state = state,
+                        component = component,
+                        clipboard = clipboard,
+                        onDismiss = { extraAction = null },
                     )
                     HistoryScrollFabs(
                         listState = listState,
@@ -888,7 +905,19 @@ private fun HistoryMessagesLazyList(
     onOpenReactionUsers: (Int, org.monogram.core.models.MessageReaction) -> Unit,
     onOpenPollVoters: (Int) -> Unit,
     onDeleteIds: (List<Int>) -> Unit,
+    sponsoredState: SponsoredState? = null,
+    onExtraAction: (Message, MessageExtraAction) -> Unit = { _, _ -> },
 ) {
+    // Sponsored cadence: `posts_between` inserts one sponsored message
+    // after every that many posts from the newest; without it, one
+    // sponsored message sits below all posts (first row, reverse layout).
+    val sponsoredPostsBetween = sponsoredState?.page?.postsBetween?.takeIf { it > 0 }
+    val sponsoredVisible = sponsoredState?.visibleMessages().orEmpty()
+    val sponsoredSlots = when {
+        sponsoredState == null || sponsoredVisible.isEmpty() -> 0
+        sponsoredPostsBetween == null -> 1
+        else -> minOf(sponsoredVisible.size, messageHeads.size / sponsoredPostsBetween)
+    }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -901,6 +930,11 @@ private fun HistoryMessagesLazyList(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         reverseLayout = true,
     ) {
+        if (sponsoredState != null && sponsoredSlots > 0 && sponsoredPostsBetween == null) {
+            item(key = "sponsored-below-all", contentType = "sponsored") {
+                SponsoredSlot(state = sponsoredState, slotIndex = 0, totalSlots = 1)
+            }
+        }
         itemsIndexed(
             items = messageHeads,
             key = { index, _ -> rowKeys[index] },
@@ -912,7 +946,7 @@ private fun HistoryMessagesLazyList(
                     msg.mediaKind ?: "text"
                 }
             },
-        ) { _, (index, message) ->
+        ) { rowIndex, (index, message) ->
             val album = albumSlice(slice.messages, index)
             val olderMessage = slice.messages.getOrNull(index + album.size)
             val newerMessage = slice.messages.getOrNull(index - 1)
@@ -930,6 +964,18 @@ private fun HistoryMessagesLazyList(
                     fadeOutSpec = tween(120),
                 ),
             ) {
+                if (sponsoredState != null && sponsoredPostsBetween != null &&
+                    sponsoredSlots > 0 && (rowIndex + 1) % sponsoredPostsBetween == 0
+                ) {
+                    val slotIndex = (rowIndex + 1) / sponsoredPostsBetween - 1
+                    if (slotIndex < sponsoredSlots) {
+                        SponsoredSlot(
+                            state = sponsoredState,
+                            slotIndex = slotIndex,
+                            totalSlots = sponsoredSlots,
+                        )
+                    }
+                }
                 if (newDay) {
                     Box(Modifier.padding(horizontal = 10.dp)) {
                         DialogDateSeparator(
@@ -1047,11 +1093,12 @@ private fun HistoryMessagesLazyList(
                                     (slice.outgoingSendSync.errors[send.id]
                                         ?: slice.outgoingSendSync.error)?.toUiMessage()
                                 },
-                                onMarkupButton = { button ->
+                                onMarkupButton = { button, buttonIndex ->
                                     component.onBotButton(
                                         message.id.id,
                                         button,
                                         fromKeyboard = false,
+                                        buttonIndex = buttonIndex,
                                     )
                                 },
                                 checklistBusy = message.id.id in slice.checklistMutations,
@@ -1252,11 +1299,18 @@ private fun HistoryMessagesLazyList(
                                         TextToolsAction.MessageTool(it.id.id, summary = true),
                                     )
                                 },
+                                onTranscribe = {
+                                    component.onMediaCreation(
+                                        org.monogram.feature.dialog.MediaCreationAction
+                                            .Transcribe(it.id.id),
+                                    )
+                                },
                                 onDelete = { onDeleteIds(listOf(it.id.id)) },
                                 onPin = { pinnedMessage, pinned ->
                                     component.onPinMessage(pinnedMessage.id.id, pinned)
                                 },
                                 onForward = component::onForwardPick,
+                                onExtraAction = onExtraAction,
                                 onReact = { emoji, doc ->
                                     component.onReact(message.id.id, emoji, doc)
                                 },

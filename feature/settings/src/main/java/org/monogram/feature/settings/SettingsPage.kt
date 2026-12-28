@@ -41,6 +41,9 @@ sealed interface SettingsPage {
     data object Premium : SettingsPage
 
     @Serializable
+    data object Commerce : SettingsPage
+
+    @Serializable
     data object Appearance : SettingsPage
 
     @Serializable
@@ -54,6 +57,15 @@ sealed interface SettingsPage {
 
     @Serializable
     data object Privacy : SettingsPage
+
+    @Serializable
+    data object StickersGifs : SettingsPage
+
+    @Serializable
+    data object Account : SettingsPage
+
+    @Serializable
+    data object Themes : SettingsPage
 
     @Serializable
     data object Notifications : SettingsPage

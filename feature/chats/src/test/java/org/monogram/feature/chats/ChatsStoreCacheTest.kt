@@ -4723,7 +4723,7 @@ class ChatsStoreCacheTest {
                     client = client,
                     warmup = warmup,
                     sessionStore = null,
-                    onOpenChat = { _, _, _ -> },
+                    onOpenChat = { _, _, _, _ -> },
                 )
 
             fun visibleFolderIds(): List<PeerId> {

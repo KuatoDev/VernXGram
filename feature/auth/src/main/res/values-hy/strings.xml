@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Մուտք գործել անցաբանալով</string>
     <string name="auth_passkey_error">Անցաբանալին հասանելի չէ։ Ստուգեք մատակարարն ու հավելվածի վստահության կարգավորումները և կրկին փորձեք</string>
     <string name="auth_passkey_missing">Telegram-ի անցաբանալին չի գտնվել։ Ընտրեք այլ մատակարար կամ մուտք գործեք հեռախոսահամարով կամ QR կոդով</string>
+    <string name="auth_first_name">Անուն</string>
+    <string name="auth_last_name">Ազգանուն (ըստ ցանկության)</string>
+    <string name="auth_sign_up">Գրանցվել</string>
+    <string name="auth_sign_up_prompt">Այս համարի համար հաշիվ դեռ չկա։ Մուտքագրեք ձեր անունը՝ ստեղծելու համար։</string>
+    <string name="auth_sign_up_title">Ստեղծել հաշիվ</string>
 </resources>

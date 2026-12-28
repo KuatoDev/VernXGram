@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.MarkChatRead
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.SwipeLeft
@@ -22,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.ChatSwipeAction
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsTile
@@ -121,6 +126,43 @@ private fun ArchiveSettingsBody(
         position = ItemPosition.BOTTOM,
         onCheckedChange = AppearanceSettings::setDoNotUnarchiveBySwipe,
     )
+    SectionHeader(stringResource(R.string.settings_swipe_section))
+    listOf(
+        Triple(
+            ChatSwipeAction.Archive,
+            Icons.Outlined.Inventory2,
+            R.string.settings_swipe_archive,
+        ),
+        Triple(
+            ChatSwipeAction.Read,
+            Icons.Outlined.MarkChatRead,
+            R.string.settings_swipe_read,
+        ),
+        Triple(
+            ChatSwipeAction.Pin,
+            Icons.Outlined.PushPin,
+            R.string.settings_swipe_pin,
+        ),
+        Triple(
+            ChatSwipeAction.Reply,
+            Icons.AutoMirrored.Outlined.Reply,
+            R.string.settings_swipe_reply,
+        ),
+    ).forEachIndexed { index, (action, icon, labelRes) ->
+        SettingsTile(
+            icon = icon,
+            title = stringResource(labelRes),
+            subtitle = stringResource(R.string.settings_swipe_action_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = when (index) {
+                0 -> ItemPosition.TOP
+                3 -> ItemPosition.BOTTOM
+                else -> ItemPosition.MIDDLE
+            },
+            onClick = { AppearanceSettings.setChatSwipeAction(action) },
+            selected = appearance.chatSwipeAction == action,
+        )
+    }
     state.error?.let { error ->
         Text(
             text = stringResource(R.string.settings_archive_failed, error.message),

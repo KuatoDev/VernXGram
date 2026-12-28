@@ -2,6 +2,7 @@ package org.monogram.root
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.monogram.core.database.OfflineWarmup
@@ -42,5 +43,43 @@ class AccountDurableUpdateSinkTest {
         )
         assertTrue(committed)
         assertEquals(listOf(999L to 44), recorded)
+    }
+
+    @Test
+    fun secretUpdateRunsBeforeCursorCommitAndFailureBlocksIt() = runBlocking {
+        val order = mutableListOf<String>()
+        val warmup = object : OfflineWarmup(db = null) {
+            override suspend fun applyDurableBatch(
+                accountGeneration: Long,
+                batchId: Long,
+                cursor: UpdateCursorEntity?,
+                channelCursors: Map<Long, Int>,
+                apply: suspend () -> Unit,
+            ): Boolean {
+                order += "room"
+                apply()
+                return true
+            }
+        }
+        val batch = DurableUpdateBatch(
+            accountGeneration = 1L,
+            batchId = 11L,
+            cursor = UpdatesCursor(2, 0, 1, 1),
+            channelCursors = emptyMap(),
+            updates = listOf(MtprotoUpdate.SecretMessagesRead(7, 100)),
+        )
+        val failing = AccountDurableUpdateSink(warmup, onSecretUpdate = {
+            order += "secret"
+            false
+        })
+        assertFalse(failing.commit(batch))
+        assertEquals(listOf("secret"), order)
+
+        val succeeding = AccountDurableUpdateSink(warmup, onSecretUpdate = {
+            order += "secret"
+            true
+        })
+        assertTrue(succeeding.commit(batch))
+        assertEquals(listOf("secret", "secret", "room"), order)
     }
 }

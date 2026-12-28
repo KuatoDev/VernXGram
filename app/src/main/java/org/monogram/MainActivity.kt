@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -16,6 +17,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.monogram.core.common.AccountLocalSettings
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
@@ -140,7 +145,22 @@ open class MainActivity : ComponentActivity() {
         )
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        // In-app language (A32) for pre-API-33; newer Android uses LocaleManager.
+        val tag = AccountLocalSettings.languageTag(newBase)
+        if (tag.isBlank() || Build.VERSION.SDK_INT >= 33) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val locale = java.util.Locale.forLanguageTag(tag)
+        java.util.Locale.setDefault(locale)
+        val config = android.content.res.Configuration(newBase.resources.configuration)
+        config.setLocale(locale)
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        AccountLocalSettings.install(this)
         val splashScreen = installSplashScreen()
         splashScreen.setKeepOnScreenCondition { !startupReady.isCompleted }
         super.onCreate(savedInstanceState)
@@ -341,12 +361,56 @@ open class MainActivity : ComponentActivity() {
             setContent {
                 ImageCache.AccountScope(imageCacheRoot) {
                     val appearance by AppearanceSettings.state.collectAsState()
+                    val accountLocal by AccountLocalSettings.state.collectAsState()
+                    var minuteOfDay by remember {
+                        mutableIntStateOf(
+                            java.util.Calendar.getInstance().let {
+                                it.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                                    it.get(java.util.Calendar.MINUTE)
+                            },
+                        )
+                    }
+                    LaunchedEffect(accountLocal.nightSchedule) {
+                        while (accountLocal.nightSchedule) {
+                            minuteOfDay = java.util.Calendar.getInstance().let {
+                                it.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                                    it.get(java.util.Calendar.MINUTE)
+                            }
+                            kotlinx.coroutines.delay(30_000)
+                        }
+                    }
+                    // FLAG_SECURE has one owner: this activity. The effect
+                    // stays composed while the passcode lock screen replaces
+                    // RootContent, so the lock screen and the recents
+                    // thumbnail stay secure; RootContent only reports a
+                    // locked chat in its stack through ChatLock.
+                    val chatLock by ChatLock.state.collectAsState()
+                    val secureWindow = accountLocal.screenshotBlock ||
+                        (accountLocal.hasPasscode && !accountLocal.unlocked) ||
+                        (chatLock.sessionUnlocked && chatLock.lockedIds.isNotEmpty()) ||
+                        chatLock.lockedChatOnScreen
+                    DisposableEffect(secureWindow) {
+                        if (secureWindow) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            setRecentsScreenshotEnabled(!secureWindow)
+                        }
+                        onDispose { }
+                    }
+                    val locked = accountLocal.hasPasscode && !accountLocal.unlocked
                     val systemDark = isSystemInDarkTheme()
                     val darkTheme =
-                        when (appearance.theme) {
-                            ThemePreference.Light -> false
-                            ThemePreference.Dark -> true
-                            ThemePreference.System -> systemDark
+                        if (accountLocal.nightSchedule) {
+                            AccountLocalSettings.isScheduledNight(minuteOfDay)
+                        } else {
+                            when (appearance.theme) {
+                                ThemePreference.Light -> false
+                                ThemePreference.Dark -> true
+                                ThemePreference.System -> systemDark
+                            }
                         }
                     MonogramTheme(
                         darkTheme = darkTheme,
@@ -374,7 +438,9 @@ open class MainActivity : ComponentActivity() {
                                             ),
                                     )
                                 }
-                                if (showOnboarding) {
+                                if (locked) {
+                                    PasscodeLockScreen(modifier = Modifier.fillMaxSize())
+                                } else if (showOnboarding) {
                                     OnboardingScreen(
                                         onFinished = {
                                             OnboardingStore.markCompleted(this@MainActivity)
@@ -440,6 +506,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        AccountLocalSettings.onForeground()
         startJob?.cancel()
         val app = application as MonogramApp
         app.activityStarted(this)
@@ -481,6 +548,7 @@ open class MainActivity : ComponentActivity() {
         // The device-credential prompt also stops us; relock keeps the
         // pending unlock alive for that stop only.
         ChatLock.relock()
+        AccountLocalSettings.onBackground()
         // Locked-chat audio must not keep playing into the background, and
         // its sender/caption must leave the media notification with it.
         MediaPlaybackHolder.peek()?.stopLockedPlayback()

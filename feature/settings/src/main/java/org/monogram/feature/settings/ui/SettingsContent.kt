@@ -223,6 +223,10 @@ fun SettingsContent(
             stringResource(R.string.settings_premium)
         }
 
+        SettingsPage.Commerce -> {
+            stringResource(R.string.settings_commerce)
+        }
+
         SettingsPage.Notifications -> {
             stringResource(R.string.settings_notifications)
         }
@@ -259,6 +263,18 @@ fun SettingsContent(
 
         SettingsPage.Privacy -> {
             stringResource(R.string.settings_privacy)
+        }
+
+        SettingsPage.StickersGifs -> {
+            stringResource(R.string.settings_stickers_gifs)
+        }
+
+        SettingsPage.Account -> {
+            stringResource(R.string.settings_account)
+        }
+
+        SettingsPage.Themes -> {
+            stringResource(R.string.settings_theme_catalog)
         }
     }
 
@@ -645,6 +661,15 @@ fun SettingsContent(
                             )
                         }
 
+                        SettingsPage.Commerce -> {
+                            val commerce by component.commerce.collectAsStateWithLifecycle()
+                            CommerceSettings(
+                                state = commerce,
+                                innerPadding = innerPadding,
+                                onIntent = component::onCommerce,
+                            )
+                        }
+
                         SettingsPage.Notifications -> {
                             val notifications by component.notifications.collectAsStateWithLifecycle()
                             SettingsPageList(innerPadding) {
@@ -727,6 +752,28 @@ fun SettingsContent(
                             SettingsPageList(innerPadding) {
                                 privacySettingsItems(component)
                             }
+                        }
+
+                        SettingsPage.StickersGifs -> {
+                            SettingsPageList(innerPadding) {
+                                stickersGifsItems(component)
+                            }
+                        }
+
+                        SettingsPage.Account -> {
+                            AccountSettings(
+                                component = component,
+                                innerPadding = innerPadding,
+                                username = profile?.username,
+                                phone = profile?.phone,
+                            )
+                        }
+
+                        SettingsPage.Themes -> {
+                            ThemeCatalogSettings(
+                                component = component,
+                                innerPadding = innerPadding,
+                            )
                         }
                     }
                 }
@@ -899,6 +946,7 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Folders -> "folders"
     SettingsPage.Archive -> "archive"
     SettingsPage.Privacy -> "privacy"
+    SettingsPage.StickersGifs -> "stickers-gifs"
     SettingsPage.Data -> "data"
     SettingsPage.Proxy -> "proxy"
     SettingsPage.DebugStats -> "debug-stats"
@@ -907,11 +955,14 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Appearance -> "appearance"
     SettingsPage.TextTools -> "text-tools"
     SettingsPage.Premium -> "premium"
+    SettingsPage.Commerce -> "commerce"
     SettingsPage.Wallpaper -> "wallpaper"
     SettingsPage.Notifications -> "notifications"
     is SettingsPage.NotificationCategory -> "notifications:${page.kind}"
     SettingsPage.NotificationExceptions -> "notifications:exceptions"
     SettingsPage.NotificationDebug -> "notifications:debug"
+    SettingsPage.Account -> "account"
+    SettingsPage.Themes -> "themes"
 }
 
 private class MultiBackHandler(

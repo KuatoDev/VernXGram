@@ -150,6 +150,8 @@
     <string name="media_sender_unknown">Անհայտ ուղարկող</string>
     <string name="media_viewer_album_item">%1$s %2$d / %3$d, %4$s-ից, %5$s</string>
     <string name="media_viewer_page_position">%1$d՝ %2$d-ից</string>
+    <string name="media_viewer_view_once">Դիտել մեկ անգամ</string>
+    <string name="media_viewer_ttl_seconds">%1$d վայրկյան</string>
     <string name="media_viewer_page_item">%1$s, %2$s, %3$s, %4$s</string>
     <string name="media_viewer_kind_hdr">%1$s, %2$s</string>
     <string name="media_kind_video_note">տեսահաղորդագրություն</string>

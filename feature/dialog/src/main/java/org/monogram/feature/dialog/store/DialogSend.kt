@@ -263,6 +263,7 @@ internal fun DialogExecutor.sendAlbum(items: List<UploadItem>, useDraft: Boolean
             )
         }) {
             is Outcome.Ok -> {
+                clearUploadProgress(pending.mapNotNull { it.first.randomId })
                 pending.forEachIndexed { index, (local, _) ->
                     val sent = result.value.getOrNull(index)
                     if (sent != null) {
@@ -276,6 +277,7 @@ internal fun DialogExecutor.sendAlbum(items: List<UploadItem>, useDraft: Boolean
             }
 
             is Outcome.Err -> {
+                clearUploadProgress(pending.mapNotNull { it.first.randomId })
                 pending.forEach { (local, _) ->
                     failOrKeepOutgoing(
                         local.id.id, result.telegramError
@@ -300,6 +302,8 @@ internal fun DialogExecutor.pendingOutgoing(
     reply: Message?,
     entities: List<TextEntity>,
     replyMessageId: Int? = reply?.id?.id,
+    mediaSpoiler: Boolean = false,
+    mediaTtlSeconds: Int? = null,
 ): Message {
     val replyIds = ForumIo.sendReplyIds(threadTopMsgId, replyMessageId)
     return Message(
@@ -324,6 +328,8 @@ internal fun DialogExecutor.pendingOutgoing(
         replyToTopId = replyIds.second.takeIf { it > 0 },
         forumTopic = ForumIo.historyThreadId(threadTopMsgId) > 0,
         entities = entities,
+        mediaSpoiler = mediaSpoiler,
+        mediaTtlSeconds = mediaTtlSeconds,
     )
 }
 
@@ -332,6 +338,7 @@ internal suspend fun DialogExecutor.finishOutgoingSend(
     result: Outcome<Message>,
     randomId: Long? = null,
 ) {
+    if (randomId != null) clearUploadProgress(listOf(randomId))
     when (result) {
         is Outcome.Ok -> replaceOutgoing(pendingId, result.value, randomId)
         is Outcome.Err -> failOrKeepOutgoing(pendingId, result.telegramError)
@@ -349,6 +356,7 @@ internal suspend fun DialogExecutor.replaceOutgoing(
         sent.randomId?.takeIf { it != 0L }
             ?: randomId?.takeIf { it != 0L }
             ?: currentMessages.firstOrNull { it.id.id == pendingId }?.randomId?.takeIf { it != 0L }
+    if (effectiveRandomId != null) clearUploadProgress(listOf(effectiveRandomId))
     val pending =
         currentMessages.firstOrNull { it.id.id == pendingId }
             ?: effectiveRandomId?.let { rid -> currentMessages.firstOrNull { it.randomId == rid } }
@@ -366,6 +374,9 @@ internal suspend fun DialogExecutor.replaceOutgoing(
 }
 
 internal suspend fun DialogExecutor.failOrKeepOutgoing(pendingId: Int, error: TelegramError) {
+    snapshot().messages.firstOrNull { it.id.id == pendingId }?.randomId?.let { randomId ->
+        clearUploadProgress(listOf(randomId))
+    }
     if (isTransientSendFailure(error)) {
         AppLog.warn("dialog", error.logLine())
         return

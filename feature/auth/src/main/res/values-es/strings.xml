@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Iniciar sesión con una clave de acceso</string>
     <string name="auth_passkey_error">Clave de acceso no disponible. Revisa el proveedor y la confianza en la aplicación e inténtalo de nuevo</string>
     <string name="auth_passkey_missing">No se encontró una clave de Telegram. Elige otro proveedor o inicia sesión por teléfono o QR</string>
+    <string name="auth_first_name">Nombre</string>
+    <string name="auth_last_name">Apellido (opcional)</string>
+    <string name="auth_sign_up">Registrarse</string>
+    <string name="auth_sign_up_prompt">Aún no hay cuenta para este número. Introduce tu nombre para crearla.</string>
+    <string name="auth_sign_up_title">Crear cuenta</string>
 </resources>

@@ -31,7 +31,7 @@ import org.monogram.core.models.ReplyMarkupKind
 @Composable
 internal fun BotKeyboardGrid(
     markup: ReplyMarkup,
-    onClick: (ReplyButton) -> Unit,
+    onClick: (ReplyButton, Int) -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = markup.kind == ReplyMarkupKind.Inline,
 ) {
@@ -41,6 +41,7 @@ internal fun BotKeyboardGrid(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
     ) {
+        var flatIndex = 0
         markup.rows.forEach { row ->
             if (row.isEmpty()) return@forEach
             Row(
@@ -48,9 +49,10 @@ internal fun BotKeyboardGrid(
                 horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
             ) {
                 row.forEach { button ->
+                    val buttonIndex = flatIndex++
                     val enabled = button.type != ReplyButtonType.Other && button.type != ReplyButtonType.Disabled
                     FilledTonalButton(
-                        onClick = { onClick(button) },
+                        onClick = { onClick(button, buttonIndex) },
                         enabled = enabled,
                         shape = RoundedCornerShape(percent = 50),
                         modifier = Modifier

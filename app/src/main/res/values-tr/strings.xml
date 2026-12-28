@@ -96,4 +96,19 @@
     <string name="invite_fake">Sahte</string>
     <string name="invite_request_sent">Katılma isteği gönderildi. Katılabilmeniz için bir yöneticinin onaylaması gerekiyor.</string>
     <string name="invite_close">Kapat</string>
+    <string name="browser_back">Geri</string>
+    <string name="browser_close">Kapat</string>
+    <string name="browser_forward">İleri</string>
+    <string name="browser_open_external">Tarayıcıda aç</string>
+    <string name="browser_reload">Yenile</string>
+    <string name="live_location_channel">Canlı konum</string>
+    <string name="live_location_text">Canlı konumunuz paylaşılıyor</string>
+    <string name="live_location_title">Canlı konum</string>
+    <string name="passcode_label">Parola</string>
+    <string name="passcode_locked_out">Çok fazla deneme. Daha sonra tekrar deneyin.</string>
+    <string name="passcode_prompt">Kilidi açmak için parolanızı girin</string>
+    <string name="passcode_title">Parola kilidi</string>
+    <string name="passcode_unlock">Kilidi aç</string>
+    <string name="passcode_use_device">Parmak izi veya cihaz PIN\'i kullan</string>
+    <string name="passcode_wrong">Yanlış parola</string>
 </resources>

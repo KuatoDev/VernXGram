@@ -49,6 +49,17 @@ class FoldersComponent(
 
     fun onRefresh() = store.accept(FoldersStore.Intent.Refresh)
 
+    suspend fun loadFolderTags() = client.getFolderTags()
+
+    suspend fun setFolderTagsEnabled(enabled: Boolean) = client.setFolderTagsEnabled(enabled)
+
+    suspend fun setFolderColor(folderId: Int, color: Int?) =
+        client.setFolderColor(folderId, color)
+
+    suspend fun loadSuggestedFolders() = client.getSuggestedFolders()
+
+    suspend fun addSuggestedFolder(title: String) = client.addSuggestedFolder(title)
+
     fun onHydrateChats() = store.accept(FoldersStore.Intent.HydrateChats)
 
     fun onMoveFolder(

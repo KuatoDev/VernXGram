@@ -69,4 +69,9 @@
     <string name="folders_shared_add">Pridať priečinok</string>
     <string name="folders_shared_already">Tento priečinok už je vo vašom zozname priečinkov.</string>
     <string name="folders_shared_choose_join">Vyberte čety, ku ktorým sa pripojiť</string>
+    <string name="folders_tags_heading">Štítky priečinkov (Premium)</string>
+    <string name="folders_tags_title">Zobrazovať štítky priečinkov</string>
+    <string name="folders_tags_sub">Premium: farebný názov priečinka pri chatoch</string>
+    <string name="folders_suggested_heading">Navrhované priečinky</string>
+    <string name="folders_suggested_add">Pridať</string>
 </resources>

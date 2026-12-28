@@ -21,6 +21,8 @@ enum class GeneratedWallpaperStyle { Gradient, Glow, Pattern }
 enum class AccentPreset { Monogram, Sakura, Ocean, Forest, Sunset, Violet, Amber, Rose, Slate, Teal }
 enum class ComposerStyle { IOS, Material }
 
+enum class ChatSwipeAction { Archive, Read, Pin, Reply }
+
 enum class ComposerSlotAction {
     None,
     Emoji,
@@ -75,6 +77,7 @@ data class AppearanceState(
     val hideArchive: Boolean = false,
     /** Swipe in the archive list must not unarchive. */
     val doNotUnarchiveBySwipe: Boolean = false,
+    val chatSwipeAction: ChatSwipeAction = ChatSwipeAction.Archive,
     val previewLines: Int = 2,
     val showChatAvatars: Boolean = true,
     val openProfileOnAvatarTap: Boolean = true,
@@ -143,6 +146,7 @@ object AppearanceSettings {
     private const val KEY_SHOW_ALL_CHATS = "show_all_chats"
     private const val KEY_HIDE_ARCHIVE = "hide_archive"
     private const val KEY_DO_NOT_UNARCHIVE_BY_SWIPE = "do_not_unarchive_by_swipe"
+    private const val KEY_CHAT_SWIPE_ACTION = "chat_swipe_action"
     private const val KEY_MESSAGE_TEXT_SIZE = "message_text_size"
     private const val KEY_LINE_SPACING = "line_spacing"
     private const val KEY_LETTER_SPACING = "letter_spacing"
@@ -194,6 +198,9 @@ object AppearanceSettings {
             showAllChats = prefs.getBoolean(KEY_SHOW_ALL_CHATS, true),
             hideArchive = prefs.getBoolean(KEY_HIDE_ARCHIVE, false),
             doNotUnarchiveBySwipe = prefs.getBoolean(KEY_DO_NOT_UNARCHIVE_BY_SWIPE, false),
+            chatSwipeAction = ChatSwipeAction.entries.firstOrNull {
+                it.name == prefs.getString(KEY_CHAT_SWIPE_ACTION, null)
+            } ?: ChatSwipeAction.Archive,
             previewLines = parsePreviewLines(
                 prefs.getInt(
                     KEY_PREVIEW_LINES,
@@ -310,6 +317,11 @@ object AppearanceSettings {
         persist()
     }
 
+    fun setChatSwipeAction(action: ChatSwipeAction) {
+        mutable.update { it.copy(chatSwipeAction = action) }
+        persist()
+    }
+
     fun setPreviewLines(lines: Int) {
         mutable.update { it.copy(previewLines = parsePreviewLines(lines)) }
         persist()
@@ -422,6 +434,7 @@ object AppearanceSettings {
                 .putBoolean(KEY_SHOW_ALL_CHATS, current.showAllChats)
                 .putBoolean(KEY_HIDE_ARCHIVE, current.hideArchive)
                 .putBoolean(KEY_DO_NOT_UNARCHIVE_BY_SWIPE, current.doNotUnarchiveBySwipe)
+                .putString(KEY_CHAT_SWIPE_ACTION, current.chatSwipeAction.name)
                 .putInt(KEY_PREVIEW_LINES, current.previewLines)
                 .putBoolean(KEY_CHAT_AVATARS, current.showChatAvatars)
                 .putBoolean(KEY_PROFILE_ON_AVATAR_TAP, current.openProfileOnAvatarTap)

@@ -23,7 +23,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.monogram.core.common.ChatLock
 import org.monogram.core.common.Outcome
 import org.monogram.core.database.SessionMetadataStore
@@ -32,6 +34,13 @@ import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.http.MediaPriority
 import org.monogram.network.http.MediaRepository
+
+/** Notification policy verdict for an incoming call alert. */
+data class CallAlertPolicy(
+    val show: Boolean = true,
+    val sound: Boolean = true,
+    val vibrate: Boolean = true,
+)
 
 data class CallPeerInfo(
     val peerId: PeerId? = null,
@@ -45,9 +54,12 @@ data class CallPeerInfo(
  * (or a plain full-screen notification when a foreground service may not
  * start yet) in sync with the call state.
  *
- * Created by the root component for the active account; [detach] ends any
- * live call, so account switch/logout never leaves a call running against
- * the previous account's client.
+ * One session per account client, obtained through [obtain]: the root
+ * component and the push coordinator (incoming call while the app process
+ * was dead) must share the same controller or the call that rang from the
+ * push would not be the call the screen answers. [detach] ends any live
+ * call, so account switch/logout never leaves a call running against the
+ * previous account's client.
  */
 class CallSession(
     context: Context,
@@ -66,8 +78,18 @@ class CallSession(
     private var resolvedPeerId: PeerId? = null
     private var rawPeerInfo = CallPeerInfo()
     private var ringtone: Ringtone? = null
+    private var ringingCallId: Long? = null
     private var serviceStarted = false
     private var fallbackPosted = false
+
+    /**
+     * Mute/policy gate for the incoming alert, installed by the push
+     * coordinator (the owner of notify settings). Null rings as before;
+     * a show=false verdict keeps the call answerable in-app but posts no
+     * ringtone, vibration or full-screen notification.
+     */
+    @Volatile
+    var alertPolicyProvider: ((PeerId) -> CallAlertPolicy)? = null
 
     init {
         active = this
@@ -89,12 +111,48 @@ class CallSession(
     }
 
     fun detach() {
+        synchronized(sessions) {
+            if (sessions[client] === this) sessions.remove(client)
+        }
         if (active === this) active = null
         stopRinging()
         stopService()
         CallNotifications.cancel(appContext)
         endCall()
         scope.cancel()
+    }
+
+    /**
+     * Upgrades the foreground service to the mediaProjection type before
+     * screen capture starts. True only once the service proves it is
+     * foreground with that type claimed (CallService
+     * .mediaProjectionForeground); a dispatched start intent alone is
+     * not proof, and capture must not start on false.
+     */
+    suspend fun ensureScreenShareService(): Boolean {
+        if (!hasPermission(Manifest.permission.RECORD_AUDIO)) return false
+        if (CallService.mediaProjectionForeground.value) {
+            serviceStarted = true
+            return true
+        }
+        val started = runCatching {
+            ContextCompat.startForegroundService(
+                appContext,
+                Intent(appContext, CallService::class.java)
+                    .setAction(CallService.ACTION_SCREEN_SHARE),
+            )
+        }.isSuccess
+        if (!started) return false
+        serviceStarted = true
+        return withTimeoutOrNull(SCREEN_SHARE_SERVICE_TIMEOUT_MS) {
+            CallService.mediaProjectionForeground.first { it }
+            true
+        } ?: CallService.mediaProjectionForeground.value
+    }
+
+    /** Re-evaluates the incoming alert after policy settings load. */
+    fun refreshIncomingAlert() {
+        onState(controller.state.value)
     }
 
     /** Called from the call screen once it is in the foreground. */
@@ -130,9 +188,22 @@ class CallSession(
             // Vault lock state may have changed; re-apply name hiding.
             applyLockHiding(peerId)
         }
-        if (state is CallState.Incoming) startRinging() else stopRinging()
-        if (state.isLive()) {
+        val alert = (state as? CallState.Incoming)?.let { incoming ->
+            alertPolicyProvider?.invoke(incoming.peerId) ?: CallAlertPolicy()
+        }
+        if (state is CallState.Incoming && alert?.show == true) {
+            startRinging(state.callId, alert.sound, alert.vibrate)
+        } else {
+            stopRinging()
+        }
+        if (state.isLive() && alert?.show != false) {
             startServiceOrFallback(state)
+        } else if (state.isLive()) {
+            // Policy/mute suppresses the alert: no full-screen
+            // notification for this incoming call.
+            stopService()
+            CallNotifications.cancel(appContext)
+            fallbackPosted = false
         } else {
             stopService()
             CallNotifications.cancel(appContext)
@@ -243,10 +314,15 @@ class CallSession(
         }
     }
 
-    private fun startRinging() {
-        if (ringtone?.isPlaying == true) return
-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+    private fun startRinging(callId: Long, sound: Boolean, vibrate: Boolean) {
+        if (ringingCallId == callId && ringtone?.isPlaying == true) return
+        ringingCallId = callId
+        val uri = if (sound) {
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        } else {
+            null
+        }
         if (uri != null) {
             ringtone = RingtoneManager.getRingtone(appContext, uri)?.apply {
                 audioAttributes = AudioAttributes.Builder()
@@ -263,14 +339,17 @@ class CallSession(
             @Suppress("DEPRECATION")
             appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
-        vibrator?.vibrate(
-            VibrationEffect.createWaveform(longArrayOf(0, 600, 400, 600, 800), 0),
-        )
+        if (vibrate) {
+            vibrator?.vibrate(
+                VibrationEffect.createWaveform(longArrayOf(0, 600, 400, 600, 800), 0),
+            )
+        }
     }
 
     private fun stopRinging() {
         ringtone?.stop()
         ringtone = null
+        ringingCallId = null
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             appContext.getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
@@ -285,12 +364,46 @@ class CallSession(
             PackageManager.PERMISSION_GRANTED
 
     companion object {
+        private const val SCREEN_SHARE_SERVICE_TIMEOUT_MS = 3_000L
         const val ACTION_OPEN_CALL = "org.monogram.action.OPEN_CALL"
 
         /** The session [CallService] and notification actions talk to. */
         @Volatile
         var active: CallSession? = null
             private set
+
+        private val sessions = java.util.WeakHashMap<MtprotoClient, CallSession>()
+
+        /** The live session for [client], or null when none was obtained. */
+        fun existing(client: MtprotoClient): CallSession? =
+            synchronized(sessions) { sessions[client] }
+
+        /**
+         * The one session for [client], created on first use. The
+         * controller runs on its own scope: a push-woken call must survive
+         * the root component that later opens its screen being destroyed.
+         */
+        fun obtain(
+            context: Context,
+            client: MtprotoClient,
+            sessionStore: SessionMetadataStore?,
+            mediaRepository: MediaRepository?,
+        ): CallSession = synchronized(sessions) {
+            sessions[client]?.let { return@synchronized it }
+            val session = CallSession(
+                context = context,
+                controller = CallController(
+                    context,
+                    client,
+                    CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+                ),
+                client = client,
+                sessionStore = sessionStore,
+                mediaRepository = mediaRepository,
+            )
+            sessions[client] = session
+            session
+        }
 
         fun openCallUiIntent(context: Context): Intent {
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)

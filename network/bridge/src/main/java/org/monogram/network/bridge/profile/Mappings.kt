@@ -12,6 +12,9 @@ import org.monogram.core.models.InlineBotResult
 import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.PrivacyAudience
+import org.monogram.core.models.PrivacyKey
+import org.monogram.core.models.PrivacySettingsValue
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileExtras
 import org.monogram.core.models.ProfileMember
@@ -297,3 +300,71 @@ internal fun uniffi.monogram_mtproto.ParticipantRightsDto.toModel() = Participan
     bannedRights = bannedRights.toModel(),
     rank = rank,
 )
+
+internal fun PrivacyKey.toDto(): uniffi.monogram_mtproto.PrivacyKeyDto = when (this) {
+    PrivacyKey.StatusTimestamp -> uniffi.monogram_mtproto.PrivacyKeyDto.STATUS_TIMESTAMP
+    PrivacyKey.ChatInvite -> uniffi.monogram_mtproto.PrivacyKeyDto.CHAT_INVITE
+    PrivacyKey.PhoneCall -> uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_CALL
+    PrivacyKey.PhoneP2P -> uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_P2P
+    PrivacyKey.Forwards -> uniffi.monogram_mtproto.PrivacyKeyDto.FORWARDS
+    PrivacyKey.ProfilePhoto -> uniffi.monogram_mtproto.PrivacyKeyDto.PROFILE_PHOTO
+    PrivacyKey.PhoneNumber -> uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_NUMBER
+    PrivacyKey.AddedByPhone -> uniffi.monogram_mtproto.PrivacyKeyDto.ADDED_BY_PHONE
+    PrivacyKey.VoiceMessages -> uniffi.monogram_mtproto.PrivacyKeyDto.VOICE_MESSAGES
+    PrivacyKey.About -> uniffi.monogram_mtproto.PrivacyKeyDto.ABOUT
+    PrivacyKey.Birthday -> uniffi.monogram_mtproto.PrivacyKeyDto.BIRTHDAY
+    PrivacyKey.StarGiftsAutoSave -> uniffi.monogram_mtproto.PrivacyKeyDto.STAR_GIFTS_AUTO_SAVE
+    PrivacyKey.NoPaidMessages -> uniffi.monogram_mtproto.PrivacyKeyDto.NO_PAID_MESSAGES
+    PrivacyKey.SavedMusic -> uniffi.monogram_mtproto.PrivacyKeyDto.SAVED_MUSIC
+}
+
+private fun uniffi.monogram_mtproto.PrivacyKeyDto.toModel(): PrivacyKey = when (this) {
+    uniffi.monogram_mtproto.PrivacyKeyDto.STATUS_TIMESTAMP -> PrivacyKey.StatusTimestamp
+    uniffi.monogram_mtproto.PrivacyKeyDto.CHAT_INVITE -> PrivacyKey.ChatInvite
+    uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_CALL -> PrivacyKey.PhoneCall
+    uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_P2P -> PrivacyKey.PhoneP2P
+    uniffi.monogram_mtproto.PrivacyKeyDto.FORWARDS -> PrivacyKey.Forwards
+    uniffi.monogram_mtproto.PrivacyKeyDto.PROFILE_PHOTO -> PrivacyKey.ProfilePhoto
+    uniffi.monogram_mtproto.PrivacyKeyDto.PHONE_NUMBER -> PrivacyKey.PhoneNumber
+    uniffi.monogram_mtproto.PrivacyKeyDto.ADDED_BY_PHONE -> PrivacyKey.AddedByPhone
+    uniffi.monogram_mtproto.PrivacyKeyDto.VOICE_MESSAGES -> PrivacyKey.VoiceMessages
+    uniffi.monogram_mtproto.PrivacyKeyDto.ABOUT -> PrivacyKey.About
+    uniffi.monogram_mtproto.PrivacyKeyDto.BIRTHDAY -> PrivacyKey.Birthday
+    uniffi.monogram_mtproto.PrivacyKeyDto.STAR_GIFTS_AUTO_SAVE -> PrivacyKey.StarGiftsAutoSave
+    uniffi.monogram_mtproto.PrivacyKeyDto.NO_PAID_MESSAGES -> PrivacyKey.NoPaidMessages
+    uniffi.monogram_mtproto.PrivacyKeyDto.SAVED_MUSIC -> PrivacyKey.SavedMusic
+}
+
+internal fun PrivacySettingsValue.toDto(): uniffi.monogram_mtproto.PrivacySettingsDto =
+    uniffi.monogram_mtproto.PrivacySettingsDto(
+        key = key.toDto(),
+        audience = when (audience) {
+            PrivacyAudience.Everybody -> uniffi.monogram_mtproto.PrivacyAudienceDto.EVERYBODY
+            PrivacyAudience.MyContacts -> uniffi.monogram_mtproto.PrivacyAudienceDto.MY_CONTACTS
+            PrivacyAudience.Nobody -> uniffi.monogram_mtproto.PrivacyAudienceDto.NOBODY
+        },
+        alwaysAllowUserIds = alwaysAllowUserIds,
+        neverAllowUserIds = neverAllowUserIds,
+        alwaysAllowChatIds = alwaysAllowChatIds,
+        neverAllowChatIds = neverAllowChatIds,
+        allowCloseFriends = allowCloseFriends,
+        allowPremium = allowPremium,
+        bots = bots,
+    )
+
+internal fun uniffi.monogram_mtproto.PrivacySettingsDto.toModel(): PrivacySettingsValue =
+    PrivacySettingsValue(
+        key = key.toModel(),
+        audience = when (audience) {
+            uniffi.monogram_mtproto.PrivacyAudienceDto.EVERYBODY -> PrivacyAudience.Everybody
+            uniffi.monogram_mtproto.PrivacyAudienceDto.MY_CONTACTS -> PrivacyAudience.MyContacts
+            uniffi.monogram_mtproto.PrivacyAudienceDto.NOBODY -> PrivacyAudience.Nobody
+        },
+        alwaysAllowUserIds = alwaysAllowUserIds,
+        neverAllowUserIds = neverAllowUserIds,
+        alwaysAllowChatIds = alwaysAllowChatIds,
+        neverAllowChatIds = neverAllowChatIds,
+        allowCloseFriends = allowCloseFriends,
+        allowPremium = allowPremium,
+        bots = bots,
+    )

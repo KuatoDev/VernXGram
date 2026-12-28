@@ -389,12 +389,13 @@ internal suspend fun <T> DialogExecutor.withUploadActivity(
         "photo" -> ChatActionKind.UploadPhoto
         "video" -> ChatActionKind.UploadVideo
         "voice", "audio" -> ChatActionKind.UploadAudio
+        "video_note" -> ChatActionKind.UploadRound
         else -> ChatActionKind.UploadDocument
     }
     val vendorAnnounces = !album && kind in setOf("photo", "video", "document")
     return coroutineScope {
         val repeater = launch {
-            while (isActive && !vendorAnnounces) {
+            while (isActive && !vendorAnnounces && !album) {
                 client.setChatActivity(chatId, threadTopMsgId, action, 0)
                 delay(4_000)
             }
@@ -403,7 +404,9 @@ internal suspend fun <T> DialogExecutor.withUploadActivity(
             block()
         } finally {
             repeater.cancel()
-            client.setChatActivity(chatId, threadTopMsgId, ChatActionKind.Cancel)
+            if (!album) {
+                client.setChatActivity(chatId, threadTopMsgId, ChatActionKind.Cancel)
+            }
         }
     }
 }

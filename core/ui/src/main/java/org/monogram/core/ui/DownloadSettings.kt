@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.monogram.core.common.AccountLocalSettings
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -61,6 +62,7 @@ data class AutoDownloadPreset(
         kind: String?,
         sizeBytes: Long?,
     ): Boolean {
+        if (!AccountLocalSettings.state.value.streaming) return false
         if (!enabled || (kind != "video" && kind != "video_note") || !videos) return false
         if (sizeWithin(sizeBytes, maxVideoBytes)) return true
         val size = sizeBytes ?: return false

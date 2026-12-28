@@ -51,6 +51,8 @@ data class PushPayload(
     val topicTitle: String? = null,
     val senderId: Long? = null,
     val scheduled: Boolean = false,
+    /** `custom.call_id` on PHONE_CALL_REQUEST; names the exact call. */
+    val callId: Long? = null,
 ) {
     val customIds: String
         get() = buildString {
@@ -97,6 +99,7 @@ fun parsePushPayload(json: String): PushPayload {
         topicTitle = custom.jsonString("topic_title")?.takeIf { it.isNotBlank() },
         senderId = resolveSenderId(custom),
         scheduled = custom.pushFlag("schedule"),
+        callId = custom.jsonLenientLong("call_id")?.takeIf { it > 0 },
     )
 }
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -97,6 +98,8 @@ internal fun ChatsTopBar(
     onToggleSearch: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCalls: (() -> Unit)? = null,
+    callsLabel: String = "Calls",
     onOpenProxy: () -> Unit = {},
     onMarkAllRead: () -> Unit,
     searchLabel: String,
@@ -171,6 +174,11 @@ internal fun ChatsTopBar(
                 }
                 IconButton(onClick = onOpenProxy) {
                     Icon(icon, contentDescription = proxyStatusLabel, tint = tint)
+                }
+            }
+            if (onOpenCalls != null) {
+                IconButton(onClick = onOpenCalls) {
+                    Icon(Icons.Outlined.Call, contentDescription = callsLabel)
                 }
             }
             IconButton(onClick = onToggleSearch) {

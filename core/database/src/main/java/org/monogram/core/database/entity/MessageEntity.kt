@@ -48,4 +48,6 @@ data class MessageEntity(
     val checklistJson: String? = null,
     val summaryFromLanguage: String? = null,
     @ColumnInfo(defaultValue = "0") val isRich: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val mediaSpoiler: Boolean = false,
+    val mediaTtlSeconds: Int? = null,
 )

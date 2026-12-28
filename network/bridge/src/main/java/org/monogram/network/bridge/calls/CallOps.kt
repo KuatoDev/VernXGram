@@ -3,6 +3,7 @@ package org.monogram.network.bridge.calls
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.CallDhSession
 import org.monogram.core.models.CallDiscardReason
+import org.monogram.core.models.CallHistoryPage
 import org.monogram.core.models.CallKey
 import org.monogram.core.models.CallProtocol
 import org.monogram.core.models.DhConfig
@@ -92,4 +93,15 @@ interface CallOps {
     ): Outcome<CallKey> = Outcome.Err("Call DH unavailable")
 
     suspend fun destroyCallDh(sessionId: Long) = Unit
+
+    /**
+     * Server call log, newest first. [offsetId] pages backwards from that
+     * message id (0 for the first page); [missedOnly] uses the filter's
+     * missed flag instead of filtering locally.
+     */
+    suspend fun getCallHistory(
+        missedOnly: Boolean,
+        offsetId: Int = 0,
+        limit: Int = 50,
+    ): Outcome<CallHistoryPage> = Outcome.Err("Call history unavailable")
 }

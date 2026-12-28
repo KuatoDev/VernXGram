@@ -376,4 +376,26 @@ class NativeApiContractTest {
             )
         calls.forEach { call -> assertThrows(MtprotoException::class.java) { call() } }
     }
+
+    @Test
+    fun nearbyAndSponsoredEntryPointsLoadAndRejectUnknownHandles() {
+        val native = MtprotoNativeLoader.loadOrStub()
+        assertNotSame(MtprotoNative.Stub, native)
+        assertEquals(233, native.apiLayer())
+        val randomId = byteArrayOf(1, 2, 3)
+        val calls: List<() -> Unit> =
+            listOf(
+                { native.getNearbyPeers(0L, 0.0, 0.0, null, null) },
+                { native.getSponsoredMessages(0L, 7L) },
+                { native.viewSponsoredMessage(0L, randomId) },
+                { native.clickSponsoredMessage(0L, randomId, true, false) },
+                { native.reportSponsoredMessage(0L, randomId, ByteArray(0)) },
+                { uniffi.monogram_mtproto.getNearbyPeers(0uL, 0.0, 0.0, null, null) },
+                { uniffi.monogram_mtproto.getSponsoredMessages(0uL, 7L) },
+                { uniffi.monogram_mtproto.viewSponsoredMessage(0uL, randomId) },
+                { uniffi.monogram_mtproto.clickSponsoredMessage(0uL, randomId, false, true) },
+                { uniffi.monogram_mtproto.reportSponsoredMessage(0uL, randomId, ByteArray(0)) },
+            )
+        calls.forEach { call -> assertThrows(MtprotoException::class.java) { call() } }
+    }
 }

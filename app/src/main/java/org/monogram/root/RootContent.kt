@@ -1,10 +1,6 @@
 package org.monogram.root
 
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
-import android.os.Build
-import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -99,6 +95,7 @@ import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.delay
 import org.monogram.R
+import org.monogram.core.common.AccountLocalSettings
 import org.monogram.core.common.ChatLock
 import org.monogram.core.common.PerfLog
 import org.monogram.core.models.canSelectAsForwardRecipient
@@ -122,6 +119,7 @@ import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.scheduled.ScheduledQueueContent
 import org.monogram.feature.dialog.ui.AudioMessagePlaybackScope
 import org.monogram.feature.dialog.ui.DialogContent
+import org.monogram.feature.call.ui.CallHistoryScreen
 import org.monogram.feature.call.ui.CallScreen
 import org.monogram.feature.profile.ui.ProfileContent
 import org.monogram.feature.settings.ui.ProxySettingsContent
@@ -165,33 +163,16 @@ fun RootContent(
             MediaPlaybackHolder.peek()?.stopLockedPlayback()
         }
     }
-    // While the vault is open, locked chats are on screen in the list or in
-    // their own screens; keep that content out of screenshots and the
-    // recents thumbnail. Scoped to that state, not the whole app.
-    val secureWindow =
-        (chatLock.sessionUnlocked && chatLock.lockedIds.isNotEmpty()) ||
-            stack.items.any { item ->
-                item.configuration.lockedChatId() in chatLock.lockedIds
-            }
-    val activity = remember(rootContext) { rootContext.findActivity() }
-    DisposableEffect(activity, secureWindow) {
-        val window = activity?.window
-        if (window != null) {
-            if (secureWindow) {
-                window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            } else {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                activity.setRecentsScreenshotEnabled(!secureWindow)
-            }
-        }
-        onDispose {
-            window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                activity?.setRecentsScreenshotEnabled(true)
-            }
-        }
+    // MainActivity is the single owner of FLAG_SECURE (it stays composed
+    // while the passcode lock screen replaces this content). The root only
+    // reports whether a locked chat is in the stack; disposing this content
+    // must never clear the flag.
+    val lockedChatOnScreen = stack.items.any { item ->
+        item.configuration.lockedChatId() in chatLock.lockedIds
+    }
+    DisposableEffect(lockedChatOnScreen) {
+        ChatLock.setLockedChatOnScreen(lockedChatOnScreen)
+        onDispose { ChatLock.setLockedChatOnScreen(false) }
     }
     if (chatLock.pending != null) {
         ChatLockAuthDialog(
@@ -317,10 +298,19 @@ private fun RootPlaybackContent(
         )
     }
     val defaultUriHandler = LocalUriHandler.current
-    val telegramUriHandler = remember(component, defaultUriHandler) {
+    val uriContext = androidx.compose.ui.platform.LocalContext.current
+    val telegramUriHandler = remember(component, defaultUriHandler, uriContext) {
         object : UriHandler {
             override fun openUri(uri: String) {
-                if (!component.openTelegramUri(uri)) defaultUriHandler.openUri(uri)
+                if (component.openTelegramUri(uri)) return
+                val web = uri.startsWith("http://") || uri.startsWith("https://")
+                if (web && AccountLocalSettings.state.value.inAppBrowser) {
+                    uriContext.startActivity(
+                        org.monogram.InAppBrowserActivity.intent(uriContext, uri),
+                    )
+                } else {
+                    defaultUriHandler.openUri(uri)
+                }
             }
         }
     }
@@ -390,6 +380,7 @@ private fun RootPlaybackContent(
                 dialogEntry != null && currentStack.active.instance !is RootComponent.Child.Dialog
             // Leave loops running through the screen change, then park them on frame 0.
             val homeMediaHeld = rememberDelayedHold(homeCovered)
+            val accountLocal by AccountLocalSettings.state.collectAsState()
             val dialogMediaHeld = rememberDelayedHold(dialogCovered)
             Layout(
                 content = {
@@ -506,7 +497,10 @@ private fun RootPlaybackContent(
                                     .fillMaxSize()
                                     .semantics { hideFromAccessibility() },
                             ) {
-                                CompositionLocalProvider(LocalMediaAnimationEnabled provides !dialogMediaHeld) {
+                                CompositionLocalProvider(
+                                    LocalMediaAnimationEnabled provides
+                                        (!dialogMediaHeld && accountLocal.animations),
+                                ) {
                                     key(coveredDialog) {
                                         dialogContent(
                                             coveredDialog, coveredEntry.key
@@ -525,7 +519,7 @@ private fun RootPlaybackContent(
                                     prioritizeChildren = { true },
                                 ) {
                                     !expanded && when (component.stack.value.active.instance) {
-                                        is RootComponent.Child.Dialog, is RootComponent.Child.Profile, is RootComponent.Child.Call, is RootComponent.Child.ScheduledQueue, is RootComponent.Child.Settings, is RootComponent.Child.Proxy -> true
+                                        is RootComponent.Child.Dialog, is RootComponent.Child.Profile, is RootComponent.Child.Call, is RootComponent.Child.CallHistory, is RootComponent.Child.ScheduledQueue, is RootComponent.Child.Settings, is RootComponent.Child.Proxy -> true
                                         else -> false
                                     }
                                 },
@@ -637,6 +631,10 @@ private fun RootPlaybackContent(
                                     CallScreen(instance.component)
                                 }
 
+                                is RootComponent.Child.CallHistory -> {
+                                    CallHistoryScreen(instance.component)
+                                }
+
                                 is RootComponent.Child.Settings -> {
                                     SettingsContent(
                                         component = instance.component,
@@ -659,7 +657,10 @@ private fun RootPlaybackContent(
                                         },
                                     ),
                             ) {
-                                CompositionLocalProvider(LocalMediaAnimationEnabled provides !homeMediaHeld) {
+                                CompositionLocalProvider(
+                                    LocalMediaAnimationEnabled provides
+                                        (!homeMediaHeld && accountLocal.animations),
+                                ) {
                                     homeContent(home, selectedChatId, !homeCovered)
                                 }
                             }
@@ -881,15 +882,6 @@ private fun PlaybackBar(
             shape = RoundedCornerShape(20.dp),
         )
     }
-}
-
-private fun Context.findActivity(): Activity? {
-    var current: Context? = this
-    while (current is ContextWrapper) {
-        if (current is Activity) return current
-        current = current.baseContext
-    }
-    return current as? Activity
 }
 
 /** True only after [active] has stayed true briefly, so a short navigation does not blank loops. */

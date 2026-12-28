@@ -104,6 +104,7 @@ class AccountRuntimeManager(
     ) = withContext(Dispatchers.IO) {
         mutex.withLock {
             checkTeardown(account.userId)
+            client.bindProviderAccountId(account.userId)
             runtimes[account.userId]?.takeIf { it.client !== client }?.let(::closeRuntime)
             runtimes[account.userId] = AccountRuntime(account, database, sessionStore, warmup, client)
             if (registry.activeUserId == account.userId) {

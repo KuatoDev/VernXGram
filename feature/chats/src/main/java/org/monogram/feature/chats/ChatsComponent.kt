@@ -18,6 +18,7 @@ import org.monogram.core.models.Chat
 import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
+import org.monogram.core.models.NearbyResult
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.SearchPeer
 import org.monogram.network.bridge.MtprotoClient
@@ -33,11 +34,12 @@ class ChatsComponent(
     sessionStore: SessionMetadataStore?,
     notifications: NotificationLocalStore? = null,
     val mediaRepository: MediaRepository? = null,
-    private val onOpenChat: (PeerId, Boolean, Int) -> Unit,
+    private val onOpenChat: (PeerId, Boolean, Int, Int) -> Unit,
     private val onWarmChat: (PeerId, Boolean) -> Unit = { _, _ -> },
     private val onOpenProfile: (PeerId) -> Unit = {},
     private val onOpenSelfProfile: () -> Unit = {},
     private val onOpenSettings: () -> Unit = {},
+    private val onOpenCalls: () -> Unit = {},
     private val onOpenProxy: () -> Unit = {},
     private val onOpenFolders: () -> Unit = {},
     val accountMenuItems: StateFlow<List<AccountMenuItem>?> = MutableStateFlow(emptyList()),
@@ -59,9 +61,23 @@ class ChatsComponent(
         }
     }
 
+    internal val storiesClient: MtprotoClient get() = client
+
     fun onRefresh() = store.accept(ChatsStore.Intent.Refresh)
 
     suspend fun loadContacts(): Outcome<List<SearchPeer>> = client.getContacts()
+
+    suspend fun loadNearby(
+        latitude: Double,
+        longitude: Double,
+        accuracyRadiusMeters: Int?,
+        selfExpiresSeconds: Int?,
+    ): Outcome<NearbyResult> = client.getNearbyPeers(
+        latitude = latitude,
+        longitude = longitude,
+        accuracyRadiusMeters = accuracyRadiusMeters,
+        selfExpiresSeconds = selfExpiresSeconds,
+    )
 
     suspend fun createGroup(title: String, memberIds: List<PeerId>): Outcome<CreatedChat> =
         client.createGroup(title, memberIds)
@@ -84,7 +100,8 @@ class ChatsComponent(
     fun onSetPinned(
         chatId: PeerId,
         pinned: Boolean,
-    ) = store.accept(ChatsStore.Intent.SetPinned(chatId, pinned))
+        folderId: Int = 0,
+    ) = store.accept(ChatsStore.Intent.SetPinned(chatId, pinned, folderId))
 
     fun onMarkRead(chatIds: List<PeerId>) = store.accept(ChatsStore.Intent.MarkRead(chatIds))
 
@@ -92,6 +109,16 @@ class ChatsComponent(
         chatId: PeerId,
         archived: Boolean,
     ) = store.accept(ChatsStore.Intent.SetArchived(chatId, archived))
+
+    fun onSetMuted(
+        chatId: PeerId,
+        muted: Boolean,
+    ) = store.accept(ChatsStore.Intent.SetMuted(chatId, muted))
+
+    suspend fun loadInviteText(): Outcome<String> = client.getInviteText()
+
+    suspend fun loadFolderTags(): Outcome<org.monogram.core.models.FolderTags> =
+        client.getFolderTags()
 
     fun onMarkUnread(
         chatId: PeerId,
@@ -106,6 +133,8 @@ class ChatsComponent(
     fun onDismissDeleteError() = store.accept(ChatsStore.Intent.DismissDeleteError)
 
     fun onDismissPinError() = store.accept(ChatsStore.Intent.DismissPinError)
+
+    fun onDismissMuteError() = store.accept(ChatsStore.Intent.DismissMuteError)
 
     fun onFolderSelected(
         folderId: Int?,
@@ -139,6 +168,13 @@ class ChatsComponent(
         openChat(id, messageId = 0)
     }
 
+    fun onChatReplyClick(
+        id: PeerId,
+        lastMessageId: Int,
+    ) {
+        openChat(id, messageId = 0, replyToMessageId = lastMessageId)
+    }
+
     fun onSearchMessageClick(message: Message) {
         val (peer, messageId) = searchMessageJump(message)
         openChat(peer, messageId)
@@ -147,9 +183,10 @@ class ChatsComponent(
     private fun openChat(
         id: PeerId,
         messageId: Int,
+        replyToMessageId: Int = 0,
     ) {
         val forum = state.value.chat(id)?.isForum == true
-        onOpenChat(id, forum, messageId)
+        onOpenChat(id, forum, messageId, replyToMessageId)
     }
 
     fun onPeerProfile(id: PeerId) = onOpenProfile(id)
@@ -157,6 +194,8 @@ class ChatsComponent(
     fun onOpenSelfProfile() = onOpenSelfProfile.invoke()
 
     fun onOpenSettings() = onOpenSettings.invoke()
+
+    fun onOpenCalls() = onOpenCalls.invoke()
 
     fun onOpenProxy() = onOpenProxy.invoke()
 

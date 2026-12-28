@@ -76,6 +76,7 @@ internal fun messageMenuActions(
             customProvider = state.textTools.customProvider,
             chatCanForward = state.canForward,
         ))),
+        canTranscribe = message.mediaKind == "voice" && !message.pending && message.id.id > 0,
         canTranslate = state.textTools.canTranslateManually && message.canUseTextTools(
             chatCanForward = state.canForward,
             externalProvider = state.textTools.externalTranslationProvider,
@@ -88,6 +89,11 @@ internal fun messageMenuActions(
         isPinned = state.pinnedMessages.any { it.id.id == message.id.id },
         canForward = canForward,
         forwardRestricted = sourceShape && state.canForward && message.noforwards,
+        canReport = !state.isSelf && !message.outgoing && message.id.id > 0 && !message.pending,
+        canCopyLink = (state.isChannel || state.chatId.value < -1_000_000_000_000L) &&
+            message.id.id > 0 && !message.pending,
+        canSaveToSaved = !state.isSelf && canForward,
+        canReplyElsewhere = !state.isSelf && message.id.id > 0 && !message.pending,
     )
 }
 

@@ -14,9 +14,13 @@ import androidx.compose.material.icons.automirrored.outlined.Forward
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,9 +47,14 @@ data class MessageMenuActions(
     val canDelete: Boolean,
     val canForward: Boolean,
     val canTranslate: Boolean = false,
+    val canTranscribe: Boolean = false,
     val canSummarize: Boolean = false,
     val canPin: Boolean = false,
     val isPinned: Boolean = false,
+    val canReport: Boolean = false,
+    val canCopyLink: Boolean = false,
+    val canSaveToSaved: Boolean = false,
+    val canReplyElsewhere: Boolean = false,
     val forwardRestricted: Boolean,
     val translationError: TelegramError? = null,
     val providerRequired: Boolean = false,
@@ -63,7 +72,9 @@ fun MessageActionMenu(
     onDelete: (Message) -> Unit,
     onForward: (Message) -> Unit,
     onPin: (Message, Boolean) -> Unit = { _, _ -> },
+    onExtraAction: (Message, MessageExtraAction) -> Unit = { _, _ -> },
     onTranslate: (Message) -> Unit = {},
+    onTranscribe: (Message) -> Unit = {},
     onRetryTranslationAvailability: () -> Unit = {},
     onSummarize: (Message) -> Unit = {},
     onReact: ((emoticon: String, documentId: Long) -> Unit)? = null,
@@ -127,6 +138,16 @@ fun MessageActionMenu(
                             },
                         )
                     }
+                    if (actions.canTranscribe) {
+                        AppMenuItem(
+                            text = stringResource(R.string.dialog_mc_transcribe),
+                            icon = Icons.Outlined.Subtitles,
+                            onClick = {
+                                onTranscribe(target)
+                                onDismiss()
+                            },
+                        )
+                    }
                     if (actions.canSummarize) {
                         AppMenuItem(
                             text = stringResource(R.string.dialog_tools_summary),
@@ -159,6 +180,36 @@ fun MessageActionMenu(
                             icon = Icons.Outlined.PushPin,
                             onClick = {
                                 onPin(target, !actions.isPinned)
+                                onDismiss()
+                            },
+                        )
+                    }
+                    if (actions.canReplyElsewhere) {
+                        AppMenuItem(
+                            text = stringResource(R.string.dialog_reply_elsewhere_title),
+                            icon = Icons.AutoMirrored.Outlined.Reply,
+                            onClick = {
+                                onExtraAction(target, MessageExtraAction.ReplyElsewhere)
+                                onDismiss()
+                            },
+                        )
+                    }
+                    if (actions.canSaveToSaved) {
+                        AppMenuItem(
+                            text = stringResource(R.string.dialog_save_to_saved),
+                            icon = Icons.Outlined.Bookmark,
+                            onClick = {
+                                onExtraAction(target, MessageExtraAction.SaveToSaved)
+                                onDismiss()
+                            },
+                        )
+                    }
+                    if (actions.canCopyLink) {
+                        AppMenuItem(
+                            text = stringResource(R.string.dialog_copy_link),
+                            icon = Icons.Outlined.Link,
+                            onClick = {
+                                onExtraAction(target, MessageExtraAction.CopyLink)
                                 onDismiss()
                             },
                         )
@@ -204,8 +255,19 @@ fun MessageActionMenu(
                         }
                     }
                 }
-                if (actions.canDelete) {
+                if (actions.canReport || actions.canDelete) {
                     AppMenuGroup {
+                        if (actions.canReport) {
+                            AppMenuItem(
+                                text = stringResource(R.string.dialog_report_action),
+                                icon = Icons.Outlined.Flag,
+                                onClick = {
+                                    onExtraAction(target, MessageExtraAction.Report)
+                                    onDismiss()
+                                },
+                            )
+                        }
+                        if (actions.canDelete) {
                         AppMenuItem(
                             text = stringResource(R.string.dialog_delete),
                             icon = Icons.Outlined.Delete,
@@ -215,6 +277,7 @@ fun MessageActionMenu(
                                 onDismiss()
                             },
                         )
+                        }
                     }
                 }
             }

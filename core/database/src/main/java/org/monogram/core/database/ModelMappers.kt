@@ -180,6 +180,8 @@ fun MessageEntity.toModel(): Message = Message(
     checklist = Checklists.parse(checklistJson),
     summaryFromLanguage = summaryFromLanguage,
     isRich = isRich,
+    mediaSpoiler = mediaSpoiler,
+    mediaTtlSeconds = mediaTtlSeconds,
 )
 
 fun Message.toEntity(): MessageEntity = MessageEntity(
@@ -221,6 +223,8 @@ fun Message.toEntity(): MessageEntity = MessageEntity(
     checklistJson = Checklists.serialize(checklist),
     summaryFromLanguage = summaryFromLanguage,
     isRich = isRich,
+    mediaSpoiler = mediaSpoiler,
+    mediaTtlSeconds = mediaTtlSeconds,
 )
 
 fun PeerEntity.toProfile(): Profile {

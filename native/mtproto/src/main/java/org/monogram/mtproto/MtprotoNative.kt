@@ -16,15 +16,39 @@ import uniffi.monogram_mtproto.CreatedChatDto
 import uniffi.monogram_mtproto.DeviceSessionDto
 import uniffi.monogram_mtproto.DialogsPageDto
 import uniffi.monogram_mtproto.DiscussionDto
+import uniffi.monogram_mtproto.EmojiStatusOptionDto
+import uniffi.monogram_mtproto.FavoriteStickerDto
+import uniffi.monogram_mtproto.FolderFieldsDto
 import uniffi.monogram_mtproto.FolderDto
+import uniffi.monogram_mtproto.FolderTagsDto
 import uniffi.monogram_mtproto.ForumTopicsPageDto
 import uniffi.monogram_mtproto.GlobalMessageSearchDto
 import uniffi.monogram_mtproto.GroupAdminRightsDto
 import uniffi.monogram_mtproto.GroupBannedRightsDto
 import uniffi.monogram_mtproto.GroupManagementStateDto
+import uniffi.monogram_mtproto.AdminLogPageDto
+import uniffi.monogram_mtproto.BannedParticipantsDto
+import uniffi.monogram_mtproto.BoostListDto
+import uniffi.monogram_mtproto.BoostStatusDto
+import uniffi.monogram_mtproto.ChatStatsDto
+import uniffi.monogram_mtproto.GiveawayOptionDto
+import uniffi.monogram_mtproto.GroupCallDto
+import uniffi.monogram_mtproto.GroupCallParticipantsDto
+import uniffi.monogram_mtproto.GroupManageSettingsDto
+import uniffi.monogram_mtproto.MyBoostDto
+import uniffi.monogram_mtproto.PeerRefDto
+import uniffi.monogram_mtproto.RtmpUrlDto
+import uniffi.monogram_mtproto.StarRefBotDto
+import uniffi.monogram_mtproto.SuggestedPostDto
+import uniffi.monogram_mtproto.StarsRevenueDto
+import uniffi.monogram_mtproto.GroupStarsStatusDto
+import uniffi.monogram_mtproto.StarsStatusDto
+import uniffi.monogram_mtproto.SuggestedStarRefDto
+import uniffi.monogram_mtproto.WelcomeMessageDto
 import uniffi.monogram_mtproto.InlineBotResultsDto
 import uniffi.monogram_mtproto.InstantViewDto
 import uniffi.monogram_mtproto.InvitePreviewDto
+import uniffi.monogram_mtproto.ManagedStickerPackDto
 import uniffi.monogram_mtproto.MessageDto
 import uniffi.monogram_mtproto.MessagesPageDto
 import uniffi.monogram_mtproto.MtprotoException
@@ -33,6 +57,9 @@ import uniffi.monogram_mtproto.NotifySettingsDto
 import uniffi.monogram_mtproto.OutboxReadDto
 import uniffi.monogram_mtproto.ParticipantRightsDto
 import uniffi.monogram_mtproto.PollVotersDto
+import uniffi.monogram_mtproto.PrivacyKeyDto
+import uniffi.monogram_mtproto.PrivacySettingsDto
+import uniffi.monogram_mtproto.ProfileMusicTrackDto
 import uniffi.monogram_mtproto.ProfileDto
 import uniffi.monogram_mtproto.QrLoginDto
 import uniffi.monogram_mtproto.ReactionChoiceDto
@@ -41,7 +68,11 @@ import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
 import uniffi.monogram_mtproto.RichMessagePolicyDto
+import uniffi.monogram_mtproto.SelfProfileExtrasDto
 import uniffi.monogram_mtproto.SavedGifDto
+import uniffi.monogram_mtproto.ReportResultDto
+import uniffi.monogram_mtproto.SavedTagDto
+import uniffi.monogram_mtproto.SavedTagMessageDto
 import uniffi.monogram_mtproto.SharedFolderChatDto
 import uniffi.monogram_mtproto.SharedFolderInviteDto
 import uniffi.monogram_mtproto.SharedFolderInvitesDto
@@ -49,6 +80,7 @@ import uniffi.monogram_mtproto.SharedFolderPreviewDto
 import uniffi.monogram_mtproto.SharedFolderRightsDto
 import uniffi.monogram_mtproto.SharedFolderUpdatesDto
 import uniffi.monogram_mtproto.StickerCatalogDto
+import uniffi.monogram_mtproto.SuggestedFolderDto
 import uniffi.monogram_mtproto.StickerListDto
 import uniffi.monogram_mtproto.StickerPackDto
 import uniffi.monogram_mtproto.TextToolTextDto
@@ -111,6 +143,85 @@ interface MtprotoNative {
         handle: Long,
         hash: Long,
     ): Unit = throw UnsupportedOperationException("device session revocation")
+    fun getTwoStepState(handle: Long): uniffi.monogram_mtproto.TwoStepStateDto =
+        throw UnsupportedOperationException("two-step verification")
+
+    fun getTwoStepEmail(handle: Long, currentPassword: String): String? =
+        throw UnsupportedOperationException("two-step verification")
+
+    fun updateTwoStep(
+        handle: Long,
+        currentPassword: String?,
+        newPassword: String?,
+        hint: String,
+        email: String?,
+    ): Unit = throw UnsupportedOperationException("two-step verification")
+
+    fun deleteAccount(handle: Long, reason: String, password: String?): Unit =
+        throw UnsupportedOperationException("account deletion")
+
+    fun getAccountTtlDays(handle: Long): Int =
+        throw UnsupportedOperationException("account TTL")
+
+    fun setAccountTtlDays(handle: Long, days: Int): Unit =
+        throw UnsupportedOperationException("account TTL")
+
+    fun sendChangePhoneCode(handle: Long, phone: String): AuthCodeSent =
+        throw UnsupportedOperationException("change phone")
+
+    fun changePhone(
+        handle: Long,
+        phone: String,
+        phoneCodeHash: String,
+        phoneCode: String,
+    ): Unit = throw UnsupportedOperationException("change phone")
+
+    fun terminateOtherSessions(handle: Long): Unit =
+        throw UnsupportedOperationException("session termination")
+
+    fun signUp(
+        handle: Long,
+        phone: String,
+        phoneCodeHash: String,
+        firstName: String,
+        lastName: String,
+    ): AuthSignedIn = throw UnsupportedOperationException("sign up")
+
+    fun getThemes(handle: Long): List<uniffi.monogram_mtproto.ThemeDto> =
+        throw UnsupportedOperationException("themes")
+
+    fun installTheme(handle: Long, id: Long, accessHash: Long, dark: Boolean): Unit =
+        throw UnsupportedOperationException("themes")
+
+    fun saveTheme(handle: Long, id: Long, accessHash: Long, unsave: Boolean): Unit =
+        throw UnsupportedOperationException("themes")
+
+    fun createTheme(
+        handle: Long,
+        title: String,
+        slug: String,
+        accentColor: Int,
+        dark: Boolean,
+    ): uniffi.monogram_mtproto.ThemeDto = throw UnsupportedOperationException("themes")
+
+    fun getChatThemes(handle: Long): List<uniffi.monogram_mtproto.ChatThemeDto> =
+        throw UnsupportedOperationException("chat themes")
+
+    fun setChatTheme(handle: Long, chatId: Long, emoticon: String?, giftSlug: String?): Unit =
+        throw UnsupportedOperationException("chat themes")
+
+    fun setChatWallpaper(
+        handle: Long,
+        chatId: Long,
+        wallpaperId: Long,
+        accessHash: Long,
+        forBoth: Boolean,
+        revert: Boolean,
+    ): Unit = throw UnsupportedOperationException("chat wallpaper")
+
+    fun importHistory(handle: Long, chatId: Long, filePath: String): String =
+        throw UnsupportedOperationException("history import")
+
 
     fun setTransportMode(mode: String) = Unit
 
@@ -892,9 +1003,273 @@ interface MtprotoNative {
     ): List<uniffi.monogram_mtproto.BotCommandDto> =
         throw MtprotoException.Message("bot commands unavailable")
 
+@Throws(MtprotoException::class)
+    fun getAllStories(
+        handle: Long,
+        stateToken: String?,
+        hidden: Boolean,
+    ): uniffi.monogram_mtproto.StoriesFeedDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getPeerStories(
+        handle: Long,
+        peerId: Long,
+    ): uniffi.monogram_mtproto.PeerStoriesDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun readStories(handle: Long, peerId: Long, maxId: Int): List<Int> =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun downloadStoryMedia(
+        handle: Long,
+        peerId: Long,
+        storyId: Int,
+        destPath: String,
+    ): String = throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun sendStory(
+        handle: Long,
+        peerId: Long,
+        path: String,
+        kind: String,
+        mimeType: String,
+        fileName: String,
+        caption: String,
+        privacy: String,
+        selectedPeerIds: List<Long>,
+        period: Int,
+        pinned: Boolean,
+        noforwards: Boolean,
+        width: Int,
+        height: Int,
+        duration: Int,
+    ): uniffi.monogram_mtproto.StoryDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun sendStoryReaction(
+        handle: Long,
+        peerId: Long,
+        storyId: Int,
+        emoticon: String,
+    ): Unit = throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun replyToStory(
+        handle: Long,
+        peerId: Long,
+        storyId: Int,
+        text: String,
+    ): Unit = throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getStoriesArchive(
+        handle: Long,
+        peerId: Long,
+        offsetId: Int,
+        limit: Int,
+    ): uniffi.monogram_mtproto.StoryArchiveDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun deleteStories(handle: Long, peerId: Long, ids: List<Int>): List<Int> =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun toggleStoryPinned(
+        handle: Long,
+        peerId: Long,
+        ids: List<Int>,
+        pinned: Boolean,
+    ): List<Int> = throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun startLiveStory(
+        handle: Long,
+        peerId: Long,
+        caption: String,
+        privacy: String,
+        selectedPeerIds: List<Long>,
+        rtmpStream: Boolean,
+        messagesEnabled: Boolean,
+    ): uniffi.monogram_mtproto.StoryDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getLiveStoryRtmpUrl(
+        handle: Long,
+        peerId: Long,
+    ): uniffi.monogram_mtproto.LiveRtmpUrlDto =
+        throw MtprotoException.Message("stories unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getNearbyPeers(
+        handle: Long,
+        latitude: Double,
+        longitude: Double,
+        accuracyRadius: Int?,
+        selfExpires: Int?,
+    ): uniffi.monogram_mtproto.NearbyResultDto =
+        throw MtprotoException.Message("people nearby unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getSponsoredMessages(
+        handle: Long,
+        peerId: Long,
+    ): uniffi.monogram_mtproto.SponsoredMessagesDto =
+        throw MtprotoException.Message("sponsored messages unavailable")
+
+    @Throws(MtprotoException::class)
+    fun viewSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+    ): Boolean = throw MtprotoException.Message("sponsored messages unavailable")
+
+    @Throws(MtprotoException::class)
+    fun clickSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+        media: Boolean,
+        fullscreen: Boolean,
+    ): Boolean = throw MtprotoException.Message("sponsored messages unavailable")
+
+    @Throws(MtprotoException::class)
+    fun reportSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+        option: ByteArray,
+    ): uniffi.monogram_mtproto.SponsoredReportResultDto =
+        throw MtprotoException.Message("sponsored messages unavailable")
+
     @Throws(MtprotoException::class)
     fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
         throw MtprotoException.Message("get contacts unavailable")
+
+    /** Per-chat auto-delete timer in seconds; 0 is off. */
+    @Throws(MtprotoException::class)
+    fun getChatHistoryTtl(handle: Long, chatId: Long): Int =
+        throw MtprotoException.Message("auto-delete timer unavailable")
+
+    @Throws(MtprotoException::class)
+    fun setChatHistoryTtl(handle: Long, chatId: Long, periodSeconds: Int): Unit =
+        throw MtprotoException.Message("auto-delete timer unavailable")
+
+    @Throws(MtprotoException::class)
+    fun prepareSecretChatRequest(handle: Long, peerUserId: Long):
+        uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun transmitSecretChatRequest(
+        handle: Long,
+        stateJson: String,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun prepareSecretChatAccept(
+        handle: Long,
+        chat: uniffi.monogram_mtproto.SecretChatDto,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun transmitSecretChatAccept(
+        handle: Long,
+        stateJson: String,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun applySecretChatUpdate(
+        handle: Long,
+        stateJson: String,
+        chat: uniffi.monogram_mtproto.SecretChatDto,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun discardSecretChat(
+        handle: Long,
+        stateJson: String,
+        deleteHistory: Boolean,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun discardSecretChatById(handle: Long, chatId: Int, deleteHistory: Boolean): Unit =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun flushSecretPending(
+        handle: Long,
+        stateJson: String,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun sendSecretText(
+        handle: Long,
+        stateJson: String,
+        text: String,
+        ttlSeconds: Int,
+    ): uniffi.monogram_mtproto.SecretSendResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun setSecretTtl(
+        handle: Long,
+        stateJson: String,
+        ttlSeconds: Int,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun readSecretHistory(
+        handle: Long,
+        stateJson: String,
+        maxDate: Int,
+    ): uniffi.monogram_mtproto.SecretChatResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    @Throws(MtprotoException::class)
+    fun processSecretMessage(
+        handle: Long,
+        stateJson: String,
+        message: uniffi.monogram_mtproto.SecretEncryptedMessageDto,
+    ): uniffi.monogram_mtproto.SecretProcessResultDto =
+        throw MtprotoException.Message("SECRET_CHAT_FAILED:unavailable")
+
+    /** Single photo/video with spoiler and/or self-destruct timer. */
+    @Throws(MtprotoException::class)
+    fun sendUploadedMediaSecret(
+        handle: Long,
+        chatId: Long,
+        item: uniffi.monogram_mtproto.UploadItemDto,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        entitiesJson: String?,
+        options: uniffi.monogram_mtproto.SendOptions,
+        spoiler: Boolean,
+        ttlSeconds: Int?,
+    ): uniffi.monogram_mtproto.OutgoingMessageResult =
+        throw MtprotoException.Message("secret media send unavailable")
+
+    /** Album where every item carries the spoiler flag. */
+    @Throws(MtprotoException::class)
+    fun sendUploadedAlbumSpoiler(
+        handle: Long,
+        chatId: Long,
+        items: List<uniffi.monogram_mtproto.UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): List<uniffi.monogram_mtproto.OutgoingMessageResult> =
+        throw MtprotoException.Message("secret media send unavailable")
 
     fun sendLocationWithOptions(
         handle: Long,
@@ -1877,6 +2252,14 @@ interface MtprotoNative {
         throw MtprotoException.Message("blocked peers requires native rebuild")
 
     @Throws(MtprotoException::class)
+    fun getPrivacySettings(handle: Long, key: PrivacyKeyDto): PrivacySettingsDto =
+        throw MtprotoException.Message("privacy settings require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setPrivacySettings(handle: Long, value: PrivacySettingsDto): PrivacySettingsDto =
+        throw MtprotoException.Message("privacy settings require native rebuild")
+
+    @Throws(MtprotoException::class)
     fun addContact(handle: Long, peerId: Long, firstName: String, lastName: String): Unit =
         throw MtprotoException.Message("add contact requires native rebuild")
 
@@ -1980,6 +2363,790 @@ interface MtprotoNative {
     fun getRichMessagePolicy(handle: Long): RichMessagePolicyDto =
         throw MtprotoException.Message("rich message policy requires native rebuild")
 
+
+    @Throws(MtprotoException::class)
+    fun getGifCandidates(handle: Long): List<SavedGifDto> =
+        throw MtprotoException.Message("saved gifs requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setSavedGif(handle: Long, documentId: Long, unsave: Boolean): Boolean =
+        throw MtprotoException.Message("saved gifs requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun installStickerSet(
+        handle: Long,
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Boolean = throw MtprotoException.Message("sticker sets requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun uninstallStickerSet(handle: Long, setId: Long, accessHash: Long): Boolean =
+        throw MtprotoException.Message("sticker sets requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setStickerSetArchived(
+        handle: Long,
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Boolean = throw MtprotoException.Message("sticker sets requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getTrendingStickerSets(handle: Long): List<ManagedStickerPackDto> =
+        throw MtprotoException.Message("sticker sets requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getArchivedStickerSets(handle: Long): List<ManagedStickerPackDto> =
+        throw MtprotoException.Message("sticker sets requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getFavoriteStickers(handle: Long): List<FavoriteStickerDto> =
+        throw MtprotoException.Message("favorite stickers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStickerCandidates(handle: Long): List<FavoriteStickerDto> =
+        throw MtprotoException.Message("favorite stickers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setFavoriteSticker(handle: Long, documentId: Long, unfave: Boolean): Boolean =
+        throw MtprotoException.Message("favorite stickers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getEmojiStatusOptions(handle: Long): List<EmojiStatusOptionDto> =
+        throw MtprotoException.Message("emoji status requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setEmojiStatus(
+        handle: Long,
+        documentId: Long,
+        collectibleId: Long?,
+        until: Int?,
+    ): Boolean = throw MtprotoException.Message("emoji status requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getDefaultBackgroundEmojis(handle: Long): List<Long> =
+        throw MtprotoException.Message("profile color requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSelfProfileExtras(handle: Long): SelfProfileExtrasDto =
+        throw MtprotoException.Message("profile extras requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setBirthday(handle: Long, day: Int, month: Int, year: Int?): Boolean =
+        throw MtprotoException.Message("profile extras requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setPersonalChannel(handle: Long, channelId: Long): Boolean =
+        throw MtprotoException.Message("profile extras requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getMusicCandidates(handle: Long): List<ProfileMusicTrackDto> =
+        throw MtprotoException.Message("profile music requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setProfileMusic(handle: Long, documentId: Long, unsave: Boolean): Boolean =
+        throw MtprotoException.Message("profile music requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setProfileColor(
+        handle: Long,
+        forProfile: Boolean,
+        color: Int?,
+        backgroundEmojiId: Long?,
+    ): Boolean = throw MtprotoException.Message("profile color requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setUsernameActive(handle: Long, username: String, active: Boolean): Boolean =
+        throw MtprotoException.Message("collectible usernames requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun reorderUsernames(handle: Long, order: List<String>): Boolean =
+        throw MtprotoException.Message("collectible usernames requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun uploadSelfProfileVideo(handle: Long, item: UploadItemDto): Unit =
+        throw MtprotoException.Message("profile video requires native rebuild")
+    /** Real upload progress: (randomId, uploadedParts, totalParts, itemIndex, itemCount). */
+    fun setUploadProgressListener(
+        handle: Long,
+        listener: ((Long, Int, Int, Int, Int) -> Unit)?,
+    ) = Unit
+
+    @Throws(MtprotoException::class)
+    fun transcribeAudio(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+    ): uniffi.monogram_mtproto.TranscriptionDto =
+        throw MtprotoException.Message("transcription requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getAvailableEffects(
+        handle: Long,
+    ): List<uniffi.monogram_mtproto.MessageEffectDto> =
+        throw MtprotoException.Message("message effects require native rebuild")
+
+    fun sendTextWithEffect(
+        handle: Long,
+        chatId: Long,
+        text: String,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        entitiesJson: String?,
+        randomId: Long,
+        effectId: Long,
+        webpageUrl: String?,
+    ): MessageDto = throw MtprotoException.Message("message effects require native rebuild")
+
+    fun sendMediaItems(
+        handle: Long,
+        chatId: Long,
+        items: List<UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        effectId: Long?,
+        waveform: ByteArray?,
+    ): List<MessageDto> = throw MtprotoException.Message("media send requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendMediaItemsWithOptions(
+        handle: Long,
+        chatId: Long,
+        items: List<UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        effectId: Long?,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): List<uniffi.monogram_mtproto.OutgoingMessageResult> =
+        throw MtprotoException.Message("media send requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun createStickerSet(
+        handle: Long,
+        title: String,
+        shortName: String,
+        path: String,
+        mimeType: String,
+        emoji: String,
+        emojis: Boolean,
+        randomId: Long,
+    ): uniffi.monogram_mtproto.CreatedStickerSetDto =
+        throw MtprotoException.Message("sticker creation requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun addStickerToSet(
+        handle: Long,
+        setId: Long,
+        setAccessHash: Long,
+        shortName: String,
+        path: String,
+        mimeType: String,
+        emoji: String,
+        emojis: Boolean,
+        randomId: Long,
+    ): uniffi.monogram_mtproto.CreatedStickerSetDto =
+        throw MtprotoException.Message("sticker creation requires native rebuild")
+
+
+    @Throws(MtprotoException::class)
+    fun getStarsStatus(handle: Long, peerId: Long, ton: Boolean): uniffi.monogram_mtproto.StarsStatusDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsTransactions(handle: Long, peerId: Long, ton: Boolean, inbound: Boolean, outbound: Boolean, offset: String, limit: Int): uniffi.monogram_mtproto.StarsStatusDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsSubscriptions(handle: Long, peerId: Long, offset: String): uniffi.monogram_mtproto.StarsStatusDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun changeStarsSubscription(handle: Long, peerId: Long, subscriptionId: String, canceled: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarGifts(handle: Long, hash: Int): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSavedStarGifts(handle: Long, peerId: Long, offset: String, limit: Int, collectionId: Int?): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun checkCanSendGift(handle: Long, giftId: Long): String =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun upgradeStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, keepOriginalDetails: Boolean): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun saveStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, unsave: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun convertStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun transferStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, toPeerId: Long): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarGiftCollections(handle: Long, peerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun createStarGiftCollection(handle: Long, peerId: Long, title: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteStarGiftCollection(handle: Long, peerId: Long, collectionId: Int): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun renameStarGiftCollection(handle: Long, peerId: Long, collectionId: Int, title: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun reorderStarGiftCollections(handle: Long, peerId: Long, order: List<Int>): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getPaymentForm(handle: Long, peerId: Long, msgId: Int, slug: String): uniffi.monogram_mtproto.PaymentFormDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun validateRequestedInfo(handle: Long, peerId: Long, msgId: Int, slug: String, save: Boolean, name: String, phone: String, email: String, streetLine1: String, streetLine2: String, city: String, region: String, countryIso2: String, postCode: String): uniffi.monogram_mtproto.ValidatedInfoDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendStarsPaymentForm(handle: Long, formId: Long, peerId: Long, msgId: Int, slug: String): uniffi.monogram_mtproto.PaymentResultDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getPaymentReceipt(handle: Long, peerId: Long, msgId: Int): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSavedPaymentInfo(handle: Long): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun clearSavedPaymentInfo(handle: Long, credentials: Boolean, info: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getPremiumPromo(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getPremiumGiftCodeOptions(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsGiftOptions(handle: Long, peerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsTopupOptions(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun checkGiftCode(handle: Long, slug: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun applyGiftCode(handle: Long, slug: String): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getQuickReplies(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editQuickReplyShortcut(handle: Long, shortcutId: Int, shortcut: String): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteQuickReplyShortcut(handle: Long, shortcutId: Int): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun reorderQuickReplies(handle: Long, order: List<Int>): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendQuickReplyMessages(handle: Long, peerId: Long, shortcutId: Int, messageIds: List<Int>, randomIds: List<Long>): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteQuickReplyMessages(handle: Long, shortcutId: Int, messageIds: List<Int>): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateBusinessGreeting(handle: Long, shortcutId: Int, noActivityDays: Int, clear: Boolean, confirmAllPrivateChats: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateBusinessAway(handle: Long, shortcutId: Int, schedule: String, offlineOnly: Boolean, clear: Boolean, confirmAllPrivateChats: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateBusinessWorkHours(handle: Long, timezoneId: String, weeklyOpen: String, clear: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateBusinessLocation(handle: Long, latitude: Double, longitude: Double, address: String, clear: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateBusinessIntro(handle: Long, title: String, description: String, clear: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getConnectedBots(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateConnectedBot(handle: Long, botPeerId: Long, rights: String, deleted: Boolean, confirmAllPrivateChats: Boolean): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun toggleConnectedBotPaused(handle: Long, peerId: Long, paused: Boolean): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun disablePeerConnectedBot(handle: Long, peerId: Long): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getPaidMessagesRevenue(handle: Long, userPeerId: Long, parentPeerId: Long?): Long =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun toggleNoPaidMessagesException(handle: Long, userPeerId: Long, requirePayment: Boolean, refundCharged: Boolean, parentPeerId: Long?): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun toggleSuggestedPostApproval(handle: Long, peerId: Long, msgId: Int, reject: Boolean, scheduleDate: Int?, rejectComment: String?): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendPaidReaction(handle: Long, peerId: Long, msgId: Int, count: Int, anonymous: Boolean, privacyPeerId: Long?): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun togglePaidReactionPrivacy(handle: Long, peerId: Long, msgId: Int, anonymous: Boolean, privacyPeerId: Long?): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+
+    @Throws(MtprotoException::class)
+    fun sendPaidMediaUpload(handle: Long, peerId: Long, starsAmount: Long, item: UploadItemDto, payload: String): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun requestBotWebView(handle: Long, peerId: Long, botPeerId: Long, mode: String, url: String, startParam: String, appShortName: String, platform: String): uniffi.monogram_mtproto.WebViewDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendWebViewData(handle: Long, botPeerId: Long, buttonText: String, data: String): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBotApp(handle: Long, botPeerId: Long, shortName: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBotMenuButton(handle: Long, botPeerId: Long): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGameHighScores(handle: Long, peerId: Long, msgId: Int, userPeerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGameCallbackUrl(handle: Long, peerId: Long, msgId: Int): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun requestUrlAuth(handle: Long, peerId: Long, msgId: Int, buttonId: Int, url: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun acceptUrlAuth(handle: Long, peerId: Long, msgId: Int, buttonId: Int, url: String, writeAllowed: Boolean, sharePhoneNumber: Boolean): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun declineUrlAuth(handle: Long, url: String): Boolean =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarGiftPaymentForm(handle: Long, peerId: Long, giftId: Long, message: String, hideName: Boolean, includeUpgrade: Boolean): uniffi.monogram_mtproto.PaymentFormDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendStarGiftForm(handle: Long, formId: Long, peerId: Long, giftId: Long, message: String, hideName: Boolean, includeUpgrade: Boolean): uniffi.monogram_mtproto.PaymentResultDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updateStarGiftCollectionGifts(handle: Long, peerId: Long, collectionId: Int, add: Boolean, msgId: Int, savedId: Long, slug: String): uniffi.monogram_mtproto.CommerceRowDto =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun createQuickReply(handle: Long, shortcut: String, message: String): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun updatePaidMessagesPrice(handle: Long, peerId: Long, stars: Long, broadcastMessagesAllowed: Boolean): Unit =
+        throw MtprotoException.Message("commerce requires native rebuild")
+    @Throws(MtprotoException::class)
+    fun getGroupManageSettings(handle: Long, chatId: Long): GroupManageSettingsDto =
+        throw MtprotoException.Message("getGroupManageSettings requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setSlowMode(handle: Long, chatId: Long, seconds: Int): Unit =
+        throw MtprotoException.Message("setSlowMode requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setSignatures(handle: Long, chatId: Long, enabled: Boolean, profiles: Boolean): Unit =
+        throw MtprotoException.Message("setSignatures requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getDiscussionGroups(handle: Long, chatId: Long): List<PeerRefDto> =
+        throw MtprotoException.Message("getDiscussionGroups requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setDiscussionGroup(handle: Long, chatId: Long, groupChatId: Long): Unit =
+        throw MtprotoException.Message("setDiscussionGroup requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setDirectMessagesPrice(handle: Long, chatId: Long, stars: Long, broadcastAllowed: Boolean): Unit =
+        throw MtprotoException.Message("setDirectMessagesPrice requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setNoForwards(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        throw MtprotoException.Message("setNoForwards requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setPreHistoryHidden(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        throw MtprotoException.Message("setPreHistoryHidden requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setHistoryTtl(handle: Long, chatId: Long, period: Int): Unit =
+        throw MtprotoException.Message("setHistoryTtl requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupHistoryTtl(handle: Long, chatId: Long, period: Int): Unit =
+        throw MtprotoException.Message("setGroupHistoryTtl requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setJoinRequest(handle: Long, chatId: Long, enabled: Boolean, applyToInvites: Boolean): Unit =
+        throw MtprotoException.Message("setJoinRequest requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setAntiSpam(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        throw MtprotoException.Message("setAntiSpam requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setAvailableReactions(handle: Long, chatId: Long, mode: String, reactions: List<String>, limit: Int, allowCustom: Boolean, paidEnabled: Boolean?): Unit =
+        throw MtprotoException.Message("setAvailableReactions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setChannelEmojiStatus(handle: Long, chatId: Long, documentId: Long): Unit =
+        throw MtprotoException.Message("setChannelEmojiStatus requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setChannelColor(handle: Long, chatId: Long, forProfile: Boolean, color: Int, backgroundEmojiId: Long): Unit =
+        throw MtprotoException.Message("setChannelColor requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBannedParticipants(handle: Long, chatId: Long, kicked: Boolean, offset: Int, limit: Int): BannedParticipantsDto =
+        throw MtprotoException.Message("getBannedParticipants requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteGroupOrChannel(handle: Long, chatId: Long): Unit =
+        throw MtprotoException.Message("deleteGroupOrChannel requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getWelcomeMessages(handle: Long, chatId: Long): List<WelcomeMessageDto> =
+        throw MtprotoException.Message("getWelcomeMessages requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendWelcomeMessage(handle: Long, chatId: Long, message: String): Unit =
+        throw MtprotoException.Message("sendWelcomeMessage requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteWelcomeMessage(handle: Long, chatId: Long, messageId: Int): Unit =
+        throw MtprotoException.Message("deleteWelcomeMessage requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteAllWelcomeMessages(handle: Long, chatId: Long): Unit =
+        throw MtprotoException.Message("deleteAllWelcomeMessages requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun createGroupCall(handle: Long, chatId: Long, title: String?, scheduleDate: Int, rtmp: Boolean): GroupCallDto =
+        throw MtprotoException.Message("createGroupCall requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGroupCall(handle: Long, callId: Long, callAccessHash: Long, limit: Int): GroupCallDto =
+        throw MtprotoException.Message("getGroupCall requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGroupCallParticipants(handle: Long, callId: Long, callAccessHash: Long, offset: String, limit: Int): GroupCallParticipantsDto =
+        throw MtprotoException.Message("getGroupCallParticipants requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun startScheduledGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit =
+        throw MtprotoException.Message("startScheduledGroupCall requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun discardGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit =
+        throw MtprotoException.Message("discardGroupCall requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editGroupCallTitle(handle: Long, callId: Long, callAccessHash: Long, title: String): Unit =
+        throw MtprotoException.Message("editGroupCallTitle requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupCallSettings(handle: Long, callId: Long, callAccessHash: Long, joinMuted: Boolean?, messagesEnabled: Boolean?, resetInviteHash: Boolean): Unit =
+        throw MtprotoException.Message("setGroupCallSettings requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupCallRecord(handle: Long, callId: Long, callAccessHash: Long, start: Boolean, video: Boolean, title: String?): Unit =
+        throw MtprotoException.Message("setGroupCallRecord requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editGroupCallParticipant(handle: Long, callId: Long, callAccessHash: Long, peerId: Long, muted: Boolean?, raiseHand: Boolean?, volume: Int?): Unit =
+        throw MtprotoException.Message("editGroupCallParticipant requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun inviteToGroupCall(handle: Long, callId: Long, callAccessHash: Long, userIds: List<Long>): Unit =
+        throw MtprotoException.Message("inviteToGroupCall requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getRtmpUrl(handle: Long, chatId: Long, revoke: Boolean): RtmpUrlDto =
+        throw MtprotoException.Message("getRtmpUrl requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGroupCallJoinAs(handle: Long, chatId: Long): List<PeerRefDto> =
+        throw MtprotoException.Message("getGroupCallJoinAs requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun saveGroupCallJoinAs(handle: Long, chatId: Long, joinAsId: Long): Unit =
+        throw MtprotoException.Message("saveGroupCallJoinAs requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupCallStartSubscription(handle: Long, callId: Long, callAccessHash: Long, subscribed: Boolean): Unit =
+        throw MtprotoException.Message("setGroupCallStartSubscription requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getChatStats(handle: Long, chatId: Long, broadcast: Boolean): ChatStatsDto =
+        throw MtprotoException.Message("getChatStats requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getAdminLog(handle: Long, chatId: Long, query: String, filter: String, maxId: Long, limit: Int): AdminLogPageDto =
+        throw MtprotoException.Message("getAdminLog requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSendAsPeers(handle: Long, chatId: Long): List<PeerRefDto> =
+        throw MtprotoException.Message("getSendAsPeers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun saveDefaultSendAs(handle: Long, chatId: Long, sendAsId: Long): Unit =
+        throw MtprotoException.Message("saveDefaultSendAs requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSimilarChannels(handle: Long, chatId: Long): List<PeerRefDto> =
+        throw MtprotoException.Message("getSimilarChannels requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBoostStatus(handle: Long, chatId: Long): BoostStatusDto =
+        throw MtprotoException.Message("getBoostStatus requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBoostsList(handle: Long, chatId: Long, offset: String, limit: Int): BoostListDto =
+        throw MtprotoException.Message("getBoostsList requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun applyBoost(handle: Long, chatId: Long, slots: List<Int>): List<MyBoostDto> =
+        throw MtprotoException.Message("applyBoost requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getMyBoosts(handle: Long): List<MyBoostDto> =
+        throw MtprotoException.Message("getMyBoosts requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun launchPrepaidGiveaway(handle: Long, chatId: Long, giveawayId: Long, stars: Long, quantity: Int, months: Int, untilDate: Int, onlyNewSubscribers: Boolean, winnersAreVisible: Boolean, prizeDescription: String?): Unit =
+        throw MtprotoException.Message("launchPrepaidGiveaway requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsGiveawayOptions(handle: Long): List<GiveawayOptionDto> =
+        throw MtprotoException.Message("getStarsGiveawayOptions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsStatus(handle: Long, chatId: Long): GroupStarsStatusDto =
+        throw MtprotoException.Message("getStarsStatus requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsTransactions(handle: Long, chatId: Long, offset: String, limit: Int, inbound: Boolean): GroupStarsStatusDto =
+        throw MtprotoException.Message("getStarsTransactions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsRevenue(handle: Long, chatId: Long): StarsRevenueDto =
+        throw MtprotoException.Message("getStarsRevenue requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStarsWithdrawalUrl(handle: Long, chatId: Long, password: String): String =
+        throw MtprotoException.Message("getStarsWithdrawalUrl requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getConnectedStarRefBots(handle: Long, chatId: Long): List<StarRefBotDto> =
+        throw MtprotoException.Message("getConnectedStarRefBots requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSuggestedStarRefBots(handle: Long, chatId: Long): List<SuggestedStarRefDto> =
+        throw MtprotoException.Message("getSuggestedStarRefBots requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun connectStarRefBot(handle: Long, chatId: Long, botId: Long): List<StarRefBotDto> =
+        throw MtprotoException.Message("connectStarRefBot requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editConnectedStarRefBot(handle: Long, chatId: Long, link: String, revoked: Boolean): List<StarRefBotDto> =
+        throw MtprotoException.Message("editConnectedStarRefBot requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendSuggestedPost(handle: Long, monoforumChatId: Long, message: String, priceStars: Long, scheduleDate: Int): Unit =
+        throw MtprotoException.Message("sendSuggestedPost requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSuggestedPosts(handle: Long, monoforumChatId: Long, limit: Int): List<SuggestedPostDto> =
+        throw MtprotoException.Message("getSuggestedPosts requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setSuggestedPostApproval(handle: Long, monoforumChatId: Long, messageId: Int, approved: Boolean, scheduleDate: Int, rejectComment: String?): Unit =
+        throw MtprotoException.Message("setSuggestedPostApproval requires native rebuild")
+    @Throws(MtprotoException::class)
+    fun reportChat(handle: Long, chatId: Long, reason: String, message: String): Unit =
+        throw MtprotoException.Message("report requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun reportMessage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        option: ByteArray,
+        message: String,
+    ): ReportResultDto =
+        throw MtprotoException.Message("report requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSavedReactionTags(handle: Long): List<SavedTagDto> =
+        throw MtprotoException.Message("saved tags require native rebuild")
+
+    fun updateSavedReactionTag(
+        handle: Long,
+        emoticon: String,
+        documentId: Long,
+        title: String?,
+    ): Unit = throw MtprotoException.Message("saved tags require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun searchSavedTagMessages(
+        handle: Long,
+        emoticon: String,
+        documentId: Long,
+        offsetId: Int,
+    ): List<SavedTagMessageDto> =
+        throw MtprotoException.Message("saved tags require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getInviteText(handle: Long): String =
+        throw MtprotoException.Message("invite text requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getFolderTags(handle: Long): FolderTagsDto =
+        throw MtprotoException.Message("folder tags require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setFolderTagsEnabled(handle: Long, enabled: Boolean): Unit =
+        throw MtprotoException.Message("folder tags require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setFolderColor(handle: Long, folderId: Int, color: Int?): Unit =
+        throw MtprotoException.Message("folder tags require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSuggestedFolders(handle: Long): List<SuggestedFolderDto> =
+        throw MtprotoException.Message("suggested folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun addSuggestedFolder(handle: Long, title: String): Unit =
+        throw MtprotoException.Message("suggested folders require native rebuild")
+
+        throw MtprotoException.Message("auto-delete requires native rebuild")
+
+    fun setChatWallpaper(
+        handle: Long,
+        chatId: Long,
+        wallpaperId: Long,
+        accessHash: Long,
+        forBoth: Boolean,
+        blur: Boolean,
+        intensity: Int?,
+    ): Unit = throw MtprotoException.Message("chat wallpaper requires native rebuild")
+
+    fun pinChatInFolder(
+        handle: Long,
+        folderId: Int,
+        chatId: Long,
+        pinned: Boolean,
+    ): Unit = throw MtprotoException.Message("folder pin requires native rebuild")
+
+    fun setNotifyMute(
+        handle: Long,
+        chatId: Long,
+        muteUntil: Int,
+    ): Unit = throw MtprotoException.Message("notify mute requires native rebuild")
+
+    fun sendQuotedReply(
+        handle: Long,
+        targetChatId: Long,
+        sourceChatId: Long,
+        sourceMessageId: Int,
+        quoteText: String,
+        text: String,
+        randomId: Long,
+    ): Unit = throw MtprotoException.Message("quoted reply requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getHistoryTtl(handle: Long, chatId: Long): Int =
+        throw MtprotoException.Message("auto-delete requires native rebuild")
+
+    fun updateFolderMembership(
+        handle: Long,
+        folderId: Int,
+        chatId: Long,
+        included: Boolean,
+    ): Unit = throw MtprotoException.Message("folder membership requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getFolderFields(handle: Long, folderId: Int): FolderFieldsDto =
+        throw MtprotoException.Message("folder fields require native rebuild")
+
+    fun restoreFolderFields(
+        handle: Long,
+        folderId: Int,
+        color: Int?,
+        emoticon: String,
+        titleNoanimate: Boolean,
+    ): Unit = throw MtprotoException.Message("folder fields require native rebuild")
 
     object Stub : MtprotoNative by MtprotoNativeStub
 

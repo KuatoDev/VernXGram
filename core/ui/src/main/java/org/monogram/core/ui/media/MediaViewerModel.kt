@@ -77,6 +77,8 @@ data class MediaViewerItem(
     val albumCount: Int = 1,
     val groupedId: Long? = null,
     val spoiler: Boolean = false,
+    /** Self-destruct timer in seconds; Int.MAX_VALUE is view-once. */
+    val ttlSeconds: Int? = null,
     val width: Int? = null,
     val height: Int? = null,
     val progress: Float? = null,

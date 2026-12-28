@@ -334,8 +334,11 @@ interface ChatOps {
         link: String?,
         approved: Boolean,
     ): Outcome<Unit> = Outcome.Err("unsupported")
-    suspend fun pinChat(chatId: PeerId, pinned: Boolean): Outcome<Unit> =
-        Outcome.Err("pin chat unavailable")
+    suspend fun pinChat(
+        chatId: PeerId,
+        pinned: Boolean,
+        folderId: Int = 0,
+    ): Outcome<Unit> = Outcome.Err("pin chat unavailable")
 
     suspend fun blockUser(chatId: PeerId): Outcome<Unit> =
         Outcome.Err("block user unavailable")

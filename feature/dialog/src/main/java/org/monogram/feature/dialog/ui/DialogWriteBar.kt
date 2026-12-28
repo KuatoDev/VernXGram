@@ -50,6 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Button
@@ -179,6 +180,7 @@ internal fun DialogWriteBar(
     onCancelEdit: () -> Unit,
     onClearReply: () -> Unit,
     onClearAttach: () -> Unit,
+    onEditAttach: (() -> Unit)? = null,
     onReceiveMedia: (List<Uri>, TransferableContent?) -> Unit = { _, _ -> },
     onSelectionMenuVisibilityChange: (Boolean) -> Unit = {},
     onLineCount: (Int) -> Unit = {},
@@ -357,6 +359,21 @@ internal fun DialogWriteBar(
                                         .size(32.dp)
                                         .clip(MaterialTheme.shapes.extraSmall),
                                 )
+                            }
+                            onEditAttach?.let { edit ->
+                                FilledTonalIconButton(
+                                    onClick = edit,
+                                    shapes = IconButtonDefaults.shapes(),
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Edit,
+                                        contentDescription = stringResource(
+                                            R.string.dialog_mc_media_editor,
+                                        ),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     },

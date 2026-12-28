@@ -55,6 +55,11 @@ fun rememberSettingsFolderHost(component: FoldersComponent): SettingsFolderHost 
                         onCommitOrder = component::onCommitFolderOrder,
                         onOpen = component::onEditFolder,
                         onRetry = component::onRefresh,
+                        loadFolderTags = component::loadFolderTags,
+                        setFolderTagsEnabled = component::setFolderTagsEnabled,
+                        setFolderColor = component::setFolderColor,
+                        loadSuggestedFolders = component::loadSuggestedFolders,
+                        addSuggestedFolder = component::addSuggestedFolder,
                     )
                 }
             },

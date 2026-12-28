@@ -16,6 +16,10 @@ data class OutgoingMediaBatchEntity(
     val scheduleDate: Int?,
     val album: Boolean,
     val phase: OutgoingSendPhase = OutgoingSendPhase.READY,
+    /** Photo/video only: every item is sent behind a spoiler blur. */
+    val mediaSpoiler: Boolean = false,
+    /** Single photo/video only: self-destruct seconds, [Int.MAX_VALUE] is view-once. */
+    val mediaTtlSeconds: Int? = null,
 )
 
 // MessageEntity schema changes must also migrate the embedded media outbox columns.
@@ -46,6 +50,10 @@ data class OutgoingMediaSend(
     fun requireValid() {
         require(batch.batchId != 0L && batch.chatId != 0L && batch.phase == OutgoingSendPhase.READY)
         require(batch.scheduleDate == null || (batch.scheduleDate > 0 && batch.scheduleDate != Int.MAX_VALUE))
+        require(batch.mediaTtlSeconds == null || batch.mediaTtlSeconds > 0)
+        require(batch.mediaTtlSeconds == null || !batch.album)
+        require(!batch.mediaSpoiler && batch.mediaTtlSeconds == null ||
+            items.all { it.message.mediaKind == "photo" || it.message.mediaKind == "video" })
         require(items.size in 1..10 && (batch.album || items.size == 1))
         require(items.singleOrNull { it.position == 0 }?.randomId == batch.batchId)
         require(items.map { it.randomId }

@@ -69,4 +69,9 @@
     <string name="folders_shared_add">Añadir carpeta</string>
     <string name="folders_shared_already">Esta carpeta ya está en tu lista de carpetas.</string>
     <string name="folders_shared_choose_join">Elige los chats a los que unirte</string>
+    <string name="folders_tags_heading">Etiquetas de carpetas (Premium)</string>
+    <string name="folders_tags_title">Mostrar etiquetas de carpetas</string>
+    <string name="folders_tags_sub">Premium: nombre de carpeta en color junto a los chats</string>
+    <string name="folders_suggested_heading">Carpetas sugeridas</string>
+    <string name="folders_suggested_add">Añadir</string>
 </resources>

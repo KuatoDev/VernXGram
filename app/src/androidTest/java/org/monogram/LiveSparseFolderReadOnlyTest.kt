@@ -88,7 +88,7 @@ class LiveSparseFolderReadOnlyTest {
                 try {
                     val component = ChatsComponent(
                         DefaultComponentContext(lifecycle, instanceKeeper = instanceKeeper), DefaultStoreFactory(), client,
-                        OfflineWarmup(database), null, onOpenChat = { _, _, _ -> },
+                        OfflineWarmup(database), null, onOpenChat = { _, _, _, _ -> },
                     )
                     val initial = withTimeoutOrNull(60_000) {
                         component.state.first { !it.loading && !it.syncing && !it.loadingMore && !it.fromCache && it.chats.isNotEmpty() }

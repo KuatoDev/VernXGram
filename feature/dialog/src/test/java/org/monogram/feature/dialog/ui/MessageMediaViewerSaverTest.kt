@@ -78,6 +78,34 @@ class MessageMediaViewerSaverTest {
     }
 
     @Test
+    fun spoilerAndTtlSurviveRecreationAndVersionOneStateStillRestores() {
+        val message = Message(
+            id = MessageId(PeerId(1L), 7),
+            senderId = PeerId(2L),
+            date = 1_700_000_000L,
+            outgoing = false,
+            mediaKind = "photo",
+            mediaSpoiler = true,
+            mediaTtlSeconds = 30,
+        )
+        val saved = with(AlbumSaver) { scope.save(listOf(message)) }!!
+        assertEquals(listOf(message), AlbumSaver.restore(saved))
+        assertEquals(message, MessageSaver.restore(with(MessageSaver) { scope.save(message) }!!))
+        assertTrue(isSaveable(saved))
+
+        // A version 1 record has no spoiler/TTL fields; it restores with
+        // both off instead of failing the whole album.
+        val versionOne = ArrayList<Any>(saved)
+        versionOne[1] = 1
+        val record = ArrayList<Any?>(saved[2] as List<*>)
+        versionOne[2] = ArrayList(record.dropLast(2))
+        assertEquals(
+            listOf(message.copy(mediaSpoiler = false, mediaTtlSeconds = null)),
+            AlbumSaver.restore(versionOne),
+        )
+    }
+
+    @Test
     fun restoresLegacySevenFieldSelectedMessage() {
         val saved = arrayListOf<Any>(-100L, 42, "photo", "media", "", "caption", -1L)
 

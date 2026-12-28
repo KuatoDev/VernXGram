@@ -652,6 +652,9 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`path`: RustBuffer.ByValue,`downloaded`: Long,`total`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceUploadProgressListenerMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`randomId`: Long,`uploadedParts`: Int,`totalParts`: Int,`itemIndex`: Int,`itemCount`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 @Structure.FieldOrder("uniffiFree", "uniffiClone", "onProgress")
 internal open class UniffiVTableCallbackInterfaceDownloadProgressListener(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -668,6 +671,25 @@ internal open class UniffiVTableCallbackInterfaceDownloadProgressListener(
         `uniffiFree` = other.`uniffiFree`
         `uniffiClone` = other.`uniffiClone`
         `onProgress` = other.`onProgress`
+    }
+
+}
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onUploadProgress")
+internal open class UniffiVTableCallbackInterfaceUploadProgressListener(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `onUploadProgress`: UniffiCallbackInterfaceUploadProgressListenerMethod0? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `onUploadProgress`: UniffiCallbackInterfaceUploadProgressListenerMethod0? = null,
+    ): UniffiVTableCallbackInterfaceUploadProgressListener(`uniffiFree`,`uniffiClone`,`onUploadProgress`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceUploadProgressListener) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `onUploadProgress` = other.`onUploadProgress`
     }
 
 }
@@ -696,11 +718,181 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_monogram_mtproto_checksum_func_add_suggested_folder(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_folder_fields(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_folder_tags(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_history_ttl(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_invite_text(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_saved_reaction_tags(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_suggested_folders(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_pin_chat_in_folder(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_report_chat(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_report_message(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_restore_folder_fields(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_search_saved_tag_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_quoted_reply(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_chat_wallpaper_blur(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_folder_color(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_folder_tags_enabled(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_history_ttl(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_folder_membership(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_saved_reaction_tag(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_accept_url_auth(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_apply_gift_code(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_change_stars_subscription(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_check_can_send_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_check_gift_code(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_clear_saved_payment_info(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_convert_star_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_quick_reply(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_star_gift_collection(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_decline_url_auth(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_quick_reply_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_quick_reply_shortcut(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_star_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_star_gift_collection(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_disable_peer_connected_bot(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_quick_reply_shortcut(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_bot_app(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_bot_menu_button(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_connected_bots(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_game_callback_url(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_game_high_scores(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_paid_messages_revenue(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_payment_form(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_payment_receipt(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_premium_gift_code_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_premium_promo(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_quick_replies(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_saved_payment_info(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_saved_star_gifts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_star_gift_collections(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_star_gift_payment_form(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_star_gifts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_gift_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_subscriptions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_topup_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_transactions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_rename_star_gift_collection(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reorder_quick_replies(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reorder_star_gift_collections(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_request_bot_web_view(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_request_url_auth(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_star_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_paid_media_upload(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_paid_reaction(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_quick_reply_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_star_gift_form(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_stars_payment_form(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_web_view_data(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_connected_bot_paused(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_no_paid_messages_exception(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_paid_reaction_privacy(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_suggested_post_approval(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_transfer_star_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_business_away(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_business_greeting(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_business_intro(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_business_location(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_business_work_hours(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_connected_bot(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_paid_messages_price(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_star_gift_collection_gifts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_upgrade_star_gift(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_validate_requested_info(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_accept_call(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_accept_login_token(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_acknowledge_update_batch(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_add_contact(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_add_group_member(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_add_waveform_pcm(
     ): Int
@@ -710,19 +902,35 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_append_todo_items(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_apply_secret_chat_update(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_archive_chat(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_bind_request_control(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_block_user(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_can_manage_invites(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_can_pin_messages(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_cancel_request_control(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_change_phone(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_check_chat_invite(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_check_password(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_check_shared_folder_invite(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_clear_active_dialog(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_clear_history(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_clear_proxy(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_click_sponsored_message(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_client_api_id(
     ): Int
@@ -740,13 +948,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_call_dh(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_channel(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_client(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_encrypted_client(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_forum_topic(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_group(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_lottie(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_request_control(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_theme(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_vpx_decoder(
     ): Int
@@ -755,6 +971,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_custom_emoji_is_free(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_decode_qr_code(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_decode_rich_draft_markdown(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_decode_vpx_alpha_packet(
     ): Int
@@ -766,13 +984,25 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_decrypt_push_payload(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_account(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_chat_invite(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_dialog(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_folder(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_forum_topic(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_message(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_passkey(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_scheduled_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_shared_folder_invite(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_stories(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_delete_synced_contacts(
     ): Int
@@ -790,6 +1020,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_discard_call(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_discard_secret_chat(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_discard_secret_chat_by_id(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_download_chunk_kib(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_download_concurrency(
@@ -806,41 +1040,73 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_download_message_thumb(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_download_story_media(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_download_wallpaper(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_drain_updates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_chat_invite(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_checklist_text(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_checklist_title(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_forum_topic(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_forum_topic_hidden(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_live_location(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_rich_message(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_scheduled_message(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_shared_folder_invite(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_edit_text_message(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_export_chat_invite(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_export_login_token(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_export_shared_folder_invite(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_fetch_editable_rich_document(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_finish_passkey_login(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_finish_waveform(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_flush_secret_pending(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_forward_messages(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_generate_qr_code(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_account_ttl_days(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_all_stickers(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_all_stories(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_archive_settings(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_blocked_peers(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_bot_commands(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_call_config(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_chat_history_ttl(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_chat_invite_importers(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_chat_invites(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_chat_themes(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_chats(
     ): Int
@@ -852,6 +1118,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_contacts(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_default_reaction(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_device_sessions(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_dh_config(
@@ -860,9 +1128,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_emoji_stickers(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_filtered_message_reactions_page(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_folder_dialogs(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_folders(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_forum_topic_notifications(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_forum_topics(
     ): Int
@@ -870,11 +1142,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_group_admin_tags(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_management_state(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_history(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_history_page(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_inline_bot_results(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_live_story_rtmp_url(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_message(
     ): Int
@@ -883,6 +1159,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_get_message_reactions_page(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_message_read_participants(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_nearby_peers(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_newer_history_page(
     ): Int
@@ -894,15 +1172,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_outbox_read_date(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_participant_rights(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_participants(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_passkeys(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_peer_stories(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_pinned_messages(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_poll_votes(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_poll_votes_page(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_privacy_settings(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_profile(
     ): Int
@@ -912,6 +1196,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_replies(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_rich_message_policy(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_saved_gifs(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_scheduled_history(
@@ -920,11 +1206,31 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_search_counters(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_shared_folder_invites(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_shared_folder_leave_suggestions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_shared_folder_rights(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_shared_folder_updates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_sponsored_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_standard_reactions(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_sticker_pack(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_sticker_set(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_stickers(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stories_archive(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_themes(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_two_step_email(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_two_step_state(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_unread_mentions(
     ): Int
@@ -938,15 +1244,33 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_web_page_preview(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_hide_shared_folder_updates(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_import_contacts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_import_history(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_init_passkey_login(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_init_passkey_registration(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_install_theme(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_invite_channel_members(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_is_authorized(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_join_chat(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_join_chat_invite(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_join_shared_folder_invite(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_join_shared_folder_updates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_leave_chat(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_leave_shared_folder(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_library_version(
     ): Int
@@ -976,9 +1300,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_perf_snapshot(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_pin_chat(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_pin_forum_topic(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_pin_message(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_ping_proxy(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_poll_login_token(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_prepare_secret_chat_accept(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_prepare_secret_chat_request(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_process_secret_message(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_promote_request_control(
     ): Int
@@ -992,6 +1328,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_read_reactions(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_read_secret_history(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_read_stories(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_received_call(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_register_device(
@@ -1002,9 +1342,17 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_remove_checklist_item(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_remove_group_member(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_render_lottie_frame(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reorder_pinned_forum_topics(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_replace_uploaded_media(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reply_to_story(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_report_sponsored_message(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_request_background_update_difference(
     ): Int
@@ -1014,6 +1362,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_reset_notify_settings(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_resolve_all_chat_join_requests(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_resolve_chat_join_request(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_resolve_username(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_revoke_device_session(
@@ -1022,7 +1374,17 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_save_cloud_draft(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_rich_cloud_draft(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_theme(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_search_call_history(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_search_gifs(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_search_global(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_search_global_filtered(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_search_messages(
     ): Int
@@ -1030,9 +1392,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_search_messages_page(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_search_messages_page_in_topic(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_auth_code(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_call_signaling_data(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_change_phone_code(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_checklist_with_options(
     ): Int
@@ -1054,11 +1420,19 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_reaction(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_rich_message(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_saved_gif(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_scheduled_messages(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_secret_text(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_sticker(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_story(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_story_reaction(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_text_message(
     ): Int
@@ -1066,19 +1440,41 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_album(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_album_spoiler(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_album_with_options(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_media(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_media_secret(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_send_uploaded_media_with_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_account_ttl_days(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_archive_settings(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_call_rating(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_channel_admin(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_channel_restrictions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_chat_activity(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_chat_history_ttl(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_chat_theme(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_chat_wallpaper(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_client_test_dc(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_contact_joined_silent(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_default_emoji_reaction(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_default_restrictions(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_dispatch_class(
     ): Int
@@ -1090,9 +1486,31 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_file_part_kib(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_forum_enabled(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_forum_topic_mute(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_forum_topic_notifications(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_about(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_admin(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_photo(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_title(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_username(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_init_connection_info(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_notify_mute(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_privacy_settings(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_proxy(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_secret_ttl(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_set_transport_mode(
     ): Int
@@ -1102,11 +1520,25 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_sign_in(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_sign_up(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_start_live_story(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_start_updates(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_suspend_settled_background_updates(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_terminate_other_sessions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_story_pinned(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_toggle_todo_completed(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_transfer_group_ownership(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_transmit_secret_chat_accept(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_transmit_secret_chat_request(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_unblock_user(
     ): Int
@@ -1120,7 +1552,191 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_update_notify_settings(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_self_bio(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_self_name(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_self_username(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_update_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_update_two_step(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_upload_self_photo(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_view_sponsored_message(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_apply_boost(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_connect_star_ref_bot(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_group_call(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_all_welcome_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_group_or_channel(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_welcome_message(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_discard_group_call(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_connected_star_ref_bot(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_group_call_participant(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_edit_group_call_title(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_admin_log(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_banned_participants(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_boost_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_boosts_list(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_chat_stats(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_connected_star_ref_bots(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_discussion_groups(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_call(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_call_join_as(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_call_participants(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_manage_settings(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_stars_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_group_stars_transactions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_my_boosts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_rtmp_url(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_send_as_peers(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_similar_channels(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_giveaway_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_revenue(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_stars_withdrawal_url(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_suggested_posts(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_suggested_star_ref_bots(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_welcome_messages(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_invite_to_group_call(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_launch_prepaid_giveaway(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_default_send_as(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_save_group_call_join_as(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_suggested_post(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_welcome_message(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_anti_spam(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_available_reactions(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_channel_color(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_channel_emoji_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_direct_messages_price(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_discussion_group(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_call_record(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_call_settings(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_call_start_subscription(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_group_history_ttl(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_join_request(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_no_forwards(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_pre_history_hidden(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_signatures(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_slow_mode(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_suggested_post_approval(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_start_scheduled_group_call(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_add_sticker_to_set(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_create_sticker_set(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_available_effects(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_media_items(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_media_items_with_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_send_text_with_effect(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_upload_progress_listener(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_transcribe_audio(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_archived_sticker_sets(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_default_background_emojis(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_emoji_status_options(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_favorite_stickers(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_gif_candidates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_music_candidates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_self_profile_extras(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_sticker_candidates(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_trending_sticker_sets(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_install_sticker_set(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reorder_usernames(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_birthday(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_emoji_status(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_favorite_sticker(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_personal_channel(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_profile_color(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_profile_music(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_saved_gif(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_sticker_set_archived(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_set_username_active(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_uninstall_sticker_set(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_upload_self_profile_video(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_compose_text_with_ai(
     ): Int
@@ -1152,6 +1768,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_method_downloadprogresslistener_on_progress(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_method_uploadprogresslistener_on_upload_progress(
+    ): Int
     external fun ffi_monogram_mtproto_uniffi_contract_version(
     ): Int
 
@@ -1164,18 +1782,191 @@ internal object UniffiLib {
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "monogram_mtproto"))
         uniffiCallbackInterfaceDownloadProgressListener.register(this)
+        uniffiCallbackInterfaceUploadProgressListener.register(this)
 
     }
 
     internal fun ensureInitialized() = Unit
     external fun uniffi_monogram_mtproto_fn_init_callback_vtable_downloadprogresslistener(`vtable`: UniffiVTableCallbackInterfaceDownloadProgressListener,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_init_callback_vtable_uploadprogresslistener(`vtable`: UniffiVTableCallbackInterfaceUploadProgressListener,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_add_suggested_folder(`handle`: Long,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_get_folder_fields(`handle`: Long,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_folder_tags(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_history_ttl(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Int
+    external fun uniffi_monogram_mtproto_fn_func_get_invite_text(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_saved_reaction_tags(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_suggested_folders(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_pin_chat_in_folder(`handle`: Long,`folderId`: Int,`chatId`: Long,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_report_chat(`handle`: Long,`chatId`: Long,`reason`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_report_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`option`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_restore_folder_fields(`handle`: Long,`folderId`: Int,`color`: RustBuffer.ByValue,`emoticon`: RustBuffer.ByValue,`titleNoanimate`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_search_saved_tag_messages(`handle`: Long,`emoticon`: RustBuffer.ByValue,`documentId`: Long,`offsetId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_quoted_reply(`handle`: Long,`targetChatId`: Long,`sourceChatId`: Long,`sourceMessageId`: Int,`quoteText`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`randomId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_chat_wallpaper_blur(`handle`: Long,`chatId`: Long,`wallpaperId`: Long,`accessHash`: Long,`forBoth`: Byte,`blur`: Byte,`intensity`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_folder_color(`handle`: Long,`folderId`: Int,`color`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_folder_tags_enabled(`handle`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_history_ttl(`handle`: Long,`chatId`: Long,`period`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_folder_membership(`handle`: Long,`folderId`: Int,`chatId`: Long,`included`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_saved_reaction_tag(`handle`: Long,`emoticon`: RustBuffer.ByValue,`documentId`: Long,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_accept_url_auth(`handle`: Long,`peerId`: Long,`msgId`: Int,`buttonId`: Int,`url`: RustBuffer.ByValue,`writeAllowed`: Byte,`sharePhoneNumber`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_apply_gift_code(`handle`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_change_stars_subscription(`handle`: Long,`peerId`: Long,`subscriptionId`: RustBuffer.ByValue,`canceled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_check_can_send_gift(`handle`: Long,`giftId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_check_gift_code(`handle`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_clear_saved_payment_info(`handle`: Long,`credentials`: Byte,`info`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_convert_star_gift(`handle`: Long,`peerId`: Long,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_create_quick_reply(`handle`: Long,`shortcut`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_create_star_gift_collection(`handle`: Long,`peerId`: Long,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_decline_url_auth(`handle`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_delete_quick_reply_messages(`handle`: Long,`shortcutId`: Int,`messageIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_quick_reply_shortcut(`handle`: Long,`shortcutId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_delete_star_gift(`handle`: Long,`peerId`: Long,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_delete_star_gift_collection(`handle`: Long,`peerId`: Long,`collectionId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_disable_peer_connected_bot(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_edit_quick_reply_shortcut(`handle`: Long,`shortcutId`: Int,`shortcut`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_get_bot_app(`handle`: Long,`botPeerId`: Long,`shortName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_bot_menu_button(`handle`: Long,`botPeerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_connected_bots(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_game_callback_url(`handle`: Long,`peerId`: Long,`msgId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_game_high_scores(`handle`: Long,`peerId`: Long,`msgId`: Int,`userPeerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_paid_messages_revenue(`handle`: Long,`userPeerId`: Long,`parentPeerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_monogram_mtproto_fn_func_get_payment_form(`handle`: Long,`peerId`: Long,`msgId`: Int,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_payment_receipt(`handle`: Long,`peerId`: Long,`msgId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_premium_gift_code_options(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_premium_promo(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_quick_replies(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_saved_payment_info(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_saved_star_gifts(`handle`: Long,`peerId`: Long,`offset`: RustBuffer.ByValue,`limit`: Int,`collectionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_star_gift_collections(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_star_gift_payment_form(`handle`: Long,`peerId`: Long,`giftId`: Long,`message`: RustBuffer.ByValue,`hideName`: Byte,`includeUpgrade`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_star_gifts(`handle`: Long,`hash`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_gift_options(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_status(`handle`: Long,`peerId`: Long,`ton`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_subscriptions(`handle`: Long,`peerId`: Long,`offset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_topup_options(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_transactions(`handle`: Long,`peerId`: Long,`ton`: Byte,`inbound`: Byte,`outbound`: Byte,`offset`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_rename_star_gift_collection(`handle`: Long,`peerId`: Long,`collectionId`: Int,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_reorder_quick_replies(`handle`: Long,`order`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_reorder_star_gift_collections(`handle`: Long,`peerId`: Long,`order`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_request_bot_web_view(`handle`: Long,`peerId`: Long,`botPeerId`: Long,`mode`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,`startParam`: RustBuffer.ByValue,`appShortName`: RustBuffer.ByValue,`platform`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_request_url_auth(`handle`: Long,`peerId`: Long,`msgId`: Int,`buttonId`: Int,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_save_star_gift(`handle`: Long,`peerId`: Long,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,`unsave`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_send_paid_media_upload(`handle`: Long,`peerId`: Long,`starsAmount`: Long,`item`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_paid_reaction(`handle`: Long,`peerId`: Long,`msgId`: Int,`count`: Int,`anonymous`: Byte,`privacyPeerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_quick_reply_messages(`handle`: Long,`peerId`: Long,`shortcutId`: Int,`messageIds`: RustBuffer.ByValue,`randomIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_star_gift_form(`handle`: Long,`formId`: Long,`peerId`: Long,`giftId`: Long,`message`: RustBuffer.ByValue,`hideName`: Byte,`includeUpgrade`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_stars_payment_form(`handle`: Long,`formId`: Long,`peerId`: Long,`msgId`: Int,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_web_view_data(`handle`: Long,`botPeerId`: Long,`buttonText`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_toggle_connected_bot_paused(`handle`: Long,`peerId`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_toggle_no_paid_messages_exception(`handle`: Long,`userPeerId`: Long,`requirePayment`: Byte,`refundCharged`: Byte,`parentPeerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_toggle_paid_reaction_privacy(`handle`: Long,`peerId`: Long,`msgId`: Int,`anonymous`: Byte,`privacyPeerId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_toggle_suggested_post_approval(`handle`: Long,`peerId`: Long,`msgId`: Int,`reject`: Byte,`scheduleDate`: RustBuffer.ByValue,`rejectComment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_transfer_star_gift(`handle`: Long,`peerId`: Long,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,`toPeerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_business_away(`handle`: Long,`shortcutId`: Int,`schedule`: RustBuffer.ByValue,`offlineOnly`: Byte,`clear`: Byte,`confirmAllPrivateChats`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_update_business_greeting(`handle`: Long,`shortcutId`: Int,`noActivityDays`: Int,`clear`: Byte,`confirmAllPrivateChats`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_update_business_intro(`handle`: Long,`title`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`clear`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_update_business_location(`handle`: Long,`latitude`: Double,`longitude`: Double,`address`: RustBuffer.ByValue,`clear`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_update_business_work_hours(`handle`: Long,`timezoneId`: RustBuffer.ByValue,`weeklyOpen`: RustBuffer.ByValue,`clear`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_update_connected_bot(`handle`: Long,`botPeerId`: Long,`rights`: RustBuffer.ByValue,`deleted`: Byte,`confirmAllPrivateChats`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_paid_messages_price(`handle`: Long,`peerId`: Long,`stars`: Long,`broadcastMessagesAllowed`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_star_gift_collection_gifts(`handle`: Long,`peerId`: Long,`collectionId`: Int,`add`: Byte,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_upgrade_star_gift(`handle`: Long,`peerId`: Long,`msgId`: Int,`savedId`: Long,`slug`: RustBuffer.ByValue,`keepOriginalDetails`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_validate_requested_info(`handle`: Long,`peerId`: Long,`msgId`: Int,`slug`: RustBuffer.ByValue,`save`: Byte,`name`: RustBuffer.ByValue,`phone`: RustBuffer.ByValue,`email`: RustBuffer.ByValue,`streetLine1`: RustBuffer.ByValue,`streetLine2`: RustBuffer.ByValue,`city`: RustBuffer.ByValue,`region`: RustBuffer.ByValue,`countryIso2`: RustBuffer.ByValue,`postCode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_accept_call(`handle`: Long,`callId`: Long,`accessHash`: Long,`gB`: RustBuffer.ByValue,`protocol`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_accept_login_token(`handle`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_acknowledge_update_batch(`handle`: Long,`accountGeneration`: Long,`batchId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_add_contact(`handle`: Long,`peerId`: Long,`firstName`: RustBuffer.ByValue,`lastName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_add_group_member(`handle`: Long,`chatId`: Long,`userId`: Long,`forwardLimit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_add_waveform_pcm(`handle`: Long,`samples`: RustBuffer.ByValue,`sampleRate`: Int,`channels`: Int,`presentationTimeUs`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_animated_emoji_max(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1184,13 +1975,27 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_fn_func_append_todo_items(`handle`: Long,`chatId`: Long,`messageId`: Int,`firstId`: Int,`titles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_apply_secret_chat_update(`handle`: Long,`stateJson`: RustBuffer.ByValue,`chat`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_archive_chat(`handle`: Long,`chatId`: Long,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_bind_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_monogram_mtproto_fn_func_block_user(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_can_manage_invites(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_can_pin_messages(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_cancel_request_control(`id`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_change_phone(`handle`: Long,`phone`: RustBuffer.ByValue,`phoneCodeHash`: RustBuffer.ByValue,`phoneCode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_check_chat_invite(`handle`: Long,`hash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_check_password(`handle`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_check_shared_folder_invite(`handle`: Long,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_clear_active_dialog(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -1198,6 +2003,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_clear_proxy(uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_click_sponsored_message(`handle`: Long,`randomId`: RustBuffer.ByValue,`media`: Byte,`fullscreen`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_monogram_mtproto_fn_func_client_api_id(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun uniffi_monogram_mtproto_fn_func_client_exists(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1214,14 +2021,22 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_call_dh(`g`: Int,`p`: RustBuffer.ByValue,`serverRandom`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_create_channel(`handle`: Long,`title`: RustBuffer.ByValue,`about`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_client(`apiId`: Int,`apiHash`: RustBuffer.ByValue,`sessionPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_encrypted_client(`apiId`: Int,`apiHash`: RustBuffer.ByValue,`sessionPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_monogram_mtproto_fn_func_create_forum_topic(`handle`: Long,`chatId`: Long,`title`: RustBuffer.ByValue,`randomId`: Long,`iconColor`: RustBuffer.ByValue,`iconEmojiId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_create_group(`handle`: Long,`title`: RustBuffer.ByValue,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_lottie(`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_request_control(uniffi_out_err: UniffiRustCallStatus,
     ): Long
+    external fun uniffi_monogram_mtproto_fn_func_create_theme(`handle`: Long,`title`: RustBuffer.ByValue,`slug`: RustBuffer.ByValue,`accentColor`: Int,`dark`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_vpx_decoder(uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_waveform(`durationUs`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1229,6 +2044,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_custom_emoji_is_free(`handle`: Long,`documentId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_decode_qr_code(`luma`: RustBuffer.ByValue,`width`: Int,`height`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_decode_rich_draft_markdown(`layer`: Int,`tl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_decode_vpx_alpha_packet(`handle`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1240,9 +2057,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_decrypt_push_payload(`secret`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_delete_account(`handle`: Long,`reason`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_chat_invite(`handle`: Long,`chatId`: Long,`link`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_dialog(`handle`: Long,`chatId`: Long,`maxId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_folder(`handle`: Long,`id`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_forum_topic(`handle`: Long,`chatId`: Long,`topicId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_delete_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -1250,6 +2073,10 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_delete_scheduled_messages(`handle`: Long,`chatId`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_shared_folder_invite(`handle`: Long,`filterId`: Int,`slug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_stories(`handle`: Long,`peerId`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_delete_synced_contacts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_derive_call_key(`sessionId`: Long,`peerPublic`: RustBuffer.ByValue,`expectedPublicHash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1266,6 +2093,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_discard_call(`handle`: Long,`callId`: Long,`accessHash`: Long,`video`: Byte,`duration`: Int,`reason`: RustBuffer.ByValue,`connectionId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_discard_secret_chat(`handle`: Long,`stateJson`: RustBuffer.ByValue,`deleteHistory`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_discard_secret_chat_by_id(`handle`: Long,`chatId`: Int,`deleteHistory`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_download_chunk_kib(uniffi_out_err: UniffiRustCallStatus,
     ): Int
     external fun uniffi_monogram_mtproto_fn_func_download_concurrency(uniffi_out_err: UniffiRustCallStatus,
@@ -1282,41 +2113,73 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_download_message_thumb(`handle`: Long,`chatId`: Long,`messageId`: Int,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_download_story_media(`handle`: Long,`peerId`: Long,`storyId`: Int,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_download_wallpaper(`handle`: Long,`id`: Long,`accessHash`: Long,`destPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_drain_updates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_edit_chat_invite(`handle`: Long,`chatId`: Long,`link`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`expireDate`: RustBuffer.ByValue,`usageLimit`: RustBuffer.ByValue,`requestNeeded`: RustBuffer.ByValue,`revoked`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_edit_checklist_text(`handle`: Long,`chatId`: Long,`messageId`: Int,`edit`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_edit_checklist_title(`handle`: Long,`chatId`: Long,`messageId`: Int,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_edit_forum_topic(`handle`: Long,`chatId`: Long,`topicId`: Int,`title`: RustBuffer.ByValue,`iconEmojiId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_edit_forum_topic_hidden(`handle`: Long,`chatId`: Long,`topicId`: Int,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_edit_live_location(`handle`: Long,`chatId`: Long,`messageId`: Int,`latitude`: RustBuffer.ByValue,`longitude`: RustBuffer.ByValue,`heading`: RustBuffer.ByValue,`stopped`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_edit_rich_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`markdown`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_edit_scheduled_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`scheduleDate`: Int,`text`: RustBuffer.ByValue,`entitiesJson`: RustBuffer.ByValue,`noWebpage`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_edit_shared_folder_invite(`handle`: Long,`filterId`: Int,`slug`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`chatIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_edit_text_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`text`: RustBuffer.ByValue,`entitiesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_export_chat_invite(`handle`: Long,`chatId`: Long,`title`: RustBuffer.ByValue,`expireDate`: RustBuffer.ByValue,`usageLimit`: RustBuffer.ByValue,`requestNeeded`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_export_login_token(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_export_shared_folder_invite(`handle`: Long,`filterId`: Int,`title`: RustBuffer.ByValue,`chatIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_fetch_editable_rich_document(`handle`: Long,`chatId`: Long,`messageId`: Int,`revision`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_finish_passkey_login(`handle`: Long,`credential`: RustBuffer.ByValue,`dcId`: Int,`authKeyId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_finish_waveform(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_flush_secret_pending(`handle`: Long,`stateJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_forward_messages(`handle`: Long,`fromChatId`: Long,`messageIds`: RustBuffer.ByValue,`toChatId`: Long,`dropAuthor`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_generate_qr_code(`text`: RustBuffer.ByValue,`size`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_account_ttl_days(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Int
     external fun uniffi_monogram_mtproto_fn_func_get_all_stickers(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_all_stories(`handle`: Long,`stateToken`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_archive_settings(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_blocked_peers(`handle`: Long,`offset`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_callback_answer(`handle`: Long,`chatId`: Long,`messageId`: Int,`dataHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_bot_commands(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_call_config(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_chat_history_ttl(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Int
+    external fun uniffi_monogram_mtproto_fn_func_get_chat_invite_importers(`handle`: Long,`chatId`: Long,`link`: RustBuffer.ByValue,`requested`: Byte,`offsetDate`: RustBuffer.ByValue,`offsetUserId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_chat_invites(`handle`: Long,`chatId`: Long,`revoked`: Byte,`offsetDate`: RustBuffer.ByValue,`offsetLink`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_chat_themes(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_chats(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1328,6 +2191,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_contacts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_default_reaction(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_device_sessions(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_dh_config(`handle`: Long,`version`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1336,9 +2201,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_emoji_stickers(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_filtered_message_reactions_page(`handle`: Long,`chatId`: Long,`messageId`: Int,`offset`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_folder_dialogs(`handle`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_folders(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_forum_topic_notifications(`handle`: Long,`chatId`: Long,`topicId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_forum_topics(`handle`: Long,`chatId`: Long,`offsetDate`: Int,`offsetId`: Int,`offsetTopic`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1346,11 +2215,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_group_admin_tags(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_management_state(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_history(`handle`: Long,`chatId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_history_page(`handle`: Long,`chatId`: Long,`limit`: Int,`offsetId`: Int,`offsetDate`: Int,`addOffset`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_inline_bot_results(`handle`: Long,`chatId`: Long,`botId`: Long,`query`: RustBuffer.ByValue,`offset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_live_story_rtmp_url(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_message(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1359,6 +2232,8 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_get_message_reactions_page(`handle`: Long,`chatId`: Long,`messageId`: Int,`offset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_message_read_participants(`handle`: Long,`chatId`: Long,`msgId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_nearby_peers(`handle`: Long,`latitude`: Double,`longitude`: Double,`accuracyRadius`: RustBuffer.ByValue,`selfExpires`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_newer_history_page(`handle`: Long,`chatId`: Long,`limit`: Int,`offsetId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1370,15 +2245,21 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_outbox_read_date(`handle`: Long,`chatId`: Long,`msgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_participant_rights(`handle`: Long,`chatId`: Long,`userId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_participants(`handle`: Long,`chatId`: Long,`filter`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,`offset`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_passkeys(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_peer_stories(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_pinned_messages(`handle`: Long,`chatId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_poll_votes(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_poll_votes_page(`handle`: Long,`chatId`: Long,`messageId`: Int,`offset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_privacy_settings(`handle`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_profile(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1388,6 +2269,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_replies(`handle`: Long,`chatId`: Long,`msgId`: Int,`limit`: Int,`offsetId`: Int,`addOffset`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_rich_message_policy(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_saved_gifs(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_scheduled_history(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1396,11 +2279,31 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_search_counters(`handle`: Long,`chatId`: Long,`filters`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_shared_folder_invites(`handle`: Long,`filterId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_shared_folder_leave_suggestions(`handle`: Long,`filterId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_shared_folder_rights(`handle`: Long,`filterId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_shared_folder_updates(`handle`: Long,`filterId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_sponsored_messages(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_standard_reactions(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_sticker_pack(`handle`: Long,`documentId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_sticker_set(`handle`: Long,`setId`: Long,`accessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_stickers(`handle`: Long,`emoticon`: RustBuffer.ByValue,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stories_archive(`handle`: Long,`peerId`: Long,`offsetId`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_themes(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_two_step_email(`handle`: Long,`currentPassword`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_two_step_state(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_unread_mentions(`handle`: Long,`chatId`: Long,`offsetId`: Int,`addOffset`: Int,`limit`: Int,`topMsgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1414,17 +2317,33 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_web_page_preview(`handle`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_hide_shared_folder_updates(`handle`: Long,`filterId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_import_contacts(`handle`: Long,`contacts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_import_history(`handle`: Long,`chatId`: Long,`filePath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_init_passkey_login(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_init_passkey_registration(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_install_theme(`handle`: Long,`id`: Long,`accessHash`: Long,`dark`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_invite_channel_members(`handle`: Long,`chatId`: Long,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_is_authorized(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_join_chat(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_join_chat_invite(`handle`: Long,`hash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Long
+    external fun uniffi_monogram_mtproto_fn_func_join_shared_folder_invite(`handle`: Long,`slug`: RustBuffer.ByValue,`chatIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_join_shared_folder_updates(`handle`: Long,`filterId`: Int,`chatIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_leave_chat(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_leave_shared_folder(`handle`: Long,`filterId`: Int,`chatIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_library_version(uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1454,10 +2373,22 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_perf_snapshot(`reset`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_pin_chat(`handle`: Long,`chatId`: Long,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_pin_forum_topic(`handle`: Long,`chatId`: Long,`topicId`: Int,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_pin_message(`handle`: Long,`chatId`: Long,`messageId`: Int,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_ping_proxy(`kind`: RustBuffer.ByValue,`host`: RustBuffer.ByValue,`port`: Short,`username`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_poll_login_token(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_prepare_secret_chat_accept(`handle`: Long,`chat`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_prepare_secret_chat_request(`handle`: Long,`peerUserId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_process_secret_message(`handle`: Long,`stateJson`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_promote_request_control(`id`: Long,`class`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_read_discussion(`handle`: Long,`chatId`: Long,`msgId`: Int,`readMaxId`: Int,uniffi_out_err: UniffiRustCallStatus,
@@ -1470,6 +2401,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_read_reactions(`handle`: Long,`chatId`: Long,`topMsgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_read_secret_history(`handle`: Long,`stateJson`: RustBuffer.ByValue,`maxDate`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_read_stories(`handle`: Long,`peerId`: Long,`maxId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_received_call(`handle`: Long,`callId`: Long,`accessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_register_device(`handle`: Long,`tokenType`: Int,`token`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,`noMuted`: Byte,`appSandbox`: Byte,`otherUids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1480,9 +2415,17 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_remove_checklist_item(`handle`: Long,`chatId`: Long,`messageId`: Int,`edit`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_remove_group_member(`handle`: Long,`chatId`: Long,`userId`: Long,`revokeHistory`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_render_lottie_frame(`handle`: Long,`frame`: Float,`width`: Int,`height`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_reorder_pinned_forum_topics(`handle`: Long,`chatId`: Long,`order`: RustBuffer.ByValue,`force`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_replace_uploaded_media(`handle`: Long,`chatId`: Long,`messageId`: Int,`expectedKey`: RustBuffer.ByValue,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_reply_to_story(`handle`: Long,`peerId`: Long,`storyId`: Int,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_report_sponsored_message(`handle`: Long,`randomId`: RustBuffer.ByValue,`option`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_request_background_update_difference(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
@@ -1492,6 +2435,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_reset_notify_settings(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_resolve_all_chat_join_requests(`handle`: Long,`chatId`: Long,`link`: RustBuffer.ByValue,`approved`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_resolve_chat_join_request(`handle`: Long,`chatId`: Long,`userId`: Long,`approved`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_resolve_username(`handle`: Long,`username`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_revoke_device_session(`handle`: Long,`hash`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -1500,7 +2447,17 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_monogram_mtproto_fn_func_save_cloud_draft(`handle`: Long,`draft`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_save_rich_cloud_draft(`handle`: Long,`draft`: RustBuffer.ByValue,`markdown`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_save_theme(`handle`: Long,`id`: Long,`accessHash`: Long,`unsave`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_search_call_history(`handle`: Long,`missedOnly`: Byte,`offsetId`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_search_gifs(`handle`: Long,`chatId`: Long,`query`: RustBuffer.ByValue,`offset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_search_global(`handle`: Long,`query`: RustBuffer.ByValue,`offsetRate`: Int,`offsetPeerId`: Long,`offsetId`: Int,`limit`: Int,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_search_global_filtered(`handle`: Long,`query`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,`offsetRate`: Int,`offsetPeerId`: Long,`offsetId`: Int,`limit`: Int,`folderId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_search_messages(`handle`: Long,`chatId`: Long,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1508,10 +2465,14 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_search_messages_page(`handle`: Long,`chatId`: Long,`query`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,`offsetId`: Int,`addOffset`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_search_messages_page_in_topic(`handle`: Long,`chatId`: Long,`topicId`: Int,`query`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,`offsetId`: Int,`addOffset`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_auth_code(`handle`: Long,`phone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_call_signaling_data(`handle`: Long,`callId`: Long,`accessHash`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_send_change_phone_code(`handle`: Long,`phone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_checklist_with_options(`handle`: Long,`chatId`: Long,`spec`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`clientRandomId`: Long,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_contact_with_options(`handle`: Long,`chatId`: Long,`spec`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`clientRandomId`: Long,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1532,31 +2493,61 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_reaction(`handle`: Long,`chatId`: Long,`messageId`: Int,`emoticon`: RustBuffer.ByValue,`documentId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_rich_message(`handle`: Long,`chatId`: Long,`replyToMsgId`: Int,`topMsgId`: Int,`clientRandomId`: Long,`markdown`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_saved_gif(`handle`: Long,`chatId`: Long,`documentId`: Long,`replyToMsgId`: Int,`topMsgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_scheduled_messages(`handle`: Long,`chatId`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_secret_text(`handle`: Long,`stateJson`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`ttlSeconds`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_sticker(`handle`: Long,`chatId`: Long,`setId`: Long,`accessHash`: Long,`documentId`: Long,`replyToMsgId`: Int,`topMsgId`: Int,`randomId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_story(`handle`: Long,`peerId`: Long,`path`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`mimeType`: RustBuffer.ByValue,`fileName`: RustBuffer.ByValue,`caption`: RustBuffer.ByValue,`privacy`: RustBuffer.ByValue,`selectedPeerIds`: RustBuffer.ByValue,`period`: Int,`pinned`: Byte,`noforwards`: Byte,`width`: Int,`height`: Int,`duration`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_story_reaction(`handle`: Long,`peerId`: Long,`storyId`: Int,`emoticon`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_send_text_message(`handle`: Long,`chatId`: Long,`text`: RustBuffer.ByValue,`replyToMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`topMsgId`: Int,`webpageUrl`: RustBuffer.ByValue,`clientRandomId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_text_message_with_options(`handle`: Long,`chatId`: Long,`text`: RustBuffer.ByValue,`replyToMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`topMsgId`: Int,`webpageUrl`: RustBuffer.ByValue,`clientRandomId`: Long,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_album(`handle`: Long,`chatId`: Long,`items`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_uploaded_album_spoiler(`handle`: Long,`chatId`: Long,`items`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_album_with_options(`handle`: Long,`chatId`: Long,`items`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media_secret(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,`spoiler`: Byte,`ttlSeconds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_send_uploaded_media_with_options(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_account_ttl_days(`handle`: Long,`days`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_archive_settings(`handle`: Long,`settings`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_call_rating(`handle`: Long,`callId`: Long,`accessHash`: Long,`userInitiative`: Byte,`rating`: Int,`comment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_channel_admin(`handle`: Long,`chatId`: Long,`userId`: Long,`rights`: RustBuffer.ByValue,`rank`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_channel_restrictions(`handle`: Long,`chatId`: Long,`participantId`: Long,`rights`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_chat_activity(`handle`: Long,`chatId`: Long,`topicId`: Int,`action`: RustBuffer.ByValue,`progress`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_chat_history_ttl(`handle`: Long,`chatId`: Long,`periodSeconds`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_chat_theme(`handle`: Long,`chatId`: Long,`emoticon`: RustBuffer.ByValue,`giftSlug`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_chat_wallpaper(`handle`: Long,`chatId`: Long,`wallpaperId`: Long,`accessHash`: Long,`forBoth`: Byte,`revert`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_client_test_dc(`handle`: Long,`test`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_contact_joined_silent(`handle`: Long,`silent`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_default_emoji_reaction(`handle`: Long,`emoticon`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_default_restrictions(`handle`: Long,`chatId`: Long,`rights`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_dispatch_class(`class`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -1568,10 +2559,32 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_file_part_kib(`kib`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_forum_enabled(`handle`: Long,`chatId`: Long,`enabled`: Byte,`tabs`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_forum_topic_mute(`handle`: Long,`chatId`: Long,`topicId`: Int,`muteUntil`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_forum_topic_notifications(`handle`: Long,`chatId`: Long,`topicId`: Int,`showPreviews`: RustBuffer.ByValue,`silent`: RustBuffer.ByValue,`muteUntil`: RustBuffer.ByValue,`storiesMuted`: RustBuffer.ByValue,`storiesHideSender`: RustBuffer.ByValue,`sound`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_about(`handle`: Long,`chatId`: Long,`about`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_admin(`handle`: Long,`chatId`: Long,`userId`: Long,`isAdmin`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_photo(`handle`: Long,`chatId`: Long,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_title(`handle`: Long,`chatId`: Long,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_username(`handle`: Long,`chatId`: Long,`username`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_init_connection_info(`info`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_notify_mute(`handle`: Long,`chatId`: Long,`muteUntil`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_privacy_settings(`handle`: Long,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_proxy(`kind`: RustBuffer.ByValue,`host`: RustBuffer.ByValue,`port`: Short,`username`: RustBuffer.ByValue,`password`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_secret_ttl(`handle`: Long,`stateJson`: RustBuffer.ByValue,`ttlSeconds`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_set_transport_mode(`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_set_typing(`handle`: Long,`chatId`: Long,`typing`: Byte,uniffi_out_err: UniffiRustCallStatus,
@@ -1580,12 +2593,26 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_sign_in(`handle`: Long,`phone`: RustBuffer.ByValue,`phoneCodeHash`: RustBuffer.ByValue,`phoneCode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_sign_up(`handle`: Long,`phone`: RustBuffer.ByValue,`phoneCodeHash`: RustBuffer.ByValue,`firstName`: RustBuffer.ByValue,`lastName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_start_live_story(`handle`: Long,`peerId`: Long,`caption`: RustBuffer.ByValue,`privacy`: RustBuffer.ByValue,`selectedPeerIds`: RustBuffer.ByValue,`rtmpStream`: Byte,`messagesEnabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_start_updates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_suspend_settled_background_updates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_terminate_other_sessions(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_toggle_story_pinned(`handle`: Long,`peerId`: Long,`ids`: RustBuffer.ByValue,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_toggle_todo_completed(`handle`: Long,`chatId`: Long,`messageId`: Int,`completed`: RustBuffer.ByValue,`incompleted`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_transfer_group_ownership(`handle`: Long,`chatId`: Long,`userId`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_transmit_secret_chat_accept(`handle`: Long,`stateJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_transmit_secret_chat_request(`handle`: Long,`stateJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_unblock_user(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_unregister_device(`handle`: Long,`tokenType`: Int,`token`: RustBuffer.ByValue,`otherUids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -1598,7 +2625,191 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_update_notify_settings(`handle`: Long,`peerKind`: RustBuffer.ByValue,`chatId`: Long,`showPreviews`: RustBuffer.ByValue,`silent`: Byte,`muteUntil`: Int,`storiesMuted`: Byte,`sound`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_self_bio(`handle`: Long,`about`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_self_name(`handle`: Long,`firstName`: RustBuffer.ByValue,`lastName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_self_username(`handle`: Long,`username`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_update_status(`handle`: Long,`offline`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_update_two_step(`handle`: Long,`currentPassword`: RustBuffer.ByValue,`newPassword`: RustBuffer.ByValue,`hint`: RustBuffer.ByValue,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_upload_self_photo(`handle`: Long,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_view_sponsored_message(`handle`: Long,`randomId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_apply_boost(`handle`: Long,`chatId`: Long,`slots`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_connect_star_ref_bot(`handle`: Long,`chatId`: Long,`botId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_create_group_call(`handle`: Long,`chatId`: Long,`title`: RustBuffer.ByValue,`scheduleDate`: Int,`rtmp`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_delete_all_welcome_messages(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_group_or_channel(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_delete_welcome_message(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_discard_group_call(`handle`: Long,`callId`: Long,`callAccessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_edit_connected_star_ref_bot(`handle`: Long,`chatId`: Long,`link`: RustBuffer.ByValue,`revoked`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_edit_group_call_participant(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`peerId`: Long,`muted`: RustBuffer.ByValue,`raiseHand`: RustBuffer.ByValue,`volume`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_edit_group_call_title(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_get_admin_log(`handle`: Long,`chatId`: Long,`query`: RustBuffer.ByValue,`filter`: RustBuffer.ByValue,`maxId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_banned_participants(`handle`: Long,`chatId`: Long,`kicked`: Byte,`offset`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_boost_status(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_boosts_list(`handle`: Long,`chatId`: Long,`offset`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_chat_stats(`handle`: Long,`chatId`: Long,`broadcast`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_connected_star_ref_bots(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_discussion_groups(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_call(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_call_join_as(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_call_participants(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`offset`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_manage_settings(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_stars_status(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_group_stars_transactions(`handle`: Long,`chatId`: Long,`offset`: RustBuffer.ByValue,`limit`: Int,`inbound`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_my_boosts(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_rtmp_url(`handle`: Long,`chatId`: Long,`revoke`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_send_as_peers(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_similar_channels(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_giveaway_options(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_revenue(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_stars_withdrawal_url(`handle`: Long,`chatId`: Long,`password`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_suggested_posts(`handle`: Long,`monoforumChatId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_suggested_star_ref_bots(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_welcome_messages(`handle`: Long,`chatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_invite_to_group_call(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`userIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_launch_prepaid_giveaway(`handle`: Long,`chatId`: Long,`giveawayId`: Long,`stars`: Long,`quantity`: Int,`months`: Int,`untilDate`: Int,`onlyNewSubscribers`: Byte,`winnersAreVisible`: Byte,`prizeDescription`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_save_default_send_as(`handle`: Long,`chatId`: Long,`sendAsId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_save_group_call_join_as(`handle`: Long,`chatId`: Long,`joinAsId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_suggested_post(`handle`: Long,`monoforumChatId`: Long,`message`: RustBuffer.ByValue,`priceStars`: Long,`scheduleDate`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_send_welcome_message(`handle`: Long,`chatId`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_anti_spam(`handle`: Long,`chatId`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_available_reactions(`handle`: Long,`chatId`: Long,`mode`: RustBuffer.ByValue,`reactions`: RustBuffer.ByValue,`limit`: Int,`allowCustom`: Byte,`paidEnabled`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_channel_color(`handle`: Long,`chatId`: Long,`forProfile`: Byte,`color`: Int,`backgroundEmojiId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_channel_emoji_status(`handle`: Long,`chatId`: Long,`documentId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_direct_messages_price(`handle`: Long,`chatId`: Long,`stars`: Long,`broadcastAllowed`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_discussion_group(`handle`: Long,`chatId`: Long,`groupChatId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_call_record(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`start`: Byte,`video`: Byte,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_call_settings(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`joinMuted`: RustBuffer.ByValue,`messagesEnabled`: RustBuffer.ByValue,`resetInviteHash`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_call_start_subscription(`handle`: Long,`callId`: Long,`callAccessHash`: Long,`subscribed`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_group_history_ttl(`handle`: Long,`chatId`: Long,`period`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_join_request(`handle`: Long,`chatId`: Long,`enabled`: Byte,`applyToInvites`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_no_forwards(`handle`: Long,`chatId`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_pre_history_hidden(`handle`: Long,`chatId`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_signatures(`handle`: Long,`chatId`: Long,`enabled`: Byte,`profiles`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_slow_mode(`handle`: Long,`chatId`: Long,`seconds`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_set_suggested_post_approval(`handle`: Long,`monoforumChatId`: Long,`messageId`: Int,`approved`: Byte,`scheduleDate`: Int,`rejectComment`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_start_scheduled_group_call(`handle`: Long,`callId`: Long,`callAccessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_add_sticker_to_set(`handle`: Long,`setId`: Long,`setAccessHash`: Long,`shortName`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`mimeType`: RustBuffer.ByValue,`emoji`: RustBuffer.ByValue,`emojis`: Byte,`randomId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_create_sticker_set(`handle`: Long,`title`: RustBuffer.ByValue,`shortName`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`mimeType`: RustBuffer.ByValue,`emoji`: RustBuffer.ByValue,`emojis`: Byte,`randomId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_available_effects(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_media_items(`handle`: Long,`chatId`: Long,`items`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`effectId`: RustBuffer.ByValue,`waveform`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_media_items_with_options(`handle`: Long,`chatId`: Long,`items`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`effectId`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_send_text_with_effect(`handle`: Long,`chatId`: Long,`text`: RustBuffer.ByValue,`replyToMsgId`: Int,`topMsgId`: Int,`entitiesJson`: RustBuffer.ByValue,`randomId`: Long,`effectId`: Long,`webpageUrl`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_set_upload_progress_listener(`handle`: Long,`listener`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_transcribe_audio(`handle`: Long,`chatId`: Long,`messageId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_archived_sticker_sets(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_default_background_emojis(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_emoji_status_options(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_favorite_stickers(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_gif_candidates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_music_candidates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_self_profile_extras(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_sticker_candidates(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_trending_sticker_sets(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_install_sticker_set(`handle`: Long,`setId`: Long,`accessHash`: Long,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_reorder_usernames(`handle`: Long,`order`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_birthday(`handle`: Long,`day`: Int,`month`: Int,`year`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_emoji_status(`handle`: Long,`documentId`: Long,`collectibleId`: RustBuffer.ByValue,`until`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_favorite_sticker(`handle`: Long,`documentId`: Long,`unfave`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_personal_channel(`handle`: Long,`channelId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_profile_color(`handle`: Long,`forProfile`: Byte,`color`: RustBuffer.ByValue,`backgroundEmojiId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_profile_music(`handle`: Long,`documentId`: Long,`unsave`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_saved_gif(`handle`: Long,`documentId`: Long,`unsave`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_sticker_set_archived(`handle`: Long,`setId`: Long,`accessHash`: Long,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_set_username_active(`handle`: Long,`username`: RustBuffer.ByValue,`active`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_uninstall_sticker_set(`handle`: Long,`setId`: Long,`accessHash`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_upload_self_profile_video(`handle`: Long,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_compose_text_with_ai(`handle`: Long,`text`: RustBuffer.ByValue,`proofread`: Byte,`emojify`: Byte,`toLang`: RustBuffer.ByValue,`tone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -1747,6 +2958,255 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_monogram_mtproto_checksum_func_add_suggested_folder() and 0xFFFF) != 40263) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_folder_fields() and 0xFFFF) != 53884) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_folder_tags() and 0xFFFF) != 19586) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_history_ttl() and 0xFFFF) != 63695) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_invite_text() and 0xFFFF) != 47700) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_reaction_tags() and 0xFFFF) != 54843) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_suggested_folders() and 0xFFFF) != 42784) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_pin_chat_in_folder() and 0xFFFF) != 40594) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_report_chat() and 0xFFFF) != 51113) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_report_message() and 0xFFFF) != 15231) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_restore_folder_fields() and 0xFFFF) != 2219) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_search_saved_tag_messages() and 0xFFFF) != 50164) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_quoted_reply() and 0xFFFF) != 38474) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_chat_wallpaper_blur() and 0xFFFF) != 6215) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_folder_color() and 0xFFFF) != 4530) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_folder_tags_enabled() and 0xFFFF) != 9283) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_history_ttl() and 0xFFFF) != 29010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_folder_membership() and 0xFFFF) != 57290) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_saved_reaction_tag() and 0xFFFF) != 31315) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_accept_url_auth() and 0xFFFF) != 54245) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_apply_gift_code() and 0xFFFF) != 33550) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_change_stars_subscription() and 0xFFFF) != 18997) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_check_can_send_gift() and 0xFFFF) != 24288) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_check_gift_code() and 0xFFFF) != 3531) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_clear_saved_payment_info() and 0xFFFF) != 2197) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_convert_star_gift() and 0xFFFF) != 42720) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_quick_reply() and 0xFFFF) != 2012) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_star_gift_collection() and 0xFFFF) != 22239) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_decline_url_auth() and 0xFFFF) != 5141) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_quick_reply_messages() and 0xFFFF) != 58159) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_quick_reply_shortcut() and 0xFFFF) != 62753) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_star_gift() and 0xFFFF) != 15273) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_star_gift_collection() and 0xFFFF) != 56276) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_disable_peer_connected_bot() and 0xFFFF) != 31815) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_quick_reply_shortcut() and 0xFFFF) != 38625) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_app() and 0xFFFF) != 55532) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_menu_button() and 0xFFFF) != 9937) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_connected_bots() and 0xFFFF) != 33699) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_game_callback_url() and 0xFFFF) != 41939) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_game_high_scores() and 0xFFFF) != 55185) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_paid_messages_revenue() and 0xFFFF) != 43663) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_payment_form() and 0xFFFF) != 17739) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_payment_receipt() and 0xFFFF) != 38685) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_premium_gift_code_options() and 0xFFFF) != 7703) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_premium_promo() and 0xFFFF) != 28787) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_quick_replies() and 0xFFFF) != 50115) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_payment_info() and 0xFFFF) != 9504) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_star_gifts() and 0xFFFF) != 4442) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_star_gift_collections() and 0xFFFF) != 39153) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_star_gift_payment_form() and 0xFFFF) != 34718) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_star_gifts() and 0xFFFF) != 54758) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_gift_options() and 0xFFFF) != 61603) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_status() and 0xFFFF) != 59572) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_subscriptions() and 0xFFFF) != 41282) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_topup_options() and 0xFFFF) != 56230) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_transactions() and 0xFFFF) != 38169) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_rename_star_gift_collection() and 0xFFFF) != 19543) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reorder_quick_replies() and 0xFFFF) != 20578) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reorder_star_gift_collections() and 0xFFFF) != 51380) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_request_bot_web_view() and 0xFFFF) != 53306) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_request_url_auth() and 0xFFFF) != 43538) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_star_gift() and 0xFFFF) != 3263) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_paid_media_upload() and 0xFFFF) != 60598) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_paid_reaction() and 0xFFFF) != 31231) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_quick_reply_messages() and 0xFFFF) != 3688) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_star_gift_form() and 0xFFFF) != 31648) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_stars_payment_form() and 0xFFFF) != 61744) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_web_view_data() and 0xFFFF) != 27246) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_connected_bot_paused() and 0xFFFF) != 32154) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_no_paid_messages_exception() and 0xFFFF) != 4560) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_paid_reaction_privacy() and 0xFFFF) != 31198) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_suggested_post_approval() and 0xFFFF) != 37615) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_transfer_star_gift() and 0xFFFF) != 34304) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_business_away() and 0xFFFF) != 41022) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_business_greeting() and 0xFFFF) != 51155) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_business_intro() and 0xFFFF) != 59170) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_business_location() and 0xFFFF) != 22789) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_business_work_hours() and 0xFFFF) != 3152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_connected_bot() and 0xFFFF) != 25298) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_paid_messages_price() and 0xFFFF) != 15818) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_star_gift_collection_gifts() and 0xFFFF) != 44616) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_upgrade_star_gift() and 0xFFFF) != 59722) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_validate_requested_info() and 0xFFFF) != 34233) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_accept_call() and 0xFFFF) != 10936) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1754,6 +3214,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_acknowledge_update_batch() and 0xFFFF) != 5843) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_add_contact() and 0xFFFF) != 43391) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_add_group_member() and 0xFFFF) != 61352) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_add_waveform_pcm() and 0xFFFF) != 55780) {
@@ -1768,16 +3234,37 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_append_todo_items() and 0xFFFF) != 40508) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_apply_secret_chat_update() and 0xFFFF) != 1196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_archive_chat() and 0xFFFF) != 24693) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_bind_request_control() and 0xFFFF) != 25628) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_block_user() and 0xFFFF) != 18516) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_can_manage_invites() and 0xFFFF) != 51451) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_can_pin_messages() and 0xFFFF) != 44339) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_cancel_request_control() and 0xFFFF) != 16061) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_change_phone() and 0xFFFF) != 24356) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_check_chat_invite() and 0xFFFF) != 27595) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_check_password() and 0xFFFF) != 43940) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_check_shared_folder_invite() and 0xFFFF) != 10263) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_clear_active_dialog() and 0xFFFF) != 35684) {
@@ -1787,6 +3274,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_clear_proxy() and 0xFFFF) != 9892) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_click_sponsored_message() and 0xFFFF) != 4322) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_client_api_id() and 0xFFFF) != 53318) {
@@ -1813,16 +3303,28 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_call_dh() and 0xFFFF) != 31774) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_channel() and 0xFFFF) != 64572) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_client() and 0xFFFF) != 12667) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_encrypted_client() and 0xFFFF) != 41140) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_forum_topic() and 0xFFFF) != 29947) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_group() and 0xFFFF) != 45510) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_lottie() and 0xFFFF) != 23625) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_request_control() and 0xFFFF) != 3332) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_theme() and 0xFFFF) != 2800) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_vpx_decoder() and 0xFFFF) != 63512) {
@@ -1835,6 +3337,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_decode_qr_code() and 0xFFFF) != 19143) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_decode_rich_draft_markdown() and 0xFFFF) != 22893) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_decode_vpx_alpha_packet() and 0xFFFF) != 29097) {
@@ -1852,7 +3357,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_decrypt_push_payload() and 0xFFFF) != 44009) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_account() and 0xFFFF) != 32178) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_chat_invite() and 0xFFFF) != 1620) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_dialog() and 0xFFFF) != 943) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_delete_folder() and 0xFFFF) != 5985) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_forum_topic() and 0xFFFF) != 26532) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_delete_message() and 0xFFFF) != 62832) {
@@ -1862,6 +3379,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_delete_scheduled_messages() and 0xFFFF) != 54578) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_shared_folder_invite() and 0xFFFF) != 44226) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_stories() and 0xFFFF) != 8616) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_delete_synced_contacts() and 0xFFFF) != 14430) {
@@ -1888,6 +3411,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_discard_call() and 0xFFFF) != 21908) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_discard_secret_chat() and 0xFFFF) != 50711) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_discard_secret_chat_by_id() and 0xFFFF) != 28657) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_download_chunk_kib() and 0xFFFF) != 41354) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1912,10 +3441,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_download_message_thumb() and 0xFFFF) != 47960) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_download_story_media() and 0xFFFF) != 60235) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_download_wallpaper() and 0xFFFF) != 51704) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_drain_updates() and 0xFFFF) != 3845) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_chat_invite() and 0xFFFF) != 984) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_checklist_text() and 0xFFFF) != 58013) {
@@ -1924,19 +3459,37 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_checklist_title() and 0xFFFF) != 64825) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_forum_topic() and 0xFFFF) != 758) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_forum_topic_hidden() and 0xFFFF) != 27878) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_live_location() and 0xFFFF) != 43160) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_rich_message() and 0xFFFF) != 50938) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_scheduled_message() and 0xFFFF) != 14358) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_shared_folder_invite() and 0xFFFF) != 13984) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_edit_text_message() and 0xFFFF) != 17813) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_export_chat_invite() and 0xFFFF) != 16789) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_export_login_token() and 0xFFFF) != 33248) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_export_shared_folder_invite() and 0xFFFF) != 30685) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_fetch_editable_rich_document() and 0xFFFF) != 15062) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_finish_passkey_login() and 0xFFFF) != 43833) {
@@ -1945,16 +3498,28 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_finish_waveform() and 0xFFFF) != 21863) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_flush_secret_pending() and 0xFFFF) != 31013) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_forward_messages() and 0xFFFF) != 63264) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_generate_qr_code() and 0xFFFF) != 9821) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_account_ttl_days() and 0xFFFF) != 1180) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_all_stickers() and 0xFFFF) != 28474) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_all_stories() and 0xFFFF) != 47454) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_archive_settings() and 0xFFFF) != 33131) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_blocked_peers() and 0xFFFF) != 62068) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_bot_callback_answer() and 0xFFFF) != 36176) {
@@ -1964,6 +3529,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_call_config() and 0xFFFF) != 58210) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_chat_history_ttl() and 0xFFFF) != 17773) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_chat_invite_importers() and 0xFFFF) != 16277) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_chat_invites() and 0xFFFF) != 5796) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_chat_themes() and 0xFFFF) != 42316) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_chats() and 0xFFFF) != 2402) {
@@ -1981,6 +3558,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_contacts() and 0xFFFF) != 40744) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_default_reaction() and 0xFFFF) != 54080) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_device_sessions() and 0xFFFF) != 40643) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1993,10 +3573,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_emoji_stickers() and 0xFFFF) != 38746) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_filtered_message_reactions_page() and 0xFFFF) != 27353) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_folder_dialogs() and 0xFFFF) != 58383) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_folders() and 0xFFFF) != 19095) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_forum_topic_notifications() and 0xFFFF) != 23594) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_forum_topics() and 0xFFFF) != 13834) {
@@ -2008,6 +3594,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_admin_tags() and 0xFFFF) != 1706) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_management_state() and 0xFFFF) != 32368) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_history() and 0xFFFF) != 13617) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2015,6 +3604,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_inline_bot_results() and 0xFFFF) != 54626) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_live_story_rtmp_url() and 0xFFFF) != 8829) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_message() and 0xFFFF) != 54966) {
@@ -2027,6 +3619,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_message_read_participants() and 0xFFFF) != 41203) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_nearby_peers() and 0xFFFF) != 53938) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_newer_history_page() and 0xFFFF) != 39483) {
@@ -2044,10 +3639,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_outbox_read_date() and 0xFFFF) != 54299) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_participant_rights() and 0xFFFF) != 20052) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_participants() and 0xFFFF) != 24154) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_passkeys() and 0xFFFF) != 30830) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_peer_stories() and 0xFFFF) != 2145) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_pinned_messages() and 0xFFFF) != 64998) {
@@ -2057,6 +3658,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_poll_votes_page() and 0xFFFF) != 45304) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_privacy_settings() and 0xFFFF) != 64917) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_profile() and 0xFFFF) != 47208) {
@@ -2071,6 +3675,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_replies() and 0xFFFF) != 57661) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_rich_message_policy() and 0xFFFF) != 242) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_gifs() and 0xFFFF) != 25721) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2083,6 +3690,24 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_search_counters() and 0xFFFF) != 938) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_shared_folder_invites() and 0xFFFF) != 55182) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_shared_folder_leave_suggestions() and 0xFFFF) != 26485) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_shared_folder_rights() and 0xFFFF) != 59608) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_shared_folder_updates() and 0xFFFF) != 5946) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_sponsored_messages() and 0xFFFF) != 57078) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_standard_reactions() and 0xFFFF) != 40900) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_sticker_pack() and 0xFFFF) != 26753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2090,6 +3715,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_stickers() and 0xFFFF) != 17127) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stories_archive() and 0xFFFF) != 31296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_themes() and 0xFFFF) != 13982) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_two_step_email() and 0xFFFF) != 43412) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_two_step_state() and 0xFFFF) != 53682) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_unread_mentions() and 0xFFFF) != 6529) {
@@ -2110,7 +3747,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_web_page_preview() and 0xFFFF) != 4226) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_hide_shared_folder_updates() and 0xFFFF) != 13493) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_import_contacts() and 0xFFFF) != 33881) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_import_history() and 0xFFFF) != 53959) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_init_passkey_login() and 0xFFFF) != 36751) {
@@ -2119,10 +3762,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_init_passkey_registration() and 0xFFFF) != 40051) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_install_theme() and 0xFFFF) != 35135) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_invite_channel_members() and 0xFFFF) != 32818) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_is_authorized() and 0xFFFF) != 9962) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_join_chat() and 0xFFFF) != 24402) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_join_chat_invite() and 0xFFFF) != 26336) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_join_shared_folder_invite() and 0xFFFF) != 16572) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_join_shared_folder_updates() and 0xFFFF) != 44179) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_leave_chat() and 0xFFFF) != 25373) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_leave_shared_folder() and 0xFFFF) != 41458) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_library_version() and 0xFFFF) != 52652) {
@@ -2167,10 +3831,28 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_perf_snapshot() and 0xFFFF) != 54140) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_pin_chat() and 0xFFFF) != 11846) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_pin_forum_topic() and 0xFFFF) != 52947) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_pin_message() and 0xFFFF) != 44059) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_ping_proxy() and 0xFFFF) != 46980) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_poll_login_token() and 0xFFFF) != 22428) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_prepare_secret_chat_accept() and 0xFFFF) != 31655) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_prepare_secret_chat_request() and 0xFFFF) != 51545) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_process_secret_message() and 0xFFFF) != 37581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_promote_request_control() and 0xFFFF) != 59110) {
@@ -2191,6 +3873,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_read_reactions() and 0xFFFF) != 29510) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_read_secret_history() and 0xFFFF) != 65236) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_read_stories() and 0xFFFF) != 28993) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_received_call() and 0xFFFF) != 56027) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2206,10 +3894,22 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_remove_checklist_item() and 0xFFFF) != 8934) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_remove_group_member() and 0xFFFF) != 7519) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_render_lottie_frame() and 0xFFFF) != 49231) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reorder_pinned_forum_topics() and 0xFFFF) != 16659) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_replace_uploaded_media() and 0xFFFF) != 16600) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reply_to_story() and 0xFFFF) != 15939) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_report_sponsored_message() and 0xFFFF) != 52156) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_request_background_update_difference() and 0xFFFF) != 58694) {
@@ -2224,6 +3924,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_reset_notify_settings() and 0xFFFF) != 13731) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_resolve_all_chat_join_requests() and 0xFFFF) != 44977) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_resolve_chat_join_request() and 0xFFFF) != 52359) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_resolve_username() and 0xFFFF) != 49790) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2236,7 +3942,22 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_save_cloud_draft() and 0xFFFF) != 18174) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_rich_cloud_draft() and 0xFFFF) != 64094) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_theme() and 0xFFFF) != 64419) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_search_call_history() and 0xFFFF) != 9718) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_search_gifs() and 0xFFFF) != 8331) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_search_global() and 0xFFFF) != 25087) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_search_global_filtered() and 0xFFFF) != 10338) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_search_messages() and 0xFFFF) != 1768) {
@@ -2248,10 +3969,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_search_messages_page() and 0xFFFF) != 57507) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_search_messages_page_in_topic() and 0xFFFF) != 32967) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_auth_code() and 0xFFFF) != 8829) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_call_signaling_data() and 0xFFFF) != 21246) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_change_phone_code() and 0xFFFF) != 55063) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_checklist_with_options() and 0xFFFF) != 33412) {
@@ -2284,13 +4011,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_reaction() and 0xFFFF) != 64471) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_rich_message() and 0xFFFF) != 65009) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_saved_gif() and 0xFFFF) != 47209) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_scheduled_messages() and 0xFFFF) != 52533) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_secret_text() and 0xFFFF) != 28879) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_sticker() and 0xFFFF) != 42996) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_story() and 0xFFFF) != 58220) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_story_reaction() and 0xFFFF) != 35278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_text_message() and 0xFFFF) != 30448) {
@@ -2302,13 +4041,22 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_album() and 0xFFFF) != 30233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_album_spoiler() and 0xFFFF) != 33524) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_album_with_options() and 0xFFFF) != 7820) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_media() and 0xFFFF) != 20720) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_media_secret() and 0xFFFF) != 26853) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_send_uploaded_media_with_options() and 0xFFFF) != 51953) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_account_ttl_days() and 0xFFFF) != 18279) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_archive_settings() and 0xFFFF) != 18503) {
@@ -2317,10 +4065,34 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_call_rating() and 0xFFFF) != 8604) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_channel_admin() and 0xFFFF) != 2817) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_channel_restrictions() and 0xFFFF) != 46006) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_chat_activity() and 0xFFFF) != 32194) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_chat_history_ttl() and 0xFFFF) != 18319) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_chat_theme() and 0xFFFF) != 29300) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_chat_wallpaper() and 0xFFFF) != 13261) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_client_test_dc() and 0xFFFF) != 26005) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_contact_joined_silent() and 0xFFFF) != 37991) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_default_emoji_reaction() and 0xFFFF) != 49069) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_default_restrictions() and 0xFFFF) != 42509) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_dispatch_class() and 0xFFFF) != 54615) {
@@ -2338,10 +4110,43 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_file_part_kib() and 0xFFFF) != 34374) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_forum_enabled() and 0xFFFF) != 16815) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_forum_topic_mute() and 0xFFFF) != 6556) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_forum_topic_notifications() and 0xFFFF) != 8820) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_about() and 0xFFFF) != 7557) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_admin() and 0xFFFF) != 43638) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_photo() and 0xFFFF) != 58423) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_title() and 0xFFFF) != 5425) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_username() and 0xFFFF) != 62862) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_init_connection_info() and 0xFFFF) != 33347) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_notify_mute() and 0xFFFF) != 38287) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_privacy_settings() and 0xFFFF) != 19413) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_proxy() and 0xFFFF) != 39093) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_secret_ttl() and 0xFFFF) != 61830) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_set_transport_mode() and 0xFFFF) != 17640) {
@@ -2356,13 +4161,34 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_sign_in() and 0xFFFF) != 6295) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_sign_up() and 0xFFFF) != 26927) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_start_live_story() and 0xFFFF) != 45767) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_start_updates() and 0xFFFF) != 56295) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_suspend_settled_background_updates() and 0xFFFF) != 63135) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_terminate_other_sessions() and 0xFFFF) != 22757) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_story_pinned() and 0xFFFF) != 6381) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_todo_completed() and 0xFFFF) != 1354) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_transfer_group_ownership() and 0xFFFF) != 14692) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_transmit_secret_chat_accept() and 0xFFFF) != 54951) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_transmit_secret_chat_request() and 0xFFFF) != 4371) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_unblock_user() and 0xFFFF) != 9472) {
@@ -2383,7 +4209,283 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_update_notify_settings() and 0xFFFF) != 40937) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_self_bio() and 0xFFFF) != 24910) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_self_name() and 0xFFFF) != 46449) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_self_username() and 0xFFFF) != 12443) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_update_status() and 0xFFFF) != 57001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_update_two_step() and 0xFFFF) != 42519) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_upload_self_photo() and 0xFFFF) != 50152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_view_sponsored_message() and 0xFFFF) != 48750) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_apply_boost() and 0xFFFF) != 58644) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_connect_star_ref_bot() and 0xFFFF) != 25803) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_group_call() and 0xFFFF) != 8573) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_all_welcome_messages() and 0xFFFF) != 63320) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_group_or_channel() and 0xFFFF) != 708) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_welcome_message() and 0xFFFF) != 34211) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_discard_group_call() and 0xFFFF) != 29657) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_connected_star_ref_bot() and 0xFFFF) != 8917) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_group_call_participant() and 0xFFFF) != 53092) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_edit_group_call_title() and 0xFFFF) != 64349) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_admin_log() and 0xFFFF) != 9877) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_banned_participants() and 0xFFFF) != 31007) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_boost_status() and 0xFFFF) != 16170) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_boosts_list() and 0xFFFF) != 24043) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_chat_stats() and 0xFFFF) != 33718) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_connected_star_ref_bots() and 0xFFFF) != 65197) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_discussion_groups() and 0xFFFF) != 10310) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_call() and 0xFFFF) != 42646) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_call_join_as() and 0xFFFF) != 15856) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_call_participants() and 0xFFFF) != 16607) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_manage_settings() and 0xFFFF) != 33167) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_stars_status() and 0xFFFF) != 48362) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_group_stars_transactions() and 0xFFFF) != 32068) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_my_boosts() and 0xFFFF) != 30642) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_rtmp_url() and 0xFFFF) != 8295) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_send_as_peers() and 0xFFFF) != 35262) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_similar_channels() and 0xFFFF) != 56819) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_giveaway_options() and 0xFFFF) != 38247) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_revenue() and 0xFFFF) != 4301) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_stars_withdrawal_url() and 0xFFFF) != 11114) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_suggested_posts() and 0xFFFF) != 23417) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_suggested_star_ref_bots() and 0xFFFF) != 56297) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_welcome_messages() and 0xFFFF) != 3728) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_invite_to_group_call() and 0xFFFF) != 34886) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_launch_prepaid_giveaway() and 0xFFFF) != 55637) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_default_send_as() and 0xFFFF) != 50805) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_save_group_call_join_as() and 0xFFFF) != 49128) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_suggested_post() and 0xFFFF) != 61335) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_welcome_message() and 0xFFFF) != 49567) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_anti_spam() and 0xFFFF) != 28520) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_available_reactions() and 0xFFFF) != 22898) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_channel_color() and 0xFFFF) != 45300) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_channel_emoji_status() and 0xFFFF) != 65507) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_direct_messages_price() and 0xFFFF) != 12118) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_discussion_group() and 0xFFFF) != 56568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_call_record() and 0xFFFF) != 2483) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_call_settings() and 0xFFFF) != 49066) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_call_start_subscription() and 0xFFFF) != 875) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_group_history_ttl() and 0xFFFF) != 18767) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_join_request() and 0xFFFF) != 51385) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_no_forwards() and 0xFFFF) != 41316) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_pre_history_hidden() and 0xFFFF) != 35780) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_signatures() and 0xFFFF) != 52898) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_slow_mode() and 0xFFFF) != 54869) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_suggested_post_approval() and 0xFFFF) != 11842) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_start_scheduled_group_call() and 0xFFFF) != 4633) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_add_sticker_to_set() and 0xFFFF) != 38595) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_create_sticker_set() and 0xFFFF) != 53013) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_available_effects() and 0xFFFF) != 5008) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_media_items() and 0xFFFF) != 35291) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_media_items_with_options() and 0xFFFF) != 462) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_send_text_with_effect() and 0xFFFF) != 56145) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_upload_progress_listener() and 0xFFFF) != 19831) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_transcribe_audio() and 0xFFFF) != 1291) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_archived_sticker_sets() and 0xFFFF) != 49403) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_default_background_emojis() and 0xFFFF) != 13798) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_emoji_status_options() and 0xFFFF) != 15361) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_favorite_stickers() and 0xFFFF) != 16801) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_gif_candidates() and 0xFFFF) != 50801) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_music_candidates() and 0xFFFF) != 36651) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_self_profile_extras() and 0xFFFF) != 30424) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_sticker_candidates() and 0xFFFF) != 60650) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_trending_sticker_sets() and 0xFFFF) != 21691) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_install_sticker_set() and 0xFFFF) != 64468) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reorder_usernames() and 0xFFFF) != 10296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_birthday() and 0xFFFF) != 57551) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_emoji_status() and 0xFFFF) != 46622) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_favorite_sticker() and 0xFFFF) != 22100) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_personal_channel() and 0xFFFF) != 32787) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_profile_color() and 0xFFFF) != 15254) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_profile_music() and 0xFFFF) != 51788) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_saved_gif() and 0xFFFF) != 32568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_sticker_set_archived() and 0xFFFF) != 30639) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_set_username_active() and 0xFFFF) != 53753) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_uninstall_sticker_set() and 0xFFFF) != 16931) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_upload_self_profile_video() and 0xFFFF) != 2142) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_compose_text_with_ai() and 0xFFFF) != 12428) {
@@ -2429,6 +4531,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_method_downloadprogresslistener_on_progress() and 0xFFFF) != 19749) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_method_uploadprogresslistener_on_upload_progress() and 0xFFFF) != 21190) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -2844,6 +4949,151 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 
 
+data class AccountUsernameDto (
+    var `username`: kotlin.String
+    ,
+    var `active`: kotlin.Boolean
+    ,
+    var `editable`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAccountUsernameDto: FfiConverterRustBuffer<AccountUsernameDto> {
+    override fun read(buf: ByteBuffer): AccountUsernameDto {
+        return AccountUsernameDto(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AccountUsernameDto) = (
+            FfiConverterString.allocationSize(value.`username`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterBoolean.allocationSize(value.`editable`)
+    )
+
+    override fun write(value: AccountUsernameDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`username`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+            FfiConverterBoolean.write(value.`editable`, buf)
+    }
+}
+
+
+
+data class AdminLogEventDto (
+    var `id`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `userId`: kotlin.Long
+    ,
+    var `userTitle`: kotlin.String
+    ,
+    /**
+     * TL action name without the `channelAdminLogEventAction` prefix.
+     */
+    var `action`: kotlin.String
+    ,
+    var `detail`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAdminLogEventDto: FfiConverterRustBuffer<AdminLogEventDto> {
+    override fun read(buf: ByteBuffer): AdminLogEventDto {
+        return AdminLogEventDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AdminLogEventDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterLong.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`userTitle`) +
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterString.allocationSize(value.`detail`)
+    )
+
+    override fun write(value: AdminLogEventDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterLong.write(value.`userId`, buf)
+            FfiConverterString.write(value.`userTitle`, buf)
+            FfiConverterString.write(value.`action`, buf)
+            FfiConverterString.write(value.`detail`, buf)
+    }
+}
+
+
+
+data class AdminLogPageDto (
+    var `events`: List<AdminLogEventDto>
+    ,
+    /**
+     * Pass as `max_id` for the next page; 0 when this page was empty.
+     */
+    var `nextMaxId`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAdminLogPageDto: FfiConverterRustBuffer<AdminLogPageDto> {
+    override fun read(buf: ByteBuffer): AdminLogPageDto {
+        return AdminLogPageDto(
+            FfiConverterSequenceTypeAdminLogEventDto.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AdminLogPageDto) = (
+            FfiConverterSequenceTypeAdminLogEventDto.allocationSize(value.`events`) +
+            FfiConverterLong.allocationSize(value.`nextMaxId`)
+    )
+
+    override fun write(value: AdminLogPageDto, buf: ByteBuffer) {
+            FfiConverterSequenceTypeAdminLogEventDto.write(value.`events`, buf)
+            FfiConverterLong.write(value.`nextMaxId`, buf)
+    }
+}
+
+
+
 data class AiTextResultDto (
     var `result`: TextToolTextDto
     ,
@@ -3067,6 +5317,387 @@ public object FfiConverterTypeAuthSignedIn: FfiConverterRustBuffer<AuthSignedIn>
 
 
 
+data class BannedParticipantDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `kickedBy`: kotlin.Long
+    ,
+    var `left`: kotlin.Boolean
+    ,
+    var `untilDate`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBannedParticipantDto: FfiConverterRustBuffer<BannedParticipantDto> {
+    override fun read(buf: ByteBuffer): BannedParticipantDto {
+        return BannedParticipantDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BannedParticipantDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterLong.allocationSize(value.`kickedBy`) +
+            FfiConverterBoolean.allocationSize(value.`left`) +
+            FfiConverterInt.allocationSize(value.`untilDate`)
+    )
+
+    override fun write(value: BannedParticipantDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterLong.write(value.`kickedBy`, buf)
+            FfiConverterBoolean.write(value.`left`, buf)
+            FfiConverterInt.write(value.`untilDate`, buf)
+    }
+}
+
+
+
+data class BannedParticipantsDto (
+    var `count`: kotlin.Int
+    ,
+    var `participants`: List<BannedParticipantDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBannedParticipantsDto: FfiConverterRustBuffer<BannedParticipantsDto> {
+    override fun read(buf: ByteBuffer): BannedParticipantsDto {
+        return BannedParticipantsDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeBannedParticipantDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BannedParticipantsDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeBannedParticipantDto.allocationSize(value.`participants`)
+    )
+
+    override fun write(value: BannedParticipantsDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeBannedParticipantDto.write(value.`participants`, buf)
+    }
+}
+
+
+
+data class BlockedPeer (
+    var `id`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `canUnblock`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBlockedPeer: FfiConverterRustBuffer<BlockedPeer> {
+    override fun read(buf: ByteBuffer): BlockedPeer {
+        return BlockedPeer(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BlockedPeer) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterBoolean.allocationSize(value.`canUnblock`)
+    )
+
+    override fun write(value: BlockedPeer, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterBoolean.write(value.`canUnblock`, buf)
+    }
+}
+
+
+
+data class BlockedPeersPage (
+    var `peers`: List<BlockedPeer>
+    ,
+    var `nextOffset`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBlockedPeersPage: FfiConverterRustBuffer<BlockedPeersPage> {
+    override fun read(buf: ByteBuffer): BlockedPeersPage {
+        return BlockedPeersPage(
+            FfiConverterSequenceTypeBlockedPeer.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BlockedPeersPage) = (
+            FfiConverterSequenceTypeBlockedPeer.allocationSize(value.`peers`) +
+            FfiConverterOptionalInt.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: BlockedPeersPage, buf: ByteBuffer) {
+            FfiConverterSequenceTypeBlockedPeer.write(value.`peers`, buf)
+            FfiConverterOptionalInt.write(value.`nextOffset`, buf)
+    }
+}
+
+
+
+data class BoostEntryDto (
+    var `id`: kotlin.String
+    ,
+    var `userId`: kotlin.Long
+    ,
+    var `userTitle`: kotlin.String
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `expires`: kotlin.Int
+    ,
+    var `gift`: kotlin.Boolean
+    ,
+    var `giveaway`: kotlin.Boolean
+    ,
+    var `multiplier`: kotlin.Int
+    ,
+    var `stars`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBoostEntryDto: FfiConverterRustBuffer<BoostEntryDto> {
+    override fun read(buf: ByteBuffer): BoostEntryDto {
+        return BoostEntryDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BoostEntryDto) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`userTitle`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterInt.allocationSize(value.`expires`) +
+            FfiConverterBoolean.allocationSize(value.`gift`) +
+            FfiConverterBoolean.allocationSize(value.`giveaway`) +
+            FfiConverterInt.allocationSize(value.`multiplier`) +
+            FfiConverterLong.allocationSize(value.`stars`)
+    )
+
+    override fun write(value: BoostEntryDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterLong.write(value.`userId`, buf)
+            FfiConverterString.write(value.`userTitle`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterInt.write(value.`expires`, buf)
+            FfiConverterBoolean.write(value.`gift`, buf)
+            FfiConverterBoolean.write(value.`giveaway`, buf)
+            FfiConverterInt.write(value.`multiplier`, buf)
+            FfiConverterLong.write(value.`stars`, buf)
+    }
+}
+
+
+
+data class BoostListDto (
+    var `count`: kotlin.Int
+    ,
+    var `boosts`: List<BoostEntryDto>
+    ,
+    var `nextOffset`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBoostListDto: FfiConverterRustBuffer<BoostListDto> {
+    override fun read(buf: ByteBuffer): BoostListDto {
+        return BoostListDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeBoostEntryDto.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BoostListDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeBoostEntryDto.allocationSize(value.`boosts`) +
+            FfiConverterOptionalString.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: BoostListDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeBoostEntryDto.write(value.`boosts`, buf)
+            FfiConverterOptionalString.write(value.`nextOffset`, buf)
+    }
+}
+
+
+
+data class BoostStatusDto (
+    var `level`: kotlin.Int
+    ,
+    var `boosts`: kotlin.Int
+    ,
+    var `currentLevelBoosts`: kotlin.Int
+    ,
+    var `nextLevelBoosts`: kotlin.Int
+    ,
+    var `myBoost`: kotlin.Boolean
+    ,
+    var `mySlots`: List<kotlin.Int>
+    ,
+    var `boostUrl`: kotlin.String
+    ,
+    var `prepaidGiveaways`: List<PrepaidGiveawayDto>
+    ,
+    var `premiumAudiencePart`: kotlin.Double
+    ,
+    var `premiumAudienceTotal`: kotlin.Double
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBoostStatusDto: FfiConverterRustBuffer<BoostStatusDto> {
+    override fun read(buf: ByteBuffer): BoostStatusDto {
+        return BoostStatusDto(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypePrepaidGiveawayDto.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BoostStatusDto) = (
+            FfiConverterInt.allocationSize(value.`level`) +
+            FfiConverterInt.allocationSize(value.`boosts`) +
+            FfiConverterInt.allocationSize(value.`currentLevelBoosts`) +
+            FfiConverterInt.allocationSize(value.`nextLevelBoosts`) +
+            FfiConverterBoolean.allocationSize(value.`myBoost`) +
+            FfiConverterSequenceInt.allocationSize(value.`mySlots`) +
+            FfiConverterString.allocationSize(value.`boostUrl`) +
+            FfiConverterSequenceTypePrepaidGiveawayDto.allocationSize(value.`prepaidGiveaways`) +
+            FfiConverterDouble.allocationSize(value.`premiumAudiencePart`) +
+            FfiConverterDouble.allocationSize(value.`premiumAudienceTotal`)
+    )
+
+    override fun write(value: BoostStatusDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`level`, buf)
+            FfiConverterInt.write(value.`boosts`, buf)
+            FfiConverterInt.write(value.`currentLevelBoosts`, buf)
+            FfiConverterInt.write(value.`nextLevelBoosts`, buf)
+            FfiConverterBoolean.write(value.`myBoost`, buf)
+            FfiConverterSequenceInt.write(value.`mySlots`, buf)
+            FfiConverterString.write(value.`boostUrl`, buf)
+            FfiConverterSequenceTypePrepaidGiveawayDto.write(value.`prepaidGiveaways`, buf)
+            FfiConverterDouble.write(value.`premiumAudiencePart`, buf)
+            FfiConverterDouble.write(value.`premiumAudienceTotal`, buf)
+    }
+}
+
+
+
 data class BotCallbackAnswerDto (
     var `alert`: kotlin.Boolean
     ,
@@ -3278,6 +5909,130 @@ public object FfiConverterTypeCallDhSessionDto: FfiConverterRustBuffer<CallDhSes
             FfiConverterULong.write(value.`sessionId`, buf)
             FfiConverterByteArray.write(value.`publicValue`, buf)
             FfiConverterByteArray.write(value.`publicHash`, buf)
+    }
+}
+
+
+
+/**
+ * One `messageActionPhoneCall` service message from the server call log
+ * (`messages.search` with `inputMessagesFilterPhoneCalls`, empty peer).
+ */
+data class CallHistoryEntryDto (
+    var `messageId`: kotlin.Int
+    ,
+    var `peerId`: kotlin.Long
+    ,
+    /**
+     * Display name from the response's user list; empty when absent.
+     */
+    var `peerTitle`: kotlin.String
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `outgoing`: kotlin.Boolean
+    ,
+    var `video`: kotlin.Boolean
+    ,
+    var `callId`: kotlin.Long
+    ,
+    /**
+     * `missed` | `disconnect` | `hangup` | `busy` | `migrate_conference_call`, empty when absent.
+     */
+    var `discardReason`: kotlin.String
+    ,
+    var `duration`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallHistoryEntryDto: FfiConverterRustBuffer<CallHistoryEntryDto> {
+    override fun read(buf: ByteBuffer): CallHistoryEntryDto {
+        return CallHistoryEntryDto(
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallHistoryEntryDto) = (
+            FfiConverterInt.allocationSize(value.`messageId`) +
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`peerTitle`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterBoolean.allocationSize(value.`outgoing`) +
+            FfiConverterBoolean.allocationSize(value.`video`) +
+            FfiConverterLong.allocationSize(value.`callId`) +
+            FfiConverterString.allocationSize(value.`discardReason`) +
+            FfiConverterOptionalInt.allocationSize(value.`duration`)
+    )
+
+    override fun write(value: CallHistoryEntryDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`messageId`, buf)
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`peerTitle`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterBoolean.write(value.`outgoing`, buf)
+            FfiConverterBoolean.write(value.`video`, buf)
+            FfiConverterLong.write(value.`callId`, buf)
+            FfiConverterString.write(value.`discardReason`, buf)
+            FfiConverterOptionalInt.write(value.`duration`, buf)
+    }
+}
+
+
+
+data class CallHistoryPageDto (
+    var `entries`: List<CallHistoryEntryDto>
+    ,
+    /**
+     * Server-side total for the filter; -1 when the response carried no count.
+     */
+    var `totalCount`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallHistoryPageDto: FfiConverterRustBuffer<CallHistoryPageDto> {
+    override fun read(buf: ByteBuffer): CallHistoryPageDto {
+        return CallHistoryPageDto(
+            FfiConverterSequenceTypeCallHistoryEntryDto.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallHistoryPageDto) = (
+            FfiConverterSequenceTypeCallHistoryEntryDto.allocationSize(value.`entries`) +
+            FfiConverterInt.allocationSize(value.`totalCount`)
+    )
+
+    override fun write(value: CallHistoryPageDto, buf: ByteBuffer) {
+            FfiConverterSequenceTypeCallHistoryEntryDto.write(value.`entries`, buf)
+            FfiConverterInt.write(value.`totalCount`, buf)
     }
 }
 
@@ -3708,6 +6463,333 @@ public object FfiConverterTypeChatDto: FfiConverterRustBuffer<ChatDto> {
 
 
 
+data class ChatInviteImporterDto (
+    var `userId`: kotlin.Long
+    ,
+    var `name`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `about`: kotlin.String?
+    ,
+    var `requested`: kotlin.Boolean
+    ,
+    var `approvedBy`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatInviteImporterDto: FfiConverterRustBuffer<ChatInviteImporterDto> {
+    override fun read(buf: ByteBuffer): ChatInviteImporterDto {
+        return ChatInviteImporterDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatInviteImporterDto) = (
+            FfiConverterLong.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterOptionalString.allocationSize(value.`about`) +
+            FfiConverterBoolean.allocationSize(value.`requested`) +
+            FfiConverterOptionalLong.allocationSize(value.`approvedBy`)
+    )
+
+    override fun write(value: ChatInviteImporterDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`userId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterOptionalString.write(value.`about`, buf)
+            FfiConverterBoolean.write(value.`requested`, buf)
+            FfiConverterOptionalLong.write(value.`approvedBy`, buf)
+    }
+}
+
+
+
+data class ChatInviteImportersPageDto (
+    var `count`: kotlin.Int
+    ,
+    var `importers`: List<ChatInviteImporterDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatInviteImportersPageDto: FfiConverterRustBuffer<ChatInviteImportersPageDto> {
+    override fun read(buf: ByteBuffer): ChatInviteImportersPageDto {
+        return ChatInviteImportersPageDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeChatInviteImporterDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatInviteImportersPageDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeChatInviteImporterDto.allocationSize(value.`importers`)
+    )
+
+    override fun write(value: ChatInviteImportersPageDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeChatInviteImporterDto.write(value.`importers`, buf)
+    }
+}
+
+
+
+/**
+ * One exported invite link (`chatInviteExported`); the public-join-requests
+ * pseudo-link carries no link and is flagged instead.
+ */
+data class ChatInviteLinkDto (
+    var `link`: kotlin.String
+    ,
+    var `title`: kotlin.String?
+    ,
+    var `adminId`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `expireDate`: kotlin.Int?
+    ,
+    var `usageLimit`: kotlin.Int?
+    ,
+    var `usage`: kotlin.Int?
+    ,
+    var `requested`: kotlin.Int?
+    ,
+    var `revoked`: kotlin.Boolean
+    ,
+    var `permanent`: kotlin.Boolean
+    ,
+    var `requestNeeded`: kotlin.Boolean
+    ,
+    var `publicJoinRequests`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatInviteLinkDto: FfiConverterRustBuffer<ChatInviteLinkDto> {
+    override fun read(buf: ByteBuffer): ChatInviteLinkDto {
+        return ChatInviteLinkDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatInviteLinkDto) = (
+            FfiConverterString.allocationSize(value.`link`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterLong.allocationSize(value.`adminId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterOptionalInt.allocationSize(value.`expireDate`) +
+            FfiConverterOptionalInt.allocationSize(value.`usageLimit`) +
+            FfiConverterOptionalInt.allocationSize(value.`usage`) +
+            FfiConverterOptionalInt.allocationSize(value.`requested`) +
+            FfiConverterBoolean.allocationSize(value.`revoked`) +
+            FfiConverterBoolean.allocationSize(value.`permanent`) +
+            FfiConverterBoolean.allocationSize(value.`requestNeeded`) +
+            FfiConverterBoolean.allocationSize(value.`publicJoinRequests`)
+    )
+
+    override fun write(value: ChatInviteLinkDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`link`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterLong.write(value.`adminId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterOptionalInt.write(value.`expireDate`, buf)
+            FfiConverterOptionalInt.write(value.`usageLimit`, buf)
+            FfiConverterOptionalInt.write(value.`usage`, buf)
+            FfiConverterOptionalInt.write(value.`requested`, buf)
+            FfiConverterBoolean.write(value.`revoked`, buf)
+            FfiConverterBoolean.write(value.`permanent`, buf)
+            FfiConverterBoolean.write(value.`requestNeeded`, buf)
+            FfiConverterBoolean.write(value.`publicJoinRequests`, buf)
+    }
+}
+
+
+
+data class ChatInvitesPageDto (
+    var `count`: kotlin.Int
+    ,
+    var `invites`: List<ChatInviteLinkDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatInvitesPageDto: FfiConverterRustBuffer<ChatInvitesPageDto> {
+    override fun read(buf: ByteBuffer): ChatInvitesPageDto {
+        return ChatInvitesPageDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeChatInviteLinkDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatInvitesPageDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeChatInviteLinkDto.allocationSize(value.`invites`)
+    )
+
+    override fun write(value: ChatInvitesPageDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeChatInviteLinkDto.write(value.`invites`, buf)
+    }
+}
+
+
+
+data class ChatStatsDto (
+    var `periodMin`: kotlin.Int
+    ,
+    var `periodMax`: kotlin.Int
+    ,
+    var `metrics`: List<StatMetricDto>
+    ,
+    var `tops`: List<StatTopDto>
+    ,
+    var `graphs`: List<StatGraphDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatStatsDto: FfiConverterRustBuffer<ChatStatsDto> {
+    override fun read(buf: ByteBuffer): ChatStatsDto {
+        return ChatStatsDto(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeStatMetricDto.read(buf),
+            FfiConverterSequenceTypeStatTopDto.read(buf),
+            FfiConverterSequenceTypeStatGraphDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatStatsDto) = (
+            FfiConverterInt.allocationSize(value.`periodMin`) +
+            FfiConverterInt.allocationSize(value.`periodMax`) +
+            FfiConverterSequenceTypeStatMetricDto.allocationSize(value.`metrics`) +
+            FfiConverterSequenceTypeStatTopDto.allocationSize(value.`tops`) +
+            FfiConverterSequenceTypeStatGraphDto.allocationSize(value.`graphs`)
+    )
+
+    override fun write(value: ChatStatsDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`periodMin`, buf)
+            FfiConverterInt.write(value.`periodMax`, buf)
+            FfiConverterSequenceTypeStatMetricDto.write(value.`metrics`, buf)
+            FfiConverterSequenceTypeStatTopDto.write(value.`tops`, buf)
+            FfiConverterSequenceTypeStatGraphDto.write(value.`graphs`, buf)
+    }
+}
+
+
+
+data class ChatThemeDto (
+    var `emoticon`: kotlin.String?
+    ,
+    var `giftSlug`: kotlin.String?
+    ,
+    var `giftTitle`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatThemeDto: FfiConverterRustBuffer<ChatThemeDto> {
+    override fun read(buf: ByteBuffer): ChatThemeDto {
+        return ChatThemeDto(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatThemeDto) = (
+            FfiConverterOptionalString.allocationSize(value.`emoticon`) +
+            FfiConverterOptionalString.allocationSize(value.`giftSlug`) +
+            FfiConverterOptionalString.allocationSize(value.`giftTitle`)
+    )
+
+    override fun write(value: ChatThemeDto, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`emoticon`, buf)
+            FfiConverterOptionalString.write(value.`giftSlug`, buf)
+            FfiConverterOptionalString.write(value.`giftTitle`, buf)
+    }
+}
+
+
+
 data class ChecklistSendSpec (
     var `title`: kotlin.String
     ,
@@ -3915,6 +6997,59 @@ public object FfiConverterTypeCloudRichDraft: FfiConverterRustBuffer<CloudRichDr
     override fun write(value: CloudRichDraft, buf: ByteBuffer) {
             FfiConverterUInt.write(value.`layer`, buf)
             FfiConverterByteArray.write(value.`tl`, buf)
+    }
+}
+
+
+
+data class CommerceRowDto (
+    var `id`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `subtitle`: kotlin.String
+    ,
+    var `amount`: kotlin.Long
+    ,
+    var `extra`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCommerceRowDto: FfiConverterRustBuffer<CommerceRowDto> {
+    override fun read(buf: ByteBuffer): CommerceRowDto {
+        return CommerceRowDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CommerceRowDto) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`subtitle`) +
+            FfiConverterLong.allocationSize(value.`amount`) +
+            FfiConverterString.allocationSize(value.`extra`)
+    )
+
+    override fun write(value: CommerceRowDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`subtitle`, buf)
+            FfiConverterLong.write(value.`amount`, buf)
+            FfiConverterString.write(value.`extra`, buf)
     }
 }
 
@@ -4168,6 +7303,105 @@ public object FfiConverterTypeContactsSearchDto: FfiConverterRustBuffer<Contacts
     override fun write(value: ContactsSearchDto, buf: ByteBuffer) {
             FfiConverterSequenceTypeSearchPeerDto.write(value.`people`, buf)
             FfiConverterSequenceTypeSearchPeerDto.write(value.`chats`, buf)
+    }
+}
+
+
+
+/**
+ * A created group/channel and the invitees the server refused to add.
+ */
+data class CreatedChatDto (
+    var `chatId`: kotlin.Long
+    ,
+    var `missingInviteeIds`: List<kotlin.Long>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCreatedChatDto: FfiConverterRustBuffer<CreatedChatDto> {
+    override fun read(buf: ByteBuffer): CreatedChatDto {
+        return CreatedChatDto(
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CreatedChatDto) = (
+            FfiConverterLong.allocationSize(value.`chatId`) +
+            FfiConverterSequenceLong.allocationSize(value.`missingInviteeIds`)
+    )
+
+    override fun write(value: CreatedChatDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`chatId`, buf)
+            FfiConverterSequenceLong.write(value.`missingInviteeIds`, buf)
+    }
+}
+
+
+
+data class CreatedStickerSetDto (
+    var `id`: kotlin.Long
+    ,
+    var `accessHash`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `shortName`: kotlin.String
+    ,
+    var `count`: kotlin.Int
+    ,
+    var `emojis`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCreatedStickerSetDto: FfiConverterRustBuffer<CreatedStickerSetDto> {
+    override fun read(buf: ByteBuffer): CreatedStickerSetDto {
+        return CreatedStickerSetDto(
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CreatedStickerSetDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`accessHash`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`shortName`) +
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterBoolean.allocationSize(value.`emojis`)
+    )
+
+    override fun write(value: CreatedStickerSetDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterLong.write(value.`accessHash`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`shortName`, buf)
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterBoolean.write(value.`emojis`, buf)
     }
 }
 
@@ -4458,6 +7692,49 @@ public object FfiConverterTypeDiscussionDto: FfiConverterRustBuffer<DiscussionDt
 
 
 
+data class EmojiStatusOptionDto (
+    var `documentId`: kotlin.Long
+    ,
+    var `collectibleId`: kotlin.Long?
+    ,
+    var `until`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEmojiStatusOptionDto: FfiConverterRustBuffer<EmojiStatusOptionDto> {
+    override fun read(buf: ByteBuffer): EmojiStatusOptionDto {
+        return EmojiStatusOptionDto(
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EmojiStatusOptionDto) = (
+            FfiConverterLong.allocationSize(value.`documentId`) +
+            FfiConverterOptionalLong.allocationSize(value.`collectibleId`) +
+            FfiConverterOptionalInt.allocationSize(value.`until`)
+    )
+
+    override fun write(value: EmojiStatusOptionDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`documentId`, buf)
+            FfiConverterOptionalLong.write(value.`collectibleId`, buf)
+            FfiConverterOptionalInt.write(value.`until`, buf)
+    }
+}
+
+
+
 data class ExactPhotoCandidate (
     var `photoId`: kotlin.Long
     ,
@@ -4496,6 +7773,82 @@ public object FfiConverterTypeExactPhotoCandidate: FfiConverterRustBuffer<ExactP
             FfiConverterLong.write(value.`photoId`, buf)
             FfiConverterString.write(value.`thumbSize`, buf)
             FfiConverterLong.write(value.`fileSize`, buf)
+    }
+}
+
+
+
+data class FavoriteStickerDto (
+    var `documentId`: kotlin.Long
+    ,
+    var `alt`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFavoriteStickerDto: FfiConverterRustBuffer<FavoriteStickerDto> {
+    override fun read(buf: ByteBuffer): FavoriteStickerDto {
+        return FavoriteStickerDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FavoriteStickerDto) = (
+            FfiConverterLong.allocationSize(value.`documentId`) +
+            FfiConverterString.allocationSize(value.`alt`)
+    )
+
+    override fun write(value: FavoriteStickerDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`documentId`, buf)
+            FfiConverterString.write(value.`alt`, buf)
+    }
+}
+
+
+
+data class FolderColorDto (
+    var `folderId`: kotlin.Int
+    ,
+    var `color`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFolderColorDto: FfiConverterRustBuffer<FolderColorDto> {
+    override fun read(buf: ByteBuffer): FolderColorDto {
+        return FolderColorDto(
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FolderColorDto) = (
+            FfiConverterInt.allocationSize(value.`folderId`) +
+            FfiConverterOptionalInt.allocationSize(value.`color`)
+    )
+
+    override fun write(value: FolderColorDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`folderId`, buf)
+            FfiConverterOptionalInt.write(value.`color`, buf)
     }
 }
 
@@ -4602,6 +7955,95 @@ public object FfiConverterTypeFolderDto: FfiConverterRustBuffer<FolderDto> {
             FfiConverterString.write(value.`emoticon`, buf)
             FfiConverterSequenceLong.write(value.`pinnedChatIds`, buf)
             FfiConverterBoolean.write(value.`shared`, buf)
+    }
+}
+
+
+
+/**
+ * Server folder fields the folder DTO does not carry.
+ */
+data class FolderFieldsDto (
+    var `exists`: kotlin.Boolean
+    ,
+    var `color`: kotlin.Int?
+    ,
+    var `emoticon`: kotlin.String
+    ,
+    var `titleNoanimate`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFolderFieldsDto: FfiConverterRustBuffer<FolderFieldsDto> {
+    override fun read(buf: ByteBuffer): FolderFieldsDto {
+        return FolderFieldsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FolderFieldsDto) = (
+            FfiConverterBoolean.allocationSize(value.`exists`) +
+            FfiConverterOptionalInt.allocationSize(value.`color`) +
+            FfiConverterString.allocationSize(value.`emoticon`) +
+            FfiConverterBoolean.allocationSize(value.`titleNoanimate`)
+    )
+
+    override fun write(value: FolderFieldsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`exists`, buf)
+            FfiConverterOptionalInt.write(value.`color`, buf)
+            FfiConverterString.write(value.`emoticon`, buf)
+            FfiConverterBoolean.write(value.`titleNoanimate`, buf)
+    }
+}
+
+
+
+data class FolderTagsDto (
+    var `tagsEnabled`: kotlin.Boolean
+    ,
+    var `colors`: List<FolderColorDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFolderTagsDto: FfiConverterRustBuffer<FolderTagsDto> {
+    override fun read(buf: ByteBuffer): FolderTagsDto {
+        return FolderTagsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeFolderColorDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FolderTagsDto) = (
+            FfiConverterBoolean.allocationSize(value.`tagsEnabled`) +
+            FfiConverterSequenceTypeFolderColorDto.allocationSize(value.`colors`)
+    )
+
+    override fun write(value: FolderTagsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`tagsEnabled`, buf)
+            FfiConverterSequenceTypeFolderColorDto.write(value.`colors`, buf)
     }
 }
 
@@ -4763,6 +8205,59 @@ public object FfiConverterTypeForumTopicsPageDto: FfiConverterRustBuffer<ForumTo
 
 
 
+data class GiveawayOptionDto (
+    var `stars`: kotlin.Long
+    ,
+    var `yearlyBoosts`: kotlin.Int
+    ,
+    var `currency`: kotlin.String
+    ,
+    var `amount`: kotlin.Long
+    ,
+    var `winnerCounts`: List<kotlin.Int>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGiveawayOptionDto: FfiConverterRustBuffer<GiveawayOptionDto> {
+    override fun read(buf: ByteBuffer): GiveawayOptionDto {
+        return GiveawayOptionDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GiveawayOptionDto) = (
+            FfiConverterLong.allocationSize(value.`stars`) +
+            FfiConverterInt.allocationSize(value.`yearlyBoosts`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterLong.allocationSize(value.`amount`) +
+            FfiConverterSequenceInt.allocationSize(value.`winnerCounts`)
+    )
+
+    override fun write(value: GiveawayOptionDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`stars`, buf)
+            FfiConverterInt.write(value.`yearlyBoosts`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterLong.write(value.`amount`, buf)
+            FfiConverterSequenceInt.write(value.`winnerCounts`, buf)
+    }
+}
+
+
+
 data class GlobalMessageSearchDto (
     var `messages`: List<MessageDto>
     ,
@@ -4806,6 +8301,915 @@ public object FfiConverterTypeGlobalMessageSearchDto: FfiConverterRustBuffer<Glo
             FfiConverterInt.write(value.`nextRate`, buf)
             FfiConverterLong.write(value.`nextPeerId`, buf)
             FfiConverterInt.write(value.`nextOffsetId`, buf)
+    }
+}
+
+
+
+/**
+ * `chatAdminRights` flags for one administrator.
+ */
+data class GroupAdminRightsDto (
+    var `changeInfo`: kotlin.Boolean
+    ,
+    var `postMessages`: kotlin.Boolean
+    ,
+    var `editMessages`: kotlin.Boolean
+    ,
+    var `deleteMessages`: kotlin.Boolean
+    ,
+    var `banUsers`: kotlin.Boolean
+    ,
+    var `inviteUsers`: kotlin.Boolean
+    ,
+    var `pinMessages`: kotlin.Boolean
+    ,
+    var `addAdmins`: kotlin.Boolean
+    ,
+    var `anonymous`: kotlin.Boolean
+    ,
+    var `manageCall`: kotlin.Boolean
+    ,
+    var `other`: kotlin.Boolean
+    ,
+    var `manageTopics`: kotlin.Boolean
+    ,
+    var `postStories`: kotlin.Boolean
+    ,
+    var `editStories`: kotlin.Boolean
+    ,
+    var `deleteStories`: kotlin.Boolean
+    ,
+    var `manageDirectMessages`: kotlin.Boolean
+    ,
+    var `manageRanks`: kotlin.Boolean
+    ,
+    var `manageLinkedPeers`: kotlin.Boolean
+    ,
+    var `manageWelcomeMessages`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupAdminRightsDto: FfiConverterRustBuffer<GroupAdminRightsDto> {
+    override fun read(buf: ByteBuffer): GroupAdminRightsDto {
+        return GroupAdminRightsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupAdminRightsDto) = (
+            FfiConverterBoolean.allocationSize(value.`changeInfo`) +
+            FfiConverterBoolean.allocationSize(value.`postMessages`) +
+            FfiConverterBoolean.allocationSize(value.`editMessages`) +
+            FfiConverterBoolean.allocationSize(value.`deleteMessages`) +
+            FfiConverterBoolean.allocationSize(value.`banUsers`) +
+            FfiConverterBoolean.allocationSize(value.`inviteUsers`) +
+            FfiConverterBoolean.allocationSize(value.`pinMessages`) +
+            FfiConverterBoolean.allocationSize(value.`addAdmins`) +
+            FfiConverterBoolean.allocationSize(value.`anonymous`) +
+            FfiConverterBoolean.allocationSize(value.`manageCall`) +
+            FfiConverterBoolean.allocationSize(value.`other`) +
+            FfiConverterBoolean.allocationSize(value.`manageTopics`) +
+            FfiConverterBoolean.allocationSize(value.`postStories`) +
+            FfiConverterBoolean.allocationSize(value.`editStories`) +
+            FfiConverterBoolean.allocationSize(value.`deleteStories`) +
+            FfiConverterBoolean.allocationSize(value.`manageDirectMessages`) +
+            FfiConverterBoolean.allocationSize(value.`manageRanks`) +
+            FfiConverterBoolean.allocationSize(value.`manageLinkedPeers`) +
+            FfiConverterBoolean.allocationSize(value.`manageWelcomeMessages`)
+    )
+
+    override fun write(value: GroupAdminRightsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`changeInfo`, buf)
+            FfiConverterBoolean.write(value.`postMessages`, buf)
+            FfiConverterBoolean.write(value.`editMessages`, buf)
+            FfiConverterBoolean.write(value.`deleteMessages`, buf)
+            FfiConverterBoolean.write(value.`banUsers`, buf)
+            FfiConverterBoolean.write(value.`inviteUsers`, buf)
+            FfiConverterBoolean.write(value.`pinMessages`, buf)
+            FfiConverterBoolean.write(value.`addAdmins`, buf)
+            FfiConverterBoolean.write(value.`anonymous`, buf)
+            FfiConverterBoolean.write(value.`manageCall`, buf)
+            FfiConverterBoolean.write(value.`other`, buf)
+            FfiConverterBoolean.write(value.`manageTopics`, buf)
+            FfiConverterBoolean.write(value.`postStories`, buf)
+            FfiConverterBoolean.write(value.`editStories`, buf)
+            FfiConverterBoolean.write(value.`deleteStories`, buf)
+            FfiConverterBoolean.write(value.`manageDirectMessages`, buf)
+            FfiConverterBoolean.write(value.`manageRanks`, buf)
+            FfiConverterBoolean.write(value.`manageLinkedPeers`, buf)
+            FfiConverterBoolean.write(value.`manageWelcomeMessages`, buf)
+    }
+}
+
+
+
+/**
+ * `chatBannedRights` flags; a set flag forbids the action until `until_date`.
+ */
+data class GroupBannedRightsDto (
+    var `viewMessages`: kotlin.Boolean
+    ,
+    var `sendMessages`: kotlin.Boolean
+    ,
+    var `sendMedia`: kotlin.Boolean
+    ,
+    var `sendStickers`: kotlin.Boolean
+    ,
+    var `sendGifs`: kotlin.Boolean
+    ,
+    var `sendGames`: kotlin.Boolean
+    ,
+    var `sendInline`: kotlin.Boolean
+    ,
+    var `embedLinks`: kotlin.Boolean
+    ,
+    var `sendPolls`: kotlin.Boolean
+    ,
+    var `changeInfo`: kotlin.Boolean
+    ,
+    var `inviteUsers`: kotlin.Boolean
+    ,
+    var `pinMessages`: kotlin.Boolean
+    ,
+    var `manageTopics`: kotlin.Boolean
+    ,
+    var `sendPhotos`: kotlin.Boolean
+    ,
+    var `sendVideos`: kotlin.Boolean
+    ,
+    var `sendRoundVideos`: kotlin.Boolean
+    ,
+    var `sendAudios`: kotlin.Boolean
+    ,
+    var `sendVoices`: kotlin.Boolean
+    ,
+    var `sendDocs`: kotlin.Boolean
+    ,
+    var `sendPlain`: kotlin.Boolean
+    ,
+    var `editRank`: kotlin.Boolean
+    ,
+    var `sendReactions`: kotlin.Boolean
+    ,
+    var `manageLinkedPeers`: kotlin.Boolean
+    ,
+    var `untilDate`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupBannedRightsDto: FfiConverterRustBuffer<GroupBannedRightsDto> {
+    override fun read(buf: ByteBuffer): GroupBannedRightsDto {
+        return GroupBannedRightsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupBannedRightsDto) = (
+            FfiConverterBoolean.allocationSize(value.`viewMessages`) +
+            FfiConverterBoolean.allocationSize(value.`sendMessages`) +
+            FfiConverterBoolean.allocationSize(value.`sendMedia`) +
+            FfiConverterBoolean.allocationSize(value.`sendStickers`) +
+            FfiConverterBoolean.allocationSize(value.`sendGifs`) +
+            FfiConverterBoolean.allocationSize(value.`sendGames`) +
+            FfiConverterBoolean.allocationSize(value.`sendInline`) +
+            FfiConverterBoolean.allocationSize(value.`embedLinks`) +
+            FfiConverterBoolean.allocationSize(value.`sendPolls`) +
+            FfiConverterBoolean.allocationSize(value.`changeInfo`) +
+            FfiConverterBoolean.allocationSize(value.`inviteUsers`) +
+            FfiConverterBoolean.allocationSize(value.`pinMessages`) +
+            FfiConverterBoolean.allocationSize(value.`manageTopics`) +
+            FfiConverterBoolean.allocationSize(value.`sendPhotos`) +
+            FfiConverterBoolean.allocationSize(value.`sendVideos`) +
+            FfiConverterBoolean.allocationSize(value.`sendRoundVideos`) +
+            FfiConverterBoolean.allocationSize(value.`sendAudios`) +
+            FfiConverterBoolean.allocationSize(value.`sendVoices`) +
+            FfiConverterBoolean.allocationSize(value.`sendDocs`) +
+            FfiConverterBoolean.allocationSize(value.`sendPlain`) +
+            FfiConverterBoolean.allocationSize(value.`editRank`) +
+            FfiConverterBoolean.allocationSize(value.`sendReactions`) +
+            FfiConverterBoolean.allocationSize(value.`manageLinkedPeers`) +
+            FfiConverterInt.allocationSize(value.`untilDate`)
+    )
+
+    override fun write(value: GroupBannedRightsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`viewMessages`, buf)
+            FfiConverterBoolean.write(value.`sendMessages`, buf)
+            FfiConverterBoolean.write(value.`sendMedia`, buf)
+            FfiConverterBoolean.write(value.`sendStickers`, buf)
+            FfiConverterBoolean.write(value.`sendGifs`, buf)
+            FfiConverterBoolean.write(value.`sendGames`, buf)
+            FfiConverterBoolean.write(value.`sendInline`, buf)
+            FfiConverterBoolean.write(value.`embedLinks`, buf)
+            FfiConverterBoolean.write(value.`sendPolls`, buf)
+            FfiConverterBoolean.write(value.`changeInfo`, buf)
+            FfiConverterBoolean.write(value.`inviteUsers`, buf)
+            FfiConverterBoolean.write(value.`pinMessages`, buf)
+            FfiConverterBoolean.write(value.`manageTopics`, buf)
+            FfiConverterBoolean.write(value.`sendPhotos`, buf)
+            FfiConverterBoolean.write(value.`sendVideos`, buf)
+            FfiConverterBoolean.write(value.`sendRoundVideos`, buf)
+            FfiConverterBoolean.write(value.`sendAudios`, buf)
+            FfiConverterBoolean.write(value.`sendVoices`, buf)
+            FfiConverterBoolean.write(value.`sendDocs`, buf)
+            FfiConverterBoolean.write(value.`sendPlain`, buf)
+            FfiConverterBoolean.write(value.`editRank`, buf)
+            FfiConverterBoolean.write(value.`sendReactions`, buf)
+            FfiConverterBoolean.write(value.`manageLinkedPeers`, buf)
+            FfiConverterInt.write(value.`untilDate`, buf)
+    }
+}
+
+
+
+data class GroupCallDto (
+    var `id`: kotlin.Long
+    ,
+    var `accessHash`: kotlin.Long
+    ,
+    var `title`: kotlin.String?
+    ,
+    var `participantsCount`: kotlin.Int
+    ,
+    var `joinMuted`: kotlin.Boolean
+    ,
+    var `canChangeJoinMuted`: kotlin.Boolean
+    ,
+    var `messagesEnabled`: kotlin.Boolean
+    ,
+    var `canChangeMessagesEnabled`: kotlin.Boolean
+    ,
+    var `recordStartDate`: kotlin.Int
+    ,
+    var `recordVideoActive`: kotlin.Boolean
+    ,
+    var `scheduleDate`: kotlin.Int
+    ,
+    var `scheduleSubscribed`: kotlin.Boolean
+    ,
+    var `rtmpStream`: kotlin.Boolean
+    ,
+    var `creator`: kotlin.Boolean
+    ,
+    var `canStartVideo`: kotlin.Boolean
+    ,
+    var `inviteLink`: kotlin.String?
+    ,
+    var `participants`: List<GroupCallParticipantDto>
+    ,
+    var `nextOffset`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupCallDto: FfiConverterRustBuffer<GroupCallDto> {
+    override fun read(buf: ByteBuffer): GroupCallDto {
+        return GroupCallDto(
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeGroupCallParticipantDto.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupCallDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`accessHash`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterInt.allocationSize(value.`participantsCount`) +
+            FfiConverterBoolean.allocationSize(value.`joinMuted`) +
+            FfiConverterBoolean.allocationSize(value.`canChangeJoinMuted`) +
+            FfiConverterBoolean.allocationSize(value.`messagesEnabled`) +
+            FfiConverterBoolean.allocationSize(value.`canChangeMessagesEnabled`) +
+            FfiConverterInt.allocationSize(value.`recordStartDate`) +
+            FfiConverterBoolean.allocationSize(value.`recordVideoActive`) +
+            FfiConverterInt.allocationSize(value.`scheduleDate`) +
+            FfiConverterBoolean.allocationSize(value.`scheduleSubscribed`) +
+            FfiConverterBoolean.allocationSize(value.`rtmpStream`) +
+            FfiConverterBoolean.allocationSize(value.`creator`) +
+            FfiConverterBoolean.allocationSize(value.`canStartVideo`) +
+            FfiConverterOptionalString.allocationSize(value.`inviteLink`) +
+            FfiConverterSequenceTypeGroupCallParticipantDto.allocationSize(value.`participants`) +
+            FfiConverterString.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: GroupCallDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterLong.write(value.`accessHash`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterInt.write(value.`participantsCount`, buf)
+            FfiConverterBoolean.write(value.`joinMuted`, buf)
+            FfiConverterBoolean.write(value.`canChangeJoinMuted`, buf)
+            FfiConverterBoolean.write(value.`messagesEnabled`, buf)
+            FfiConverterBoolean.write(value.`canChangeMessagesEnabled`, buf)
+            FfiConverterInt.write(value.`recordStartDate`, buf)
+            FfiConverterBoolean.write(value.`recordVideoActive`, buf)
+            FfiConverterInt.write(value.`scheduleDate`, buf)
+            FfiConverterBoolean.write(value.`scheduleSubscribed`, buf)
+            FfiConverterBoolean.write(value.`rtmpStream`, buf)
+            FfiConverterBoolean.write(value.`creator`, buf)
+            FfiConverterBoolean.write(value.`canStartVideo`, buf)
+            FfiConverterOptionalString.write(value.`inviteLink`, buf)
+            FfiConverterSequenceTypeGroupCallParticipantDto.write(value.`participants`, buf)
+            FfiConverterString.write(value.`nextOffset`, buf)
+    }
+}
+
+
+
+data class GroupCallParticipantDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `muted`: kotlin.Boolean
+    ,
+    var `canSelfUnmute`: kotlin.Boolean
+    ,
+    var `left`: kotlin.Boolean
+    ,
+    var `isSelf`: kotlin.Boolean
+    ,
+    var `raiseHandRating`: kotlin.Long
+    ,
+    var `volume`: kotlin.Int
+    ,
+    var `source`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `videoJoined`: kotlin.Boolean
+    ,
+    var `about`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupCallParticipantDto: FfiConverterRustBuffer<GroupCallParticipantDto> {
+    override fun read(buf: ByteBuffer): GroupCallParticipantDto {
+        return GroupCallParticipantDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupCallParticipantDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterBoolean.allocationSize(value.`muted`) +
+            FfiConverterBoolean.allocationSize(value.`canSelfUnmute`) +
+            FfiConverterBoolean.allocationSize(value.`left`) +
+            FfiConverterBoolean.allocationSize(value.`isSelf`) +
+            FfiConverterLong.allocationSize(value.`raiseHandRating`) +
+            FfiConverterInt.allocationSize(value.`volume`) +
+            FfiConverterInt.allocationSize(value.`source`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterBoolean.allocationSize(value.`videoJoined`) +
+            FfiConverterOptionalString.allocationSize(value.`about`)
+    )
+
+    override fun write(value: GroupCallParticipantDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterBoolean.write(value.`muted`, buf)
+            FfiConverterBoolean.write(value.`canSelfUnmute`, buf)
+            FfiConverterBoolean.write(value.`left`, buf)
+            FfiConverterBoolean.write(value.`isSelf`, buf)
+            FfiConverterLong.write(value.`raiseHandRating`, buf)
+            FfiConverterInt.write(value.`volume`, buf)
+            FfiConverterInt.write(value.`source`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterBoolean.write(value.`videoJoined`, buf)
+            FfiConverterOptionalString.write(value.`about`, buf)
+    }
+}
+
+
+
+data class GroupCallParticipantsDto (
+    var `count`: kotlin.Int
+    ,
+    var `participants`: List<GroupCallParticipantDto>
+    ,
+    var `nextOffset`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupCallParticipantsDto: FfiConverterRustBuffer<GroupCallParticipantsDto> {
+    override fun read(buf: ByteBuffer): GroupCallParticipantsDto {
+        return GroupCallParticipantsDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeGroupCallParticipantDto.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupCallParticipantsDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeGroupCallParticipantDto.allocationSize(value.`participants`) +
+            FfiConverterString.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: GroupCallParticipantsDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeGroupCallParticipantDto.write(value.`participants`, buf)
+            FfiConverterString.write(value.`nextOffset`, buf)
+    }
+}
+
+
+
+/**
+ * Current Manage settings of one group/channel, from the full-chat object.
+ */
+data class GroupManageSettingsDto (
+    /**
+     * `chat` basic group, `group` megagroup, `channel` broadcast channel.
+     */
+    var `kind`: kotlin.String
+    ,
+    var `slowmodeSeconds`: kotlin.Int
+    ,
+    var `signatures`: kotlin.Boolean
+    ,
+    var `signatureProfiles`: kotlin.Boolean
+    ,
+    var `noforwards`: kotlin.Boolean
+    ,
+    var `joinRequest`: kotlin.Boolean
+    ,
+    var `hiddenPrehistory`: kotlin.Boolean
+    ,
+    var `antispam`: kotlin.Boolean
+    ,
+    var `canViewStats`: kotlin.Boolean
+    ,
+    var `canViewRevenue`: kotlin.Boolean
+    ,
+    var `canViewStarsRevenue`: kotlin.Boolean
+    ,
+    var `canDelete`: kotlin.Boolean
+    ,
+    var `linkedChatId`: kotlin.Long
+    ,
+    var `linkedMonoforumId`: kotlin.Long
+    ,
+    var `monoforum`: kotlin.Boolean
+    ,
+    var `ttlPeriod`: kotlin.Int
+    ,
+    /**
+     * `all`, `some` or `none`.
+     */
+    var `reactionsMode`: kotlin.String
+    ,
+    /**
+     * Emoticons, `custom:<document_id>` or `paid`.
+     */
+    var `reactions`: List<kotlin.String>
+    ,
+    var `reactionsLimit`: kotlin.Int
+    ,
+    var `reactionsAllowCustom`: kotlin.Boolean
+    ,
+    var `paidReactionsAvailable`: kotlin.Boolean
+    ,
+    var `emojiStatusDocumentId`: kotlin.Long
+    ,
+    /**
+     * Peer colour index, -1 when unset.
+     */
+    var `color`: kotlin.Int
+    ,
+    var `profileColor`: kotlin.Int
+    ,
+    var `backgroundEmojiId`: kotlin.Long
+    ,
+    var `profileBackgroundEmojiId`: kotlin.Long
+    ,
+    var `boostsApplied`: kotlin.Int
+    ,
+    var `boostsUnrestrict`: kotlin.Int
+    ,
+    var `participantsCount`: kotlin.Int
+    ,
+    var `kickedCount`: kotlin.Int
+    ,
+    var `bannedCount`: kotlin.Int
+    ,
+    /**
+     * Active/scheduled group call, 0 when none.
+     */
+    var `callId`: kotlin.Long
+    ,
+    var `callAccessHash`: kotlin.Long
+    ,
+    var `defaultSendAsId`: kotlin.Long
+    ,
+    var `groupcallJoinAsId`: kotlin.Long
+    ,
+    var `hasWelcomeMessages`: kotlin.Boolean
+    ,
+    var `paidMessagesStars`: kotlin.Long
+    ,
+    var `broadcastMessagesAllowed`: kotlin.Boolean
+    ,
+    var `participantsHidden`: kotlin.Boolean
+    ,
+    var `pendingSuggestions`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupManageSettingsDto: FfiConverterRustBuffer<GroupManageSettingsDto> {
+    override fun read(buf: ByteBuffer): GroupManageSettingsDto {
+        return GroupManageSettingsDto(
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupManageSettingsDto) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterInt.allocationSize(value.`slowmodeSeconds`) +
+            FfiConverterBoolean.allocationSize(value.`signatures`) +
+            FfiConverterBoolean.allocationSize(value.`signatureProfiles`) +
+            FfiConverterBoolean.allocationSize(value.`noforwards`) +
+            FfiConverterBoolean.allocationSize(value.`joinRequest`) +
+            FfiConverterBoolean.allocationSize(value.`hiddenPrehistory`) +
+            FfiConverterBoolean.allocationSize(value.`antispam`) +
+            FfiConverterBoolean.allocationSize(value.`canViewStats`) +
+            FfiConverterBoolean.allocationSize(value.`canViewRevenue`) +
+            FfiConverterBoolean.allocationSize(value.`canViewStarsRevenue`) +
+            FfiConverterBoolean.allocationSize(value.`canDelete`) +
+            FfiConverterLong.allocationSize(value.`linkedChatId`) +
+            FfiConverterLong.allocationSize(value.`linkedMonoforumId`) +
+            FfiConverterBoolean.allocationSize(value.`monoforum`) +
+            FfiConverterInt.allocationSize(value.`ttlPeriod`) +
+            FfiConverterString.allocationSize(value.`reactionsMode`) +
+            FfiConverterSequenceString.allocationSize(value.`reactions`) +
+            FfiConverterInt.allocationSize(value.`reactionsLimit`) +
+            FfiConverterBoolean.allocationSize(value.`reactionsAllowCustom`) +
+            FfiConverterBoolean.allocationSize(value.`paidReactionsAvailable`) +
+            FfiConverterLong.allocationSize(value.`emojiStatusDocumentId`) +
+            FfiConverterInt.allocationSize(value.`color`) +
+            FfiConverterInt.allocationSize(value.`profileColor`) +
+            FfiConverterLong.allocationSize(value.`backgroundEmojiId`) +
+            FfiConverterLong.allocationSize(value.`profileBackgroundEmojiId`) +
+            FfiConverterInt.allocationSize(value.`boostsApplied`) +
+            FfiConverterInt.allocationSize(value.`boostsUnrestrict`) +
+            FfiConverterInt.allocationSize(value.`participantsCount`) +
+            FfiConverterInt.allocationSize(value.`kickedCount`) +
+            FfiConverterInt.allocationSize(value.`bannedCount`) +
+            FfiConverterLong.allocationSize(value.`callId`) +
+            FfiConverterLong.allocationSize(value.`callAccessHash`) +
+            FfiConverterLong.allocationSize(value.`defaultSendAsId`) +
+            FfiConverterLong.allocationSize(value.`groupcallJoinAsId`) +
+            FfiConverterBoolean.allocationSize(value.`hasWelcomeMessages`) +
+            FfiConverterLong.allocationSize(value.`paidMessagesStars`) +
+            FfiConverterBoolean.allocationSize(value.`broadcastMessagesAllowed`) +
+            FfiConverterBoolean.allocationSize(value.`participantsHidden`) +
+            FfiConverterSequenceString.allocationSize(value.`pendingSuggestions`)
+    )
+
+    override fun write(value: GroupManageSettingsDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterInt.write(value.`slowmodeSeconds`, buf)
+            FfiConverterBoolean.write(value.`signatures`, buf)
+            FfiConverterBoolean.write(value.`signatureProfiles`, buf)
+            FfiConverterBoolean.write(value.`noforwards`, buf)
+            FfiConverterBoolean.write(value.`joinRequest`, buf)
+            FfiConverterBoolean.write(value.`hiddenPrehistory`, buf)
+            FfiConverterBoolean.write(value.`antispam`, buf)
+            FfiConverterBoolean.write(value.`canViewStats`, buf)
+            FfiConverterBoolean.write(value.`canViewRevenue`, buf)
+            FfiConverterBoolean.write(value.`canViewStarsRevenue`, buf)
+            FfiConverterBoolean.write(value.`canDelete`, buf)
+            FfiConverterLong.write(value.`linkedChatId`, buf)
+            FfiConverterLong.write(value.`linkedMonoforumId`, buf)
+            FfiConverterBoolean.write(value.`monoforum`, buf)
+            FfiConverterInt.write(value.`ttlPeriod`, buf)
+            FfiConverterString.write(value.`reactionsMode`, buf)
+            FfiConverterSequenceString.write(value.`reactions`, buf)
+            FfiConverterInt.write(value.`reactionsLimit`, buf)
+            FfiConverterBoolean.write(value.`reactionsAllowCustom`, buf)
+            FfiConverterBoolean.write(value.`paidReactionsAvailable`, buf)
+            FfiConverterLong.write(value.`emojiStatusDocumentId`, buf)
+            FfiConverterInt.write(value.`color`, buf)
+            FfiConverterInt.write(value.`profileColor`, buf)
+            FfiConverterLong.write(value.`backgroundEmojiId`, buf)
+            FfiConverterLong.write(value.`profileBackgroundEmojiId`, buf)
+            FfiConverterInt.write(value.`boostsApplied`, buf)
+            FfiConverterInt.write(value.`boostsUnrestrict`, buf)
+            FfiConverterInt.write(value.`participantsCount`, buf)
+            FfiConverterInt.write(value.`kickedCount`, buf)
+            FfiConverterInt.write(value.`bannedCount`, buf)
+            FfiConverterLong.write(value.`callId`, buf)
+            FfiConverterLong.write(value.`callAccessHash`, buf)
+            FfiConverterLong.write(value.`defaultSendAsId`, buf)
+            FfiConverterLong.write(value.`groupcallJoinAsId`, buf)
+            FfiConverterBoolean.write(value.`hasWelcomeMessages`, buf)
+            FfiConverterLong.write(value.`paidMessagesStars`, buf)
+            FfiConverterBoolean.write(value.`broadcastMessagesAllowed`, buf)
+            FfiConverterBoolean.write(value.`participantsHidden`, buf)
+            FfiConverterSequenceString.write(value.`pendingSuggestions`, buf)
+    }
+}
+
+
+
+/**
+ * The signed-in account's standing in one group or channel.
+ */
+data class GroupManagementStateDto (
+    /**
+     * `chat` basic group, `group` megagroup, `channel` broadcast channel.
+     */
+    var `kind`: kotlin.String
+    ,
+    var `selfId`: kotlin.Long
+    ,
+    var `creator`: kotlin.Boolean
+    ,
+    var `left`: kotlin.Boolean
+    ,
+    var `isAdmin`: kotlin.Boolean
+    ,
+    var `adminRights`: GroupAdminRightsDto
+    ,
+    var `bannedRights`: GroupBannedRightsDto
+    ,
+    var `defaultBannedRights`: GroupBannedRightsDto
+    ,
+    var `forum`: kotlin.Boolean
+    ,
+    var `forumTabs`: kotlin.Boolean
+    ,
+    var `canSetUsername`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupManagementStateDto: FfiConverterRustBuffer<GroupManagementStateDto> {
+    override fun read(buf: ByteBuffer): GroupManagementStateDto {
+        return GroupManagementStateDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeGroupAdminRightsDto.read(buf),
+            FfiConverterTypeGroupBannedRightsDto.read(buf),
+            FfiConverterTypeGroupBannedRightsDto.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupManagementStateDto) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterLong.allocationSize(value.`selfId`) +
+            FfiConverterBoolean.allocationSize(value.`creator`) +
+            FfiConverterBoolean.allocationSize(value.`left`) +
+            FfiConverterBoolean.allocationSize(value.`isAdmin`) +
+            FfiConverterTypeGroupAdminRightsDto.allocationSize(value.`adminRights`) +
+            FfiConverterTypeGroupBannedRightsDto.allocationSize(value.`bannedRights`) +
+            FfiConverterTypeGroupBannedRightsDto.allocationSize(value.`defaultBannedRights`) +
+            FfiConverterBoolean.allocationSize(value.`forum`) +
+            FfiConverterBoolean.allocationSize(value.`forumTabs`) +
+            FfiConverterBoolean.allocationSize(value.`canSetUsername`)
+    )
+
+    override fun write(value: GroupManagementStateDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterLong.write(value.`selfId`, buf)
+            FfiConverterBoolean.write(value.`creator`, buf)
+            FfiConverterBoolean.write(value.`left`, buf)
+            FfiConverterBoolean.write(value.`isAdmin`, buf)
+            FfiConverterTypeGroupAdminRightsDto.write(value.`adminRights`, buf)
+            FfiConverterTypeGroupBannedRightsDto.write(value.`bannedRights`, buf)
+            FfiConverterTypeGroupBannedRightsDto.write(value.`defaultBannedRights`, buf)
+            FfiConverterBoolean.write(value.`forum`, buf)
+            FfiConverterBoolean.write(value.`forumTabs`, buf)
+            FfiConverterBoolean.write(value.`canSetUsername`, buf)
+    }
+}
+
+
+
+data class GroupStarsStatusDto (
+    var `balance`: kotlin.Long
+    ,
+    var `balanceNanos`: kotlin.Int
+    ,
+    var `history`: List<StarsTxDto>
+    ,
+    var `nextOffset`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupStarsStatusDto: FfiConverterRustBuffer<GroupStarsStatusDto> {
+    override fun read(buf: ByteBuffer): GroupStarsStatusDto {
+        return GroupStarsStatusDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeStarsTxDto.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupStarsStatusDto) = (
+            FfiConverterLong.allocationSize(value.`balance`) +
+            FfiConverterInt.allocationSize(value.`balanceNanos`) +
+            FfiConverterSequenceTypeStarsTxDto.allocationSize(value.`history`) +
+            FfiConverterOptionalString.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: GroupStarsStatusDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`balance`, buf)
+            FfiConverterInt.write(value.`balanceNanos`, buf)
+            FfiConverterSequenceTypeStarsTxDto.write(value.`history`, buf)
+            FfiConverterOptionalString.write(value.`nextOffset`, buf)
     }
 }
 
@@ -5168,6 +9572,103 @@ public object FfiConverterTypeInstantViewDto: FfiConverterRustBuffer<InstantView
 
 
 
+/**
+ * `messages.checkChatInvite` preview. `chat_id` is the encoded peer id when
+ * the server names the chat (`chatInviteAlready`/`chatInvitePeek`), else 0.
+ */
+data class InvitePreviewDto (
+    var `title`: kotlin.String
+    ,
+    var `about`: kotlin.String?
+    ,
+    var `participantsCount`: kotlin.Int
+    ,
+    var `isChannel`: kotlin.Boolean
+    ,
+    var `isBroadcast`: kotlin.Boolean
+    ,
+    var `isMegagroup`: kotlin.Boolean
+    ,
+    var `requestNeeded`: kotlin.Boolean
+    ,
+    var `verified`: kotlin.Boolean
+    ,
+    var `scam`: kotlin.Boolean
+    ,
+    var `fake`: kotlin.Boolean
+    ,
+    var `alreadyJoined`: kotlin.Boolean
+    ,
+    var `chatId`: kotlin.Long
+    ,
+    var `expires`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvitePreviewDto: FfiConverterRustBuffer<InvitePreviewDto> {
+    override fun read(buf: ByteBuffer): InvitePreviewDto {
+        return InvitePreviewDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvitePreviewDto) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`about`) +
+            FfiConverterInt.allocationSize(value.`participantsCount`) +
+            FfiConverterBoolean.allocationSize(value.`isChannel`) +
+            FfiConverterBoolean.allocationSize(value.`isBroadcast`) +
+            FfiConverterBoolean.allocationSize(value.`isMegagroup`) +
+            FfiConverterBoolean.allocationSize(value.`requestNeeded`) +
+            FfiConverterBoolean.allocationSize(value.`verified`) +
+            FfiConverterBoolean.allocationSize(value.`scam`) +
+            FfiConverterBoolean.allocationSize(value.`fake`) +
+            FfiConverterBoolean.allocationSize(value.`alreadyJoined`) +
+            FfiConverterLong.allocationSize(value.`chatId`) +
+            FfiConverterOptionalInt.allocationSize(value.`expires`)
+    )
+
+    override fun write(value: InvitePreviewDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`about`, buf)
+            FfiConverterInt.write(value.`participantsCount`, buf)
+            FfiConverterBoolean.write(value.`isChannel`, buf)
+            FfiConverterBoolean.write(value.`isBroadcast`, buf)
+            FfiConverterBoolean.write(value.`isMegagroup`, buf)
+            FfiConverterBoolean.write(value.`requestNeeded`, buf)
+            FfiConverterBoolean.write(value.`verified`, buf)
+            FfiConverterBoolean.write(value.`scam`, buf)
+            FfiConverterBoolean.write(value.`fake`, buf)
+            FfiConverterBoolean.write(value.`alreadyJoined`, buf)
+            FfiConverterLong.write(value.`chatId`, buf)
+            FfiConverterOptionalInt.write(value.`expires`, buf)
+    }
+}
+
+
+
 data class JoinChatDto (
     var `joined`: kotlin.Boolean
     ,
@@ -5211,6 +9712,47 @@ public object FfiConverterTypeJoinChatDto: FfiConverterRustBuffer<JoinChatDto> {
             FfiConverterBoolean.write(value.`canSendPlain`, buf)
             FfiConverterBoolean.write(value.`canSendPhotos`, buf)
             FfiConverterBoolean.write(value.`canSendPolls`, buf)
+    }
+}
+
+
+
+/**
+ * `phone.groupCallStreamRtmpUrl` for a live story RTMP stream.
+ */
+data class LiveRtmpUrlDto (
+    var `url`: kotlin.String
+    ,
+    var `key`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLiveRtmpUrlDto: FfiConverterRustBuffer<LiveRtmpUrlDto> {
+    override fun read(buf: ByteBuffer): LiveRtmpUrlDto {
+        return LiveRtmpUrlDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LiveRtmpUrlDto) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`key`)
+    )
+
+    override fun write(value: LiveRtmpUrlDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`key`, buf)
     }
 }
 
@@ -5297,6 +9839,49 @@ public object FfiConverterTypeLottieSize: FfiConverterRustBuffer<LottieSize> {
     override fun write(value: LottieSize, buf: ByteBuffer) {
             FfiConverterUInt.write(value.`width`, buf)
             FfiConverterUInt.write(value.`height`, buf)
+    }
+}
+
+
+
+data class ManagedStickerPackDto (
+    var `pack`: StickerPackDto
+    ,
+    var `archived`: kotlin.Boolean
+    ,
+    var `installed`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeManagedStickerPackDto: FfiConverterRustBuffer<ManagedStickerPackDto> {
+    override fun read(buf: ByteBuffer): ManagedStickerPackDto {
+        return ManagedStickerPackDto(
+            FfiConverterTypeStickerPackDto.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ManagedStickerPackDto) = (
+            FfiConverterTypeStickerPackDto.allocationSize(value.`pack`) +
+            FfiConverterBoolean.allocationSize(value.`archived`) +
+            FfiConverterBoolean.allocationSize(value.`installed`)
+    )
+
+    override fun write(value: ManagedStickerPackDto, buf: ByteBuffer) {
+            FfiConverterTypeStickerPackDto.write(value.`pack`, buf)
+            FfiConverterBoolean.write(value.`archived`, buf)
+            FfiConverterBoolean.write(value.`installed`, buf)
     }
 }
 
@@ -5390,6 +9975,10 @@ data class MessageDto (
      */
     var `mediaPreviewRestricted`: kotlin.Boolean? = null
     ,
+    var `mediaSpoiler`: kotlin.Boolean? = null
+    ,
+    var `mediaTtlSeconds`: kotlin.Int? = null
+    ,
     /**
      * `message.summary_from_language`: server marked the message summarizable.
      */
@@ -5468,6 +10057,8 @@ public object FfiConverterTypeMessageDto: FfiConverterRustBuffer<MessageDto> {
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalTypeExactPhotoCandidate.read(buf),
             FfiConverterOptionalLong.read(buf),
@@ -5520,6 +10111,8 @@ public object FfiConverterTypeMessageDto: FfiConverterRustBuffer<MessageDto> {
             FfiConverterBoolean.allocationSize(value.`forumTopic`) +
             FfiConverterOptionalString.allocationSize(value.`senderPhotoCacheKey`) +
             FfiConverterOptionalBoolean.allocationSize(value.`mediaPreviewRestricted`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`mediaSpoiler`) +
+            FfiConverterOptionalInt.allocationSize(value.`mediaTtlSeconds`) +
             FfiConverterOptionalString.allocationSize(value.`summaryFromLanguage`) +
             FfiConverterOptionalTypeExactPhotoCandidate.allocationSize(value.`photoCandidate`) +
             FfiConverterOptionalLong.allocationSize(value.`hiddenEditDate`) +
@@ -5571,6 +10164,8 @@ public object FfiConverterTypeMessageDto: FfiConverterRustBuffer<MessageDto> {
             FfiConverterBoolean.write(value.`forumTopic`, buf)
             FfiConverterOptionalString.write(value.`senderPhotoCacheKey`, buf)
             FfiConverterOptionalBoolean.write(value.`mediaPreviewRestricted`, buf)
+            FfiConverterOptionalBoolean.write(value.`mediaSpoiler`, buf)
+            FfiConverterOptionalInt.write(value.`mediaTtlSeconds`, buf)
             FfiConverterOptionalString.write(value.`summaryFromLanguage`, buf)
             FfiConverterOptionalTypeExactPhotoCandidate.write(value.`photoCandidate`, buf)
             FfiConverterOptionalLong.write(value.`hiddenEditDate`, buf)
@@ -5583,6 +10178,54 @@ public object FfiConverterTypeMessageDto: FfiConverterRustBuffer<MessageDto> {
             FfiConverterOptionalString.write(value.`replyMediaKind`, buf)
             FfiConverterOptionalBoolean.write(value.`isRich`, buf)
             FfiConverterOptionalInt.write(value.`replyQuoteOffset`, buf)
+    }
+}
+
+
+
+data class MessageEffectDto (
+    var `id`: kotlin.Long
+    ,
+    var `emoticon`: kotlin.String
+    ,
+    var `premiumRequired`: kotlin.Boolean
+    ,
+    var `effectStickerId`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMessageEffectDto: FfiConverterRustBuffer<MessageEffectDto> {
+    override fun read(buf: ByteBuffer): MessageEffectDto {
+        return MessageEffectDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MessageEffectDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`emoticon`) +
+            FfiConverterBoolean.allocationSize(value.`premiumRequired`) +
+            FfiConverterLong.allocationSize(value.`effectStickerId`)
+    )
+
+    override fun write(value: MessageEffectDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterString.write(value.`emoticon`, buf)
+            FfiConverterBoolean.write(value.`premiumRequired`, buf)
+            FfiConverterLong.write(value.`effectStickerId`, buf)
     }
 }
 
@@ -5621,6 +10264,198 @@ public object FfiConverterTypeMessagesPageDto: FfiConverterRustBuffer<MessagesPa
     override fun write(value: MessagesPageDto, buf: ByteBuffer) {
             FfiConverterSequenceTypeMessageDto.write(value.`messages`, buf)
             FfiConverterInt.write(value.`totalCount`, buf)
+    }
+}
+
+
+
+data class MyBoostDto (
+    var `slot`: kotlin.Int
+    ,
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `expires`: kotlin.Int
+    ,
+    var `cooldownUntil`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMyBoostDto: FfiConverterRustBuffer<MyBoostDto> {
+    override fun read(buf: ByteBuffer): MyBoostDto {
+        return MyBoostDto(
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MyBoostDto) = (
+            FfiConverterInt.allocationSize(value.`slot`) +
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterInt.allocationSize(value.`expires`) +
+            FfiConverterInt.allocationSize(value.`cooldownUntil`)
+    )
+
+    override fun write(value: MyBoostDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`slot`, buf)
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterInt.write(value.`expires`, buf)
+            FfiConverterInt.write(value.`cooldownUntil`, buf)
+    }
+}
+
+
+
+/**
+ * One `peerLocated` entry from `contacts.getLocated`.
+ */
+data class NearbyPeerDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    /**
+     * Active entries from the `usernames` vector, in server order.
+     */
+    var `usernames`: List<kotlin.String>
+    ,
+    /**
+     * `user`, `group`, or `channel`.
+     */
+    var `kind`: kotlin.String
+    ,
+    /**
+     * Server-reported distance in metres.
+     */
+    var `distanceM`: kotlin.Int
+    ,
+    var `membersCount`: kotlin.Int?
+    ,
+    /**
+     * Unix time until which the peer stays discoverable.
+     */
+    var `expires`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNearbyPeerDto: FfiConverterRustBuffer<NearbyPeerDto> {
+    override fun read(buf: ByteBuffer): NearbyPeerDto {
+        return NearbyPeerDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NearbyPeerDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterSequenceString.allocationSize(value.`usernames`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterInt.allocationSize(value.`distanceM`) +
+            FfiConverterOptionalInt.allocationSize(value.`membersCount`) +
+            FfiConverterInt.allocationSize(value.`expires`)
+    )
+
+    override fun write(value: NearbyPeerDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterSequenceString.write(value.`usernames`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterInt.write(value.`distanceM`, buf)
+            FfiConverterOptionalInt.write(value.`membersCount`, buf)
+            FfiConverterInt.write(value.`expires`, buf)
+    }
+}
+
+
+
+/**
+ * `contacts.getLocated` result: nearby peers plus this account's own
+ * discoverability expiry (`peerSelfLocated`), when the server sent one.
+ */
+data class NearbyResultDto (
+    var `peers`: List<NearbyPeerDto>
+    ,
+    var `selfExpires`: kotlin.Int?
+    ,
+    /**
+     * Named parts the server sent that could not be shown as-is
+     * (missing title, unknown peer kind); never silently dropped.
+     */
+    var `failures`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNearbyResultDto: FfiConverterRustBuffer<NearbyResultDto> {
+    override fun read(buf: ByteBuffer): NearbyResultDto {
+        return NearbyResultDto(
+            FfiConverterSequenceTypeNearbyPeerDto.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NearbyResultDto) = (
+            FfiConverterSequenceTypeNearbyPeerDto.allocationSize(value.`peers`) +
+            FfiConverterOptionalInt.allocationSize(value.`selfExpires`) +
+            FfiConverterSequenceString.allocationSize(value.`failures`)
+    )
+
+    override fun write(value: NearbyResultDto, buf: ByteBuffer) {
+            FfiConverterSequenceTypeNearbyPeerDto.write(value.`peers`, buf)
+            FfiConverterOptionalInt.write(value.`selfExpires`, buf)
+            FfiConverterSequenceString.write(value.`failures`, buf)
     }
 }
 
@@ -5795,6 +10630,57 @@ public object FfiConverterTypeOutboxReadDto: FfiConverterRustBuffer<OutboxReadDt
 
 
 
+/**
+ * One channel/megagroup participant's current admin and banned rights.
+ */
+data class ParticipantRightsDto (
+    var `isAdmin`: kotlin.Boolean
+    ,
+    var `adminRights`: GroupAdminRightsDto
+    ,
+    var `bannedRights`: GroupBannedRightsDto
+    ,
+    var `rank`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeParticipantRightsDto: FfiConverterRustBuffer<ParticipantRightsDto> {
+    override fun read(buf: ByteBuffer): ParticipantRightsDto {
+        return ParticipantRightsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeGroupAdminRightsDto.read(buf),
+            FfiConverterTypeGroupBannedRightsDto.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ParticipantRightsDto) = (
+            FfiConverterBoolean.allocationSize(value.`isAdmin`) +
+            FfiConverterTypeGroupAdminRightsDto.allocationSize(value.`adminRights`) +
+            FfiConverterTypeGroupBannedRightsDto.allocationSize(value.`bannedRights`) +
+            FfiConverterOptionalString.allocationSize(value.`rank`)
+    )
+
+    override fun write(value: ParticipantRightsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`isAdmin`, buf)
+            FfiConverterTypeGroupAdminRightsDto.write(value.`adminRights`, buf)
+            FfiConverterTypeGroupBannedRightsDto.write(value.`bannedRights`, buf)
+            FfiConverterOptionalString.write(value.`rank`, buf)
+    }
+}
+
+
+
 data class PasskeyCredentialDto (
     var `id`: kotlin.String
     ,
@@ -5949,6 +10835,271 @@ public object FfiConverterTypePasskeyLoginOptionsDto: FfiConverterRustBuffer<Pas
             FfiConverterString.write(value.`options`, buf)
             FfiConverterInt.write(value.`dcId`, buf)
             FfiConverterLong.write(value.`authKeyId`, buf)
+    }
+}
+
+
+
+data class PaymentFormDto (
+    var `formId`: kotlin.Long
+    ,
+    var `kind`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `description`: kotlin.String
+    ,
+    var `currency`: kotlin.String
+    ,
+    var `total`: kotlin.Long
+    ,
+    var `url`: kotlin.String
+    ,
+    var `nativeProvider`: kotlin.String?
+    ,
+    var `canSaveCredentials`: kotlin.Boolean
+    ,
+    var `passwordMissing`: kotlin.Boolean
+    ,
+    var `savedCredentials`: List<CommerceRowDto>
+    ,
+    var `prices`: List<CommerceRowDto>
+    ,
+    var `needsName`: kotlin.Boolean
+    ,
+    var `needsPhone`: kotlin.Boolean
+    ,
+    var `needsEmail`: kotlin.Boolean
+    ,
+    var `needsShipping`: kotlin.Boolean
+    ,
+    var `flexible`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePaymentFormDto: FfiConverterRustBuffer<PaymentFormDto> {
+    override fun read(buf: ByteBuffer): PaymentFormDto {
+        return PaymentFormDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeCommerceRowDto.read(buf),
+            FfiConverterSequenceTypeCommerceRowDto.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PaymentFormDto) = (
+            FfiConverterLong.allocationSize(value.`formId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterLong.allocationSize(value.`total`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`nativeProvider`) +
+            FfiConverterBoolean.allocationSize(value.`canSaveCredentials`) +
+            FfiConverterBoolean.allocationSize(value.`passwordMissing`) +
+            FfiConverterSequenceTypeCommerceRowDto.allocationSize(value.`savedCredentials`) +
+            FfiConverterSequenceTypeCommerceRowDto.allocationSize(value.`prices`) +
+            FfiConverterBoolean.allocationSize(value.`needsName`) +
+            FfiConverterBoolean.allocationSize(value.`needsPhone`) +
+            FfiConverterBoolean.allocationSize(value.`needsEmail`) +
+            FfiConverterBoolean.allocationSize(value.`needsShipping`) +
+            FfiConverterBoolean.allocationSize(value.`flexible`)
+    )
+
+    override fun write(value: PaymentFormDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`formId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterLong.write(value.`total`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`nativeProvider`, buf)
+            FfiConverterBoolean.write(value.`canSaveCredentials`, buf)
+            FfiConverterBoolean.write(value.`passwordMissing`, buf)
+            FfiConverterSequenceTypeCommerceRowDto.write(value.`savedCredentials`, buf)
+            FfiConverterSequenceTypeCommerceRowDto.write(value.`prices`, buf)
+            FfiConverterBoolean.write(value.`needsName`, buf)
+            FfiConverterBoolean.write(value.`needsPhone`, buf)
+            FfiConverterBoolean.write(value.`needsEmail`, buf)
+            FfiConverterBoolean.write(value.`needsShipping`, buf)
+            FfiConverterBoolean.write(value.`flexible`, buf)
+    }
+}
+
+
+
+data class PaymentResultDto (
+    var `kind`: kotlin.String
+    ,
+    var `url`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePaymentResultDto: FfiConverterRustBuffer<PaymentResultDto> {
+    override fun read(buf: ByteBuffer): PaymentResultDto {
+        return PaymentResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PaymentResultDto) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`url`)
+    )
+
+    override fun write(value: PaymentResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
+    }
+}
+
+
+
+data class PeerRefDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    /**
+     * `user`, `bot`, `chat`, `group` or `channel`.
+     */
+    var `kind`: kotlin.String
+    ,
+    var `premiumRequired`: kotlin.Boolean
+    ,
+    var `membersCount`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePeerRefDto: FfiConverterRustBuffer<PeerRefDto> {
+    override fun read(buf: ByteBuffer): PeerRefDto {
+        return PeerRefDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PeerRefDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`premiumRequired`) +
+            FfiConverterInt.allocationSize(value.`membersCount`)
+    )
+
+    override fun write(value: PeerRefDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`premiumRequired`, buf)
+            FfiConverterInt.write(value.`membersCount`, buf)
+    }
+}
+
+
+
+data class PeerStoriesDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `maxReadId`: kotlin.Int
+    ,
+    var `stories`: List<StoryDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePeerStoriesDto: FfiConverterRustBuffer<PeerStoriesDto> {
+    override fun read(buf: ByteBuffer): PeerStoriesDto {
+        return PeerStoriesDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeStoryDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PeerStoriesDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterInt.allocationSize(value.`maxReadId`) +
+            FfiConverterSequenceTypeStoryDto.allocationSize(value.`stories`)
+    )
+
+    override fun write(value: PeerStoriesDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterInt.write(value.`maxReadId`, buf)
+            FfiConverterSequenceTypeStoryDto.write(value.`stories`, buf)
     }
 }
 
@@ -6252,6 +11403,139 @@ public object FfiConverterTypePollVotersDto: FfiConverterRustBuffer<PollVotersDt
 
 
 
+data class PrepaidGiveawayDto (
+    var `id`: kotlin.Long
+    ,
+    var `months`: kotlin.Int
+    ,
+    var `quantity`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `stars`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePrepaidGiveawayDto: FfiConverterRustBuffer<PrepaidGiveawayDto> {
+    override fun read(buf: ByteBuffer): PrepaidGiveawayDto {
+        return PrepaidGiveawayDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PrepaidGiveawayDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterInt.allocationSize(value.`months`) +
+            FfiConverterInt.allocationSize(value.`quantity`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterLong.allocationSize(value.`stars`)
+    )
+
+    override fun write(value: PrepaidGiveawayDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterInt.write(value.`months`, buf)
+            FfiConverterInt.write(value.`quantity`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterLong.write(value.`stars`, buf)
+    }
+}
+
+
+
+/**
+ * Rules of one privacy key (`account.privacyRules`). User ids are raw
+ * Telegram user ids; chat ids are app `PeerId` values (basic groups
+ * `-id`, channels `-(1_000_000_000_000 + id)`), encoded from the raw TL
+ * ids by chat kind. `bots` is `None` when the server sent neither
+ * `privacyValueAllowBots` nor `privacyValueDisallowBots`.
+ */
+data class PrivacySettingsDto (
+    var `key`: PrivacyKeyDto
+    ,
+    var `audience`: PrivacyAudienceDto
+    ,
+    var `alwaysAllowUserIds`: List<kotlin.Long>
+    ,
+    var `neverAllowUserIds`: List<kotlin.Long>
+    ,
+    var `alwaysAllowChatIds`: List<kotlin.Long>
+    ,
+    var `neverAllowChatIds`: List<kotlin.Long>
+    ,
+    var `allowCloseFriends`: kotlin.Boolean
+    ,
+    var `allowPremium`: kotlin.Boolean
+    ,
+    var `bots`: kotlin.Boolean?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePrivacySettingsDto: FfiConverterRustBuffer<PrivacySettingsDto> {
+    override fun read(buf: ByteBuffer): PrivacySettingsDto {
+        return PrivacySettingsDto(
+            FfiConverterTypePrivacyKeyDto.read(buf),
+            FfiConverterTypePrivacyAudienceDto.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PrivacySettingsDto) = (
+            FfiConverterTypePrivacyKeyDto.allocationSize(value.`key`) +
+            FfiConverterTypePrivacyAudienceDto.allocationSize(value.`audience`) +
+            FfiConverterSequenceLong.allocationSize(value.`alwaysAllowUserIds`) +
+            FfiConverterSequenceLong.allocationSize(value.`neverAllowUserIds`) +
+            FfiConverterSequenceLong.allocationSize(value.`alwaysAllowChatIds`) +
+            FfiConverterSequenceLong.allocationSize(value.`neverAllowChatIds`) +
+            FfiConverterBoolean.allocationSize(value.`allowCloseFriends`) +
+            FfiConverterBoolean.allocationSize(value.`allowPremium`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`bots`)
+    )
+
+    override fun write(value: PrivacySettingsDto, buf: ByteBuffer) {
+            FfiConverterTypePrivacyKeyDto.write(value.`key`, buf)
+            FfiConverterTypePrivacyAudienceDto.write(value.`audience`, buf)
+            FfiConverterSequenceLong.write(value.`alwaysAllowUserIds`, buf)
+            FfiConverterSequenceLong.write(value.`neverAllowUserIds`, buf)
+            FfiConverterSequenceLong.write(value.`alwaysAllowChatIds`, buf)
+            FfiConverterSequenceLong.write(value.`neverAllowChatIds`, buf)
+            FfiConverterBoolean.write(value.`allowCloseFriends`, buf)
+            FfiConverterBoolean.write(value.`allowPremium`, buf)
+            FfiConverterOptionalBoolean.write(value.`bots`, buf)
+    }
+}
+
+
+
 data class ProfileDto (
     var `id`: kotlin.Long
     ,
@@ -6338,6 +11622,54 @@ public object FfiConverterTypeProfileDto: FfiConverterRustBuffer<ProfileDto> {
             FfiConverterOptionalLong.write(value.`statusAt`, buf)
             FfiConverterOptionalString.write(value.`extraJson`, buf)
             FfiConverterOptionalTypePeerReactionPolicy.write(value.`reactionPolicy`, buf)
+    }
+}
+
+
+
+data class ProfileMusicTrackDto (
+    var `documentId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `performer`: kotlin.String
+    ,
+    var `duration`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeProfileMusicTrackDto: FfiConverterRustBuffer<ProfileMusicTrackDto> {
+    override fun read(buf: ByteBuffer): ProfileMusicTrackDto {
+        return ProfileMusicTrackDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ProfileMusicTrackDto) = (
+            FfiConverterLong.allocationSize(value.`documentId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`performer`) +
+            FfiConverterInt.allocationSize(value.`duration`)
+    )
+
+    override fun write(value: ProfileMusicTrackDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`documentId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`performer`, buf)
+            FfiConverterInt.write(value.`duration`, buf)
     }
 }
 
@@ -6677,6 +12009,100 @@ public object FfiConverterTypeReplyTargetDto: FfiConverterRustBuffer<ReplyTarget
 
 
 
+data class ReportOptionDto (
+    var `text`: kotlin.String
+    ,
+    var `option`: kotlin.ByteArray
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportOptionDto: FfiConverterRustBuffer<ReportOptionDto> {
+    override fun read(buf: ByteBuffer): ReportOptionDto {
+        return ReportOptionDto(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReportOptionDto) = (
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterByteArray.allocationSize(value.`option`)
+    )
+
+    override fun write(value: ReportOptionDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterByteArray.write(value.`option`, buf)
+    }
+}
+
+
+
+/**
+ * Decoded `ReportResult`: kind is `choose_option`, `add_comment`, or `reported`.
+ */
+data class ReportResultDto (
+    var `kind`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `options`: List<ReportOptionDto>
+    ,
+    var `commentOption`: kotlin.ByteArray
+    ,
+    var `commentOptional`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReportResultDto: FfiConverterRustBuffer<ReportResultDto> {
+    override fun read(buf: ByteBuffer): ReportResultDto {
+        return ReportResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeReportOptionDto.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReportResultDto) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterSequenceTypeReportOptionDto.allocationSize(value.`options`) +
+            FfiConverterByteArray.allocationSize(value.`commentOption`) +
+            FfiConverterBoolean.allocationSize(value.`commentOptional`)
+    )
+
+    override fun write(value: ReportResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterSequenceTypeReportOptionDto.write(value.`options`, buf)
+            FfiConverterByteArray.write(value.`commentOption`, buf)
+            FfiConverterBoolean.write(value.`commentOptional`, buf)
+    }
+}
+
+
+
 data class ResolvedPeerDto (
     var `peerId`: kotlin.Long
     ,
@@ -6720,6 +12146,107 @@ public object FfiConverterTypeResolvedPeerDto: FfiConverterRustBuffer<ResolvedPe
             FfiConverterOptionalString.write(value.`username`, buf)
             FfiConverterString.write(value.`title`, buf)
             FfiConverterBoolean.write(value.`isBot`, buf)
+    }
+}
+
+
+
+/**
+ * Server rollout and document limits for rich messages
+ * (`rich_messages::get_policy`). `posting` is `disabled`, `premium`, or
+ * `enabled`.
+ */
+data class RichMessagePolicyDto (
+    var `posting`: kotlin.String
+    ,
+    var `maxTextLength`: kotlin.Int
+    ,
+    var `maxBlocks`: kotlin.Int
+    ,
+    var `maxDepth`: kotlin.Int
+    ,
+    var `maxMedia`: kotlin.Int
+    ,
+    var `maxTableColumns`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRichMessagePolicyDto: FfiConverterRustBuffer<RichMessagePolicyDto> {
+    override fun read(buf: ByteBuffer): RichMessagePolicyDto {
+        return RichMessagePolicyDto(
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RichMessagePolicyDto) = (
+            FfiConverterString.allocationSize(value.`posting`) +
+            FfiConverterInt.allocationSize(value.`maxTextLength`) +
+            FfiConverterInt.allocationSize(value.`maxBlocks`) +
+            FfiConverterInt.allocationSize(value.`maxDepth`) +
+            FfiConverterInt.allocationSize(value.`maxMedia`) +
+            FfiConverterInt.allocationSize(value.`maxTableColumns`)
+    )
+
+    override fun write(value: RichMessagePolicyDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`posting`, buf)
+            FfiConverterInt.write(value.`maxTextLength`, buf)
+            FfiConverterInt.write(value.`maxBlocks`, buf)
+            FfiConverterInt.write(value.`maxDepth`, buf)
+            FfiConverterInt.write(value.`maxMedia`, buf)
+            FfiConverterInt.write(value.`maxTableColumns`, buf)
+    }
+}
+
+
+
+data class RtmpUrlDto (
+    var `url`: kotlin.String
+    ,
+    var `key`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRtmpUrlDto: FfiConverterRustBuffer<RtmpUrlDto> {
+    override fun read(buf: ByteBuffer): RtmpUrlDto {
+        return RtmpUrlDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RtmpUrlDto) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`key`)
+    )
+
+    override fun write(value: RtmpUrlDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`key`, buf)
     }
 }
 
@@ -6778,6 +12305,97 @@ public object FfiConverterTypeSavedGifDto: FfiConverterRustBuffer<SavedGifDto> {
             FfiConverterOptionalInt.write(value.`width`, buf)
             FfiConverterOptionalInt.write(value.`height`, buf)
             FfiConverterOptionalLong.write(value.`size`, buf)
+    }
+}
+
+
+
+data class SavedTagDto (
+    var `emoticon`: kotlin.String
+    ,
+    var `documentId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `count`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSavedTagDto: FfiConverterRustBuffer<SavedTagDto> {
+    override fun read(buf: ByteBuffer): SavedTagDto {
+        return SavedTagDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SavedTagDto) = (
+            FfiConverterString.allocationSize(value.`emoticon`) +
+            FfiConverterLong.allocationSize(value.`documentId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterInt.allocationSize(value.`count`)
+    )
+
+    override fun write(value: SavedTagDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`emoticon`, buf)
+            FfiConverterLong.write(value.`documentId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterInt.write(value.`count`, buf)
+    }
+}
+
+
+
+data class SavedTagMessageDto (
+    var `id`: kotlin.Int
+    ,
+    var `text`: kotlin.String
+    ,
+    var `date`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSavedTagMessageDto: FfiConverterRustBuffer<SavedTagMessageDto> {
+    override fun read(buf: ByteBuffer): SavedTagMessageDto {
+        return SavedTagMessageDto(
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SavedTagMessageDto) = (
+            FfiConverterInt.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterInt.allocationSize(value.`date`)
+    )
+
+    override fun write(value: SavedTagMessageDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterInt.write(value.`date`, buf)
     }
 }
 
@@ -6884,6 +12502,505 @@ public object FfiConverterTypeSearchPeerDto: FfiConverterRustBuffer<SearchPeerDt
 
 
 
+data class SecretChatDto (
+    var `id`: kotlin.Int
+    ,
+    var `accessHash`: kotlin.Long
+    ,
+    var `state`: kotlin.String
+    ,
+    var `adminId`: kotlin.Long
+    ,
+    var `participantId`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `gAOrB`: kotlin.ByteArray
+    ,
+    var `keyFingerprint`: kotlin.Long
+    ,
+    var `historyDeleted`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretChatDto: FfiConverterRustBuffer<SecretChatDto> {
+    override fun read(buf: ByteBuffer): SecretChatDto {
+        return SecretChatDto(
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretChatDto) = (
+            FfiConverterInt.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`accessHash`) +
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterLong.allocationSize(value.`adminId`) +
+            FfiConverterLong.allocationSize(value.`participantId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterByteArray.allocationSize(value.`gAOrB`) +
+            FfiConverterLong.allocationSize(value.`keyFingerprint`) +
+            FfiConverterBoolean.allocationSize(value.`historyDeleted`)
+    )
+
+    override fun write(value: SecretChatDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`id`, buf)
+            FfiConverterLong.write(value.`accessHash`, buf)
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterLong.write(value.`adminId`, buf)
+            FfiConverterLong.write(value.`participantId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterByteArray.write(value.`gAOrB`, buf)
+            FfiConverterLong.write(value.`keyFingerprint`, buf)
+            FfiConverterBoolean.write(value.`historyDeleted`, buf)
+    }
+}
+
+
+
+data class SecretChatResultDto (
+    var `stateJson`: kotlin.String
+    ,
+    var `chat`: SecretChatDto
+    ,
+    var `fingerprintHex`: kotlin.String
+    ,
+    /**
+     * Named failure; empty means success. State is still returned so a
+     * burned seq_no or pending service action is never reused or lost.
+     */
+    var `error`: kotlin.String
+    ,
+    /**
+     * Server dates of transmitted text payloads still retained in
+     * state, so the app dates outgoing messages from the server
+     * response, never from its local clock.
+     */
+    var `sentDates`: List<SecretSentDateDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretChatResultDto: FfiConverterRustBuffer<SecretChatResultDto> {
+    override fun read(buf: ByteBuffer): SecretChatResultDto {
+        return SecretChatResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterTypeSecretChatDto.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeSecretSentDateDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretChatResultDto) = (
+            FfiConverterString.allocationSize(value.`stateJson`) +
+            FfiConverterTypeSecretChatDto.allocationSize(value.`chat`) +
+            FfiConverterString.allocationSize(value.`fingerprintHex`) +
+            FfiConverterString.allocationSize(value.`error`) +
+            FfiConverterSequenceTypeSecretSentDateDto.allocationSize(value.`sentDates`)
+    )
+
+    override fun write(value: SecretChatResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`stateJson`, buf)
+            FfiConverterTypeSecretChatDto.write(value.`chat`, buf)
+            FfiConverterString.write(value.`fingerprintHex`, buf)
+            FfiConverterString.write(value.`error`, buf)
+            FfiConverterSequenceTypeSecretSentDateDto.write(value.`sentDates`, buf)
+    }
+}
+
+
+
+data class SecretEncryptedMessageDto (
+    var `randomId`: kotlin.Long
+    ,
+    var `chatId`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `bytes`: kotlin.ByteArray
+    ,
+    var `fileId`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretEncryptedMessageDto: FfiConverterRustBuffer<SecretEncryptedMessageDto> {
+    override fun read(buf: ByteBuffer): SecretEncryptedMessageDto {
+        return SecretEncryptedMessageDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretEncryptedMessageDto) = (
+            FfiConverterLong.allocationSize(value.`randomId`) +
+            FfiConverterInt.allocationSize(value.`chatId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterByteArray.allocationSize(value.`bytes`) +
+            FfiConverterLong.allocationSize(value.`fileId`)
+    )
+
+    override fun write(value: SecretEncryptedMessageDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`randomId`, buf)
+            FfiConverterInt.write(value.`chatId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterByteArray.write(value.`bytes`, buf)
+            FfiConverterLong.write(value.`fileId`, buf)
+    }
+}
+
+
+
+data class SecretPlainMessageDto (
+    var `randomId`: kotlin.Long
+    ,
+    var `text`: kotlin.String
+    ,
+    var `ttlSeconds`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `serviceAction`: kotlin.String
+    ,
+    var `serviceTtlSeconds`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretPlainMessageDto: FfiConverterRustBuffer<SecretPlainMessageDto> {
+    override fun read(buf: ByteBuffer): SecretPlainMessageDto {
+        return SecretPlainMessageDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretPlainMessageDto) = (
+            FfiConverterLong.allocationSize(value.`randomId`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterInt.allocationSize(value.`ttlSeconds`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterString.allocationSize(value.`serviceAction`) +
+            FfiConverterInt.allocationSize(value.`serviceTtlSeconds`)
+    )
+
+    override fun write(value: SecretPlainMessageDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`randomId`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterInt.write(value.`ttlSeconds`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterString.write(value.`serviceAction`, buf)
+            FfiConverterInt.write(value.`serviceTtlSeconds`, buf)
+    }
+}
+
+
+
+data class SecretProcessResultDto (
+    var `stateJson`: kotlin.String
+    ,
+    var `message`: SecretPlainMessageDto?
+    ,
+    /**
+     * Every message delivered by this call, in seq order, including any
+     * waiting-queue messages released when a gap filled.
+     */
+    var `messages`: List<SecretPlainMessageDto>
+    ,
+    var `fingerprintHex`: kotlin.String
+    ,
+    var `error`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretProcessResultDto: FfiConverterRustBuffer<SecretProcessResultDto> {
+    override fun read(buf: ByteBuffer): SecretProcessResultDto {
+        return SecretProcessResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeSecretPlainMessageDto.read(buf),
+            FfiConverterSequenceTypeSecretPlainMessageDto.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretProcessResultDto) = (
+            FfiConverterString.allocationSize(value.`stateJson`) +
+            FfiConverterOptionalTypeSecretPlainMessageDto.allocationSize(value.`message`) +
+            FfiConverterSequenceTypeSecretPlainMessageDto.allocationSize(value.`messages`) +
+            FfiConverterString.allocationSize(value.`fingerprintHex`) +
+            FfiConverterString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: SecretProcessResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`stateJson`, buf)
+            FfiConverterOptionalTypeSecretPlainMessageDto.write(value.`message`, buf)
+            FfiConverterSequenceTypeSecretPlainMessageDto.write(value.`messages`, buf)
+            FfiConverterString.write(value.`fingerprintHex`, buf)
+            FfiConverterString.write(value.`error`, buf)
+    }
+}
+
+
+
+data class SecretSendResultDto (
+    var `stateJson`: kotlin.String
+    ,
+    var `randomId`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+    ,
+    /**
+     * Named failure; empty means success. On failure the state still
+     * carries the burned seq_no so it is never reused.
+     */
+    var `error`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretSendResultDto: FfiConverterRustBuffer<SecretSendResultDto> {
+    override fun read(buf: ByteBuffer): SecretSendResultDto {
+        return SecretSendResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretSendResultDto) = (
+            FfiConverterString.allocationSize(value.`stateJson`) +
+            FfiConverterLong.allocationSize(value.`randomId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: SecretSendResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`stateJson`, buf)
+            FfiConverterLong.write(value.`randomId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterString.write(value.`error`, buf)
+    }
+}
+
+
+
+/**
+ * Server date of one transmitted text payload, by random_id.
+ */
+data class SecretSentDateDto (
+    var `randomId`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSecretSentDateDto: FfiConverterRustBuffer<SecretSentDateDto> {
+    override fun read(buf: ByteBuffer): SecretSentDateDto {
+        return SecretSentDateDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SecretSentDateDto) = (
+            FfiConverterLong.allocationSize(value.`randomId`) +
+            FfiConverterInt.allocationSize(value.`date`)
+    )
+
+    override fun write(value: SecretSentDateDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`randomId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+    }
+}
+
+
+
+data class SelfProfileExtrasDto (
+    var `birthdayDay`: kotlin.Int?
+    ,
+    var `birthdayMonth`: kotlin.Int?
+    ,
+    var `birthdayYear`: kotlin.Int?
+    ,
+    var `personalChannelId`: kotlin.Long?
+    ,
+    var `personalChannelTitle`: kotlin.String?
+    ,
+    var `savedMusic`: ProfileMusicTrackDto?
+    ,
+    var `emojiStatusDocumentId`: kotlin.Long?
+    ,
+    var `emojiStatusCollectibleId`: kotlin.Long?
+    ,
+    var `nameColor`: kotlin.Int?
+    ,
+    var `nameBackgroundEmojiId`: kotlin.Long?
+    ,
+    var `nameCollectibleAccentColor`: kotlin.Int?
+    ,
+    var `profileColor`: kotlin.Int?
+    ,
+    var `profileBackgroundEmojiId`: kotlin.Long?
+    ,
+    var `profileCollectibleAccentColor`: kotlin.Int?
+    ,
+    var `usernames`: List<AccountUsernameDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSelfProfileExtrasDto: FfiConverterRustBuffer<SelfProfileExtrasDto> {
+    override fun read(buf: ByteBuffer): SelfProfileExtrasDto {
+        return SelfProfileExtrasDto(
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeProfileMusicTrackDto.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterSequenceTypeAccountUsernameDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SelfProfileExtrasDto) = (
+            FfiConverterOptionalInt.allocationSize(value.`birthdayDay`) +
+            FfiConverterOptionalInt.allocationSize(value.`birthdayMonth`) +
+            FfiConverterOptionalInt.allocationSize(value.`birthdayYear`) +
+            FfiConverterOptionalLong.allocationSize(value.`personalChannelId`) +
+            FfiConverterOptionalString.allocationSize(value.`personalChannelTitle`) +
+            FfiConverterOptionalTypeProfileMusicTrackDto.allocationSize(value.`savedMusic`) +
+            FfiConverterOptionalLong.allocationSize(value.`emojiStatusDocumentId`) +
+            FfiConverterOptionalLong.allocationSize(value.`emojiStatusCollectibleId`) +
+            FfiConverterOptionalInt.allocationSize(value.`nameColor`) +
+            FfiConverterOptionalLong.allocationSize(value.`nameBackgroundEmojiId`) +
+            FfiConverterOptionalInt.allocationSize(value.`nameCollectibleAccentColor`) +
+            FfiConverterOptionalInt.allocationSize(value.`profileColor`) +
+            FfiConverterOptionalLong.allocationSize(value.`profileBackgroundEmojiId`) +
+            FfiConverterOptionalInt.allocationSize(value.`profileCollectibleAccentColor`) +
+            FfiConverterSequenceTypeAccountUsernameDto.allocationSize(value.`usernames`)
+    )
+
+    override fun write(value: SelfProfileExtrasDto, buf: ByteBuffer) {
+            FfiConverterOptionalInt.write(value.`birthdayDay`, buf)
+            FfiConverterOptionalInt.write(value.`birthdayMonth`, buf)
+            FfiConverterOptionalInt.write(value.`birthdayYear`, buf)
+            FfiConverterOptionalLong.write(value.`personalChannelId`, buf)
+            FfiConverterOptionalString.write(value.`personalChannelTitle`, buf)
+            FfiConverterOptionalTypeProfileMusicTrackDto.write(value.`savedMusic`, buf)
+            FfiConverterOptionalLong.write(value.`emojiStatusDocumentId`, buf)
+            FfiConverterOptionalLong.write(value.`emojiStatusCollectibleId`, buf)
+            FfiConverterOptionalInt.write(value.`nameColor`, buf)
+            FfiConverterOptionalLong.write(value.`nameBackgroundEmojiId`, buf)
+            FfiConverterOptionalInt.write(value.`nameCollectibleAccentColor`, buf)
+            FfiConverterOptionalInt.write(value.`profileColor`, buf)
+            FfiConverterOptionalLong.write(value.`profileBackgroundEmojiId`, buf)
+            FfiConverterOptionalInt.write(value.`profileCollectibleAccentColor`, buf)
+            FfiConverterSequenceTypeAccountUsernameDto.write(value.`usernames`, buf)
+    }
+}
+
+
+
 data class SendOptions (
     var `silent`: kotlin.Boolean
     ,
@@ -6922,6 +13039,1181 @@ public object FfiConverterTypeSendOptions: FfiConverterRustBuffer<SendOptions> {
             FfiConverterBoolean.write(value.`silent`, buf)
             FfiConverterBoolean.write(value.`noWebpage`, buf)
             FfiConverterOptionalInt.write(value.`scheduleDate`, buf)
+    }
+}
+
+
+
+/**
+ * One chat inside a shared-folder invite, update set, or leave suggestion.
+ * `kind` is `user`, `bot`, `group`, or `channel`; `title` is empty when the
+ * server response carried no name for the peer (leave suggestions).
+ */
+data class SharedFolderChatDto (
+    var `chatId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `kind`: kotlin.String
+    ,
+    /**
+     * Already a member of this chat (invite preview only).
+     */
+    var `alreadyJoined`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderChatDto: FfiConverterRustBuffer<SharedFolderChatDto> {
+    override fun read(buf: ByteBuffer): SharedFolderChatDto {
+        return SharedFolderChatDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderChatDto) = (
+            FfiConverterLong.allocationSize(value.`chatId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`alreadyJoined`)
+    )
+
+    override fun write(value: SharedFolderChatDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`chatId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`alreadyJoined`, buf)
+    }
+}
+
+
+
+/**
+ * One exported shared-folder invite link (`exportedChatlistInvite`).
+ */
+data class SharedFolderInviteDto (
+    var `title`: kotlin.String
+    ,
+    var `url`: kotlin.String
+    ,
+    /**
+     * Last path segment of `url`; the slug edit/delete calls take.
+     */
+    var `slug`: kotlin.String
+    ,
+    var `chatIds`: List<kotlin.Long>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderInviteDto: FfiConverterRustBuffer<SharedFolderInviteDto> {
+    override fun read(buf: ByteBuffer): SharedFolderInviteDto {
+        return SharedFolderInviteDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderInviteDto) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterSequenceLong.allocationSize(value.`chatIds`)
+    )
+
+    override fun write(value: SharedFolderInviteDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterSequenceLong.write(value.`chatIds`, buf)
+    }
+}
+
+
+
+data class SharedFolderInvitesDto (
+    var `invites`: List<SharedFolderInviteDto>
+    ,
+    /**
+     * Names for the peers referenced by the invites.
+     */
+    var `chats`: List<SharedFolderChatDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderInvitesDto: FfiConverterRustBuffer<SharedFolderInvitesDto> {
+    override fun read(buf: ByteBuffer): SharedFolderInvitesDto {
+        return SharedFolderInvitesDto(
+            FfiConverterSequenceTypeSharedFolderInviteDto.read(buf),
+            FfiConverterSequenceTypeSharedFolderChatDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderInvitesDto) = (
+            FfiConverterSequenceTypeSharedFolderInviteDto.allocationSize(value.`invites`) +
+            FfiConverterSequenceTypeSharedFolderChatDto.allocationSize(value.`chats`)
+    )
+
+    override fun write(value: SharedFolderInvitesDto, buf: ByteBuffer) {
+            FfiConverterSequenceTypeSharedFolderInviteDto.write(value.`invites`, buf)
+            FfiConverterSequenceTypeSharedFolderChatDto.write(value.`chats`, buf)
+    }
+}
+
+
+
+/**
+ * Preview of a shared-folder invite link (`chatlists.checkChatlistInvite`).
+ */
+data class SharedFolderPreviewDto (
+    /**
+     * The folder is already in the account's folder list.
+     */
+    var `alreadyJoined`: kotlin.Boolean
+    ,
+    /**
+     * Existing folder id when `already_joined`, otherwise 0.
+     */
+    var `filterId`: kotlin.Int
+    ,
+    var `title`: kotlin.String
+    ,
+    var `emoticon`: kotlin.String
+    ,
+    var `chats`: List<SharedFolderChatDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderPreviewDto: FfiConverterRustBuffer<SharedFolderPreviewDto> {
+    override fun read(buf: ByteBuffer): SharedFolderPreviewDto {
+        return SharedFolderPreviewDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeSharedFolderChatDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderPreviewDto) = (
+            FfiConverterBoolean.allocationSize(value.`alreadyJoined`) +
+            FfiConverterInt.allocationSize(value.`filterId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`emoticon`) +
+            FfiConverterSequenceTypeSharedFolderChatDto.allocationSize(value.`chats`)
+    )
+
+    override fun write(value: SharedFolderPreviewDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`alreadyJoined`, buf)
+            FfiConverterInt.write(value.`filterId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`emoticon`, buf)
+            FfiConverterSequenceTypeSharedFolderChatDto.write(value.`chats`, buf)
+    }
+}
+
+
+
+/**
+ * Whether this account owns invite links for a folder
+ * (`dialogFilterChatlist.has_my_invites`).
+ */
+data class SharedFolderRightsDto (
+    var `shared`: kotlin.Boolean
+    ,
+    var `hasMyInvites`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderRightsDto: FfiConverterRustBuffer<SharedFolderRightsDto> {
+    override fun read(buf: ByteBuffer): SharedFolderRightsDto {
+        return SharedFolderRightsDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderRightsDto) = (
+            FfiConverterBoolean.allocationSize(value.`shared`) +
+            FfiConverterBoolean.allocationSize(value.`hasMyInvites`)
+    )
+
+    override fun write(value: SharedFolderRightsDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`shared`, buf)
+            FfiConverterBoolean.write(value.`hasMyInvites`, buf)
+    }
+}
+
+
+
+/**
+ * Chats a joined shared folder gained since it was added
+ * (`chatlists.getChatlistUpdates`).
+ */
+data class SharedFolderUpdatesDto (
+    var `chats`: List<SharedFolderChatDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSharedFolderUpdatesDto: FfiConverterRustBuffer<SharedFolderUpdatesDto> {
+    override fun read(buf: ByteBuffer): SharedFolderUpdatesDto {
+        return SharedFolderUpdatesDto(
+            FfiConverterSequenceTypeSharedFolderChatDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SharedFolderUpdatesDto) = (
+            FfiConverterSequenceTypeSharedFolderChatDto.allocationSize(value.`chats`)
+    )
+
+    override fun write(value: SharedFolderUpdatesDto, buf: ByteBuffer) {
+            FfiConverterSequenceTypeSharedFolderChatDto.write(value.`chats`, buf)
+    }
+}
+
+
+
+/**
+ * One `sponsoredMessage` from `messages.getSponsoredMessages`.
+ */
+data class SponsoredMessageDto (
+    /**
+     * Opaque id echoed back to view/click reporting.
+     */
+    var `randomId`: kotlin.ByteArray
+    ,
+    var `url`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `message`: kotlin.String
+    ,
+    var `buttonText`: kotlin.String
+    ,
+    var `sponsorInfo`: kotlin.String?
+    ,
+    var `additionalInfo`: kotlin.String?
+    ,
+    var `recommended`: kotlin.Boolean
+    ,
+    var `canReport`: kotlin.Boolean
+    ,
+    var `minDisplayDuration`: kotlin.Int?
+    ,
+    var `maxDisplayDuration`: kotlin.Int?
+    ,
+    /**
+     * `entities` in the same JSON shape as message entities.
+     */
+    var `entitiesJson`: kotlin.String?
+    ,
+    /**
+     * `photo.id` when the sponsored message carries a photo.
+     */
+    var `photoId`: kotlin.Long?
+    ,
+    /**
+     * Inline JPEG bytes from the photo's stripped/cached size, when sent.
+     */
+    var `photoThumb`: kotlin.ByteArray?
+    ,
+    /**
+     * `media` kind: `photo`, `video`, `document`, or the TL variant name.
+     */
+    var `mediaKind`: kotlin.String?
+    ,
+    /**
+     * Inline JPEG bytes from the media's stripped/cached thumb, when sent.
+     */
+    var `mediaThumb`: kotlin.ByteArray?
+    ,
+    /**
+     * Media-index key of the sponsored photo, for the existing
+     * `download_message_media`/`download_message_display` path with the
+     * channel peer id. Synthetic negative id, never a real message id.
+     */
+    var `photoKey`: kotlin.Int?
+    ,
+    /**
+     * Media-index key of the sponsored media, same download path.
+     */
+    var `mediaKey`: kotlin.Int?
+    ,
+    /**
+     * Original document file name, when the server sent one.
+     */
+    var `mediaFileName`: kotlin.String?
+    ,
+    /**
+     * Original media MIME type, when the server sent one. Photos carry
+     * no MIME type in TL, so this stays `None` for them.
+     */
+    var `mediaMimeType`: kotlin.String?
+    ,
+    /**
+     * `color` PeerColor id, when the server sent a plain peer color.
+     */
+    var `colorId`: kotlin.Int?
+    ,
+    /**
+     * Resolved accent RGB (`help.getPeerColors` set or collectible
+     * `accent_color`), when resolution succeeded.
+     */
+    var `accentColor`: kotlin.Int?
+    ,
+    var `accentDarkColor`: kotlin.Int?
+    ,
+    /**
+     * Full gradient color set, when the peer color carries more than
+     * the single accent; never truncated to the first entry silently.
+     */
+    var `accentColors`: List<kotlin.Int>
+    ,
+    var `accentDarkColors`: List<kotlin.Int>
+    ,
+    var `backgroundEmojiId`: kotlin.Long?
+    ,
+    /**
+     * Named failure resolving `color`, when it could not be used.
+     */
+    var `colorError`: kotlin.String?
+    ,
+    /**
+     * The `photo` field was present (including `photoEmpty`).
+     */
+    var `photoPresent`: kotlin.Boolean
+    ,
+    /**
+     * The `media` field was present (including empty variants).
+     */
+    var `mediaPresent`: kotlin.Boolean
+    ,
+    /**
+     * `media.spoiler` on photo/document media.
+     */
+    var `mediaSpoiler`: kotlin.Boolean
+    ,
+    /**
+     * Video document carries `nosound`.
+     */
+    var `mediaVideoNosound`: kotlin.Boolean
+    ,
+    /**
+     * Webpage fields, when `media` is a real `webPage`.
+     */
+    var `webpageTitle`: kotlin.String?
+    ,
+    var `webpageDescription`: kotlin.String?
+    ,
+    var `webpageUrl`: kotlin.String?
+    ,
+    var `webpageDisplayUrl`: kotlin.String?
+    ,
+    var `webpageSiteName`: kotlin.String?
+    ,
+    var `webpageAuthor`: kotlin.String?
+    ,
+    var `webpageType`: kotlin.String?
+    ,
+    var `webpageEmbedUrl`: kotlin.String?
+    ,
+    var `webpageEmbedType`: kotlin.String?
+    ,
+    var `webpageEmbedWidth`: kotlin.Int?
+    ,
+    var `webpageEmbedHeight`: kotlin.Int?
+    ,
+    var `webpageDuration`: kotlin.Int?
+    ,
+    /**
+     * Webpage cover photo present alongside a webpage document.
+     */
+    var `webpagePhotoPresent`: kotlin.Boolean
+    ,
+    var `webpagePhotoKey`: kotlin.Int?
+    ,
+    var `webpagePhotoThumb`: kotlin.ByteArray?
+    ,
+    /**
+     * Named media/entity parts present but not renderable here.
+     */
+    var `unsupported`: List<kotlin.String>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSponsoredMessageDto: FfiConverterRustBuffer<SponsoredMessageDto> {
+    override fun read(buf: ByteBuffer): SponsoredMessageDto {
+        return SponsoredMessageDto(
+            FfiConverterByteArray.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalByteArray.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalByteArray.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterSequenceInt.read(buf),
+            FfiConverterSequenceInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalByteArray.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SponsoredMessageDto) = (
+            FfiConverterByteArray.allocationSize(value.`randomId`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`message`) +
+            FfiConverterString.allocationSize(value.`buttonText`) +
+            FfiConverterOptionalString.allocationSize(value.`sponsorInfo`) +
+            FfiConverterOptionalString.allocationSize(value.`additionalInfo`) +
+            FfiConverterBoolean.allocationSize(value.`recommended`) +
+            FfiConverterBoolean.allocationSize(value.`canReport`) +
+            FfiConverterOptionalInt.allocationSize(value.`minDisplayDuration`) +
+            FfiConverterOptionalInt.allocationSize(value.`maxDisplayDuration`) +
+            FfiConverterOptionalString.allocationSize(value.`entitiesJson`) +
+            FfiConverterOptionalLong.allocationSize(value.`photoId`) +
+            FfiConverterOptionalByteArray.allocationSize(value.`photoThumb`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaKind`) +
+            FfiConverterOptionalByteArray.allocationSize(value.`mediaThumb`) +
+            FfiConverterOptionalInt.allocationSize(value.`photoKey`) +
+            FfiConverterOptionalInt.allocationSize(value.`mediaKey`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaFileName`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaMimeType`) +
+            FfiConverterOptionalInt.allocationSize(value.`colorId`) +
+            FfiConverterOptionalInt.allocationSize(value.`accentColor`) +
+            FfiConverterOptionalInt.allocationSize(value.`accentDarkColor`) +
+            FfiConverterSequenceInt.allocationSize(value.`accentColors`) +
+            FfiConverterSequenceInt.allocationSize(value.`accentDarkColors`) +
+            FfiConverterOptionalLong.allocationSize(value.`backgroundEmojiId`) +
+            FfiConverterOptionalString.allocationSize(value.`colorError`) +
+            FfiConverterBoolean.allocationSize(value.`photoPresent`) +
+            FfiConverterBoolean.allocationSize(value.`mediaPresent`) +
+            FfiConverterBoolean.allocationSize(value.`mediaSpoiler`) +
+            FfiConverterBoolean.allocationSize(value.`mediaVideoNosound`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageTitle`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageDescription`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageDisplayUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageSiteName`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageAuthor`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageType`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageEmbedUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`webpageEmbedType`) +
+            FfiConverterOptionalInt.allocationSize(value.`webpageEmbedWidth`) +
+            FfiConverterOptionalInt.allocationSize(value.`webpageEmbedHeight`) +
+            FfiConverterOptionalInt.allocationSize(value.`webpageDuration`) +
+            FfiConverterBoolean.allocationSize(value.`webpagePhotoPresent`) +
+            FfiConverterOptionalInt.allocationSize(value.`webpagePhotoKey`) +
+            FfiConverterOptionalByteArray.allocationSize(value.`webpagePhotoThumb`) +
+            FfiConverterSequenceString.allocationSize(value.`unsupported`)
+    )
+
+    override fun write(value: SponsoredMessageDto, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`randomId`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`message`, buf)
+            FfiConverterString.write(value.`buttonText`, buf)
+            FfiConverterOptionalString.write(value.`sponsorInfo`, buf)
+            FfiConverterOptionalString.write(value.`additionalInfo`, buf)
+            FfiConverterBoolean.write(value.`recommended`, buf)
+            FfiConverterBoolean.write(value.`canReport`, buf)
+            FfiConverterOptionalInt.write(value.`minDisplayDuration`, buf)
+            FfiConverterOptionalInt.write(value.`maxDisplayDuration`, buf)
+            FfiConverterOptionalString.write(value.`entitiesJson`, buf)
+            FfiConverterOptionalLong.write(value.`photoId`, buf)
+            FfiConverterOptionalByteArray.write(value.`photoThumb`, buf)
+            FfiConverterOptionalString.write(value.`mediaKind`, buf)
+            FfiConverterOptionalByteArray.write(value.`mediaThumb`, buf)
+            FfiConverterOptionalInt.write(value.`photoKey`, buf)
+            FfiConverterOptionalInt.write(value.`mediaKey`, buf)
+            FfiConverterOptionalString.write(value.`mediaFileName`, buf)
+            FfiConverterOptionalString.write(value.`mediaMimeType`, buf)
+            FfiConverterOptionalInt.write(value.`colorId`, buf)
+            FfiConverterOptionalInt.write(value.`accentColor`, buf)
+            FfiConverterOptionalInt.write(value.`accentDarkColor`, buf)
+            FfiConverterSequenceInt.write(value.`accentColors`, buf)
+            FfiConverterSequenceInt.write(value.`accentDarkColors`, buf)
+            FfiConverterOptionalLong.write(value.`backgroundEmojiId`, buf)
+            FfiConverterOptionalString.write(value.`colorError`, buf)
+            FfiConverterBoolean.write(value.`photoPresent`, buf)
+            FfiConverterBoolean.write(value.`mediaPresent`, buf)
+            FfiConverterBoolean.write(value.`mediaSpoiler`, buf)
+            FfiConverterBoolean.write(value.`mediaVideoNosound`, buf)
+            FfiConverterOptionalString.write(value.`webpageTitle`, buf)
+            FfiConverterOptionalString.write(value.`webpageDescription`, buf)
+            FfiConverterOptionalString.write(value.`webpageUrl`, buf)
+            FfiConverterOptionalString.write(value.`webpageDisplayUrl`, buf)
+            FfiConverterOptionalString.write(value.`webpageSiteName`, buf)
+            FfiConverterOptionalString.write(value.`webpageAuthor`, buf)
+            FfiConverterOptionalString.write(value.`webpageType`, buf)
+            FfiConverterOptionalString.write(value.`webpageEmbedUrl`, buf)
+            FfiConverterOptionalString.write(value.`webpageEmbedType`, buf)
+            FfiConverterOptionalInt.write(value.`webpageEmbedWidth`, buf)
+            FfiConverterOptionalInt.write(value.`webpageEmbedHeight`, buf)
+            FfiConverterOptionalInt.write(value.`webpageDuration`, buf)
+            FfiConverterBoolean.write(value.`webpagePhotoPresent`, buf)
+            FfiConverterOptionalInt.write(value.`webpagePhotoKey`, buf)
+            FfiConverterOptionalByteArray.write(value.`webpagePhotoThumb`, buf)
+            FfiConverterSequenceString.write(value.`unsupported`, buf)
+    }
+}
+
+
+
+/**
+ * `messages.sponsoredMessages` page with its display cadence fields.
+ */
+data class SponsoredMessagesDto (
+    var `postsBetween`: kotlin.Int?
+    ,
+    var `startDelay`: kotlin.Int?
+    ,
+    var `betweenDelay`: kotlin.Int?
+    ,
+    var `messages`: List<SponsoredMessageDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSponsoredMessagesDto: FfiConverterRustBuffer<SponsoredMessagesDto> {
+    override fun read(buf: ByteBuffer): SponsoredMessagesDto {
+        return SponsoredMessagesDto(
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterSequenceTypeSponsoredMessageDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SponsoredMessagesDto) = (
+            FfiConverterOptionalInt.allocationSize(value.`postsBetween`) +
+            FfiConverterOptionalInt.allocationSize(value.`startDelay`) +
+            FfiConverterOptionalInt.allocationSize(value.`betweenDelay`) +
+            FfiConverterSequenceTypeSponsoredMessageDto.allocationSize(value.`messages`)
+    )
+
+    override fun write(value: SponsoredMessagesDto, buf: ByteBuffer) {
+            FfiConverterOptionalInt.write(value.`postsBetween`, buf)
+            FfiConverterOptionalInt.write(value.`startDelay`, buf)
+            FfiConverterOptionalInt.write(value.`betweenDelay`, buf)
+            FfiConverterSequenceTypeSponsoredMessageDto.write(value.`messages`, buf)
+    }
+}
+
+
+
+/**
+ * One `sponsoredMessageReportOption` from a report flow.
+ */
+data class SponsoredReportOptionDto (
+    var `text`: kotlin.String
+    ,
+    var `option`: kotlin.ByteArray
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSponsoredReportOptionDto: FfiConverterRustBuffer<SponsoredReportOptionDto> {
+    override fun read(buf: ByteBuffer): SponsoredReportOptionDto {
+        return SponsoredReportOptionDto(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SponsoredReportOptionDto) = (
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterByteArray.allocationSize(value.`option`)
+    )
+
+    override fun write(value: SponsoredReportOptionDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterByteArray.write(value.`option`, buf)
+    }
+}
+
+
+
+/**
+ * `channels.SponsoredMessageReportResult` from
+ * `messages.reportSponsoredMessage`.
+ */
+data class SponsoredReportResultDto (
+    /**
+     * `choose_option`, `ads_hidden`, or `reported`.
+     */
+    var `kind`: kotlin.String
+    ,
+    var `title`: kotlin.String?
+    ,
+    var `options`: List<SponsoredReportOptionDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSponsoredReportResultDto: FfiConverterRustBuffer<SponsoredReportResultDto> {
+    override fun read(buf: ByteBuffer): SponsoredReportResultDto {
+        return SponsoredReportResultDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeSponsoredReportOptionDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SponsoredReportResultDto) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterSequenceTypeSponsoredReportOptionDto.allocationSize(value.`options`)
+    )
+
+    override fun write(value: SponsoredReportResultDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterSequenceTypeSponsoredReportOptionDto.write(value.`options`, buf)
+    }
+}
+
+
+
+data class StarRefBotDto (
+    var `botId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `url`: kotlin.String
+    ,
+    var `commissionPermille`: kotlin.Int
+    ,
+    var `durationMonths`: kotlin.Int
+    ,
+    var `participants`: kotlin.Long
+    ,
+    var `revenue`: kotlin.Long
+    ,
+    var `revoked`: kotlin.Boolean
+    ,
+    var `date`: kotlin.Int
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStarRefBotDto: FfiConverterRustBuffer<StarRefBotDto> {
+    override fun read(buf: ByteBuffer): StarRefBotDto {
+        return StarRefBotDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StarRefBotDto) = (
+            FfiConverterLong.allocationSize(value.`botId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterInt.allocationSize(value.`commissionPermille`) +
+            FfiConverterInt.allocationSize(value.`durationMonths`) +
+            FfiConverterLong.allocationSize(value.`participants`) +
+            FfiConverterLong.allocationSize(value.`revenue`) +
+            FfiConverterBoolean.allocationSize(value.`revoked`) +
+            FfiConverterInt.allocationSize(value.`date`)
+    )
+
+    override fun write(value: StarRefBotDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`botId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterInt.write(value.`commissionPermille`, buf)
+            FfiConverterInt.write(value.`durationMonths`, buf)
+            FfiConverterLong.write(value.`participants`, buf)
+            FfiConverterLong.write(value.`revenue`, buf)
+            FfiConverterBoolean.write(value.`revoked`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+    }
+}
+
+
+
+data class StarsRevenueDto (
+    var `current`: kotlin.Long
+    ,
+    var `available`: kotlin.Long
+    ,
+    var `overall`: kotlin.Long
+    ,
+    var `withdrawalEnabled`: kotlin.Boolean
+    ,
+    var `nextWithdrawalAt`: kotlin.Int
+    ,
+    var `usdRate`: kotlin.Double
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStarsRevenueDto: FfiConverterRustBuffer<StarsRevenueDto> {
+    override fun read(buf: ByteBuffer): StarsRevenueDto {
+        return StarsRevenueDto(
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StarsRevenueDto) = (
+            FfiConverterLong.allocationSize(value.`current`) +
+            FfiConverterLong.allocationSize(value.`available`) +
+            FfiConverterLong.allocationSize(value.`overall`) +
+            FfiConverterBoolean.allocationSize(value.`withdrawalEnabled`) +
+            FfiConverterInt.allocationSize(value.`nextWithdrawalAt`) +
+            FfiConverterDouble.allocationSize(value.`usdRate`)
+    )
+
+    override fun write(value: StarsRevenueDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`current`, buf)
+            FfiConverterLong.write(value.`available`, buf)
+            FfiConverterLong.write(value.`overall`, buf)
+            FfiConverterBoolean.write(value.`withdrawalEnabled`, buf)
+            FfiConverterInt.write(value.`nextWithdrawalAt`, buf)
+            FfiConverterDouble.write(value.`usdRate`, buf)
+    }
+}
+
+
+
+data class StarsStatusDto (
+    var `balance`: kotlin.Long
+    ,
+    var `nanos`: kotlin.Int
+    ,
+    var `ton`: kotlin.Boolean
+    ,
+    var `nextOffset`: kotlin.String?
+    ,
+    var `rows`: List<CommerceRowDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStarsStatusDto: FfiConverterRustBuffer<StarsStatusDto> {
+    override fun read(buf: ByteBuffer): StarsStatusDto {
+        return StarsStatusDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCommerceRowDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StarsStatusDto) = (
+            FfiConverterLong.allocationSize(value.`balance`) +
+            FfiConverterInt.allocationSize(value.`nanos`) +
+            FfiConverterBoolean.allocationSize(value.`ton`) +
+            FfiConverterOptionalString.allocationSize(value.`nextOffset`) +
+            FfiConverterSequenceTypeCommerceRowDto.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: StarsStatusDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`balance`, buf)
+            FfiConverterInt.write(value.`nanos`, buf)
+            FfiConverterBoolean.write(value.`ton`, buf)
+            FfiConverterOptionalString.write(value.`nextOffset`, buf)
+            FfiConverterSequenceTypeCommerceRowDto.write(value.`rows`, buf)
+    }
+}
+
+
+
+data class StarsTxDto (
+    var `id`: kotlin.String
+    ,
+    var `amount`: kotlin.Long
+    ,
+    var `nanos`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `title`: kotlin.String?
+    ,
+    var `description`: kotlin.String?
+    ,
+    var `refund`: kotlin.Boolean
+    ,
+    var `pending`: kotlin.Boolean
+    ,
+    var `failed`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStarsTxDto: FfiConverterRustBuffer<StarsTxDto> {
+    override fun read(buf: ByteBuffer): StarsTxDto {
+        return StarsTxDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StarsTxDto) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`amount`) +
+            FfiConverterInt.allocationSize(value.`nanos`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`description`) +
+            FfiConverterBoolean.allocationSize(value.`refund`) +
+            FfiConverterBoolean.allocationSize(value.`pending`) +
+            FfiConverterBoolean.allocationSize(value.`failed`)
+    )
+
+    override fun write(value: StarsTxDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterLong.write(value.`amount`, buf)
+            FfiConverterInt.write(value.`nanos`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`description`, buf)
+            FfiConverterBoolean.write(value.`refund`, buf)
+            FfiConverterBoolean.write(value.`pending`, buf)
+            FfiConverterBoolean.write(value.`failed`, buf)
+    }
+}
+
+
+
+data class StatGraphDto (
+    var `key`: kotlin.String
+    ,
+    /**
+     * Every Y data series in the graph, oldest first within each.
+     */
+    var `series`: List<List<kotlin.Double>>
+    ,
+    /**
+     * Named failure when the graph could not be loaded or parsed.
+     */
+    var `error`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStatGraphDto: FfiConverterRustBuffer<StatGraphDto> {
+    override fun read(buf: ByteBuffer): StatGraphDto {
+        return StatGraphDto(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceSequenceDouble.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StatGraphDto) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterSequenceSequenceDouble.allocationSize(value.`series`) +
+            FfiConverterOptionalString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: StatGraphDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterSequenceSequenceDouble.write(value.`series`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+    }
+}
+
+
+
+data class StatMetricDto (
+    var `key`: kotlin.String
+    ,
+    var `current`: kotlin.Double
+    ,
+    var `previous`: kotlin.Double
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStatMetricDto: FfiConverterRustBuffer<StatMetricDto> {
+    override fun read(buf: ByteBuffer): StatMetricDto {
+        return StatMetricDto(
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StatMetricDto) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterDouble.allocationSize(value.`current`) +
+            FfiConverterDouble.allocationSize(value.`previous`)
+    )
+
+    override fun write(value: StatMetricDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterDouble.write(value.`current`, buf)
+            FfiConverterDouble.write(value.`previous`, buf)
+    }
+}
+
+
+
+data class StatTopDto (
+    var `key`: kotlin.String
+    ,
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `value`: kotlin.Long
+    ,
+    var `detail`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStatTopDto: FfiConverterRustBuffer<StatTopDto> {
+    override fun read(buf: ByteBuffer): StatTopDto {
+        return StatTopDto(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StatTopDto) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterLong.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`detail`)
+    )
+
+    override fun write(value: StatTopDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterLong.write(value.`value`, buf)
+            FfiConverterString.write(value.`detail`, buf)
     }
 }
 
@@ -7076,6 +14368,390 @@ public object FfiConverterTypeStickerPackDto: FfiConverterRustBuffer<StickerPack
 
 
 
+data class StoriesFeedDto (
+    var `state`: kotlin.String
+    ,
+    var `hasMore`: kotlin.Boolean
+    ,
+    var `peers`: List<PeerStoriesDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoriesFeedDto: FfiConverterRustBuffer<StoriesFeedDto> {
+    override fun read(buf: ByteBuffer): StoriesFeedDto {
+        return StoriesFeedDto(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypePeerStoriesDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoriesFeedDto) = (
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterBoolean.allocationSize(value.`hasMore`) +
+            FfiConverterSequenceTypePeerStoriesDto.allocationSize(value.`peers`)
+    )
+
+    override fun write(value: StoriesFeedDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterBoolean.write(value.`hasMore`, buf)
+            FfiConverterSequenceTypePeerStoriesDto.write(value.`peers`, buf)
+    }
+}
+
+
+
+data class StoryArchiveDto (
+    var `count`: kotlin.Int
+    ,
+    var `stories`: List<StoryDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoryArchiveDto: FfiConverterRustBuffer<StoryArchiveDto> {
+    override fun read(buf: ByteBuffer): StoryArchiveDto {
+        return StoryArchiveDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeStoryDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoryArchiveDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeStoryDto.allocationSize(value.`stories`)
+    )
+
+    override fun write(value: StoryArchiveDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeStoryDto.write(value.`stories`, buf)
+    }
+}
+
+
+
+/**
+ * One `storyItem` (https://core.telegram.org/constructor/storyItem).
+ * `media_kind` is `photo`, `video`, `live`, or `unsupported`; `privacy` is
+ * `everyone`, `contacts`, `close_friends`, `selected`, or empty when the
+ * server did not include privacy rules (other peers' stories).
+ */
+data class StoryDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `storyId`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `expireDate`: kotlin.Int
+    ,
+    var `caption`: kotlin.String?
+    ,
+    var `mediaKind`: kotlin.String
+    ,
+    var `width`: kotlin.Int
+    ,
+    var `height`: kotlin.Int
+    ,
+    var `duration`: kotlin.Int
+    ,
+    var `viewsCount`: kotlin.Int
+    ,
+    var `reactionsCount`: kotlin.Int
+    ,
+    var `sentReaction`: kotlin.String?
+    ,
+    var `pinned`: kotlin.Boolean
+    ,
+    var `public`: kotlin.Boolean
+    ,
+    var `closeFriends`: kotlin.Boolean
+    ,
+    var `out`: kotlin.Boolean
+    ,
+    var `privacy`: kotlin.String
+    ,
+    var `liveCallId`: kotlin.Long
+    ,
+    var `liveCallAccessHash`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoryDto: FfiConverterRustBuffer<StoryDto> {
+    override fun read(buf: ByteBuffer): StoryDto {
+        return StoryDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoryDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterInt.allocationSize(value.`storyId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterInt.allocationSize(value.`expireDate`) +
+            FfiConverterOptionalString.allocationSize(value.`caption`) +
+            FfiConverterString.allocationSize(value.`mediaKind`) +
+            FfiConverterInt.allocationSize(value.`width`) +
+            FfiConverterInt.allocationSize(value.`height`) +
+            FfiConverterInt.allocationSize(value.`duration`) +
+            FfiConverterInt.allocationSize(value.`viewsCount`) +
+            FfiConverterInt.allocationSize(value.`reactionsCount`) +
+            FfiConverterOptionalString.allocationSize(value.`sentReaction`) +
+            FfiConverterBoolean.allocationSize(value.`pinned`) +
+            FfiConverterBoolean.allocationSize(value.`public`) +
+            FfiConverterBoolean.allocationSize(value.`closeFriends`) +
+            FfiConverterBoolean.allocationSize(value.`out`) +
+            FfiConverterString.allocationSize(value.`privacy`) +
+            FfiConverterLong.allocationSize(value.`liveCallId`) +
+            FfiConverterLong.allocationSize(value.`liveCallAccessHash`)
+    )
+
+    override fun write(value: StoryDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterInt.write(value.`storyId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterInt.write(value.`expireDate`, buf)
+            FfiConverterOptionalString.write(value.`caption`, buf)
+            FfiConverterString.write(value.`mediaKind`, buf)
+            FfiConverterInt.write(value.`width`, buf)
+            FfiConverterInt.write(value.`height`, buf)
+            FfiConverterInt.write(value.`duration`, buf)
+            FfiConverterInt.write(value.`viewsCount`, buf)
+            FfiConverterInt.write(value.`reactionsCount`, buf)
+            FfiConverterOptionalString.write(value.`sentReaction`, buf)
+            FfiConverterBoolean.write(value.`pinned`, buf)
+            FfiConverterBoolean.write(value.`public`, buf)
+            FfiConverterBoolean.write(value.`closeFriends`, buf)
+            FfiConverterBoolean.write(value.`out`, buf)
+            FfiConverterString.write(value.`privacy`, buf)
+            FfiConverterLong.write(value.`liveCallId`, buf)
+            FfiConverterLong.write(value.`liveCallAccessHash`, buf)
+    }
+}
+
+
+
+data class SuggestedFolderDto (
+    var `title`: kotlin.String
+    ,
+    var `description`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSuggestedFolderDto: FfiConverterRustBuffer<SuggestedFolderDto> {
+    override fun read(buf: ByteBuffer): SuggestedFolderDto {
+        return SuggestedFolderDto(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SuggestedFolderDto) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`description`)
+    )
+
+    override fun write(value: SuggestedFolderDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`description`, buf)
+    }
+}
+
+
+
+data class SuggestedPostDto (
+    var `id`: kotlin.Int
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `message`: kotlin.String
+    ,
+    var `priceStars`: kotlin.Long
+    ,
+    var `accepted`: kotlin.Boolean
+    ,
+    var `rejected`: kotlin.Boolean
+    ,
+    var `scheduleDate`: kotlin.Int
+    ,
+    var `fromId`: kotlin.Long
+    ,
+    var `fromTitle`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSuggestedPostDto: FfiConverterRustBuffer<SuggestedPostDto> {
+    override fun read(buf: ByteBuffer): SuggestedPostDto {
+        return SuggestedPostDto(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SuggestedPostDto) = (
+            FfiConverterInt.allocationSize(value.`id`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterString.allocationSize(value.`message`) +
+            FfiConverterLong.allocationSize(value.`priceStars`) +
+            FfiConverterBoolean.allocationSize(value.`accepted`) +
+            FfiConverterBoolean.allocationSize(value.`rejected`) +
+            FfiConverterInt.allocationSize(value.`scheduleDate`) +
+            FfiConverterLong.allocationSize(value.`fromId`) +
+            FfiConverterString.allocationSize(value.`fromTitle`)
+    )
+
+    override fun write(value: SuggestedPostDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`id`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterString.write(value.`message`, buf)
+            FfiConverterLong.write(value.`priceStars`, buf)
+            FfiConverterBoolean.write(value.`accepted`, buf)
+            FfiConverterBoolean.write(value.`rejected`, buf)
+            FfiConverterInt.write(value.`scheduleDate`, buf)
+            FfiConverterLong.write(value.`fromId`, buf)
+            FfiConverterString.write(value.`fromTitle`, buf)
+    }
+}
+
+
+
+data class SuggestedStarRefDto (
+    var `botId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `username`: kotlin.String?
+    ,
+    var `commissionPermille`: kotlin.Int
+    ,
+    var `durationMonths`: kotlin.Int
+    ,
+    var `endDate`: kotlin.Int
+    ,
+    var `dailyRevenue`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSuggestedStarRefDto: FfiConverterRustBuffer<SuggestedStarRefDto> {
+    override fun read(buf: ByteBuffer): SuggestedStarRefDto {
+        return SuggestedStarRefDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SuggestedStarRefDto) = (
+            FfiConverterLong.allocationSize(value.`botId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterInt.allocationSize(value.`commissionPermille`) +
+            FfiConverterInt.allocationSize(value.`durationMonths`) +
+            FfiConverterInt.allocationSize(value.`endDate`) +
+            FfiConverterLong.allocationSize(value.`dailyRevenue`)
+    )
+
+    override fun write(value: SuggestedStarRefDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`botId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterInt.write(value.`commissionPermille`, buf)
+            FfiConverterInt.write(value.`durationMonths`, buf)
+            FfiConverterInt.write(value.`endDate`, buf)
+            FfiConverterLong.write(value.`dailyRevenue`, buf)
+    }
+}
+
+
+
 data class TextToolTextDto (
     var `text`: kotlin.String
     ,
@@ -7209,6 +14885,185 @@ public object FfiConverterTypeTextToolsConfigDto: FfiConverterRustBuffer<TextToo
     override fun write(value: TextToolsConfigDto, buf: ByteBuffer) {
             FfiConverterString.write(value.`translationsManualEnabled`, buf)
             FfiConverterString.write(value.`translationsAutoEnabled`, buf)
+    }
+}
+
+
+
+data class ThemeDto (
+    var `id`: kotlin.Long
+    ,
+    var `accessHash`: kotlin.Long
+    ,
+    var `slug`: kotlin.String
+    ,
+    var `title`: kotlin.String
+    ,
+    var `emoticon`: kotlin.String?
+    ,
+    var `installsCount`: kotlin.Int?
+    ,
+    var `creator`: kotlin.Boolean
+    ,
+    var `isDefault`: kotlin.Boolean
+    ,
+    var `forChat`: kotlin.Boolean
+    ,
+    var `accentColor`: kotlin.Int?
+    ,
+    var `dark`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeThemeDto: FfiConverterRustBuffer<ThemeDto> {
+    override fun read(buf: ByteBuffer): ThemeDto {
+        return ThemeDto(
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ThemeDto) = (
+            FfiConverterLong.allocationSize(value.`id`) +
+            FfiConverterLong.allocationSize(value.`accessHash`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`emoticon`) +
+            FfiConverterOptionalInt.allocationSize(value.`installsCount`) +
+            FfiConverterBoolean.allocationSize(value.`creator`) +
+            FfiConverterBoolean.allocationSize(value.`isDefault`) +
+            FfiConverterBoolean.allocationSize(value.`forChat`) +
+            FfiConverterOptionalInt.allocationSize(value.`accentColor`) +
+            FfiConverterBoolean.allocationSize(value.`dark`)
+    )
+
+    override fun write(value: ThemeDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`id`, buf)
+            FfiConverterLong.write(value.`accessHash`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`emoticon`, buf)
+            FfiConverterOptionalInt.write(value.`installsCount`, buf)
+            FfiConverterBoolean.write(value.`creator`, buf)
+            FfiConverterBoolean.write(value.`isDefault`, buf)
+            FfiConverterBoolean.write(value.`forChat`, buf)
+            FfiConverterOptionalInt.write(value.`accentColor`, buf)
+            FfiConverterBoolean.write(value.`dark`, buf)
+    }
+}
+
+
+
+data class TranscriptionDto (
+    var `text`: kotlin.String
+    ,
+    var `pending`: kotlin.Boolean
+    ,
+    var `trialRemains`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTranscriptionDto: FfiConverterRustBuffer<TranscriptionDto> {
+    override fun read(buf: ByteBuffer): TranscriptionDto {
+        return TranscriptionDto(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TranscriptionDto) = (
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterBoolean.allocationSize(value.`pending`) +
+            FfiConverterOptionalInt.allocationSize(value.`trialRemains`)
+    )
+
+    override fun write(value: TranscriptionDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterBoolean.write(value.`pending`, buf)
+            FfiConverterOptionalInt.write(value.`trialRemains`, buf)
+    }
+}
+
+
+
+data class TwoStepStateDto (
+    var `hasPassword`: kotlin.Boolean
+    ,
+    var `hint`: kotlin.String?
+    ,
+    var `hasRecovery`: kotlin.Boolean
+    ,
+    var `emailUnconfirmedPattern`: kotlin.String?
+    ,
+    var `pendingResetDate`: kotlin.Int?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTwoStepStateDto: FfiConverterRustBuffer<TwoStepStateDto> {
+    override fun read(buf: ByteBuffer): TwoStepStateDto {
+        return TwoStepStateDto(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TwoStepStateDto) = (
+            FfiConverterBoolean.allocationSize(value.`hasPassword`) +
+            FfiConverterOptionalString.allocationSize(value.`hint`) +
+            FfiConverterBoolean.allocationSize(value.`hasRecovery`) +
+            FfiConverterOptionalString.allocationSize(value.`emailUnconfirmedPattern`) +
+            FfiConverterOptionalInt.allocationSize(value.`pendingResetDate`)
+    )
+
+    override fun write(value: TwoStepStateDto, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`hasPassword`, buf)
+            FfiConverterOptionalString.write(value.`hint`, buf)
+            FfiConverterBoolean.write(value.`hasRecovery`, buf)
+            FfiConverterOptionalString.write(value.`emailUnconfirmedPattern`, buf)
+            FfiConverterOptionalInt.write(value.`pendingResetDate`, buf)
     }
 }
 
@@ -7436,6 +15291,44 @@ public object FfiConverterTypeUploadItemDto: FfiConverterRustBuffer<UploadItemDt
 
 
 
+data class ValidatedInfoDto (
+    var `id`: kotlin.String?
+    ,
+    var `shippingOptions`: List<CommerceRowDto>
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeValidatedInfoDto: FfiConverterRustBuffer<ValidatedInfoDto> {
+    override fun read(buf: ByteBuffer): ValidatedInfoDto {
+        return ValidatedInfoDto(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCommerceRowDto.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ValidatedInfoDto) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterSequenceTypeCommerceRowDto.allocationSize(value.`shippingOptions`)
+    )
+
+    override fun write(value: ValidatedInfoDto, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterSequenceTypeCommerceRowDto.write(value.`shippingOptions`, buf)
+    }
+}
+
+
+
 data class VpxAlphaFrame (
     var `width`: kotlin.UInt
     ,
@@ -7648,6 +15541,97 @@ public object FfiConverterTypeWallpaperDto: FfiConverterRustBuffer<WallpaperDto>
             FfiConverterInt.write(value.`rotation`, buf)
             FfiConverterBoolean.write(value.`blur`, buf)
             FfiConverterBoolean.write(value.`motion`, buf)
+    }
+}
+
+
+
+data class WebViewDto (
+    var `url`: kotlin.String
+    ,
+    var `queryId`: kotlin.Long?
+    ,
+    var `fullsize`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeWebViewDto: FfiConverterRustBuffer<WebViewDto> {
+    override fun read(buf: ByteBuffer): WebViewDto {
+        return WebViewDto(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: WebViewDto) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterOptionalLong.allocationSize(value.`queryId`) +
+            FfiConverterBoolean.allocationSize(value.`fullsize`)
+    )
+
+    override fun write(value: WebViewDto, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterOptionalLong.write(value.`queryId`, buf)
+            FfiConverterBoolean.write(value.`fullsize`, buf)
+    }
+}
+
+
+
+data class WelcomeMessageDto (
+    var `id`: kotlin.Int
+    ,
+    var `message`: kotlin.String
+    ,
+    var `date`: kotlin.Int
+    ,
+    var `fromId`: kotlin.Long
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeWelcomeMessageDto: FfiConverterRustBuffer<WelcomeMessageDto> {
+    override fun read(buf: ByteBuffer): WelcomeMessageDto {
+        return WelcomeMessageDto(
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: WelcomeMessageDto) = (
+            FfiConverterInt.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`message`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterLong.allocationSize(value.`fromId`)
+    )
+
+    override fun write(value: WelcomeMessageDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`id`, buf)
+            FfiConverterString.write(value.`message`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterLong.write(value.`fromId`, buf)
     }
 }
 
@@ -8020,6 +16004,94 @@ public object FfiConverterTypePeerReactionPolicy : FfiConverterRustBuffer<PeerRe
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * Base audience of one privacy key: `privacyValueAllowAll`,
+ * `privacyValueAllowContacts`, or `privacyValueDisallowAll`.
+ */
+
+enum class PrivacyAudienceDto {
+
+    EVERYBODY,
+    MY_CONTACTS,
+    NOBODY;
+
+
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePrivacyAudienceDto: FfiConverterRustBuffer<PrivacyAudienceDto> {
+    override fun read(buf: ByteBuffer) = try {
+        PrivacyAudienceDto.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PrivacyAudienceDto) = 4UL
+
+    override fun write(value: PrivacyAudienceDto, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * One `inputPrivacyKey` (https://core.telegram.org/type/InputPrivacyKey).
+ */
+
+enum class PrivacyKeyDto {
+
+    STATUS_TIMESTAMP,
+    CHAT_INVITE,
+    PHONE_CALL,
+    PHONE_P2P,
+    FORWARDS,
+    PROFILE_PHOTO,
+    PHONE_NUMBER,
+    ADDED_BY_PHONE,
+    VOICE_MESSAGES,
+    ABOUT,
+    BIRTHDAY,
+    STAR_GIFTS_AUTO_SAVE,
+    NO_PAID_MESSAGES,
+    SAVED_MUSIC;
+
+
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePrivacyKeyDto: FfiConverterRustBuffer<PrivacyKeyDto> {
+    override fun read(buf: ByteBuffer) = try {
+        PrivacyKeyDto.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PrivacyKeyDto) = 4UL
+
+    override fun write(value: PrivacyKeyDto, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
     }
 }
 
@@ -8431,6 +16503,43 @@ sealed class UpdateEventDto {
         companion object
     }
 
+    data class SecretChatChanged(
+        val `chat`: uniffi.monogram_mtproto.SecretChatDto) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
+    data class SecretMessageReceived(
+        val `message`: uniffi.monogram_mtproto.SecretEncryptedMessageDto) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
+    data class SecretChatTyping(
+        val `chatId`: kotlin.Int) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
+    data class SecretMessagesRead(
+        val `chatId`: kotlin.Int,
+        val `maxDate`: kotlin.Int) : UpdateEventDto()
+
+    {
+
+
+        companion object
+    }
+
 
 
 
@@ -8553,6 +16662,19 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
             30 -> UpdateEventDto.PhoneCallSignalingData(
                 FfiConverterLong.read(buf),
                 FfiConverterByteArray.read(buf),
+                )
+            31 -> UpdateEventDto.SecretChatChanged(
+                FfiConverterTypeSecretChatDto.read(buf),
+                )
+            32 -> UpdateEventDto.SecretMessageReceived(
+                FfiConverterTypeSecretEncryptedMessageDto.read(buf),
+                )
+            33 -> UpdateEventDto.SecretChatTyping(
+                FfiConverterInt.read(buf),
+                )
+            34 -> UpdateEventDto.SecretMessagesRead(
+                FfiConverterInt.read(buf),
+                FfiConverterInt.read(buf),
                 )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
@@ -8789,6 +16911,35 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
                 + FfiConverterByteArray.allocationSize(value.`data`)
             )
         }
+        is UpdateEventDto.SecretChatChanged -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretChatDto.allocationSize(value.`chat`)
+            )
+        }
+        is UpdateEventDto.SecretMessageReceived -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretEncryptedMessageDto.allocationSize(value.`message`)
+            )
+        }
+        is UpdateEventDto.SecretChatTyping -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterInt.allocationSize(value.`chatId`)
+            )
+        }
+        is UpdateEventDto.SecretMessagesRead -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterInt.allocationSize(value.`chatId`)
+                + FfiConverterInt.allocationSize(value.`maxDate`)
+            )
+        }
     }
 
     override fun write(value: UpdateEventDto, buf: ByteBuffer) {
@@ -8963,6 +17114,27 @@ public object FfiConverterTypeUpdateEventDto : FfiConverterRustBuffer<UpdateEven
                 FfiConverterByteArray.write(value.`data`, buf)
                 Unit
             }
+            is UpdateEventDto.SecretChatChanged -> {
+                buf.putInt(31)
+                FfiConverterTypeSecretChatDto.write(value.`chat`, buf)
+                Unit
+            }
+            is UpdateEventDto.SecretMessageReceived -> {
+                buf.putInt(32)
+                FfiConverterTypeSecretEncryptedMessageDto.write(value.`message`, buf)
+                Unit
+            }
+            is UpdateEventDto.SecretChatTyping -> {
+                buf.putInt(33)
+                FfiConverterInt.write(value.`chatId`, buf)
+                Unit
+            }
+            is UpdateEventDto.SecretMessagesRead -> {
+                buf.putInt(34)
+                FfiConverterInt.write(value.`chatId`, buf)
+                FfiConverterInt.write(value.`maxDate`, buf)
+                Unit
+            }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
@@ -9030,6 +17202,70 @@ internal object uniffiCallbackInterfaceDownloadProgressListener {
  * @suppress
  */
 public object FfiConverterTypeDownloadProgressListener: FfiConverterCallbackInterface<DownloadProgressListener>()
+
+
+
+
+
+public interface UploadProgressListener {
+
+    fun `onUploadProgress`(`randomId`: kotlin.Long, `uploadedParts`: kotlin.Int, `totalParts`: kotlin.Int, `itemIndex`: kotlin.Int, `itemCount`: kotlin.Int)
+
+    companion object
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceUploadProgressListener {
+    internal object `onUploadProgress`: UniffiCallbackInterfaceUploadProgressListenerMethod0 {
+        override fun callback(`uniffiHandle`: Long,`randomId`: Long,`uploadedParts`: Int,`totalParts`: Int,`itemIndex`: Int,`itemCount`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeUploadProgressListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onUploadProgress`(
+                    FfiConverterLong.lift(`randomId`),
+                    FfiConverterInt.lift(`uploadedParts`),
+                    FfiConverterInt.lift(`totalParts`),
+                    FfiConverterInt.lift(`itemIndex`),
+                    FfiConverterInt.lift(`itemCount`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeUploadProgressListener.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeUploadProgressListener.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceUploadProgressListener.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `onUploadProgress`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_monogram_mtproto_fn_init_callback_vtable_uploadprogresslistener(vtable)
+    }
+}
+
+/**
+ * The ffiConverter which transforms the Callbacks in to handles to pass to Rust.
+ *
+ * @suppress
+ */
+public object FfiConverterTypeUploadProgressListener: FfiConverterCallbackInterface<UploadProgressListener>()
 
 
 
@@ -9581,6 +17817,70 @@ public object FfiConverterOptionalTypePhoneCallDto: FfiConverterRustBuffer<Phone
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeProfileMusicTrackDto: FfiConverterRustBuffer<ProfileMusicTrackDto?> {
+    override fun read(buf: ByteBuffer): ProfileMusicTrackDto? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeProfileMusicTrackDto.read(buf)
+    }
+
+    override fun allocationSize(value: ProfileMusicTrackDto?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeProfileMusicTrackDto.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ProfileMusicTrackDto?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeProfileMusicTrackDto.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeReactionChoiceDto: FfiConverterRustBuffer<ReactionChoiceDto?> {
+    override fun read(buf: ByteBuffer): ReactionChoiceDto? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeReactionChoiceDto.read(buf)
+    }
+
+    override fun allocationSize(value: ReactionChoiceDto?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeReactionChoiceDto.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ReactionChoiceDto?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeReactionChoiceDto.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeReplyTargetDto: FfiConverterRustBuffer<ReplyTargetDto?> {
     override fun read(buf: ByteBuffer): ReplyTargetDto? {
         if (buf.get().toInt() == 0) {
@@ -9603,6 +17903,38 @@ public object FfiConverterOptionalTypeReplyTargetDto: FfiConverterRustBuffer<Rep
         } else {
             buf.put(1)
             FfiConverterTypeReplyTargetDto.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeSecretPlainMessageDto: FfiConverterRustBuffer<SecretPlainMessageDto?> {
+    override fun read(buf: ByteBuffer): SecretPlainMessageDto? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeSecretPlainMessageDto.read(buf)
+    }
+
+    override fun allocationSize(value: SecretPlainMessageDto?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeSecretPlainMessageDto.allocationSize(value)
+        }
+    }
+
+    override fun write(value: SecretPlainMessageDto?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeSecretPlainMessageDto.write(value, buf)
         }
     }
 }
@@ -9837,6 +18169,38 @@ public object FfiConverterOptionalTypeReplyQuoteSource: FfiConverterRustBuffer<R
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeUploadProgressListener: FfiConverterRustBuffer<UploadProgressListener?> {
+    override fun read(buf: ByteBuffer): UploadProgressListener? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeUploadProgressListener.read(buf)
+    }
+
+    override fun allocationSize(value: UploadProgressListener?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeUploadProgressListener.allocationSize(value)
+        }
+    }
+
+    override fun write(value: UploadProgressListener?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeUploadProgressListener.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalSequenceInt: FfiConverterRustBuffer<List<kotlin.Int>?> {
     override fun read(buf: ByteBuffer): List<kotlin.Int>? {
         if (buf.get().toInt() == 0) {
@@ -9859,6 +18223,38 @@ public object FfiConverterOptionalSequenceInt: FfiConverterRustBuffer<List<kotli
         } else {
             buf.put(1)
             FfiConverterSequenceInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>?> {
+    override fun read(buf: ByteBuffer): List<kotlin.Long>? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterSequenceLong.read(buf)
+    }
+
+    override fun allocationSize(value: List<kotlin.Long>?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterSequenceLong.allocationSize(value)
+        }
+    }
+
+    override fun write(value: List<kotlin.Long>?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterSequenceLong.write(value, buf)
         }
     }
 }
@@ -9981,6 +18377,34 @@ public object FfiConverterSequenceFloat: FfiConverterRustBuffer<List<kotlin.Floa
 /**
  * @suppress
  */
+public object FfiConverterSequenceDouble: FfiConverterRustBuffer<List<kotlin.Double>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Double> {
+        val len = buf.getInt()
+        return List<kotlin.Double>(len) {
+            FfiConverterDouble.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Double>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterDouble.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Double>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterDouble.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -10037,6 +18461,62 @@ public object FfiConverterSequenceByteArray: FfiConverterRustBuffer<List<kotlin.
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeAccountUsernameDto: FfiConverterRustBuffer<List<AccountUsernameDto>> {
+    override fun read(buf: ByteBuffer): List<AccountUsernameDto> {
+        val len = buf.getInt()
+        return List<AccountUsernameDto>(len) {
+            FfiConverterTypeAccountUsernameDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AccountUsernameDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAccountUsernameDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AccountUsernameDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAccountUsernameDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeAdminLogEventDto: FfiConverterRustBuffer<List<AdminLogEventDto>> {
+    override fun read(buf: ByteBuffer): List<AdminLogEventDto> {
+        val len = buf.getInt()
+        return List<AdminLogEventDto>(len) {
+            FfiConverterTypeAdminLogEventDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AdminLogEventDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAdminLogEventDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AdminLogEventDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAdminLogEventDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeAiTextToneDto: FfiConverterRustBuffer<List<AiTextToneDto>> {
     override fun read(buf: ByteBuffer): List<AiTextToneDto> {
         val len = buf.getInt()
@@ -10055,6 +18535,90 @@ public object FfiConverterSequenceTypeAiTextToneDto: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAiTextToneDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBannedParticipantDto: FfiConverterRustBuffer<List<BannedParticipantDto>> {
+    override fun read(buf: ByteBuffer): List<BannedParticipantDto> {
+        val len = buf.getInt()
+        return List<BannedParticipantDto>(len) {
+            FfiConverterTypeBannedParticipantDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BannedParticipantDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBannedParticipantDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BannedParticipantDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBannedParticipantDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBlockedPeer: FfiConverterRustBuffer<List<BlockedPeer>> {
+    override fun read(buf: ByteBuffer): List<BlockedPeer> {
+        val len = buf.getInt()
+        return List<BlockedPeer>(len) {
+            FfiConverterTypeBlockedPeer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BlockedPeer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBlockedPeer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BlockedPeer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBlockedPeer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBoostEntryDto: FfiConverterRustBuffer<List<BoostEntryDto>> {
+    override fun read(buf: ByteBuffer): List<BoostEntryDto> {
+        val len = buf.getInt()
+        return List<BoostEntryDto>(len) {
+            FfiConverterTypeBoostEntryDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BoostEntryDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBoostEntryDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BoostEntryDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBoostEntryDto.write(it, buf)
         }
     }
 }
@@ -10121,6 +18685,34 @@ public object FfiConverterSequenceTypeCallConnectionDto: FfiConverterRustBuffer<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCallHistoryEntryDto: FfiConverterRustBuffer<List<CallHistoryEntryDto>> {
+    override fun read(buf: ByteBuffer): List<CallHistoryEntryDto> {
+        val len = buf.getInt()
+        return List<CallHistoryEntryDto>(len) {
+            FfiConverterTypeCallHistoryEntryDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CallHistoryEntryDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCallHistoryEntryDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CallHistoryEntryDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCallHistoryEntryDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeChannelCursorDto: FfiConverterRustBuffer<List<ChannelCursorDto>> {
     override fun read(buf: ByteBuffer): List<ChannelCursorDto> {
         val len = buf.getInt()
@@ -10177,6 +18769,90 @@ public object FfiConverterSequenceTypeChatDto: FfiConverterRustBuffer<List<ChatD
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeChatInviteImporterDto: FfiConverterRustBuffer<List<ChatInviteImporterDto>> {
+    override fun read(buf: ByteBuffer): List<ChatInviteImporterDto> {
+        val len = buf.getInt()
+        return List<ChatInviteImporterDto>(len) {
+            FfiConverterTypeChatInviteImporterDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChatInviteImporterDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChatInviteImporterDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChatInviteImporterDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChatInviteImporterDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeChatInviteLinkDto: FfiConverterRustBuffer<List<ChatInviteLinkDto>> {
+    override fun read(buf: ByteBuffer): List<ChatInviteLinkDto> {
+        val len = buf.getInt()
+        return List<ChatInviteLinkDto>(len) {
+            FfiConverterTypeChatInviteLinkDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChatInviteLinkDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChatInviteLinkDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChatInviteLinkDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChatInviteLinkDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeChatThemeDto: FfiConverterRustBuffer<List<ChatThemeDto>> {
+    override fun read(buf: ByteBuffer): List<ChatThemeDto> {
+        val len = buf.getInt()
+        return List<ChatThemeDto>(len) {
+            FfiConverterTypeChatThemeDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChatThemeDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChatThemeDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChatThemeDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChatThemeDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCloudDraft: FfiConverterRustBuffer<List<CloudDraft>> {
     override fun read(buf: ByteBuffer): List<CloudDraft> {
         val len = buf.getInt()
@@ -10195,6 +18871,34 @@ public object FfiConverterSequenceTypeCloudDraft: FfiConverterRustBuffer<List<Cl
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCloudDraft.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCommerceRowDto: FfiConverterRustBuffer<List<CommerceRowDto>> {
+    override fun read(buf: ByteBuffer): List<CommerceRowDto> {
+        val len = buf.getInt()
+        return List<CommerceRowDto>(len) {
+            FfiConverterTypeCommerceRowDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CommerceRowDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCommerceRowDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CommerceRowDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCommerceRowDto.write(it, buf)
         }
     }
 }
@@ -10317,6 +19021,90 @@ public object FfiConverterSequenceTypeDeviceSessionDto: FfiConverterRustBuffer<L
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeEmojiStatusOptionDto: FfiConverterRustBuffer<List<EmojiStatusOptionDto>> {
+    override fun read(buf: ByteBuffer): List<EmojiStatusOptionDto> {
+        val len = buf.getInt()
+        return List<EmojiStatusOptionDto>(len) {
+            FfiConverterTypeEmojiStatusOptionDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EmojiStatusOptionDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEmojiStatusOptionDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EmojiStatusOptionDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEmojiStatusOptionDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFavoriteStickerDto: FfiConverterRustBuffer<List<FavoriteStickerDto>> {
+    override fun read(buf: ByteBuffer): List<FavoriteStickerDto> {
+        val len = buf.getInt()
+        return List<FavoriteStickerDto>(len) {
+            FfiConverterTypeFavoriteStickerDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FavoriteStickerDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFavoriteStickerDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FavoriteStickerDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFavoriteStickerDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFolderColorDto: FfiConverterRustBuffer<List<FolderColorDto>> {
+    override fun read(buf: ByteBuffer): List<FolderColorDto> {
+        val len = buf.getInt()
+        return List<FolderColorDto>(len) {
+            FfiConverterTypeFolderColorDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FolderColorDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFolderColorDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FolderColorDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFolderColorDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFolderDto: FfiConverterRustBuffer<List<FolderDto>> {
     override fun read(buf: ByteBuffer): List<FolderDto> {
         val len = buf.getInt()
@@ -10373,6 +19161,62 @@ public object FfiConverterSequenceTypeForumTopicDto: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeGiveawayOptionDto: FfiConverterRustBuffer<List<GiveawayOptionDto>> {
+    override fun read(buf: ByteBuffer): List<GiveawayOptionDto> {
+        val len = buf.getInt()
+        return List<GiveawayOptionDto>(len) {
+            FfiConverterTypeGiveawayOptionDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GiveawayOptionDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGiveawayOptionDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GiveawayOptionDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGiveawayOptionDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGroupCallParticipantDto: FfiConverterRustBuffer<List<GroupCallParticipantDto>> {
+    override fun read(buf: ByteBuffer): List<GroupCallParticipantDto> {
+        val len = buf.getInt()
+        return List<GroupCallParticipantDto>(len) {
+            FfiConverterTypeGroupCallParticipantDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GroupCallParticipantDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGroupCallParticipantDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GroupCallParticipantDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGroupCallParticipantDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeInlineBotResultDto: FfiConverterRustBuffer<List<InlineBotResultDto>> {
     override fun read(buf: ByteBuffer): List<InlineBotResultDto> {
         val len = buf.getInt()
@@ -10401,6 +19245,34 @@ public object FfiConverterSequenceTypeInlineBotResultDto: FfiConverterRustBuffer
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeManagedStickerPackDto: FfiConverterRustBuffer<List<ManagedStickerPackDto>> {
+    override fun read(buf: ByteBuffer): List<ManagedStickerPackDto> {
+        val len = buf.getInt()
+        return List<ManagedStickerPackDto>(len) {
+            FfiConverterTypeManagedStickerPackDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ManagedStickerPackDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeManagedStickerPackDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ManagedStickerPackDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeManagedStickerPackDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeMessageDto: FfiConverterRustBuffer<List<MessageDto>> {
     override fun read(buf: ByteBuffer): List<MessageDto> {
         val len = buf.getInt()
@@ -10419,6 +19291,90 @@ public object FfiConverterSequenceTypeMessageDto: FfiConverterRustBuffer<List<Me
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMessageDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMessageEffectDto: FfiConverterRustBuffer<List<MessageEffectDto>> {
+    override fun read(buf: ByteBuffer): List<MessageEffectDto> {
+        val len = buf.getInt()
+        return List<MessageEffectDto>(len) {
+            FfiConverterTypeMessageEffectDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MessageEffectDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMessageEffectDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MessageEffectDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMessageEffectDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMyBoostDto: FfiConverterRustBuffer<List<MyBoostDto>> {
+    override fun read(buf: ByteBuffer): List<MyBoostDto> {
+        val len = buf.getInt()
+        return List<MyBoostDto>(len) {
+            FfiConverterTypeMyBoostDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MyBoostDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMyBoostDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MyBoostDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMyBoostDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeNearbyPeerDto: FfiConverterRustBuffer<List<NearbyPeerDto>> {
+    override fun read(buf: ByteBuffer): List<NearbyPeerDto> {
+        val len = buf.getInt()
+        return List<NearbyPeerDto>(len) {
+            FfiConverterTypeNearbyPeerDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NearbyPeerDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNearbyPeerDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NearbyPeerDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNearbyPeerDto.write(it, buf)
         }
     }
 }
@@ -10485,6 +19441,62 @@ public object FfiConverterSequenceTypePasskeyDto: FfiConverterRustBuffer<List<Pa
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypePeerRefDto: FfiConverterRustBuffer<List<PeerRefDto>> {
+    override fun read(buf: ByteBuffer): List<PeerRefDto> {
+        val len = buf.getInt()
+        return List<PeerRefDto>(len) {
+            FfiConverterTypePeerRefDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PeerRefDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePeerRefDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PeerRefDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePeerRefDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePeerStoriesDto: FfiConverterRustBuffer<List<PeerStoriesDto>> {
+    override fun read(buf: ByteBuffer): List<PeerStoriesDto> {
+        val len = buf.getInt()
+        return List<PeerStoriesDto>(len) {
+            FfiConverterTypePeerStoriesDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PeerStoriesDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePeerStoriesDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PeerStoriesDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePeerStoriesDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypePollVoterDto: FfiConverterRustBuffer<List<PollVoterDto>> {
     override fun read(buf: ByteBuffer): List<PollVoterDto> {
         val len = buf.getInt()
@@ -10503,6 +19515,62 @@ public object FfiConverterSequenceTypePollVoterDto: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePollVoterDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePrepaidGiveawayDto: FfiConverterRustBuffer<List<PrepaidGiveawayDto>> {
+    override fun read(buf: ByteBuffer): List<PrepaidGiveawayDto> {
+        val len = buf.getInt()
+        return List<PrepaidGiveawayDto>(len) {
+            FfiConverterTypePrepaidGiveawayDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PrepaidGiveawayDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePrepaidGiveawayDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PrepaidGiveawayDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePrepaidGiveawayDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeProfileMusicTrackDto: FfiConverterRustBuffer<List<ProfileMusicTrackDto>> {
+    override fun read(buf: ByteBuffer): List<ProfileMusicTrackDto> {
+        val len = buf.getInt()
+        return List<ProfileMusicTrackDto>(len) {
+            FfiConverterTypeProfileMusicTrackDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ProfileMusicTrackDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeProfileMusicTrackDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ProfileMusicTrackDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeProfileMusicTrackDto.write(it, buf)
         }
     }
 }
@@ -10597,6 +19665,34 @@ public object FfiConverterSequenceTypeReadParticipantDto: FfiConverterRustBuffer
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeReportOptionDto: FfiConverterRustBuffer<List<ReportOptionDto>> {
+    override fun read(buf: ByteBuffer): List<ReportOptionDto> {
+        val len = buf.getInt()
+        return List<ReportOptionDto>(len) {
+            FfiConverterTypeReportOptionDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReportOptionDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReportOptionDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReportOptionDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReportOptionDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSavedGifDto: FfiConverterRustBuffer<List<SavedGifDto>> {
     override fun read(buf: ByteBuffer): List<SavedGifDto> {
         val len = buf.getInt()
@@ -10615,6 +19711,62 @@ public object FfiConverterSequenceTypeSavedGifDto: FfiConverterRustBuffer<List<S
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeSavedGifDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSavedTagDto: FfiConverterRustBuffer<List<SavedTagDto>> {
+    override fun read(buf: ByteBuffer): List<SavedTagDto> {
+        val len = buf.getInt()
+        return List<SavedTagDto>(len) {
+            FfiConverterTypeSavedTagDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SavedTagDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSavedTagDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SavedTagDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSavedTagDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSavedTagMessageDto: FfiConverterRustBuffer<List<SavedTagMessageDto>> {
+    override fun read(buf: ByteBuffer): List<SavedTagMessageDto> {
+        val len = buf.getInt()
+        return List<SavedTagMessageDto>(len) {
+            FfiConverterTypeSavedTagMessageDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SavedTagMessageDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSavedTagMessageDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SavedTagMessageDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSavedTagMessageDto.write(it, buf)
         }
     }
 }
@@ -10681,6 +19833,314 @@ public object FfiConverterSequenceTypeSearchPeerDto: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSecretPlainMessageDto: FfiConverterRustBuffer<List<SecretPlainMessageDto>> {
+    override fun read(buf: ByteBuffer): List<SecretPlainMessageDto> {
+        val len = buf.getInt()
+        return List<SecretPlainMessageDto>(len) {
+            FfiConverterTypeSecretPlainMessageDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SecretPlainMessageDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSecretPlainMessageDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SecretPlainMessageDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSecretPlainMessageDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSecretSentDateDto: FfiConverterRustBuffer<List<SecretSentDateDto>> {
+    override fun read(buf: ByteBuffer): List<SecretSentDateDto> {
+        val len = buf.getInt()
+        return List<SecretSentDateDto>(len) {
+            FfiConverterTypeSecretSentDateDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SecretSentDateDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSecretSentDateDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SecretSentDateDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSecretSentDateDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSharedFolderChatDto: FfiConverterRustBuffer<List<SharedFolderChatDto>> {
+    override fun read(buf: ByteBuffer): List<SharedFolderChatDto> {
+        val len = buf.getInt()
+        return List<SharedFolderChatDto>(len) {
+            FfiConverterTypeSharedFolderChatDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SharedFolderChatDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSharedFolderChatDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SharedFolderChatDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSharedFolderChatDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSharedFolderInviteDto: FfiConverterRustBuffer<List<SharedFolderInviteDto>> {
+    override fun read(buf: ByteBuffer): List<SharedFolderInviteDto> {
+        val len = buf.getInt()
+        return List<SharedFolderInviteDto>(len) {
+            FfiConverterTypeSharedFolderInviteDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SharedFolderInviteDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSharedFolderInviteDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SharedFolderInviteDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSharedFolderInviteDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSponsoredMessageDto: FfiConverterRustBuffer<List<SponsoredMessageDto>> {
+    override fun read(buf: ByteBuffer): List<SponsoredMessageDto> {
+        val len = buf.getInt()
+        return List<SponsoredMessageDto>(len) {
+            FfiConverterTypeSponsoredMessageDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SponsoredMessageDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSponsoredMessageDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SponsoredMessageDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSponsoredMessageDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSponsoredReportOptionDto: FfiConverterRustBuffer<List<SponsoredReportOptionDto>> {
+    override fun read(buf: ByteBuffer): List<SponsoredReportOptionDto> {
+        val len = buf.getInt()
+        return List<SponsoredReportOptionDto>(len) {
+            FfiConverterTypeSponsoredReportOptionDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SponsoredReportOptionDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSponsoredReportOptionDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SponsoredReportOptionDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSponsoredReportOptionDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStarRefBotDto: FfiConverterRustBuffer<List<StarRefBotDto>> {
+    override fun read(buf: ByteBuffer): List<StarRefBotDto> {
+        val len = buf.getInt()
+        return List<StarRefBotDto>(len) {
+            FfiConverterTypeStarRefBotDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StarRefBotDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStarRefBotDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StarRefBotDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStarRefBotDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStarsTxDto: FfiConverterRustBuffer<List<StarsTxDto>> {
+    override fun read(buf: ByteBuffer): List<StarsTxDto> {
+        val len = buf.getInt()
+        return List<StarsTxDto>(len) {
+            FfiConverterTypeStarsTxDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StarsTxDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStarsTxDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StarsTxDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStarsTxDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStatGraphDto: FfiConverterRustBuffer<List<StatGraphDto>> {
+    override fun read(buf: ByteBuffer): List<StatGraphDto> {
+        val len = buf.getInt()
+        return List<StatGraphDto>(len) {
+            FfiConverterTypeStatGraphDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StatGraphDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStatGraphDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StatGraphDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStatGraphDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStatMetricDto: FfiConverterRustBuffer<List<StatMetricDto>> {
+    override fun read(buf: ByteBuffer): List<StatMetricDto> {
+        val len = buf.getInt()
+        return List<StatMetricDto>(len) {
+            FfiConverterTypeStatMetricDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StatMetricDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStatMetricDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StatMetricDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStatMetricDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStatTopDto: FfiConverterRustBuffer<List<StatTopDto>> {
+    override fun read(buf: ByteBuffer): List<StatTopDto> {
+        val len = buf.getInt()
+        return List<StatTopDto>(len) {
+            FfiConverterTypeStatTopDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StatTopDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStatTopDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StatTopDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStatTopDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeStickerPackDto: FfiConverterRustBuffer<List<StickerPackDto>> {
     override fun read(buf: ByteBuffer): List<StickerPackDto> {
         val len = buf.getInt()
@@ -10709,6 +20169,118 @@ public object FfiConverterSequenceTypeStickerPackDto: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeStoryDto: FfiConverterRustBuffer<List<StoryDto>> {
+    override fun read(buf: ByteBuffer): List<StoryDto> {
+        val len = buf.getInt()
+        return List<StoryDto>(len) {
+            FfiConverterTypeStoryDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StoryDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStoryDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StoryDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStoryDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSuggestedFolderDto: FfiConverterRustBuffer<List<SuggestedFolderDto>> {
+    override fun read(buf: ByteBuffer): List<SuggestedFolderDto> {
+        val len = buf.getInt()
+        return List<SuggestedFolderDto>(len) {
+            FfiConverterTypeSuggestedFolderDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SuggestedFolderDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSuggestedFolderDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SuggestedFolderDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSuggestedFolderDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSuggestedPostDto: FfiConverterRustBuffer<List<SuggestedPostDto>> {
+    override fun read(buf: ByteBuffer): List<SuggestedPostDto> {
+        val len = buf.getInt()
+        return List<SuggestedPostDto>(len) {
+            FfiConverterTypeSuggestedPostDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SuggestedPostDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSuggestedPostDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SuggestedPostDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSuggestedPostDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSuggestedStarRefDto: FfiConverterRustBuffer<List<SuggestedStarRefDto>> {
+    override fun read(buf: ByteBuffer): List<SuggestedStarRefDto> {
+        val len = buf.getInt()
+        return List<SuggestedStarRefDto>(len) {
+            FfiConverterTypeSuggestedStarRefDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SuggestedStarRefDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSuggestedStarRefDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SuggestedStarRefDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSuggestedStarRefDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeTextToolTextDto: FfiConverterRustBuffer<List<TextToolTextDto>> {
     override fun read(buf: ByteBuffer): List<TextToolTextDto> {
         val len = buf.getInt()
@@ -10727,6 +20299,34 @@ public object FfiConverterSequenceTypeTextToolTextDto: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeTextToolTextDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeThemeDto: FfiConverterRustBuffer<List<ThemeDto>> {
+    override fun read(buf: ByteBuffer): List<ThemeDto> {
+        val len = buf.getInt()
+        return List<ThemeDto>(len) {
+            FfiConverterTypeThemeDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ThemeDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeThemeDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ThemeDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeThemeDto.write(it, buf)
         }
     }
 }
@@ -10821,6 +20421,34 @@ public object FfiConverterSequenceTypeWallpaperDto: FfiConverterRustBuffer<List<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeWelcomeMessageDto: FfiConverterRustBuffer<List<WelcomeMessageDto>> {
+    override fun read(buf: ByteBuffer): List<WelcomeMessageDto> {
+        val len = buf.getInt()
+        return List<WelcomeMessageDto>(len) {
+            FfiConverterTypeWelcomeMessageDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<WelcomeMessageDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeWelcomeMessageDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<WelcomeMessageDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeWelcomeMessageDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeOutgoingMessageResult: FfiConverterRustBuffer<List<OutgoingMessageResult>> {
     override fun read(buf: ByteBuffer): List<OutgoingMessageResult> {
         val len = buf.getInt()
@@ -10870,6 +20498,1343 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<List<kotlin.Double>>> {
+    override fun read(buf: ByteBuffer): List<List<kotlin.Double>> {
+        val len = buf.getInt()
+        return List<List<kotlin.Double>>(len) {
+            FfiConverterSequenceDouble.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<List<kotlin.Double>>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterSequenceDouble.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<List<kotlin.Double>>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterSequenceDouble.write(it, buf)
+        }
+    }
+}
+        /**
+         * Add one suggested folder by title, keeping the server filter as-is and
+         * assigning a free folder id when the suggestion carries none or collides.
+         */
+    @Throws(MtprotoException::class) fun `addSuggestedFolder`(`handle`: kotlin.ULong, `title`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_add_suggested_folder(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),_status)
+}
+
+
+
+        /**
+         * Server folder fields that `update_folder` must not lose.
+         */
+    @Throws(MtprotoException::class) fun `getFolderFields`(`handle`: kotlin.ULong, `folderId`: kotlin.Int): FolderFieldsDto {
+            return FfiConverterTypeFolderFieldsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_folder_fields(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`folderId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Folder tags state: `messages.dialogFilters.tags_enabled` plus each
+         * folder's `dialogFilter.color`, which the folder DTO does not carry.
+         */
+    @Throws(MtprotoException::class) fun `getFolderTags`(`handle`: kotlin.ULong): FolderTagsDto {
+            return FfiConverterTypeFolderTagsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_folder_tags(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Current per-chat auto-delete period (`dialog.ttl_period`, 0 = off).
+         */
+    @Throws(MtprotoException::class) fun `getHistoryTtl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_history_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `help.getInviteText`: the server-provided Invite friends text.
+         */
+    @Throws(MtprotoException::class) fun `getInviteText`(`handle`: kotlin.ULong): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_invite_text(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getSavedReactionTags`: the tags usable in Saved Messages.
+         */
+    @Throws(MtprotoException::class) fun `getSavedReactionTags`(`handle`: kotlin.ULong): List<SavedTagDto> {
+            return FfiConverterSequenceTypeSavedTagDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_saved_reaction_tags(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getSuggestedDialogFilters`.
+         */
+    @Throws(MtprotoException::class) fun `getSuggestedFolders`(`handle`: kotlin.ULong): List<SuggestedFolderDto> {
+            return FfiConverterSequenceTypeSuggestedFolderDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_suggested_folders(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Pin or unpin one chat inside a custom folder (`dialogFilter.pinned_peers`
+         * read-modify-write). Main and archive pins use `messages.toggleDialogPin`.
+         */
+    @Throws(MtprotoException::class) fun `pinChatInFolder`(`handle`: kotlin.ULong, `folderId`: kotlin.Int, `chatId`: kotlin.Long, `pinned`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_pin_chat_in_folder(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`folderId`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`pinned`),_status)
+}
+
+
+
+        /**
+         * `account.reportPeer` for the chat overflow Report item.
+         */
+    @Throws(MtprotoException::class) fun `reportChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `reason`: kotlin.String, `message`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_report_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterString.lower(`message`),_status)
+}
+
+
+
+        /**
+         * `messages.report` for one message. The server drives the flow through
+         * `ReportResult`: choose an option, optionally add a comment, and only
+         * `reportResultReported` means the report was sent.
+         */
+    @Throws(MtprotoException::class) fun `reportMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `option`: kotlin.ByteArray, `message`: kotlin.String): ReportResultDto {
+            return FfiConverterTypeReportResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_report_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterByteArray.lower(`option`),
+        FfiConverterString.lower(`message`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Restore color/emoticon/title_noanimate after a folder write that does not
+         * carry them, again by read-modify-write of the server filter.
+         */
+    @Throws(MtprotoException::class) fun `restoreFolderFields`(`handle`: kotlin.ULong, `folderId`: kotlin.Int, `color`: kotlin.Int?, `emoticon`: kotlin.String, `titleNoanimate`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_restore_folder_fields(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`folderId`),
+        FfiConverterOptionalInt.lower(`color`),
+        FfiConverterString.lower(`emoticon`),
+        FfiConverterBoolean.lower(`titleNoanimate`),_status)
+}
+
+
+
+        /**
+         * Messages in Saved Messages carrying one tag, newest first
+         * (`messages.search` with `saved_reaction`).
+         */
+    @Throws(MtprotoException::class) fun `searchSavedTagMessages`(`handle`: kotlin.ULong, `emoticon`: kotlin.String, `documentId`: kotlin.Long, `offsetId`: kotlin.Int): List<SavedTagMessageDto> {
+            return FfiConverterSequenceTypeSavedTagMessageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_search_saved_tag_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`emoticon`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterInt.lower(`offsetId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Reply to a message in another chat: `messages.sendMessage` with
+         * `inputReplyToMessage` carrying `reply_to_peer_id` and the quote text.
+         */
+    @Throws(MtprotoException::class) fun `sendQuotedReply`(`handle`: kotlin.ULong, `targetChatId`: kotlin.Long, `sourceChatId`: kotlin.Long, `sourceMessageId`: kotlin.Int, `quoteText`: kotlin.String, `text`: kotlin.String, `randomId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_quoted_reply(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`targetChatId`),
+        FfiConverterLong.lower(`sourceChatId`),
+        FfiConverterInt.lower(`sourceMessageId`),
+        FfiConverterString.lower(`quoteText`),
+        FfiConverterString.lower(`text`),
+        FfiConverterLong.lower(`randomId`),_status)
+}
+
+
+
+        /**
+         * `messages.setChatWallPaper` for one chat. `wallpaper_id == 0` reverts to
+         * the default wallpaper for this chat.
+         */
+    @Throws(MtprotoException::class) fun `setChatWallpaperBlur`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `wallpaperId`: kotlin.Long, `accessHash`: kotlin.Long, `forBoth`: kotlin.Boolean, `blur`: kotlin.Boolean, `intensity`: kotlin.Int?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_chat_wallpaper_blur(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`wallpaperId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`forBoth`),
+        FfiConverterBoolean.lower(`blur`),
+        FfiConverterOptionalInt.lower(`intensity`),_status)
+}
+
+
+
+        /**
+         * Set or clear one folder's tag color, preserving every other field of the
+         * server filter (read-modify-write through `messages.updateDialogFilter`).
+         */
+    @Throws(MtprotoException::class) fun `setFolderColor`(`handle`: kotlin.ULong, `folderId`: kotlin.Int, `color`: kotlin.Int?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_folder_color(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`folderId`),
+        FfiConverterOptionalInt.lower(`color`),_status)
+}
+
+
+
+        /**
+         * `messages.toggleDialogFilterTags` (Premium folder tags on/off).
+         */
+    @Throws(MtprotoException::class) fun `setFolderTagsEnabled`(`handle`: kotlin.ULong, `enabled`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_folder_tags_enabled(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+
+
+
+        /**
+         * `messages.setHistoryTTL`: per-chat auto-delete period in seconds (0 = off).
+         */
+    @Throws(MtprotoException::class) fun `setHistoryTtl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `period`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_history_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`period`),_status)
+}
+
+
+
+        /**
+         * Add or remove one chat in a folder by read-modify-write of the server
+         * filter, preserving color, emoticon, title_noanimate and every other field.
+         * Adding clears `exclude_peers` (exclusion wins over inclusion server-side);
+         * removing from a rule-based folder writes `exclude_peers`, otherwise the
+         * folder rules would keep showing the chat.
+         */
+    @Throws(MtprotoException::class) fun `updateFolderMembership`(`handle`: kotlin.ULong, `folderId`: kotlin.Int, `chatId`: kotlin.Long, `included`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_folder_membership(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`folderId`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`included`),_status)
+}
+
+
+
+        /**
+         * `messages.updateSavedReactionTag`: rename (or clear, with no title) a tag.
+         */
+    @Throws(MtprotoException::class) fun `updateSavedReactionTag`(`handle`: kotlin.ULong, `emoticon`: kotlin.String, `documentId`: kotlin.Long, `title`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_saved_reaction_tag(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`emoticon`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterOptionalString.lower(`title`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `acceptUrlAuth`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `buttonId`: kotlin.Int, `url`: kotlin.String, `writeAllowed`: kotlin.Boolean, `sharePhoneNumber`: kotlin.Boolean): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_accept_url_auth(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterInt.lower(`buttonId`),
+        FfiConverterString.lower(`url`),
+        FfiConverterBoolean.lower(`writeAllowed`),
+        FfiConverterBoolean.lower(`sharePhoneNumber`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `applyGiftCode`(`handle`: kotlin.ULong, `slug`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_apply_gift_code(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`slug`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `changeStarsSubscription`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `subscriptionId`: kotlin.String, `canceled`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_change_stars_subscription(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`subscriptionId`),
+        FfiConverterBoolean.lower(`canceled`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `checkCanSendGift`(`handle`: kotlin.ULong, `giftId`: kotlin.Long): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_check_can_send_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`giftId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `checkGiftCode`(`handle`: kotlin.ULong, `slug`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_check_gift_code(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `clearSavedPaymentInfo`(`handle`: kotlin.ULong, `credentials`: kotlin.Boolean, `info`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_clear_saved_payment_info(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterBoolean.lower(`credentials`),
+        FfiConverterBoolean.lower(`info`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `convertStarGift`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_convert_star_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Create a quick reply shortcut with its first message
+         * (`messages.sendMessage` with `quick_reply_shortcut` to self).
+         */
+    @Throws(MtprotoException::class) fun `createQuickReply`(`handle`: kotlin.ULong, `shortcut`: kotlin.String, `message`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_quick_reply(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`shortcut`),
+        FfiConverterString.lower(`message`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `createStarGiftCollection`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `title`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_star_gift_collection(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`title`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `declineUrlAuth`(`handle`: kotlin.ULong, `url`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_decline_url_auth(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`url`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `deleteQuickReplyMessages`(`handle`: kotlin.ULong, `shortcutId`: kotlin.Int, `messageIds`: List<kotlin.Int>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_quick_reply_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`shortcutId`),
+        FfiConverterSequenceInt.lower(`messageIds`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deleteQuickReplyShortcut`(`handle`: kotlin.ULong, `shortcutId`: kotlin.Int): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_quick_reply_shortcut(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`shortcutId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `deleteStarGift`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_star_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `deleteStarGiftCollection`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `collectionId`: kotlin.Int): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_star_gift_collection(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`collectionId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `disablePeerConnectedBot`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_disable_peer_connected_bot(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `editQuickReplyShortcut`(`handle`: kotlin.ULong, `shortcutId`: kotlin.Int, `shortcut`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_quick_reply_shortcut(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`shortcutId`),
+        FfiConverterString.lower(`shortcut`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getBotApp`(`handle`: kotlin.ULong, `botPeerId`: kotlin.Long, `shortName`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_bot_app(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`botPeerId`),
+        FfiConverterString.lower(`shortName`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getBotMenuButton`(`handle`: kotlin.ULong, `botPeerId`: kotlin.Long): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_bot_menu_button(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`botPeerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getConnectedBots`(`handle`: kotlin.ULong): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_connected_bots(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Game button press: `messages.getBotCallbackAnswer` with the game flag.
+         */
+    @Throws(MtprotoException::class) fun `getGameCallbackUrl`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_game_callback_url(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGameHighScores`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `userPeerId`: kotlin.Long): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_game_high_scores(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`userPeerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPaidMessagesRevenue`(`handle`: kotlin.ULong, `userPeerId`: kotlin.Long, `parentPeerId`: kotlin.Long?): kotlin.Long {
+            return FfiConverterLong.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_paid_messages_revenue(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`userPeerId`),
+        FfiConverterOptionalLong.lower(`parentPeerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPaymentForm`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `slug`: kotlin.String): PaymentFormDto {
+            return FfiConverterTypePaymentFormDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_payment_form(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPaymentReceipt`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_payment_receipt(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPremiumGiftCodeOptions`(`handle`: kotlin.ULong): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_premium_gift_code_options(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPremiumPromo`(`handle`: kotlin.ULong): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_premium_promo(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getQuickReplies`(`handle`: kotlin.ULong): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_quick_replies(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSavedPaymentInfo`(`handle`: kotlin.ULong): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_saved_payment_info(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSavedStarGifts`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `offset`: kotlin.String, `limit`: kotlin.Int, `collectionId`: kotlin.Int?): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_saved_star_gifts(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterOptionalInt.lower(`collectionId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarGiftCollections`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_star_gift_collections(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Price form for a gift, shown for confirmation before paying.
+         */
+    @Throws(MtprotoException::class) fun `getStarGiftPaymentForm`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `giftId`: kotlin.Long, `message`: kotlin.String, `hideName`: kotlin.Boolean, `includeUpgrade`: kotlin.Boolean): PaymentFormDto {
+            return FfiConverterTypePaymentFormDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_star_gift_payment_form(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterLong.lower(`giftId`),
+        FfiConverterString.lower(`message`),
+        FfiConverterBoolean.lower(`hideName`),
+        FfiConverterBoolean.lower(`includeUpgrade`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarGifts`(`handle`: kotlin.ULong, `hash`: kotlin.Int): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_star_gifts(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`hash`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsGiftOptions`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_gift_options(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsStatus`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `ton`: kotlin.Boolean): StarsStatusDto {
+            return FfiConverterTypeStarsStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_status(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterBoolean.lower(`ton`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsSubscriptions`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `offset`: kotlin.String): StarsStatusDto {
+            return FfiConverterTypeStarsStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_subscriptions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`offset`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsTopupOptions`(`handle`: kotlin.ULong): List<CommerceRowDto> {
+            return FfiConverterSequenceTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_topup_options(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsTransactions`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `ton`: kotlin.Boolean, `inbound`: kotlin.Boolean, `outbound`: kotlin.Boolean, `offset`: kotlin.String, `limit`: kotlin.Int): StarsStatusDto {
+            return FfiConverterTypeStarsStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_transactions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterBoolean.lower(`ton`),
+        FfiConverterBoolean.lower(`inbound`),
+        FfiConverterBoolean.lower(`outbound`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `renameStarGiftCollection`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `collectionId`: kotlin.Int, `title`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_rename_star_gift_collection(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`collectionId`),
+        FfiConverterString.lower(`title`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `reorderQuickReplies`(`handle`: kotlin.ULong, `order`: List<kotlin.Int>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reorder_quick_replies(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterSequenceInt.lower(`order`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `reorderStarGiftCollections`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `order`: List<kotlin.Int>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reorder_star_gift_collections(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterSequenceInt.lower(`order`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `mode`: `webview`, `main`, `simple`, or `app` (mini app by short name).
+         */
+    @Throws(MtprotoException::class) fun `requestBotWebView`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `botPeerId`: kotlin.Long, `mode`: kotlin.String, `url`: kotlin.String, `startParam`: kotlin.String, `appShortName`: kotlin.String, `platform`: kotlin.String): WebViewDto {
+            return FfiConverterTypeWebViewDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_request_bot_web_view(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterLong.lower(`botPeerId`),
+        FfiConverterString.lower(`mode`),
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`startParam`),
+        FfiConverterString.lower(`appShortName`),
+        FfiConverterString.lower(`platform`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `requestUrlAuth`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `buttonId`: kotlin.Int, `url`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_request_url_auth(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterInt.lower(`buttonId`),
+        FfiConverterString.lower(`url`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `saveStarGift`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String, `unsave`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_star_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterBoolean.lower(`unsave`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Upload one photo/video through the real upload pipeline
+         * (`save_items` staging + `send_uploaded_metadata`) and send it as paid
+         * media (`inputMediaPaidMedia` wrapping the uploaded media).
+         */
+    @Throws(MtprotoException::class) fun `sendPaidMediaUpload`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `starsAmount`: kotlin.Long, `item`: UploadItemDto, `payload`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_paid_media_upload(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterLong.lower(`starsAmount`),
+        FfiConverterTypeUploadItemDto.lower(`item`),
+        FfiConverterString.lower(`payload`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `sendPaidReaction`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `count`: kotlin.Int, `anonymous`: kotlin.Boolean, `privacyPeerId`: kotlin.Long?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_paid_reaction(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterInt.lower(`count`),
+        FfiConverterBoolean.lower(`anonymous`),
+        FfiConverterOptionalLong.lower(`privacyPeerId`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `sendQuickReplyMessages`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `shortcutId`: kotlin.Int, `messageIds`: List<kotlin.Int>, `randomIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_quick_reply_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`shortcutId`),
+        FfiConverterSequenceInt.lower(`messageIds`),
+        FfiConverterSequenceLong.lower(`randomIds`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `sendStarGiftForm`(`handle`: kotlin.ULong, `formId`: kotlin.Long, `peerId`: kotlin.Long, `giftId`: kotlin.Long, `message`: kotlin.String, `hideName`: kotlin.Boolean, `includeUpgrade`: kotlin.Boolean): PaymentResultDto {
+            return FfiConverterTypePaymentResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_star_gift_form(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`formId`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterLong.lower(`giftId`),
+        FfiConverterString.lower(`message`),
+        FfiConverterBoolean.lower(`hideName`),
+        FfiConverterBoolean.lower(`includeUpgrade`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `sendStarsPaymentForm`(`handle`: kotlin.ULong, `formId`: kotlin.Long, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `slug`: kotlin.String): PaymentResultDto {
+            return FfiConverterTypePaymentResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_stars_payment_form(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`formId`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `sendWebViewData`(`handle`: kotlin.ULong, `botPeerId`: kotlin.Long, `buttonText`: kotlin.String, `data`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_web_view_data(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`botPeerId`),
+        FfiConverterString.lower(`buttonText`),
+        FfiConverterString.lower(`data`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `toggleConnectedBotPaused`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `paused`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_connected_bot_paused(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterBoolean.lower(`paused`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `toggleNoPaidMessagesException`(`handle`: kotlin.ULong, `userPeerId`: kotlin.Long, `requirePayment`: kotlin.Boolean, `refundCharged`: kotlin.Boolean, `parentPeerId`: kotlin.Long?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_no_paid_messages_exception(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`userPeerId`),
+        FfiConverterBoolean.lower(`requirePayment`),
+        FfiConverterBoolean.lower(`refundCharged`),
+        FfiConverterOptionalLong.lower(`parentPeerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `togglePaidReactionPrivacy`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `anonymous`: kotlin.Boolean, `privacyPeerId`: kotlin.Long?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_paid_reaction_privacy(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterBoolean.lower(`anonymous`),
+        FfiConverterOptionalLong.lower(`privacyPeerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `toggleSuggestedPostApproval`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `reject`: kotlin.Boolean, `scheduleDate`: kotlin.Int?, `rejectComment`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_suggested_post_approval(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterBoolean.lower(`reject`),
+        FfiConverterOptionalInt.lower(`scheduleDate`),
+        FfiConverterOptionalString.lower(`rejectComment`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `transferStarGift`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String, `toPeerId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_transfer_star_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterLong.lower(`toPeerId`),_status)
+}
+
+
+
+        /**
+         * `schedule`: `always`, `outside_work_hours`, or `custom:<start>:<end>` unix seconds.
+         */
+    @Throws(MtprotoException::class) fun `updateBusinessAway`(`handle`: kotlin.ULong, `shortcutId`: kotlin.Int, `schedule`: kotlin.String, `offlineOnly`: kotlin.Boolean, `clear`: kotlin.Boolean, `confirmAllPrivateChats`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_business_away(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`shortcutId`),
+        FfiConverterString.lower(`schedule`),
+        FfiConverterBoolean.lower(`offlineOnly`),
+        FfiConverterBoolean.lower(`clear`),
+        FfiConverterBoolean.lower(`confirmAllPrivateChats`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `updateBusinessGreeting`(`handle`: kotlin.ULong, `shortcutId`: kotlin.Int, `noActivityDays`: kotlin.Int, `clear`: kotlin.Boolean, `confirmAllPrivateChats`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_business_greeting(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`shortcutId`),
+        FfiConverterInt.lower(`noActivityDays`),
+        FfiConverterBoolean.lower(`clear`),
+        FfiConverterBoolean.lower(`confirmAllPrivateChats`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `updateBusinessIntro`(`handle`: kotlin.ULong, `title`: kotlin.String, `description`: kotlin.String, `clear`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_business_intro(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`description`),
+        FfiConverterBoolean.lower(`clear`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `updateBusinessLocation`(`handle`: kotlin.ULong, `latitude`: kotlin.Double, `longitude`: kotlin.Double, `address`: kotlin.String, `clear`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_business_location(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterDouble.lower(`latitude`),
+        FfiConverterDouble.lower(`longitude`),
+        FfiConverterString.lower(`address`),
+        FfiConverterBoolean.lower(`clear`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `weekly_open`: comma-separated `start-end` minute-of-week ranges.
+         */
+    @Throws(MtprotoException::class) fun `updateBusinessWorkHours`(`handle`: kotlin.ULong, `timezoneId`: kotlin.String, `weeklyOpen`: kotlin.String, `clear`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_business_work_hours(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`timezoneId`),
+        FfiConverterString.lower(`weeklyOpen`),
+        FfiConverterBoolean.lower(`clear`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `rights` is a comma list of BusinessBotRights field names
+         * (`reply,read_messages,delete_sent_messages,...`); unknown names fail.
+         */
+    @Throws(MtprotoException::class) fun `updateConnectedBot`(`handle`: kotlin.ULong, `botPeerId`: kotlin.Long, `rights`: kotlin.String, `deleted`: kotlin.Boolean, `confirmAllPrivateChats`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_connected_bot(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`botPeerId`),
+        FfiConverterString.lower(`rights`),
+        FfiConverterBoolean.lower(`deleted`),
+        FfiConverterBoolean.lower(`confirmAllPrivateChats`),_status)
+}
+
+
+
+        /**
+         * Paid-messages price (`channels.updatePaidMessagesPrice`); the peer must
+         * be the account's channel/monoforum known to the peer cache.
+         */
+    @Throws(MtprotoException::class) fun `updatePaidMessagesPrice`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `stars`: kotlin.Long, `broadcastMessagesAllowed`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_paid_messages_price(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterLong.lower(`stars`),
+        FfiConverterBoolean.lower(`broadcastMessagesAllowed`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `updateStarGiftCollectionGifts`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `collectionId`: kotlin.Int, `add`: kotlin.Boolean, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String): CommerceRowDto {
+            return FfiConverterTypeCommerceRowDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_star_gift_collection_gifts(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`collectionId`),
+        FfiConverterBoolean.lower(`add`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `upgradeStarGift`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `savedId`: kotlin.Long, `slug`: kotlin.String, `keepOriginalDetails`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_upgrade_star_gift(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterLong.lower(`savedId`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterBoolean.lower(`keepOriginalDetails`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `validateRequestedInfo`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `msgId`: kotlin.Int, `slug`: kotlin.String, `save`: kotlin.Boolean, `name`: kotlin.String, `phone`: kotlin.String, `email`: kotlin.String, `streetLine1`: kotlin.String, `streetLine2`: kotlin.String, `city`: kotlin.String, `region`: kotlin.String, `countryIso2`: kotlin.String, `postCode`: kotlin.String): ValidatedInfoDto {
+            return FfiConverterTypeValidatedInfoDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_validate_requested_info(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`msgId`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterBoolean.lower(`save`),
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`phone`),
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`streetLine1`),
+        FfiConverterString.lower(`streetLine2`),
+        FfiConverterString.lower(`city`),
+        FfiConverterString.lower(`region`),
+        FfiConverterString.lower(`countryIso2`),
+        FfiConverterString.lower(`postCode`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `acceptCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long, `gB`: kotlin.ByteArray, `protocol`: CallProtocolDto): PhoneCallDto {
             return FfiConverterTypePhoneCallDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -10910,6 +21875,38 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`batchId`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `addContact`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `firstName`: kotlin.String, `lastName`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_add_contact(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`firstName`),
+        FfiConverterString.lower(`lastName`),_status)
+}
+
+
+
+        /**
+         * Returns the invitees the server refused to add.
+         */
+    @Throws(MtprotoException::class) fun `addGroupMember`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `forwardLimit`: kotlin.Int): List<kotlin.Long> {
+            return FfiConverterSequenceLong.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_add_group_member(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterInt.lower(`forwardLimit`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `addWaveformPcm`(`handle`: kotlin.ULong, `samples`: List<kotlin.Short>, `sampleRate`: kotlin.UInt, `channels`: kotlin.UInt, `presentationTimeUs`: kotlin.ULong)
@@ -10964,6 +21961,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `applySecretChatUpdate`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `chat`: SecretChatDto): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_apply_secret_chat_update(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterTypeSecretChatDto.lower(`chat`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `archiveChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `archived`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -10987,6 +21998,55 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     )
     }
 
+
+    @Throws(MtprotoException::class) fun `blockUser`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_block_user(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+
+
+
+        /**
+         * Whether the account may manage invite links and join requests in this
+         * group or channel: the creator or an admin with the `invite_users` right,
+         * read from the full-chat object like `can_pin_messages`.
+         */
+    @Throws(MtprotoException::class) fun `canManageInvites`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_can_manage_invites(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Whether the account may pin messages in this chat. Private chats allow
+         * both parties; groups and channels require the creator or the
+         * `pin_messages` admin right, read from the full-chat object because no
+         * narrower rights model reaches the UI.
+         */
+    @Throws(MtprotoException::class) fun `canPinMessages`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_can_pin_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
  fun `cancelRequestControl`(`id`: kotlin.ULong)
         =
     uniffiRustCall() { _status ->
@@ -10998,6 +22058,33 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `changePhone`(`handle`: kotlin.ULong, `phone`: kotlin.String, `phoneCodeHash`: kotlin.String, `phoneCode`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_change_phone(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`phone`),
+        FfiConverterString.lower(`phoneCodeHash`),
+        FfiConverterString.lower(`phoneCode`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `checkChatInvite`(`handle`: kotlin.ULong, `hash`: kotlin.String): InvitePreviewDto {
+            return FfiConverterTypeInvitePreviewDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_check_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`hash`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `checkPassword`(`handle`: kotlin.ULong, `password`: kotlin.String): AuthSignedIn {
             return FfiConverterTypeAuthSignedIn.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11006,6 +22093,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterString.lower(`password`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `checkSharedFolderInvite`(`handle`: kotlin.ULong, `slug`: kotlin.String): SharedFolderPreviewDto {
+            return FfiConverterTypeSharedFolderPreviewDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_check_shared_folder_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`slug`),_status)
 }
     )
     }
@@ -11051,6 +22151,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         _status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `clickSponsoredMessage`(`handle`: kotlin.ULong, `randomId`: kotlin.ByteArray, `media`: kotlin.Boolean, `fullscreen`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_click_sponsored_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterByteArray.lower(`randomId`),
+        FfiConverterBoolean.lower(`media`),
+        FfiConverterBoolean.lower(`fullscreen`),_status)
+}
+    )
+    }
 
  fun `clientApiId`(`handle`: kotlin.ULong): kotlin.Int {
             return FfiConverterInt.lift(
@@ -11154,6 +22269,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     )
     }
 
+
+        /**
+         * `kind` is `broadcast`, `megagroup`, or `forum` (megagroup with topics).
+         */
+    @Throws(MtprotoException::class) fun `createChannel`(`handle`: kotlin.ULong, `title`: kotlin.String, `about`: kotlin.String, `kind`: kotlin.String): CreatedChatDto {
+            return FfiConverterTypeCreatedChatDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_channel(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`about`),
+        FfiConverterString.lower(`kind`),_status)
+}
+    )
+    }
+
  fun `createClient`(`apiId`: kotlin.Int, `apiHash`: kotlin.String, `sessionPath`: kotlin.String): kotlin.ULong {
             return FfiConverterULong.lift(
     uniffiRustCall() { _status ->
@@ -11183,6 +22316,41 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+        /**
+         * Creates a forum topic. The caller keeps `random_id` stable across retries
+         * of the same creation so the server can deduplicate it.
+         * https://core.telegram.org/method/messages.createForumTopic
+         */
+    @Throws(MtprotoException::class) fun `createForumTopic`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `title`: kotlin.String, `randomId`: kotlin.Long, `iconColor`: kotlin.Int?, `iconEmojiId`: kotlin.Long?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_forum_topic(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`title`),
+        FfiConverterLong.lower(`randomId`),
+        FfiConverterOptionalInt.lower(`iconColor`),
+        FfiConverterOptionalLong.lower(`iconEmojiId`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `createGroup`(`handle`: kotlin.ULong, `title`: kotlin.String, `memberIds`: List<kotlin.Long>): CreatedChatDto {
+            return FfiConverterTypeCreatedChatDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_group(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterSequenceLong.lower(`memberIds`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `createLottie`(`data`: kotlin.ByteArray): kotlin.ULong {
             return FfiConverterULong.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11200,6 +22368,22 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     UniffiLib.uniffi_monogram_mtproto_fn_func_create_request_control(
 
         _status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `createTheme`(`handle`: kotlin.ULong, `title`: kotlin.String, `slug`: kotlin.String, `accentColor`: kotlin.Int, `dark`: kotlin.Boolean): ThemeDto {
+            return FfiConverterTypeThemeDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_theme(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterInt.lower(`accentColor`),
+        FfiConverterBoolean.lower(`dark`),_status)
 }
     )
     }
@@ -11250,6 +22434,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterByteArray.lower(`luma`),
         FfiConverterUInt.lower(`width`),
         FfiConverterUInt.lower(`height`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Decode a cloud draft's stored rich document back to editable markdown.
+         * `None` means the draft carries no rich document.
+         */
+    @Throws(MtprotoException::class) fun `decodeRichDraftMarkdown`(`layer`: kotlin.UInt, `tl`: kotlin.ByteArray): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_decode_rich_draft_markdown(
+
+
+        FfiConverterUInt.lower(`layer`),
+        FfiConverterByteArray.lower(`tl`),_status)
 }
     )
     }
@@ -11322,6 +22523,39 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `deleteAccount`(`handle`: kotlin.ULong, `reason`: kotlin.String, `password`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_account(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterOptionalString.lower(`password`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deleteChatInvite`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `link`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`link`),_status)
+}
+
+
+
+        /**
+         * Deletes a user or basic-group dialog itself, not only its messages:
+         * `messages.deleteHistory` without `just_clear`, so the chat leaves the
+         * dialog list. Channel and megagroup peers are rejected here; leaving
+         * them is `leave_chat`. `revoke` deletes for both sides where supported.
+         * https://core.telegram.org/method/messages.deleteHistory
+         */
     @Throws(MtprotoException::class) fun `deleteDialog`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `maxId`: kotlin.Int, `revoke`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11344,6 +22578,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterInt.lower(`id`),_status)
+}
+
+
+
+        /**
+         * Deletes a forum topic and its history, repeating while the server reports
+         * more history to delete. The General topic cannot be deleted.
+         * https://core.telegram.org/method/messages.deleteTopicHistory
+         */
+    @Throws(MtprotoException::class) fun `deleteForumTopic`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_forum_topic(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),_status)
 }
 
 
@@ -11386,6 +22638,33 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterSequenceInt.lower(`ids`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `deleteSharedFolderInvite`(`handle`: kotlin.ULong, `filterId`: kotlin.Int, `slug`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_shared_folder_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),
+        FfiConverterString.lower(`slug`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deleteStories`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `ids`: List<kotlin.Int>): List<kotlin.Int> {
+            return FfiConverterSequenceInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_stories(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterSequenceInt.lower(`ids`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `deleteSyncedContacts`(`handle`: kotlin.ULong)
@@ -11479,6 +22758,33 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+
+    @Throws(MtprotoException::class) fun `discardSecretChat`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `deleteHistory`: kotlin.Boolean): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_secret_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterBoolean.lower(`deleteHistory`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `discardSecretChatById`(`handle`: kotlin.ULong, `chatId`: kotlin.Int, `deleteHistory`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_secret_chat_by_id(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`chatId`),
+        FfiConverterBoolean.lower(`deleteHistory`),_status)
+}
+
 
  fun `downloadChunkKib`(): kotlin.Int {
             return FfiConverterInt.lift(
@@ -11594,6 +22900,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `downloadStoryMedia`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `storyId`: kotlin.Int, `destPath`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_download_story_media(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`storyId`),
+        FfiConverterString.lower(`destPath`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `downloadWallpaper`(`handle`: kotlin.ULong, `id`: kotlin.Long, `accessHash`: kotlin.Long, `destPath`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11616,6 +22937,25 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `editChatInvite`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `link`: kotlin.String, `title`: kotlin.String?, `expireDate`: kotlin.Int?, `usageLimit`: kotlin.Int?, `requestNeeded`: kotlin.Boolean?, `revoked`: kotlin.Boolean): ChatInviteLinkDto {
+            return FfiConverterTypeChatInviteLinkDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`link`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterOptionalInt.lower(`expireDate`),
+        FfiConverterOptionalInt.lower(`usageLimit`),
+        FfiConverterOptionalBoolean.lower(`requestNeeded`),
+        FfiConverterBoolean.lower(`revoked`),_status)
 }
     )
     }
@@ -11645,6 +22985,26 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`chatId`),
         FfiConverterInt.lower(`messageId`),
         FfiConverterString.lower(`title`),_status)
+}
+
+
+
+        /**
+         * Edits a forum topic title and/or icon. `icon_emoji_id` of 0 removes the
+         * custom emoji icon; an absent field is left unchanged.
+         * https://core.telegram.org/method/messages.editForumTopic
+         */
+    @Throws(MtprotoException::class) fun `editForumTopic`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `title`: kotlin.String?, `iconEmojiId`: kotlin.Long?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_forum_topic(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterOptionalLong.lower(`iconEmojiId`),_status)
 }
 
 
@@ -11680,6 +23040,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `editRichMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `markdown`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_rich_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterString.lower(`markdown`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `editScheduledMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `scheduleDate`: kotlin.Int, `text`: kotlin.String?, `entitiesJson`: kotlin.String?, `noWebpage`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11695,6 +23069,22 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterBoolean.lower(`noWebpage`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `editSharedFolderInvite`(`handle`: kotlin.ULong, `filterId`: kotlin.Int, `slug`: kotlin.String, `title`: kotlin.String?, `chatIds`: List<kotlin.Long>?): SharedFolderInviteDto {
+            return FfiConverterTypeSharedFolderInviteDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_shared_folder_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterOptionalSequenceLong.lower(`chatIds`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `editTextMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `text`: kotlin.String, `entitiesJson`: kotlin.String?): MessageDto {
@@ -11713,6 +23103,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `exportChatInvite`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `title`: kotlin.String?, `expireDate`: kotlin.Int?, `usageLimit`: kotlin.Int?, `requestNeeded`: kotlin.Boolean): ChatInviteLinkDto {
+            return FfiConverterTypeChatInviteLinkDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_export_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterOptionalInt.lower(`expireDate`),
+        FfiConverterOptionalInt.lower(`usageLimit`),
+        FfiConverterBoolean.lower(`requestNeeded`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `exportLoginToken`(`handle`: kotlin.ULong): QrLoginDto {
             return FfiConverterTypeQrLoginDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11720,6 +23127,40 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `exportSharedFolderInvite`(`handle`: kotlin.ULong, `filterId`: kotlin.Int, `title`: kotlin.String, `chatIds`: List<kotlin.Long>): SharedFolderInviteDto {
+            return FfiConverterTypeSharedFolderInviteDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_export_shared_folder_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),
+        FfiConverterString.lower(`title`),
+        FfiConverterSequenceLong.lower(`chatIds`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Editable markdown for one outgoing rich message, or `None` when the
+         * server copy no longer matches `revision` (edit date, else send date).
+         */
+    @Throws(MtprotoException::class) fun `fetchEditableRichDocument`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `revision`: kotlin.Long): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_fetch_editable_rich_document(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterLong.lower(`revision`),_status)
 }
     )
     }
@@ -11747,6 +23188,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `flushSecretPending`(`handle`: kotlin.ULong, `stateJson`: kotlin.String): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_flush_secret_pending(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),_status)
 }
     )
     }
@@ -11781,6 +23235,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getAccountTtlDays`(`handle`: kotlin.ULong): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_account_ttl_days(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getAllStickers`(`handle`: kotlin.ULong, `hash`: kotlin.Long): StickerCatalogDto {
             return FfiConverterTypeStickerCatalogDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11794,6 +23260,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getAllStories`(`handle`: kotlin.ULong, `stateToken`: kotlin.String?, `hidden`: kotlin.Boolean): StoriesFeedDto {
+            return FfiConverterTypeStoriesFeedDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_all_stories(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterOptionalString.lower(`stateToken`),
+        FfiConverterBoolean.lower(`hidden`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getArchiveSettings`(`handle`: kotlin.ULong): ArchiveSettingsDto {
             return FfiConverterTypeArchiveSettingsDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11801,6 +23281,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getBlockedPeers`(`handle`: kotlin.ULong, `offset`: kotlin.Int): BlockedPeersPage {
+            return FfiConverterTypeBlockedPeersPage.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_blocked_peers(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`offset`),_status)
 }
     )
     }
@@ -11838,6 +23331,69 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
             return FfiConverterString.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
     UniffiLib.uniffi_monogram_mtproto_fn_func_get_call_config(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Per-chat auto-delete timer (`dialog.ttl_period` seconds, 0 = off).
+         */
+    @Throws(MtprotoException::class) fun `getChatHistoryTtl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): kotlin.Int {
+            return FfiConverterInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_chat_history_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getChatInviteImporters`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `link`: kotlin.String?, `requested`: kotlin.Boolean, `offsetDate`: kotlin.Int?, `offsetUserId`: kotlin.Long?, `limit`: kotlin.Int): ChatInviteImportersPageDto {
+            return FfiConverterTypeChatInviteImportersPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_chat_invite_importers(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`link`),
+        FfiConverterBoolean.lower(`requested`),
+        FfiConverterOptionalInt.lower(`offsetDate`),
+        FfiConverterOptionalLong.lower(`offsetUserId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getChatInvites`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `revoked`: kotlin.Boolean, `offsetDate`: kotlin.Int?, `offsetLink`: kotlin.String?, `limit`: kotlin.Int): ChatInvitesPageDto {
+            return FfiConverterTypeChatInvitesPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_chat_invites(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`revoked`),
+        FfiConverterOptionalInt.lower(`offsetDate`),
+        FfiConverterOptionalString.lower(`offsetLink`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getChatThemes`(`handle`: kotlin.ULong): List<ChatThemeDto> {
+            return FfiConverterSequenceTypeChatThemeDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_chat_themes(
 
 
         FfiConverterULong.lower(`handle`),_status)
@@ -11912,6 +23468,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getDefaultReaction`(`handle`: kotlin.ULong): ReactionChoiceDto? {
+            return FfiConverterOptionalTypeReactionChoiceDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_default_reaction(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getDeviceSessions`(`handle`: kotlin.ULong): List<DeviceSessionDto> {
             return FfiConverterSequenceTypeDeviceSessionDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11964,6 +23532,22 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getFilteredMessageReactionsPage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `offset`: kotlin.String?, `filter`: ReactionChoiceDto?): ReactionPeersDto {
+            return FfiConverterTypeReactionPeersDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_filtered_message_reactions_page(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterOptionalString.lower(`offset`),
+        FfiConverterOptionalTypeReactionChoiceDto.lower(`filter`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getFolderDialogs`(`handle`: kotlin.ULong, `ids`: List<kotlin.Long>): List<ChatDto> {
             return FfiConverterSequenceTypeChatDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -11984,6 +23568,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Reads this account's notification settings for one forum topic.
+         * https://core.telegram.org/method/account.getNotifySettings
+         */
+    @Throws(MtprotoException::class) fun `getForumTopicNotifications`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int): NotifySettingsDto {
+            return FfiConverterTypeNotifySettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_forum_topic_notifications(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),_status)
 }
     )
     }
@@ -12024,6 +23626,23 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
             return FfiConverterString.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
     UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_admin_tags(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * The account's own rights in this group/channel, from the full-chat object,
+         * so management options the account has no right for stay hidden.
+         */
+    @Throws(MtprotoException::class) fun `getGroupManagementState`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): GroupManagementStateDto {
+            return FfiConverterTypeGroupManagementStateDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_management_state(
 
 
         FfiConverterULong.lower(`handle`),
@@ -12075,6 +23694,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`botId`),
         FfiConverterString.lower(`query`),
         FfiConverterString.lower(`offset`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getLiveStoryRtmpUrl`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): LiveRtmpUrlDto {
+            return FfiConverterTypeLiveRtmpUrlDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_live_story_rtmp_url(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
 }
     )
     }
@@ -12132,6 +23764,22 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterULong.lower(`handle`),
         FfiConverterLong.lower(`chatId`),
         FfiConverterInt.lower(`msgId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getNearbyPeers`(`handle`: kotlin.ULong, `latitude`: kotlin.Double, `longitude`: kotlin.Double, `accuracyRadius`: kotlin.Int?, `selfExpires`: kotlin.Int?): NearbyResultDto {
+            return FfiConverterTypeNearbyResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_nearby_peers(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterDouble.lower(`latitude`),
+        FfiConverterDouble.lower(`longitude`),
+        FfiConverterOptionalInt.lower(`accuracyRadius`),
+        FfiConverterOptionalInt.lower(`selfExpires`),_status)
 }
     )
     }
@@ -12210,6 +23858,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         /**
+         * Current admin/banned rights of one channel or megagroup participant
+         * (`channels.getParticipant`), so editing never starts from guessed rights.
+         */
+    @Throws(MtprotoException::class) fun `getParticipantRights`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long): ParticipantRightsDto {
+            return FfiConverterTypeParticipantRightsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_participant_rights(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),_status)
+}
+    )
+    }
+
+
+        /**
          * Participant page with roles for groups and channels, as compact JSON.
          */
     @Throws(MtprotoException::class) fun `getParticipants`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `filter`: kotlin.String, `query`: kotlin.String, `offset`: kotlin.Int, `limit`: kotlin.Int): kotlin.String {
@@ -12236,6 +23902,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPeerStories`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): PeerStoriesDto {
+            return FfiConverterTypePeerStoriesDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_peer_stories(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
 }
     )
     }
@@ -12279,6 +23958,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`chatId`),
         FfiConverterInt.lower(`messageId`),
         FfiConverterOptionalString.lower(`offset`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getPrivacySettings`(`handle`: kotlin.ULong, `key`: PrivacyKeyDto): PrivacySettingsDto {
+            return FfiConverterTypePrivacySettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_privacy_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypePrivacyKeyDto.lower(`key`),_status)
 }
     )
     }
@@ -12333,6 +24025,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterInt.lower(`limit`),
         FfiConverterInt.lower(`offsetId`),
         FfiConverterInt.lower(`addOffset`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getRichMessagePolicy`(`handle`: kotlin.ULong): RichMessagePolicyDto {
+            return FfiConverterTypeRichMessagePolicyDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_rich_message_policy(
+
+
+        FfiConverterULong.lower(`handle`),_status)
 }
     )
     }
@@ -12394,6 +24098,88 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `getSharedFolderInvites`(`handle`: kotlin.ULong, `filterId`: kotlin.Int): SharedFolderInvitesDto {
+            return FfiConverterTypeSharedFolderInvitesDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_shared_folder_invites(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSharedFolderLeaveSuggestions`(`handle`: kotlin.ULong, `filterId`: kotlin.Int): List<SharedFolderChatDto> {
+            return FfiConverterSequenceTypeSharedFolderChatDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_shared_folder_leave_suggestions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Invite ownership for one folder, from `dialogFilterChatlist.has_my_invites`:
+         * only the account that created the invite links may list, edit, or delete
+         * them; a joined shared folder instead offers updates and leaving.
+         */
+    @Throws(MtprotoException::class) fun `getSharedFolderRights`(`handle`: kotlin.ULong, `filterId`: kotlin.Int): SharedFolderRightsDto {
+            return FfiConverterTypeSharedFolderRightsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_shared_folder_rights(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSharedFolderUpdates`(`handle`: kotlin.ULong, `filterId`: kotlin.Int): SharedFolderUpdatesDto {
+            return FfiConverterTypeSharedFolderUpdatesDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_shared_folder_updates(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSponsoredMessages`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): SponsoredMessagesDto {
+            return FfiConverterTypeSponsoredMessagesDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_sponsored_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStandardReactions`(`handle`: kotlin.ULong): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_standard_reactions(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `getStickerPack`(`handle`: kotlin.ULong, `documentId`: kotlin.Long): StickerPackDto {
             return FfiConverterTypeStickerPackDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12430,6 +24216,58 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterULong.lower(`handle`),
         FfiConverterString.lower(`emoticon`),
         FfiConverterLong.lower(`hash`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStoriesArchive`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `offsetId`: kotlin.Int, `limit`: kotlin.Int): StoryArchiveDto {
+            return FfiConverterTypeStoryArchiveDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stories_archive(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`offsetId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getThemes`(`handle`: kotlin.ULong): List<ThemeDto> {
+            return FfiConverterSequenceTypeThemeDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_themes(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getTwoStepEmail`(`handle`: kotlin.ULong, `currentPassword`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_two_step_email(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`currentPassword`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getTwoStepState`(`handle`: kotlin.ULong): TwoStepStateDto {
+            return FfiConverterTypeTwoStepStateDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_two_step_state(
+
+
+        FfiConverterULong.lower(`handle`),_status)
 }
     )
     }
@@ -12527,6 +24365,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `hideSharedFolderUpdates`(`handle`: kotlin.ULong, `filterId`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_hide_shared_folder_updates(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `importContacts`(`handle`: kotlin.ULong, `contacts`: List<ContactImportSpec>): ContactImportResult {
             return FfiConverterTypeContactImportResult.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12535,6 +24385,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterSequenceTypeContactImportSpec.lower(`contacts`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `importHistory`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `filePath`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_import_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`filePath`),_status)
 }
     )
     }
@@ -12564,6 +24428,37 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `installTheme`(`handle`: kotlin.ULong, `id`: kotlin.Long, `accessHash`: kotlin.Long, `dark`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_install_theme(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`id`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`dark`),_status)
+}
+
+
+
+        /**
+         * Returns the invitees the server refused to add.
+         */
+    @Throws(MtprotoException::class) fun `inviteChannelMembers`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `memberIds`: List<kotlin.Long>): List<kotlin.Long> {
+            return FfiConverterSequenceLong.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_invite_channel_members(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceLong.lower(`memberIds`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `isAuthorized`(`handle`: kotlin.ULong): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12588,6 +24483,57 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     )
     }
 
+
+        /**
+         * Joins through an invite hash; returns the encoded peer id of the joined
+         * chat when the updates name it, else 0.
+         */
+    @Throws(MtprotoException::class) fun `joinChatInvite`(`handle`: kotlin.ULong, `hash`: kotlin.String): kotlin.Long {
+            return FfiConverterLong.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_join_chat_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`hash`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `joinSharedFolderInvite`(`handle`: kotlin.ULong, `slug`: kotlin.String, `chatIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_join_shared_folder_invite(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`slug`),
+        FfiConverterSequenceLong.lower(`chatIds`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `joinSharedFolderUpdates`(`handle`: kotlin.ULong, `filterId`: kotlin.Int, `chatIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_join_shared_folder_updates(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),
+        FfiConverterSequenceLong.lower(`chatIds`),_status)
+}
+
+
+
+        /**
+         * Leaves a channel or megagroup (`channels.leaveChannel`) or a basic
+         * group (`messages.deleteChatUser` with self). The creator of a channel
+         * cannot leave; the server error is returned as-is.
+         * https://core.telegram.org/method/channels.leaveChannel
+         * https://core.telegram.org/method/messages.deleteChatUser
+         */
     @Throws(MtprotoException::class) fun `leaveChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12598,6 +24544,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`chatId`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `leaveSharedFolder`(`handle`: kotlin.ULong, `filterId`: kotlin.Int, `chatIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_leave_shared_folder(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`filterId`),
+        FfiConverterSequenceLong.lower(`chatIds`),_status)
+}
 
 
  fun `libraryVersion`(): kotlin.String {
@@ -12782,6 +24740,51 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `pinChat`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `pinned`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_pin_chat(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`pinned`),_status)
+}
+
+
+
+        /**
+         * Pins or unpins a forum topic.
+         * https://core.telegram.org/method/messages.updatePinnedForumTopic
+         */
+    @Throws(MtprotoException::class) fun `pinForumTopic`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `pinned`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_pin_forum_topic(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterBoolean.lower(`pinned`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `pinMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `pinned`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_pin_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterBoolean.lower(`pinned`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `pingProxy`(`kind`: kotlin.String, `host`: kotlin.String, `port`: kotlin.UShort, `username`: kotlin.String?, `password`: kotlin.String?, `secret`: kotlin.ByteArray): kotlin.Long {
             return FfiConverterLong.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12806,6 +24809,50 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
         FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `prepareSecretChatAccept`(`handle`: kotlin.ULong, `chat`: SecretChatDto): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_prepare_secret_chat_accept(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeSecretChatDto.lower(`chat`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Prepare a Secret Chat DH handshake request; no RPC is sent until
+         * the app persists the state and transmits it.
+         */
+    @Throws(MtprotoException::class) fun `prepareSecretChatRequest`(`handle`: kotlin.ULong, `peerUserId`: kotlin.Long): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_prepare_secret_chat_request(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerUserId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `processSecretMessage`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `message`: SecretEncryptedMessageDto): SecretProcessResultDto {
+            return FfiConverterTypeSecretProcessResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_process_secret_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterTypeSecretEncryptedMessageDto.lower(`message`),_status)
 }
     )
     }
@@ -12898,6 +24945,34 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `readSecretHistory`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `maxDate`: kotlin.Int): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_read_secret_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterInt.lower(`maxDate`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `readStories`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `maxId`: kotlin.Int): List<kotlin.Int> {
+            return FfiConverterSequenceInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_read_stories(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`maxId`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `receivedCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `accessHash`: kotlin.Long): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12966,6 +25041,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `removeGroupMember`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `revokeHistory`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_remove_group_member(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterBoolean.lower(`revokeHistory`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `renderLottieFrame`(`handle`: kotlin.ULong, `frame`: kotlin.Float, `width`: kotlin.UInt, `height`: kotlin.UInt): kotlin.ByteArray {
             return FfiConverterByteArray.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12981,6 +25070,25 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+        /**
+         * Reorders the pinned forum topics. Without `force` the server rejects the
+         * change when the pinned set changed since it was read.
+         * https://core.telegram.org/method/messages.reorderPinnedForumTopics
+         */
+    @Throws(MtprotoException::class) fun `reorderPinnedForumTopics`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `order`: List<kotlin.Int>, `force`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reorder_pinned_forum_topics(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceInt.lower(`order`),
+        FfiConverterBoolean.lower(`force`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `replaceUploadedMedia`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `expectedKey`: kotlin.String, `item`: UploadItemDto): MessageDto {
             return FfiConverterTypeMessageDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -12992,6 +25100,34 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterInt.lower(`messageId`),
         FfiConverterString.lower(`expectedKey`),
         FfiConverterTypeUploadItemDto.lower(`item`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `replyToStory`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `storyId`: kotlin.Int, `text`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reply_to_story(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`storyId`),
+        FfiConverterString.lower(`text`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `reportSponsoredMessage`(`handle`: kotlin.ULong, `randomId`: kotlin.ByteArray, `option`: kotlin.ByteArray): SponsoredReportResultDto {
+            return FfiConverterTypeSponsoredReportResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_report_sponsored_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterByteArray.lower(`randomId`),
+        FfiConverterByteArray.lower(`option`),_status)
 }
     )
     }
@@ -13050,6 +25186,34 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `resolveAllChatJoinRequests`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `link`: kotlin.String?, `approved`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_resolve_all_chat_join_requests(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`link`),
+        FfiConverterBoolean.lower(`approved`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `resolveChatJoinRequest`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `approved`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_resolve_chat_join_request(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterBoolean.lower(`approved`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `resolveUsername`(`handle`: kotlin.ULong, `username`: kotlin.String): ResolvedPeerDto {
             return FfiConverterTypeResolvedPeerDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13102,6 +25266,63 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `saveRichCloudDraft`(`handle`: kotlin.ULong, `draft`: CloudDraft, `markdown`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_rich_cloud_draft(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeCloudDraft.lower(`draft`),
+        FfiConverterString.lower(`markdown`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `saveTheme`(`handle`: kotlin.ULong, `id`: kotlin.Long, `accessHash`: kotlin.Long, `unsave`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_theme(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`id`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`unsave`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `searchCallHistory`(`handle`: kotlin.ULong, `missedOnly`: kotlin.Boolean, `offsetId`: kotlin.Int, `limit`: kotlin.Int): CallHistoryPageDto {
+            return FfiConverterTypeCallHistoryPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_search_call_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterBoolean.lower(`missedOnly`),
+        FfiConverterInt.lower(`offsetId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `searchGifs`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `query`: kotlin.String, `offset`: kotlin.String): InlineBotResultsDto {
+            return FfiConverterTypeInlineBotResultsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_search_gifs(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`query`),
+        FfiConverterString.lower(`offset`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `searchGlobal`(`handle`: kotlin.ULong, `query`: kotlin.String, `offsetRate`: kotlin.Int, `offsetPeerId`: kotlin.Long, `offsetId`: kotlin.Int, `limit`: kotlin.Int, `folderId`: kotlin.Int): GlobalMessageSearchDto {
             return FfiConverterTypeGlobalMessageSearchDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13110,6 +25331,25 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterString.lower(`query`),
+        FfiConverterInt.lower(`offsetRate`),
+        FfiConverterLong.lower(`offsetPeerId`),
+        FfiConverterInt.lower(`offsetId`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterInt.lower(`folderId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `searchGlobalFiltered`(`handle`: kotlin.ULong, `query`: kotlin.String, `filter`: kotlin.String, `offsetRate`: kotlin.Int, `offsetPeerId`: kotlin.Long, `offsetId`: kotlin.Int, `limit`: kotlin.Int, `folderId`: kotlin.Int): GlobalMessageSearchDto {
+            return FfiConverterTypeGlobalMessageSearchDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_search_global_filtered(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`query`),
+        FfiConverterString.lower(`filter`),
         FfiConverterInt.lower(`offsetRate`),
         FfiConverterLong.lower(`offsetPeerId`),
         FfiConverterInt.lower(`offsetId`),
@@ -13171,6 +25411,25 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `searchMessagesPageInTopic`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `query`: kotlin.String, `filter`: kotlin.String, `offsetId`: kotlin.Int, `addOffset`: kotlin.Int, `limit`: kotlin.Int): MessagesPageDto {
+            return FfiConverterTypeMessagesPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_search_messages_page_in_topic(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterString.lower(`query`),
+        FfiConverterString.lower(`filter`),
+        FfiConverterInt.lower(`offsetId`),
+        FfiConverterInt.lower(`addOffset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `sendAuthCode`(`handle`: kotlin.ULong, `phone`: kotlin.String): AuthCodeSent {
             return FfiConverterTypeAuthCodeSent.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13194,6 +25453,19 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterLong.lower(`callId`),
         FfiConverterLong.lower(`accessHash`),
         FfiConverterByteArray.lower(`data`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `sendChangePhoneCode`(`handle`: kotlin.ULong, `phone`: kotlin.String): AuthCodeSent {
+            return FfiConverterTypeAuthCodeSent.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_change_phone_code(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`phone`),_status)
 }
     )
     }
@@ -13370,6 +25642,24 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `sendRichMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `clientRandomId`: kotlin.Long, `markdown`: kotlin.String, `options`: SendOptions): OutgoingMessageResult {
+            return FfiConverterTypeOutgoingMessageResult.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_rich_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterLong.lower(`clientRandomId`),
+        FfiConverterString.lower(`markdown`),
+        FfiConverterTypeSendOptions.lower(`options`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `sendSavedGif`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `documentId`: kotlin.Long, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int): MessageDto {
             return FfiConverterTypeMessageDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13399,6 +25689,21 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `sendSecretText`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `text`: kotlin.String, `ttlSeconds`: kotlin.Int): SecretSendResultDto {
+            return FfiConverterTypeSecretSendResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_secret_text(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterString.lower(`text`),
+        FfiConverterInt.lower(`ttlSeconds`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `sendSticker`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `setId`: kotlin.Long, `accessHash`: kotlin.Long, `documentId`: kotlin.Long, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `randomId`: kotlin.Long): MessageDto {
             return FfiConverterTypeMessageDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13416,6 +25721,46 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+
+    @Throws(MtprotoException::class) fun `sendStory`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `path`: kotlin.String, `kind`: kotlin.String, `mimeType`: kotlin.String, `fileName`: kotlin.String, `caption`: kotlin.String, `privacy`: kotlin.String, `selectedPeerIds`: List<kotlin.Long>, `period`: kotlin.Int, `pinned`: kotlin.Boolean, `noforwards`: kotlin.Boolean, `width`: kotlin.Int, `height`: kotlin.Int, `duration`: kotlin.Int): StoryDto {
+            return FfiConverterTypeStoryDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_story(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`mimeType`),
+        FfiConverterString.lower(`fileName`),
+        FfiConverterString.lower(`caption`),
+        FfiConverterString.lower(`privacy`),
+        FfiConverterSequenceLong.lower(`selectedPeerIds`),
+        FfiConverterInt.lower(`period`),
+        FfiConverterBoolean.lower(`pinned`),
+        FfiConverterBoolean.lower(`noforwards`),
+        FfiConverterInt.lower(`width`),
+        FfiConverterInt.lower(`height`),
+        FfiConverterInt.lower(`duration`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `sendStoryReaction`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `storyId`: kotlin.Int, `emoticon`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_story_reaction(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`storyId`),
+        FfiConverterString.lower(`emoticon`),_status)
+}
+
 
 
     @Throws(MtprotoException::class) fun `sendTextMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `text`: kotlin.String, `replyToMsgId`: kotlin.Int, `entitiesJson`: kotlin.String?, `topMsgId`: kotlin.Int, `webpageUrl`: kotlin.String?, `clientRandomId`: kotlin.Long): MessageDto {
@@ -13473,6 +25818,26 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+        /**
+         * Album where every item carries the spoiler flag.
+         */
+    @Throws(MtprotoException::class) fun `sendUploadedAlbumSpoiler`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `items`: List<UploadItemDto>, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `options`: SendOptions): List<OutgoingMessageResult> {
+            return FfiConverterSequenceTypeOutgoingMessageResult.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_uploaded_album_spoiler(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceTypeUploadItemDto.lower(`items`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterTypeSendOptions.lower(`options`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `sendUploadedAlbumWithOptions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `items`: List<UploadItemDto>, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `options`: SendOptions): List<OutgoingMessageResult> {
             return FfiConverterSequenceTypeOutgoingMessageResult.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13507,6 +25872,30 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+        /**
+         * Single photo/video with spoiler and/or self-destruct timer
+         * (`ttl_seconds` of `i32::MAX` is view-once).
+         */
+    @Throws(MtprotoException::class) fun `sendUploadedMediaSecret`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `item`: UploadItemDto, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `entitiesJson`: kotlin.String?, `options`: SendOptions, `spoiler`: kotlin.Boolean, `ttlSeconds`: kotlin.Int?): OutgoingMessageResult {
+            return FfiConverterTypeOutgoingMessageResult.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_uploaded_media_secret(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterTypeUploadItemDto.lower(`item`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterOptionalString.lower(`entitiesJson`),
+        FfiConverterTypeSendOptions.lower(`options`),
+        FfiConverterBoolean.lower(`spoiler`),
+        FfiConverterOptionalInt.lower(`ttlSeconds`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `sendUploadedMediaWithOptions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `item`: UploadItemDto, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `entitiesJson`: kotlin.String?, `options`: SendOptions): OutgoingMessageResult {
             return FfiConverterTypeOutgoingMessageResult.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13523,6 +25912,18 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
     )
     }
+
+
+    @Throws(MtprotoException::class) fun `setAccountTtlDays`(`handle`: kotlin.ULong, `days`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_account_ttl_days(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`days`),_status)
+}
+
 
 
     @Throws(MtprotoException::class) fun `setArchiveSettings`(`handle`: kotlin.ULong, `settings`: ArchiveSettingsDto): ArchiveSettingsDto {
@@ -13555,6 +25956,101 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+        /**
+         * Empty rights demote the administrator.
+         */
+    @Throws(MtprotoException::class) fun `setChannelAdmin`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `rights`: GroupAdminRightsDto, `rank`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_channel_admin(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterTypeGroupAdminRightsDto.lower(`rights`),
+        FfiConverterOptionalString.lower(`rank`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setChannelRestrictions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `participantId`: kotlin.Long, `rights`: GroupBannedRightsDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_channel_restrictions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`participantId`),
+        FfiConverterTypeGroupBannedRightsDto.lower(`rights`),_status)
+}
+
+
+
+        /**
+         * `action` is one of `typing`, `record_audio`, `upload_audio`,
+         * `upload_photo`, `upload_video`, `upload_document`, or `cancel`; upload
+         * actions carry `progress` as a percentage.
+         */
+    @Throws(MtprotoException::class) fun `setChatActivity`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `action`: kotlin.String, `progress`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_chat_activity(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterString.lower(`action`),
+        FfiConverterInt.lower(`progress`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setChatHistoryTtl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `periodSeconds`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_chat_history_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`periodSeconds`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setChatTheme`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `emoticon`: kotlin.String?, `giftSlug`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_chat_theme(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`emoticon`),
+        FfiConverterOptionalString.lower(`giftSlug`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setChatWallpaper`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `wallpaperId`: kotlin.Long, `accessHash`: kotlin.Long, `forBoth`: kotlin.Boolean, `revert`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_chat_wallpaper(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`wallpaperId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`forBoth`),
+        FfiConverterBoolean.lower(`revert`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `setClientTestDc`(`handle`: kotlin.ULong, `test`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13575,6 +26071,32 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterBoolean.lower(`silent`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setDefaultEmojiReaction`(`handle`: kotlin.ULong, `emoticon`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_default_emoji_reaction(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`emoticon`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `setDefaultRestrictions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `rights`: GroupBannedRightsDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_default_restrictions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterTypeGroupBannedRightsDto.lower(`rights`),_status)
 }
 
 
@@ -13636,6 +26158,132 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 }
 
 
+
+    @Throws(MtprotoException::class) fun `setForumEnabled`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean, `tabs`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_forum_enabled(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),
+        FfiConverterBoolean.lower(`tabs`),_status)
+}
+
+
+
+        /**
+         * Mutes or unmutes one forum topic for this account until `mute_until`
+         * (epoch seconds; 0 unmutes, `i32::MAX` mutes forever).
+         */
+    @Throws(MtprotoException::class) fun `setForumTopicMute`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `muteUntil`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_forum_topic_mute(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterInt.lower(`muteUntil`),_status)
+}
+
+
+
+        /**
+         * Writes this account's notification settings for one forum topic. Only
+         * present fields are flagged, so absent fields keep inheriting; a `sound`
+         * of "keep" leaves the current sound untouched.
+         * https://core.telegram.org/method/account.updateNotifySettings
+         */
+    @Throws(MtprotoException::class) fun `setForumTopicNotifications`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `topicId`: kotlin.Int, `showPreviews`: kotlin.Boolean?, `silent`: kotlin.Boolean?, `muteUntil`: kotlin.Int?, `storiesMuted`: kotlin.Boolean?, `storiesHideSender`: kotlin.Boolean?, `sound`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_forum_topic_notifications(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`topicId`),
+        FfiConverterOptionalBoolean.lower(`showPreviews`),
+        FfiConverterOptionalBoolean.lower(`silent`),
+        FfiConverterOptionalInt.lower(`muteUntil`),
+        FfiConverterOptionalBoolean.lower(`storiesMuted`),
+        FfiConverterOptionalBoolean.lower(`storiesHideSender`),
+        FfiConverterString.lower(`sound`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupAbout`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `about`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_about(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`about`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupAdmin`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `isAdmin`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_admin(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterBoolean.lower(`isAdmin`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupPhoto`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `item`: UploadItemDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_photo(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterTypeUploadItemDto.lower(`item`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupTitle`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `title`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_title(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`title`),_status)
+}
+
+
+
+        /**
+         * An empty username removes the public username.
+         */
+    @Throws(MtprotoException::class) fun `setGroupUsername`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `username`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_username(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`username`),_status)
+}
+
+
  fun `setInitConnectionInfo`(`info`: InitConnectionInfo)
         =
     uniffiRustCall() { _status ->
@@ -13645,6 +26293,36 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterTypeInitConnectionInfo.lower(`info`),_status)
 }
 
+
+
+        /**
+         * Change only `mute_until` for one dialog, retaining previews, sound,
+         * silent, stories and inherit flags exactly as the server has them.
+         */
+    @Throws(MtprotoException::class) fun `setNotifyMute`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `muteUntil`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_notify_mute(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`muteUntil`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setPrivacySettings`(`handle`: kotlin.ULong, `value`: PrivacySettingsDto): PrivacySettingsDto {
+            return FfiConverterTypePrivacySettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_privacy_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypePrivacySettingsDto.lower(`value`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `setProxy`(`kind`: kotlin.String, `host`: kotlin.String, `port`: kotlin.UShort, `username`: kotlin.String?, `password`: kotlin.String?, `secret`: kotlin.ByteArray)
@@ -13661,6 +26339,20 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterByteArray.lower(`secret`),_status)
 }
 
+
+
+    @Throws(MtprotoException::class) fun `setSecretTtl`(`handle`: kotlin.ULong, `stateJson`: kotlin.String, `ttlSeconds`: kotlin.Int): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_secret_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),
+        FfiConverterInt.lower(`ttlSeconds`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `setTransportMode`(`mode`: kotlin.String)
@@ -13713,6 +26405,40 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `signUp`(`handle`: kotlin.ULong, `phone`: kotlin.String, `phoneCodeHash`: kotlin.String, `firstName`: kotlin.String, `lastName`: kotlin.String): AuthSignedIn {
+            return FfiConverterTypeAuthSignedIn.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_sign_up(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`phone`),
+        FfiConverterString.lower(`phoneCodeHash`),
+        FfiConverterString.lower(`firstName`),
+        FfiConverterString.lower(`lastName`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `startLiveStory`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `caption`: kotlin.String, `privacy`: kotlin.String, `selectedPeerIds`: List<kotlin.Long>, `rtmpStream`: kotlin.Boolean, `messagesEnabled`: kotlin.Boolean): StoryDto {
+            return FfiConverterTypeStoryDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_start_live_story(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterString.lower(`caption`),
+        FfiConverterString.lower(`privacy`),
+        FfiConverterSequenceLong.lower(`selectedPeerIds`),
+        FfiConverterBoolean.lower(`rtmpStream`),
+        FfiConverterBoolean.lower(`messagesEnabled`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `startUpdates`(`handle`: kotlin.ULong)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13735,6 +26461,32 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
     }
 
 
+    @Throws(MtprotoException::class) fun `terminateOtherSessions`(`handle`: kotlin.ULong)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_terminate_other_sessions(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `toggleStoryPinned`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `ids`: List<kotlin.Int>, `pinned`: kotlin.Boolean): List<kotlin.Int> {
+            return FfiConverterSequenceInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_story_pinned(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterSequenceInt.lower(`ids`),
+        FfiConverterBoolean.lower(`pinned`),_status)
+}
+    )
+    }
+
+
     @Throws(MtprotoException::class) fun `toggleTodoCompleted`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int, `completed`: List<kotlin.Int>, `incompleted`: List<kotlin.Int>)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13748,6 +26500,50 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
         FfiConverterSequenceInt.lower(`incompleted`),_status)
 }
 
+
+
+        /**
+         * Builds a fresh SRP proof from the account password, then transfers.
+         * The password and proof are never persisted or logged.
+         */
+    @Throws(MtprotoException::class) fun `transferGroupOwnership`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `userId`: kotlin.Long, `password`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_transfer_group_ownership(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`userId`),
+        FfiConverterString.lower(`password`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `transmitSecretChatAccept`(`handle`: kotlin.ULong, `stateJson`: kotlin.String): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_transmit_secret_chat_accept(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `transmitSecretChatRequest`(`handle`: kotlin.ULong, `stateJson`: kotlin.String): SecretChatResultDto {
+            return FfiConverterTypeSecretChatResultDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_transmit_secret_chat_request(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`stateJson`),_status)
+}
+    )
+    }
 
 
     @Throws(MtprotoException::class) fun `unblockUser`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
@@ -13830,6 +26626,43 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
 
 
+    @Throws(MtprotoException::class) fun `updateSelfBio`(`handle`: kotlin.ULong, `about`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_self_bio(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`about`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `updateSelfName`(`handle`: kotlin.ULong, `firstName`: kotlin.String, `lastName`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_self_name(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`firstName`),
+        FfiConverterString.lower(`lastName`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `updateSelfUsername`(`handle`: kotlin.ULong, `username`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_self_username(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`username`),_status)
+}
+
+
+
     @Throws(MtprotoException::class) fun `updateStatus`(`handle`: kotlin.ULong, `offline`: kotlin.Boolean)
         =
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -13838,6 +26671,1447 @@ public object FfiConverterSequenceTypeUpdateEventDto: FfiConverterRustBuffer<Lis
 
         FfiConverterULong.lower(`handle`),
         FfiConverterBoolean.lower(`offline`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `updateTwoStep`(`handle`: kotlin.ULong, `currentPassword`: kotlin.String?, `newPassword`: kotlin.String?, `hint`: kotlin.String, `email`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_update_two_step(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterOptionalString.lower(`currentPassword`),
+        FfiConverterOptionalString.lower(`newPassword`),
+        FfiConverterString.lower(`hint`),
+        FfiConverterOptionalString.lower(`email`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `uploadSelfPhoto`(`handle`: kotlin.ULong, `item`: UploadItemDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_upload_self_photo(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeUploadItemDto.lower(`item`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `viewSponsoredMessage`(`handle`: kotlin.ULong, `randomId`: kotlin.ByteArray): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_view_sponsored_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterByteArray.lower(`randomId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `applyBoost`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `slots`: List<kotlin.Int>): List<MyBoostDto> {
+            return FfiConverterSequenceTypeMyBoostDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_apply_boost(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceInt.lower(`slots`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `connectStarRefBot`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `botId`: kotlin.Long): List<StarRefBotDto> {
+            return FfiConverterSequenceTypeStarRefBotDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_connect_star_ref_bot(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`botId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Start a video chat / live stream now, or schedule it
+         * (`schedule_date` in the future). `rtmp` starts an RTMP live stream.
+         */
+    @Throws(MtprotoException::class) fun `createGroupCall`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `title`: kotlin.String?, `scheduleDate`: kotlin.Int, `rtmp`: kotlin.Boolean): GroupCallDto {
+            return FfiConverterTypeGroupCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_group_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterInt.lower(`scheduleDate`),
+        FfiConverterBoolean.lower(`rtmp`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `deleteAllWelcomeMessages`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_all_welcome_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+
+
+
+        /**
+         * Delete the group/channel from Manage. The server refuses for anyone
+         * but the creator (or when `can_delete_channel` is absent).
+         */
+    @Throws(MtprotoException::class) fun `deleteGroupOrChannel`(`handle`: kotlin.ULong, `chatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_group_or_channel(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `deleteWelcomeMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_welcome_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `discardGroupCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_discard_group_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `editConnectedStarRefBot`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `link`: kotlin.String, `revoked`: kotlin.Boolean): List<StarRefBotDto> {
+            return FfiConverterSequenceTypeStarRefBotDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_connected_star_ref_bot(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`link`),
+        FfiConverterBoolean.lower(`revoked`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Mute/unmute, raise/lower hand or set volume for one participant.
+         * The server enforces who may change whom.
+         */
+    @Throws(MtprotoException::class) fun `editGroupCallParticipant`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `peerId`: kotlin.Long, `muted`: kotlin.Boolean?, `raiseHand`: kotlin.Boolean?, `volume`: kotlin.Int?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_group_call_participant(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterOptionalBoolean.lower(`muted`),
+        FfiConverterOptionalBoolean.lower(`raiseHand`),
+        FfiConverterOptionalInt.lower(`volume`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `editGroupCallTitle`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `title`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_edit_group_call_title(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterString.lower(`title`),_status)
+}
+
+
+
+        /**
+         * Recent actions. `filter` is empty (all) or one of the
+         * `channelAdminLogEventsFilter` flag names (join, leave, invite, ban,
+         * unban, kick, unkick, promote, demote, info, settings, pinned, edit,
+         * delete, group_call, invites, send, forums, sub_extend, edit_rank).
+         */
+    @Throws(MtprotoException::class) fun `getAdminLog`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `query`: kotlin.String, `filter`: kotlin.String, `maxId`: kotlin.Long, `limit`: kotlin.Int): AdminLogPageDto {
+            return FfiConverterTypeAdminLogPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_admin_log(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`query`),
+        FfiConverterString.lower(`filter`),
+        FfiConverterLong.lower(`maxId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Banned (`kicked = false`, restricted members) or removed
+         * (`kicked = true`) participants.
+         */
+    @Throws(MtprotoException::class) fun `getBannedParticipants`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `kicked`: kotlin.Boolean, `offset`: kotlin.Int, `limit`: kotlin.Int): BannedParticipantsDto {
+            return FfiConverterTypeBannedParticipantsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_banned_participants(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`kicked`),
+        FfiConverterInt.lower(`offset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getBoostStatus`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): BoostStatusDto {
+            return FfiConverterTypeBoostStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_boost_status(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getBoostsList`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `offset`: kotlin.String, `limit`: kotlin.Int): BoostListDto {
+            return FfiConverterTypeBoostListDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_boosts_list(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getChatStats`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `broadcast`: kotlin.Boolean): ChatStatsDto {
+            return FfiConverterTypeChatStatsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_chat_stats(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`broadcast`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getConnectedStarRefBots`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<StarRefBotDto> {
+            return FfiConverterSequenceTypeStarRefBotDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_connected_star_ref_bots(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Groups this account may link as the channel's discussion group.
+         */
+    @Throws(MtprotoException::class) fun `getDiscussionGroups`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<PeerRefDto> {
+            return FfiConverterSequenceTypePeerRefDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_discussion_groups(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGroupCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `limit`: kotlin.Int): GroupCallDto {
+            return FfiConverterTypeGroupCallDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGroupCallJoinAs`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<PeerRefDto> {
+            return FfiConverterSequenceTypePeerRefDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_call_join_as(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGroupCallParticipants`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `offset`: kotlin.String, `limit`: kotlin.Int): GroupCallParticipantsDto {
+            return FfiConverterTypeGroupCallParticipantsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_call_participants(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Full Manage settings snapshot (`messages.getFullChat` /
+         * `channels.getFullChannel`).
+         */
+    @Throws(MtprotoException::class) fun `getGroupManageSettings`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): GroupManageSettingsDto {
+            return FfiConverterTypeGroupManageSettingsDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_manage_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGroupStarsStatus`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): GroupStarsStatusDto {
+            return FfiConverterTypeGroupStarsStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_stars_status(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getGroupStarsTransactions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `offset`: kotlin.String, `limit`: kotlin.Int, `inbound`: kotlin.Boolean): GroupStarsStatusDto {
+            return FfiConverterTypeGroupStarsStatusDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_group_stars_transactions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterBoolean.lower(`inbound`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getMyBoosts`(`handle`: kotlin.ULong): List<MyBoostDto> {
+            return FfiConverterSequenceTypeMyBoostDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_my_boosts(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * RTMP ingest URL + stream key for a channel/group live stream;
+         * `revoke` rotates the key.
+         */
+    @Throws(MtprotoException::class) fun `getRtmpUrl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `revoke`: kotlin.Boolean): RtmpUrlDto {
+            return FfiConverterTypeRtmpUrlDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_rtmp_url(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`revoke`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSendAsPeers`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<PeerRefDto> {
+            return FfiConverterSequenceTypePeerRefDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_send_as_peers(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Similar channels (`channels.getChannelRecommendations`).
+         */
+    @Throws(MtprotoException::class) fun `getSimilarChannels`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<PeerRefDto> {
+            return FfiConverterSequenceTypePeerRefDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_similar_channels(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsGiveawayOptions`(`handle`: kotlin.ULong): List<GiveawayOptionDto> {
+            return FfiConverterSequenceTypeGiveawayOptionDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_giveaway_options(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStarsRevenue`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): StarsRevenueDto {
+            return FfiConverterTypeStarsRevenueDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_revenue(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Withdrawal URL for the channel's Stars revenue; needs the account
+         * 2FA password proof, exactly like ownership transfer.
+         */
+    @Throws(MtprotoException::class) fun `getStarsWithdrawalUrl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `password`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_stars_withdrawal_url(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`password`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Suggested posts waiting in a monoforum peer, newest first
+         * (`messages.getHistory`, messages carrying `suggested_post`).
+         */
+    @Throws(MtprotoException::class) fun `getSuggestedPosts`(`handle`: kotlin.ULong, `monoforumChatId`: kotlin.Long, `limit`: kotlin.Int): List<SuggestedPostDto> {
+            return FfiConverterSequenceTypeSuggestedPostDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_suggested_posts(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`monoforumChatId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getSuggestedStarRefBots`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<SuggestedStarRefDto> {
+            return FfiConverterSequenceTypeSuggestedStarRefDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_suggested_star_ref_bots(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getWelcomeMessages`(`handle`: kotlin.ULong, `chatId`: kotlin.Long): List<WelcomeMessageDto> {
+            return FfiConverterSequenceTypeWelcomeMessageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_welcome_messages(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `inviteToGroupCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `userIds`: List<kotlin.Long>)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_invite_to_group_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterSequenceLong.lower(`userIds`),_status)
+}
+
+
+
+        /**
+         * Launch a prepaid giveaway already attached to this channel/group
+         * (from `premium.getBoostsStatus`). Buying a new giveaway goes through
+         * the store payment flow and is not part of this call.
+         */
+    @Throws(MtprotoException::class) fun `launchPrepaidGiveaway`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `giveawayId`: kotlin.Long, `stars`: kotlin.Long, `quantity`: kotlin.Int, `months`: kotlin.Int, `untilDate`: kotlin.Int, `onlyNewSubscribers`: kotlin.Boolean, `winnersAreVisible`: kotlin.Boolean, `prizeDescription`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_launch_prepaid_giveaway(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`giveawayId`),
+        FfiConverterLong.lower(`stars`),
+        FfiConverterInt.lower(`quantity`),
+        FfiConverterInt.lower(`months`),
+        FfiConverterInt.lower(`untilDate`),
+        FfiConverterBoolean.lower(`onlyNewSubscribers`),
+        FfiConverterBoolean.lower(`winnersAreVisible`),
+        FfiConverterOptionalString.lower(`prizeDescription`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `saveDefaultSendAs`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `sendAsId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_default_send_as(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`sendAsId`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `saveGroupCallJoinAs`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `joinAsId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_save_group_call_join_as(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`joinAsId`),_status)
+}
+
+
+
+        /**
+         * Send a suggested post to a channel's direct-messages (monoforum)
+         * peer, optionally priced in Stars.
+         */
+    @Throws(MtprotoException::class) fun `sendSuggestedPost`(`handle`: kotlin.ULong, `monoforumChatId`: kotlin.Long, `message`: kotlin.String, `priceStars`: kotlin.Long, `scheduleDate`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_suggested_post(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`monoforumChatId`),
+        FfiConverterString.lower(`message`),
+        FfiConverterLong.lower(`priceStars`),
+        FfiConverterInt.lower(`scheduleDate`),_status)
+}
+
+
+
+        /**
+         * Adds one welcome message template (`ephemeral.sendMessage` with the
+         * `welcome` flag, addressed to this account as the template receiver).
+         */
+    @Throws(MtprotoException::class) fun `sendWelcomeMessage`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `message`: kotlin.String)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_welcome_message(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`message`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setAntiSpam`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_anti_spam(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+
+
+
+        /**
+         * `mode` is `all`, `some` or `none`; `reactions` holds emoticons,
+         * `custom:<document_id>` or `paid` for `some`. `limit` 0 leaves the
+         * server default untouched.
+         */
+    @Throws(MtprotoException::class) fun `setAvailableReactions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `mode`: kotlin.String, `reactions`: List<kotlin.String>, `limit`: kotlin.Int, `allowCustom`: kotlin.Boolean, `paidEnabled`: kotlin.Boolean?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_available_reactions(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`mode`),
+        FfiConverterSequenceString.lower(`reactions`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterBoolean.lower(`allowCustom`),
+        FfiConverterOptionalBoolean.lower(`paidEnabled`),_status)
+}
+
+
+
+        /**
+         * `color` -1 and `background_emoji_id` 0 clear both.
+         */
+    @Throws(MtprotoException::class) fun `setChannelColor`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `forProfile`: kotlin.Boolean, `color`: kotlin.Int, `backgroundEmojiId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_channel_color(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`forProfile`),
+        FfiConverterInt.lower(`color`),
+        FfiConverterLong.lower(`backgroundEmojiId`),_status)
+}
+
+
+
+        /**
+         * `document_id` 0 clears the channel emoji status.
+         */
+    @Throws(MtprotoException::class) fun `setChannelEmojiStatus`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `documentId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_channel_emoji_status(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`documentId`),_status)
+}
+
+
+
+        /**
+         * Direct messages (monoforum) price in Stars; 0 stars with
+         * `broadcast_allowed` keeps direct messages open for free.
+         */
+    @Throws(MtprotoException::class) fun `setDirectMessagesPrice`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `stars`: kotlin.Long, `broadcastAllowed`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_direct_messages_price(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`stars`),
+        FfiConverterBoolean.lower(`broadcastAllowed`),_status)
+}
+
+
+
+        /**
+         * Link (`group_chat_id` != 0) or unlink (0) the discussion group.
+         */
+    @Throws(MtprotoException::class) fun `setDiscussionGroup`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `groupChatId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_discussion_group(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterLong.lower(`groupChatId`),_status)
+}
+
+
+
+        /**
+         * Start/stop recording the video chat or live stream.
+         */
+    @Throws(MtprotoException::class) fun `setGroupCallRecord`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `start`: kotlin.Boolean, `video`: kotlin.Boolean, `title`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_call_record(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterBoolean.lower(`start`),
+        FfiConverterBoolean.lower(`video`),
+        FfiConverterOptionalString.lower(`title`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupCallSettings`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `joinMuted`: kotlin.Boolean?, `messagesEnabled`: kotlin.Boolean?, `resetInviteHash`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_call_settings(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterOptionalBoolean.lower(`joinMuted`),
+        FfiConverterOptionalBoolean.lower(`messagesEnabled`),
+        FfiConverterBoolean.lower(`resetInviteHash`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupCallStartSubscription`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long, `subscribed`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_call_start_subscription(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),
+        FfiConverterBoolean.lower(`subscribed`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setGroupHistoryTtl`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `period`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_group_history_ttl(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`period`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setJoinRequest`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean, `applyToInvites`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_join_request(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),
+        FfiConverterBoolean.lower(`applyToInvites`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setNoForwards`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_no_forwards(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setPreHistoryHidden`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_pre_history_hidden(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setSignatures`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `enabled`: kotlin.Boolean, `profiles`: kotlin.Boolean)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_signatures(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterBoolean.lower(`enabled`),
+        FfiConverterBoolean.lower(`profiles`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `setSlowMode`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `seconds`: kotlin.Int)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_slow_mode(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`seconds`),_status)
+}
+
+
+
+        /**
+         * Approve or reject one suggested post in the monoforum peer.
+         */
+    @Throws(MtprotoException::class) fun `setSuggestedPostApproval`(`handle`: kotlin.ULong, `monoforumChatId`: kotlin.Long, `messageId`: kotlin.Int, `approved`: kotlin.Boolean, `scheduleDate`: kotlin.Int, `rejectComment`: kotlin.String?)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_suggested_post_approval(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`monoforumChatId`),
+        FfiConverterInt.lower(`messageId`),
+        FfiConverterBoolean.lower(`approved`),
+        FfiConverterInt.lower(`scheduleDate`),
+        FfiConverterOptionalString.lower(`rejectComment`),_status)
+}
+
+
+
+    @Throws(MtprotoException::class) fun `startScheduledGroupCall`(`handle`: kotlin.ULong, `callId`: kotlin.Long, `callAccessHash`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_start_scheduled_group_call(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`callId`),
+        FfiConverterLong.lower(`callAccessHash`),_status)
+}
+
+
+
+        /**
+         * Add one sticker image to an existing pack the user owns. `emojis` states
+         * the pack type the user selected; the destination pack is fetched and its
+         * type validated before anything is uploaded, so a custom-emoji image is
+         * never added to a sticker pack or the reverse.
+         * `stickers.addStickerToSet`.
+         */
+    @Throws(MtprotoException::class) fun `addStickerToSet`(`handle`: kotlin.ULong, `setId`: kotlin.Long, `setAccessHash`: kotlin.Long, `shortName`: kotlin.String, `path`: kotlin.String, `mimeType`: kotlin.String, `emoji`: kotlin.String, `emojis`: kotlin.Boolean, `randomId`: kotlin.Long): CreatedStickerSetDto {
+            return FfiConverterTypeCreatedStickerSetDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_add_sticker_to_set(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`setId`),
+        FfiConverterLong.lower(`setAccessHash`),
+        FfiConverterString.lower(`shortName`),
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`mimeType`),
+        FfiConverterString.lower(`emoji`),
+        FfiConverterBoolean.lower(`emojis`),
+        FfiConverterLong.lower(`randomId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Create a sticker pack (or custom emoji pack when `emojis` is set) from one
+         * already-rendered 512px sticker image at `path` (`image/png` or
+         * `image/webp`). `stickers.createStickerSet`.
+         */
+    @Throws(MtprotoException::class) fun `createStickerSet`(`handle`: kotlin.ULong, `title`: kotlin.String, `shortName`: kotlin.String, `path`: kotlin.String, `mimeType`: kotlin.String, `emoji`: kotlin.String, `emojis`: kotlin.Boolean, `randomId`: kotlin.Long): CreatedStickerSetDto {
+            return FfiConverterTypeCreatedStickerSetDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_create_sticker_set(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`shortName`),
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`mimeType`),
+        FfiConverterString.lower(`emoji`),
+        FfiConverterBoolean.lower(`emojis`),
+        FfiConverterLong.lower(`randomId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getAvailableEffects` with hash 0, so the full list always returns.
+         */
+    @Throws(MtprotoException::class) fun `getAvailableEffects`(`handle`: kotlin.ULong): List<MessageEffectDto> {
+            return FfiConverterSequenceTypeMessageEffectDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_available_effects(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Send one media item or an album (2..=10 photo/video/document items),
+         * reporting real per-part upload progress through
+         * [`set_upload_progress_listener`]. Single items and albums may carry a
+         * Premium `effect_id` (`messages.sendMedia` / `messages.sendMultiMedia`).
+         * Kinds: `photo`, `video`, `document`, `voice`, `video_note` (round video).
+         */
+    @Throws(MtprotoException::class) fun `sendMediaItems`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `items`: List<UploadItemDto>, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `effectId`: kotlin.Long?, `waveform`: kotlin.ByteArray?): List<MessageDto> {
+            return FfiConverterSequenceTypeMessageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_media_items(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceTypeUploadItemDto.lower(`items`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterOptionalLong.lower(`effectId`),
+        FfiConverterOptionalByteArray.lower(`waveform`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Same real-progress media/album send with silent/schedule options, for the
+         * queued outgoing-media path. Returns scheduled results instead of failing.
+         */
+    @Throws(MtprotoException::class) fun `sendMediaItemsWithOptions`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `items`: List<UploadItemDto>, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `effectId`: kotlin.Long?, `options`: SendOptions): List<OutgoingMessageResult> {
+            return FfiConverterSequenceTypeOutgoingMessageResult.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_media_items_with_options(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterSequenceTypeUploadItemDto.lower(`items`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterOptionalLong.lower(`effectId`),
+        FfiConverterTypeSendOptions.lower(`options`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.sendMessage` with the Premium `effect` field set. Mirrors the
+         * vendored plain text send (no journal staging, same as `send_text_message`).
+         */
+    @Throws(MtprotoException::class) fun `sendTextWithEffect`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `text`: kotlin.String, `replyToMsgId`: kotlin.Int, `topMsgId`: kotlin.Int, `entitiesJson`: kotlin.String?, `randomId`: kotlin.Long, `effectId`: kotlin.Long, `webpageUrl`: kotlin.String?): MessageDto {
+            return FfiConverterTypeMessageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_send_text_with_effect(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterInt.lower(`replyToMsgId`),
+        FfiConverterInt.lower(`topMsgId`),
+        FfiConverterOptionalString.lower(`entitiesJson`),
+        FfiConverterLong.lower(`randomId`),
+        FfiConverterLong.lower(`effectId`),
+        FfiConverterOptionalString.lower(`webpageUrl`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Register the upload-progress listener for one account handle only, so a
+         * second account can never replace or receive another account's percent.
+         */ fun `setUploadProgressListener`(`handle`: kotlin.ULong, `listener`: UploadProgressListener?)
+        =
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_upload_progress_listener(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterOptionalTypeUploadProgressListener.lower(`listener`),_status)
+}
+
+
+
+        /**
+         * `messages.transcribeAudio`: server-side transcription of a voice message.
+         * `pending` means the server is still working; callers poll this same method.
+         */
+    @Throws(MtprotoException::class) fun `transcribeAudio`(`handle`: kotlin.ULong, `chatId`: kotlin.Long, `messageId`: kotlin.Int): TranscriptionDto {
+            return FfiConverterTypeTranscriptionDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_transcribe_audio(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`chatId`),
+        FfiConverterInt.lower(`messageId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getArchivedStickers`, paging by the last set id until the
+         * server-reported count is collected.
+         */
+    @Throws(MtprotoException::class) fun `getArchivedStickerSets`(`handle`: kotlin.ULong): List<ManagedStickerPackDto> {
+            return FfiConverterSequenceTypeManagedStickerPackDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_archived_sticker_sets(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.getDefaultBackgroundEmojis`: custom emoji ids offered as
+         * name/profile color backgrounds.
+         */
+    @Throws(MtprotoException::class) fun `getDefaultBackgroundEmojis`(`handle`: kotlin.ULong): List<kotlin.Long> {
+            return FfiConverterSequenceLong.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_default_background_emojis(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Default + recent + collectible emoji statuses the account can pick from.
+         */
+    @Throws(MtprotoException::class) fun `getEmojiStatusOptions`(`handle`: kotlin.ULong): List<EmojiStatusOptionDto> {
+            return FfiConverterSequenceTypeEmojiStatusOptionDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_emoji_status_options(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getFavedStickers`; documents are indexed for unfave.
+         */
+    @Throws(MtprotoException::class) fun `getFavoriteStickers`(`handle`: kotlin.ULong): List<FavoriteStickerDto> {
+            return FfiConverterSequenceTypeFavoriteStickerDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_favorite_stickers(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * GIF documents in Saved Messages that can be added to Saved GIFs.
+         */
+    @Throws(MtprotoException::class) fun `getGifCandidates`(`handle`: kotlin.ULong): List<SavedGifDto> {
+            return FfiConverterSequenceTypeSavedGifDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_gif_candidates(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Audio documents in Saved Messages that can be saved as profile music.
+         */
+    @Throws(MtprotoException::class) fun `getMusicCandidates`(`handle`: kotlin.ULong): List<ProfileMusicTrackDto> {
+            return FfiConverterSequenceTypeProfileMusicTrackDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_music_candidates(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Editable self-profile extras from `users.getFullUser(inputUserSelf)`.
+         */
+    @Throws(MtprotoException::class) fun `getSelfProfileExtras`(`handle`: kotlin.ULong): SelfProfileExtrasDto {
+            return FfiConverterTypeSelfProfileExtrasDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_self_profile_extras(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Sticker documents in Saved Messages that can be added to favorites.
+         */
+    @Throws(MtprotoException::class) fun `getStickerCandidates`(`handle`: kotlin.ULong): List<FavoriteStickerDto> {
+            return FfiConverterSequenceTypeFavoriteStickerDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_sticker_candidates(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.getFeaturedStickers` (trending packs).
+         */
+    @Throws(MtprotoException::class) fun `getTrendingStickerSets`(`handle`: kotlin.ULong): List<ManagedStickerPackDto> {
+            return FfiConverterSequenceTypeManagedStickerPackDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_trending_sticker_sets(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.installStickerSet`; `archived` installs straight into the archive.
+         */
+    @Throws(MtprotoException::class) fun `installStickerSet`(`handle`: kotlin.ULong, `setId`: kotlin.Long, `accessHash`: kotlin.Long, `archived`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_install_sticker_set(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`setId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`archived`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.reorderUsernames` with the full username order.
+         */
+    @Throws(MtprotoException::class) fun `reorderUsernames`(`handle`: kotlin.ULong, `order`: List<kotlin.String>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reorder_usernames(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterSequenceString.lower(`order`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.updateBirthday`; `day = 0` clears the birthday.
+         */
+    @Throws(MtprotoException::class) fun `setBirthday`(`handle`: kotlin.ULong, `day`: kotlin.Int, `month`: kotlin.Int, `year`: kotlin.Int?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_birthday(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`day`),
+        FfiConverterInt.lower(`month`),
+        FfiConverterOptionalInt.lower(`year`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.updateEmojiStatus`; `document_id = 0` clears the status.
+         * A collectible status is sent as `inputEmojiStatusCollectible`, keyed by
+         * collectible id with its expiry preserved.
+         */
+    @Throws(MtprotoException::class) fun `setEmojiStatus`(`handle`: kotlin.ULong, `documentId`: kotlin.Long, `collectibleId`: kotlin.Long?, `until`: kotlin.Int?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_emoji_status(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterOptionalLong.lower(`collectibleId`),
+        FfiConverterOptionalInt.lower(`until`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.faveSticker`: favorite (`unfave = false`) or unfavorite a sticker.
+         */
+    @Throws(MtprotoException::class) fun `setFavoriteSticker`(`handle`: kotlin.ULong, `documentId`: kotlin.Long, `unfave`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_favorite_sticker(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterBoolean.lower(`unfave`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.updatePersonalChannel`; `channel_id = 0` clears it. The channel
+         * must be a broadcast channel owned by the account; the server validates.
+         */
+    @Throws(MtprotoException::class) fun `setPersonalChannel`(`handle`: kotlin.ULong, `channelId`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_personal_channel(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`channelId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.updateColor` for the name color (`for_profile = false`) or the
+         * profile color (`for_profile = true`); `color = None` resets to default.
+         */
+    @Throws(MtprotoException::class) fun `setProfileColor`(`handle`: kotlin.ULong, `forProfile`: kotlin.Boolean, `color`: kotlin.Int?, `backgroundEmojiId`: kotlin.Long?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_profile_color(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterBoolean.lower(`forProfile`),
+        FfiConverterOptionalInt.lower(`color`),
+        FfiConverterOptionalLong.lower(`backgroundEmojiId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.saveMusic`: save (`unsave = false`) or remove profile music.
+         */
+    @Throws(MtprotoException::class) fun `setProfileMusic`(`handle`: kotlin.ULong, `documentId`: kotlin.Long, `unsave`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_profile_music(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterBoolean.lower(`unsave`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.saveGif`: save (`unsave = false`) or remove a Saved GIF.
+         */
+    @Throws(MtprotoException::class) fun `setSavedGif`(`handle`: kotlin.ULong, `documentId`: kotlin.Long, `unsave`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_saved_gif(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`documentId`),
+        FfiConverterBoolean.lower(`unsave`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.toggleStickerSets` with exactly one of archive/unarchive.
+         */
+    @Throws(MtprotoException::class) fun `setStickerSetArchived`(`handle`: kotlin.ULong, `setId`: kotlin.Long, `accessHash`: kotlin.Long, `archived`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_sticker_set_archived(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`setId`),
+        FfiConverterLong.lower(`accessHash`),
+        FfiConverterBoolean.lower(`archived`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `account.toggleUsername` for a collectible username.
+         */
+    @Throws(MtprotoException::class) fun `setUsernameActive`(`handle`: kotlin.ULong, `username`: kotlin.String, `active`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_set_username_active(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterString.lower(`username`),
+        FfiConverterBoolean.lower(`active`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `messages.uninstallStickerSet`.
+         */
+    @Throws(MtprotoException::class) fun `uninstallStickerSet`(`handle`: kotlin.ULong, `setId`: kotlin.Long, `accessHash`: kotlin.Long): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_uninstall_sticker_set(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`setId`),
+        FfiConverterLong.lower(`accessHash`),_status)
+}
+    )
+    }
+
+
+        /**
+         * `photos.uploadProfilePhoto` with a video instead of a still photo,
+         * mirroring the vendored still-photo upload staging.
+         */
+    @Throws(MtprotoException::class) fun `uploadSelfProfileVideo`(`handle`: kotlin.ULong, `item`: UploadItemDto)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_upload_self_profile_video(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterTypeUploadItemDto.lower(`item`),_status)
 }
 
 

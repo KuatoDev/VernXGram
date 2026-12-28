@@ -107,3 +107,96 @@ fn discard_reason_accepts_known_and_rejects_unknown() {
     assert!(discard_reason("migrate_conference_call").is_err());
     assert!(discard_reason("").is_err());
 }
+
+#[test]
+fn call_history_maps_phone_call_actions_and_skips_others() {
+    use mono_proto::latest::api::{
+        MessageActionHistoryClearConstructor, MessageActionPhoneCallConstructor,
+        MessageServiceConstructor, MessagesMessagesSliceConstructor, PeerChatConstructor,
+        PeerUserConstructor, PhoneCallDiscardReasonMissedConstructor, UserEmptyConstructor,
+    };
+
+    let service = |id: i32, peer: Peer, action: MessageAction| {
+        Box::new(Message::MessageService(MessageServiceConstructor {
+            flags: 0,
+            out: None,
+            mentioned: None,
+            media_unread: None,
+            reactions_are_possible: None,
+            silent: None,
+            post: None,
+            legacy: None,
+            id,
+            from_id: None,
+            peer_id: Box::new(peer),
+            saved_peer_id: None,
+            reply_to: None,
+            date: 1_700_000_000,
+            action: Box::new(action),
+            reactions: None,
+            ttl_period: None,
+        }))
+    };
+    let boxed = |items: Vec<Box<Message>>| {
+        Box::new(Vector::Vector(VectorConstructor {
+            field_0: u32::try_from(items.len()).unwrap(),
+            field_1: items,
+        }))
+    };
+    let response = MessagesMessages::MessagesMessagesSlice(MessagesMessagesSliceConstructor {
+        flags: 0,
+        inexact: None,
+        count: 7,
+        next_rate: None,
+        offset_id_offset: None,
+        search_flood: None,
+        messages: boxed(vec![
+            service(
+                11,
+                Peer::PeerUser(PeerUserConstructor { user_id: 42 }),
+                MessageAction::MessageActionPhoneCall(MessageActionPhoneCallConstructor {
+                    flags: 0b111,
+                    video: true_flag(true),
+                    call_id: 9001,
+                    reason: Some(Box::new(
+                        PhoneCallDiscardReason::PhoneCallDiscardReasonMissed(
+                            PhoneCallDiscardReasonMissedConstructor {},
+                        ),
+                    )),
+                    duration: Some(0),
+                }),
+            ),
+            service(
+                10,
+                Peer::PeerChat(PeerChatConstructor { chat_id: 3 }),
+                MessageAction::MessageActionHistoryClear(
+                    MessageActionHistoryClearConstructor {},
+                ),
+            ),
+        ]),
+        topics: Box::new(Vector::Vector(VectorConstructor {
+            field_0: 0,
+            field_1: Vec::new(),
+        })),
+        chats: Box::new(Vector::Vector(VectorConstructor {
+            field_0: 0,
+            field_1: Vec::new(),
+        })),
+        users: Box::new(Vector::Vector(VectorConstructor {
+            field_0: 1,
+            field_1: vec![Box::new(User::UserEmpty(UserEmptyConstructor { id: 42 }))],
+        })),
+    });
+    let (page, users) = call_history_page(&response);
+    assert_eq!(page.total_count, 7);
+    assert_eq!(page.entries.len(), 1);
+    let entry = &page.entries[0];
+    assert_eq!(entry.message_id, 11);
+    assert_eq!(entry.peer_id, 42);
+    assert!(!entry.outgoing);
+    assert!(entry.video);
+    assert_eq!(entry.call_id, 9001);
+    assert_eq!(entry.discard_reason, "missed");
+    assert_eq!(entry.duration, Some(0));
+    assert!(users.is_empty());
+}

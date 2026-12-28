@@ -22,7 +22,7 @@ object DatabaseProvider {
 
     private val instances = mutableMapOf<String, MonogramDatabase>()
 
-    const val SCHEMA_VERSION = 15
+    const val SCHEMA_VERSION = 17
 
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -115,6 +115,28 @@ object DatabaseProvider {
             db.execSQL("ALTER TABLE scheduled_messages ADD COLUMN isRich INTEGER NOT NULL DEFAULT 0")
             db.execSQL("ALTER TABLE outgoing_text_sends ADD COLUMN message_isRich INTEGER NOT NULL DEFAULT 0")
             db.execSQL("ALTER TABLE outgoing_media_items ADD COLUMN message_isRich INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    val MIGRATION_15_16 = object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE outgoing_media_batches ADD COLUMN mediaSpoiler INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL("ALTER TABLE outgoing_media_batches ADD COLUMN mediaTtlSeconds INTEGER")
+        }
+    }
+
+    val MIGRATION_16_17 = object : Migration(16, 17) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE messages ADD COLUMN mediaSpoiler INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE messages ADD COLUMN mediaTtlSeconds INTEGER")
+            db.execSQL("ALTER TABLE scheduled_messages ADD COLUMN mediaSpoiler INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE scheduled_messages ADD COLUMN mediaTtlSeconds INTEGER")
+            db.execSQL("ALTER TABLE outgoing_text_sends ADD COLUMN message_mediaSpoiler INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE outgoing_text_sends ADD COLUMN message_mediaTtlSeconds INTEGER")
+            db.execSQL("ALTER TABLE outgoing_media_items ADD COLUMN message_mediaSpoiler INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE outgoing_media_items ADD COLUMN message_mediaTtlSeconds INTEGER")
         }
     }
 
@@ -434,6 +456,8 @@ object DatabaseProvider {
             MIGRATION_12_13,
             MIGRATION_13_14,
             MIGRATION_14_15,
+            MIGRATION_15_16,
+            MIGRATION_16_17,
         ).setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .setQueryExecutor(roomQueryExecutor).setTransactionExecutor(roomTransactionExecutor)
             .addCallback(

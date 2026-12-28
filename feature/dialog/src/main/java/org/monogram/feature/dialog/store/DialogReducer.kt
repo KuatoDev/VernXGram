@@ -19,6 +19,7 @@ import org.monogram.feature.dialog.removeDeletedMessages
 internal object DialogReducer : Reducer<DialogStore.State, Msg> {
     override fun DialogStore.State.reduce(msg: Msg): DialogStore.State = when (msg) {
         is Msg.TextTools -> copy(textTools = msg.value)
+        is Msg.MediaCreation -> copy(mediaCreation = msg.value)
         is Msg.Loading -> copy(loading = msg.value)
         is Msg.LoadingOlder -> copy(
             loadingOlder = msg.value,
@@ -288,6 +289,16 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
 
         is Msg.ClearingHistory -> copy(clearingHistory = msg.value)
 
+        is Msg.AutoDeletePeriod -> copy(autoDeletePeriod = msg.value, autoDeleteError = null)
+
+        is Msg.AutoDeleteError -> copy(autoDeleteError = msg.value)
+
+        is Msg.AutoDeleteBusy -> copy(autoDeleteBusy = msg.value)
+
+        is Msg.AutoDeleteQueued -> copy(autoDeleteQueuedPeriod = msg.value)
+
+        is Msg.AutoDeleteFailedPeriod -> copy(autoDeleteFailedPeriod = msg.value)
+
         is Msg.HistoryCleared -> copy(
             messages = messages.filter { it.id.id > msg.maxId || it.id.id <= 0 },
             pinnedMessages = pinnedMessages.filter { it.id.id > msg.maxId },
@@ -495,6 +506,9 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
 
         is Msg.BotNotice -> copy(botNotice = msg.text, botAlert = msg.alert && msg.text != null)
         is Msg.BotUrl -> copy(botUrl = msg.value)
+        is Msg.BotPayment -> copy(botPayment = msg.value)
+        is Msg.BotLogin -> copy(botLogin = msg.value)
+        is Msg.BotKeyboardRequest -> copy(botKeyboardRequest = msg.value)
         is Msg.CopyText -> copy(copyText = msg.value)
         is Msg.KeyboardDismissedKey -> copy(keyboardDismissedKey = msg.value)
         is Msg.InlineQuery -> copy(inlineQuery = msg.value)

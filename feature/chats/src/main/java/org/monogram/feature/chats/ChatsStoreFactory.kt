@@ -217,6 +217,10 @@ internal sealed interface Msg {
         val value: TelegramError?,
     ) : Msg
 
+    data class MuteError(
+        val value: String?,
+    ) : Msg
+
     /** The server confirmed the delete or leave; drop the row from every projection. */
     data class ChatRemoved(
         val chatId: PeerId,

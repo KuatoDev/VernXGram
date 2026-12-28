@@ -103,6 +103,11 @@ fun FoldersListScreen(
     onOpen: (Folder) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    loadFolderTags: (suspend () -> org.monogram.core.common.Outcome<org.monogram.core.models.FolderTags>)? = null,
+    setFolderTagsEnabled: (suspend (Boolean) -> org.monogram.core.common.Outcome<Unit>)? = null,
+    setFolderColor: (suspend (Int, Int?) -> org.monogram.core.common.Outcome<Unit>)? = null,
+    loadSuggestedFolders: (suspend () -> org.monogram.core.common.Outcome<List<org.monogram.core.models.SuggestedFolder>>)? = null,
+    addSuggestedFolder: (suspend (String) -> org.monogram.core.common.Outcome<Unit>)? = null,
 ) {
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
     Column(modifier.fillMaxSize()) {
@@ -208,6 +213,22 @@ fun FoldersListScreen(
                                     onCommitOrder = onCommitOrder,
                                     onOpen = if (folder.id > 1) ({ onOpen(folder) }) else null,
                                     modifier = listItemMotion(animateAppearance = false),
+                                )
+                            }
+                        }
+                        if (loadFolderTags != null && setFolderTagsEnabled != null &&
+                            setFolderColor != null && loadSuggestedFolders != null &&
+                            addSuggestedFolder != null
+                        ) {
+                            item(key = "folders-tags-suggested") {
+                                FolderTagsAndSuggestedSection(
+                                    folders = state.userFolders,
+                                    loadTags = loadFolderTags,
+                                    setTagsEnabled = setFolderTagsEnabled,
+                                    setFolderColor = setFolderColor,
+                                    loadSuggested = loadSuggestedFolders,
+                                    addSuggested = addSuggestedFolder,
+                                    onFoldersChanged = onRetry,
                                 )
                             }
                         }

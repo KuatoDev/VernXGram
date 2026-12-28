@@ -10,7 +10,8 @@ import org.junit.Before
 import org.junit.Test
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.*
-import org.monogram.network.bridge.session.SessionOps
+import java.lang.reflect.Proxy
+import org.monogram.network.bridge.MtprotoClient
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthStorePasskeyTest {
@@ -18,7 +19,7 @@ class AuthStorePasskeyTest {
     @After fun cleanup() { Dispatchers.resetMain() }
 
     @Test fun cancellationReleasesLoadingAndAllowsAnotherRequest() = runTest {
-        val store = AuthStoreFactory(DefaultStoreFactory(), Client()).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), Client().asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartPasskeyLogin)
             advanceUntilIdle()
@@ -35,7 +36,7 @@ class AuthStorePasskeyTest {
     }
 
     @Test fun passwordRequiredContinuesToExistingPasswordScreen() = runTest {
-        val store = AuthStoreFactory(DefaultStoreFactory(), Client()).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), Client().asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartPasskeyLogin)
             advanceUntilIdle()
@@ -48,7 +49,7 @@ class AuthStorePasskeyTest {
     }
 
     @Test fun providerFailureIsVisibleAndBackClearsPendingRequest() = runTest {
-        val store = AuthStoreFactory(DefaultStoreFactory(), Client()).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), Client().asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartPasskeyLogin)
             advanceUntilIdle()
@@ -66,7 +67,7 @@ class AuthStorePasskeyTest {
 
     @Test fun clientDataMismatchStopsBeforeLoginAndAllowsRetry() = runTest {
         val client = Client()
-        val store = AuthStoreFactory(DefaultStoreFactory(), client).create()
+        val store = AuthStoreFactory(DefaultStoreFactory(), client.asMtprotoClient()).create()
         try {
             store.accept(AuthStore.Intent.StartPasskeyLogin)
             advanceUntilIdle()
@@ -83,19 +84,37 @@ class AuthStorePasskeyTest {
         } finally { store.dispose() }
     }
 
-    private class Client : SessionOps {
+    /**
+     * Fake adapted to AuthStoreFactory's MtprotoClient parameter: a proxy
+     * answering only the session methods AuthStore calls, failing loudly on
+     * anything else instead of silently succeeding.
+     */
+    private class Client {
         var loginCalls = 0
-        override suspend fun initPasskeyLogin() = Outcome.Ok(PasskeyLoginOptions("options", 2, 123))
-        override suspend fun finishPasskeyLogin(options: PasskeyLoginOptions, credential: PasskeyCredential): Outcome<AuthState> {
-            loginCalls++
-            return Outcome.Ok(AuthState.AwaitingPassword)
-        }
-        override suspend fun connect() = Outcome.Ok(Unit)
-        override suspend fun sendAuthCode(phone: String): Outcome<AuthState.AwaitingCode> = Outcome.Err("unused")
-        override suspend fun signIn(phone: String, phoneCodeHash: String, code: String): Outcome<AuthState> = Outcome.Err("unused")
-        override suspend fun checkPassword(password: String): Outcome<AuthState.Authorized> = Outcome.Err("unused")
-        override fun libraryVersion() = "fixture"
-        override suspend fun logout() = Outcome.Ok(Unit)
-        override fun close() {}
+
+        fun asMtprotoClient(): MtprotoClient =
+            Proxy.newProxyInstance(
+                MtprotoClient::class.java.classLoader,
+                arrayOf(MtprotoClient::class.java),
+            ) { _, method, _ ->
+                when (method.name) {
+                    "initPasskeyLogin" ->
+                        Outcome.Ok(PasskeyLoginOptions("options", 2, 123))
+                    "finishPasskeyLogin" -> {
+                        loginCalls++
+                        Outcome.Ok(AuthState.AwaitingPassword)
+                    }
+                    "connect", "setTestDc", "logout" -> Outcome.Ok(Unit)
+                    "sendAuthCode", "signIn", "checkPassword", "resendAuthCode", "signUp" ->
+                        Outcome.Err("unused")
+                    "usesTestDc" -> Outcome.Ok(false)
+                    "libraryVersion" -> "fixture"
+                    "close" -> Unit
+                    "toString" -> "FakeMtprotoClient"
+                    "hashCode" -> 0
+                    "equals" -> false
+                    else -> error("unexpected ${method.name}")
+                }
+            } as MtprotoClient
     }
 }

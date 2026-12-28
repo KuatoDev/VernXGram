@@ -139,8 +139,21 @@ internal class ChatApi(
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("updateFolder failed") { activeHandle ->
-            core.native.updateFolder(activeHandle, folder.toDto())
-            core.invalidateFolders()
+            val preserved = core.native.getFolderFields(activeHandle, folder.id)
+            try {
+                core.native.updateFolder(activeHandle, folder.toDto())
+                if (preserved.exists) {
+                    core.native.restoreFolderFields(
+                        activeHandle,
+                        folder.id,
+                        preserved.color,
+                        preserved.emoticon,
+                        preserved.titleNoanimate,
+                    )
+                }
+            } finally {
+                core.invalidateFolders()
+            }
             Unit
         }
     }
@@ -985,13 +998,23 @@ internal class ChatApi(
         }
     }
 
-    override suspend fun pinChat(chatId: PeerId, pinned: Boolean): Outcome<Unit> {
+    override suspend fun pinChat(
+        chatId: PeerId,
+        pinned: Boolean,
+        folderId: Int,
+    ): Outcome<Unit> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("pinChat failed") { activeHandle ->
-            core.native.pinChat(activeHandle, chatId.value, pinned)
+            if (folderId > 1) {
+                core.native.pinChatInFolder(activeHandle, folderId, chatId.value, pinned)
+                core.invalidateFolders()
+            } else {
+                core.native.pinChat(activeHandle, chatId.value, pinned)
+            }
+            Unit
         }
     }
 

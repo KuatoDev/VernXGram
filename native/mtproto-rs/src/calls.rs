@@ -6,23 +6,27 @@
 //! passwords, or signaling payloads.
 
 use mono_proto::latest::api::{
-    Bool, DataJson, DataJsonConstructor, InputPhoneCall, InputPhoneCallConstructor, InputUser,
-    InputUserConstructor, PhoneAcceptCallRequest, PhoneCallDiscardReason,
+    Bool, DataJson, DataJsonConstructor, InputMessagesFilterPhoneCallsConstructor, InputPeer,
+    InputPeerEmptyConstructor, InputPhoneCall, InputPhoneCallConstructor, InputUser,
+    InputUserConstructor, Message, MessageAction, MessagesFilter, MessagesMessages,
+    MessagesSearchRequest, Peer, PhoneAcceptCallRequest, PhoneCallDiscardReason,
     PhoneCallDiscardReasonBusyConstructor, PhoneCallDiscardReasonDisconnectConstructor,
     PhoneCallDiscardReasonHangupConstructor, PhoneCallDiscardReasonMissedConstructor,
     PhoneCallProtocol, PhoneCallProtocolConstructor, PhoneConfirmCallRequest,
     PhoneDiscardCallRequest, PhoneGetCallConfigRequest, PhonePhoneCall,
     PhoneReceivedCallRequest, PhoneRequestCallRequest, PhoneSaveCallDebugRequest,
     PhoneSendSignalingDataRequest, PhoneSetCallRatingRequest, True, TrueConstructor, Update,
-    Updates, Vector, VectorConstructor,
+    Updates, User, Vector, VectorConstructor,
 };
 use mono_proto_client::access::{ensure_ready, with_client_mut};
 use mono_proto_client::session::call_with_migrate;
 use mono_proto_runtime::api_invoke::invoke_api;
 use mono_proto_types::calls::phone_call_dto;
-use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
+use mono_proto_types::peers::{
+    PeerKind, require_usable_peer, upsert_cached_peer, vector_boxed_items,
+};
 
-use crate::{CallProtocolDto, MtprotoError, PhoneCallDto};
+use crate::{CallHistoryEntryDto, CallHistoryPageDto, CallProtocolDto, MtprotoError, PhoneCallDto};
 
 const GA_HASH_LEN: usize = 32;
 const DH_VALUE_LEN: usize = 256;
@@ -361,6 +365,160 @@ pub fn save_call_debug(
         })?;
         Ok(bool_result(response))
     })
+}
+
+/// Server call log: `messages.search` over the empty peer with
+/// `inputMessagesFilterPhoneCalls` (the same request Telegram's call log
+/// uses), newest first. `offset_id` pages backwards from that message id.
+/// Response users are cached as peers so a history row can be called back
+/// even when its chat is not in the dialog list.
+pub fn search_call_history(
+    handle: u64,
+    missed_only: bool,
+    offset_id: i32,
+    limit: i32,
+) -> Result<CallHistoryPageDto, MtprotoError> {
+    with_client_mut(handle, |state| {
+        ensure_ready(state)?;
+        let response: MessagesMessages = call_with_migrate(state, |state| {
+            invoke_api(
+                &mut state.snapshot,
+                state.api_id,
+                MessagesSearchRequest {
+                    flags: 0,
+                    peer: Box::new(InputPeer::InputPeerEmpty(InputPeerEmptyConstructor {})),
+                    q: String::new(),
+                    from_id: None,
+                    saved_peer_id: None,
+                    saved_reaction: None,
+                    top_msg_id: None,
+                    filter: Box::new(MessagesFilter::InputMessagesFilterPhoneCalls(
+                        InputMessagesFilterPhoneCallsConstructor {
+                            flags: u32::from(missed_only),
+                            missed: true_flag(missed_only),
+                        },
+                    )),
+                    min_date: 0,
+                    max_date: 0,
+                    offset_id,
+                    add_offset: 0,
+                    limit: limit.clamp(1, 100),
+                    max_id: 0,
+                    min_id: 0,
+                    hash: 0,
+                },
+            )
+        })?;
+        let (page, users) = call_history_page(&response);
+        for user in users {
+            if let Some(access_hash) = user.1 {
+                upsert_cached_peer(
+                    &mut state.peers,
+                    user.0,
+                    PeerKind::User,
+                    user.0,
+                    access_hash,
+                    user.2,
+                );
+            }
+        }
+        Ok(page)
+    })
+}
+
+/// Maps a search response to call-log entries plus `(id, access_hash, min)`
+/// for every user it carried. Non-call service messages are skipped, never
+/// rendered as calls.
+fn call_history_page(
+    response: &MessagesMessages,
+) -> (CallHistoryPageDto, Vec<(i64, Option<i64>, bool)>) {
+    let (messages, users, total_count) = match response {
+        MessagesMessages::MessagesMessages(body) => (
+            vector_boxed_items(&body.messages).collect::<Vec<_>>(),
+            vector_boxed_items(&body.users).collect::<Vec<_>>(),
+            -1,
+        ),
+        MessagesMessages::MessagesMessagesSlice(body) => (
+            vector_boxed_items(&body.messages).collect::<Vec<_>>(),
+            vector_boxed_items(&body.users).collect::<Vec<_>>(),
+            body.count,
+        ),
+        MessagesMessages::MessagesChannelMessages(body) => (
+            vector_boxed_items(&body.messages).collect::<Vec<_>>(),
+            vector_boxed_items(&body.users).collect::<Vec<_>>(),
+            body.count,
+        ),
+        MessagesMessages::MessagesMessagesNotModified(_) => (Vec::new(), Vec::new(), -1),
+    };
+    let mut titles = std::collections::HashMap::new();
+    let mut peer_users = Vec::new();
+    for user in users {
+        if let User::User(body) = user {
+            let title = [body.first_name.as_deref(), body.last_name.as_deref()]
+                .into_iter()
+                .flatten()
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ");
+            let title = if title.is_empty() {
+                body.username.clone().unwrap_or_default()
+            } else {
+                title
+            };
+            titles.insert(body.id, title);
+            peer_users.push((body.id, body.access_hash, body.min.is_some()));
+        }
+    }
+    let entries = messages
+        .into_iter()
+        .filter_map(|message| {
+            let Message::MessageService(body) = message else {
+                return None;
+            };
+            let MessageAction::MessageActionPhoneCall(action) = body.action.as_ref() else {
+                return None;
+            };
+            let peer_id = match body.peer_id.as_ref() {
+                Peer::PeerUser(peer) => peer.user_id,
+                _ => return None,
+            };
+            Some(CallHistoryEntryDto {
+                message_id: body.id,
+                peer_id,
+                peer_title: titles.get(&peer_id).cloned().unwrap_or_default(),
+                date: body.date,
+                outgoing: body.out.is_some(),
+                video: action.video.is_some(),
+                call_id: action.call_id,
+                discard_reason: action
+                    .reason
+                    .as_deref()
+                    .map(discard_reason_name)
+                    .unwrap_or_default()
+                    .to_string(),
+                duration: action.duration,
+            })
+        })
+        .collect();
+    (
+        CallHistoryPageDto {
+            entries,
+            total_count,
+        },
+        peer_users,
+    )
+}
+
+fn discard_reason_name(reason: &PhoneCallDiscardReason) -> &'static str {
+    match reason {
+        PhoneCallDiscardReason::PhoneCallDiscardReasonMissed(_) => "missed",
+        PhoneCallDiscardReason::PhoneCallDiscardReasonDisconnect(_) => "disconnect",
+        PhoneCallDiscardReason::PhoneCallDiscardReasonHangup(_) => "hangup",
+        PhoneCallDiscardReason::PhoneCallDiscardReasonBusy(_) => "busy",
+        PhoneCallDiscardReason::PhoneCallDiscardReasonMigrateConferenceCall(_) => {
+            "migrate_conference_call"
+        }
+    }
 }
 
 #[cfg(test)]

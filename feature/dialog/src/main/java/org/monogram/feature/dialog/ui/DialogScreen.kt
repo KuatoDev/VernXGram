@@ -18,7 +18,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -450,11 +455,119 @@ internal fun DialogScreen(
         snackbarHostState.showSnackbar(text)
         component.onClearBotNotice()
     }
+    state.botPayment?.let { payment ->
+        AlertDialog(
+            onDismissRequest = component::onCancelBotPayment,
+            title = { Text(stringResource(R.string.dialog_bot_pay_confirm)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_bot_pay_body,
+                        payment.title,
+                        payment.total.toString(),
+                        payment.currency,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = component::onConfirmBotPayment) {
+                    Text(stringResource(R.string.dialog_bot_pay))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = component::onCancelBotPayment) {
+                    Text(stringResource(R.string.dialog_bot_cancel))
+                }
+            },
+        )
+    }
+    state.botLogin?.let { login ->
+        var writeAllowed by remember(login) { mutableStateOf(false) }
+        var sharePhone by remember(login) { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = component::onCancelBotLogin,
+            title = { Text(stringResource(R.string.dialog_bot_login_confirm)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.dialog_bot_login_domain, login.domain))
+                    if (login.requestWriteAccess) {
+                        Row {
+                            Text(
+                                stringResource(R.string.dialog_bot_login_write),
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = writeAllowed,
+                                onCheckedChange = { writeAllowed = it },
+                            )
+                        }
+                    }
+                    if (login.requestWallet) {
+                        Text(stringResource(R.string.dialog_bot_login_wallet))
+                    }
+                    if (login.requestPhoneNumber) {
+                        Row {
+                            Text(
+                                stringResource(R.string.dialog_bot_login_phone),
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = sharePhone,
+                                onCheckedChange = { sharePhone = it },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { component.onConfirmBotLogin(writeAllowed, sharePhone) },
+                ) {
+                    Text(stringResource(R.string.dialog_bot_login))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = component::onCancelBotLogin) {
+                    Text(stringResource(R.string.dialog_bot_cancel))
+                }
+            },
+        )
+    }
+    LaunchedEffect(state.botKeyboardRequest) {
+        when (state.botKeyboardRequest) {
+            "location" -> {
+                component.onClearBotKeyboardRequest()
+                sendLocation()
+            }
+
+            "poll" -> {
+                component.onClearBotKeyboardRequest()
+                pollCreation = true
+            }
+        }
+    }
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val openUrlFailedTemplate = stringResource(R.string.dialog_bot_open_url_failed)
     LaunchedEffect(state.botUrl) {
         val url = state.botUrl ?: return@LaunchedEffect
-        runCatching { uriHandler.openUri(url) }
         component.onClearBotUrl()
+        if (url.isBlank()) {
+            attachScope.launch {
+                snackbarHostState.showSnackbar(
+                    openUrlFailedTemplate.format("FAILED webview-url: empty URL"),
+                )
+            }
+        } else {
+            runCatching { uriHandler.openUri(url) }.onFailure { error ->
+                attachScope.launch {
+                    snackbarHostState.showSnackbar(
+                        openUrlFailedTemplate.format(
+                            error.message ?: error.javaClass.simpleName,
+                        ),
+                    )
+                }
+            }
+        }
     }
     LaunchedEffect(state.copyText) {
         val text = state.copyText ?: return@LaunchedEffect
@@ -710,6 +823,35 @@ internal fun DialogScreen(
                                     null
                                 },
                                 richSelected = state.richComposer,
+                                onOpenCamera = if (state.canSendPhotos) {
+                                    {
+                                        component.onMediaCreation(
+                                            org.monogram.feature.dialog.MediaCreationAction.Open(
+                                                org.monogram.feature.dialog.MediaCreationSurface.Camera,
+                                            ),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onRecord = if (state.canSendPlain) {
+                                    {
+                                        component.onMediaCreation(
+                                            org.monogram.feature.dialog.MediaCreationAction.Open(
+                                                org.monogram.feature.dialog.MediaCreationSurface.Recorder,
+                                            ),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onCreateSticker = {
+                                    component.onMediaCreation(
+                                        org.monogram.feature.dialog.MediaCreationAction.Open(
+                                            org.monogram.feature.dialog.MediaCreationSurface.StickerCreate,
+                                        ),
+                                    )
+                                },
                                 // The sheet closes itself exactly once; a toggle here would double-dismiss it.
                                 onDismiss = component::onCloseAttachSheet,
                                 requestHide = attachHide,
@@ -980,6 +1122,12 @@ internal fun DialogScreen(
                             },
                         )
                     }
+                    val sponsoredState = rememberSponsoredState(
+                        client = component.client,
+                        chatId = state.chatId,
+                        isChannel = state.isChannel,
+                    )
+                    SponsoredNotice(sponsoredState)
                     DialogHistoryPane(
                             component = component,
                             state = state,
@@ -996,6 +1144,7 @@ internal fun DialogScreen(
                             peerListFilter = peerListFilter,
                             clipboard = clipboard,
                             attachScope = attachScope,
+                            sponsoredState = sponsoredState,
                         )
                         if (pollCreation || checklistCreation) {
                             MessageCreationSheet(
@@ -1022,6 +1171,11 @@ internal fun DialogScreen(
                                 allowed = state.canView && state.canSendPlain && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
                             )
                         }
+                        MediaCreationHost(
+                            component = component,
+                            state = state,
+                            composer = composer,
+                        )
                         DialogScreenDialogs(
                             component = component,
                             state = state,

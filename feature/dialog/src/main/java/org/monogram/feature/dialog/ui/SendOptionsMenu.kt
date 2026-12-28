@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -44,7 +47,13 @@ import java.time.ZoneOffset
 
 @Composable
 internal fun SendOptionsMenu(
-    expanded: Boolean, onDismiss: () -> Unit, onSilent: () -> Unit, onSchedule: () -> Unit
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onSilent: () -> Unit,
+    onSchedule: () -> Unit,
+    onEffect: (() -> Unit)? = null,
+    onSpoiler: (() -> Unit)? = null,
+    onMediaTtl: (() -> Unit)? = null,
 ) {
     AppMenuPopup(expanded, onDismiss, alignToAnchorEnd = true, scrim = true) {
         AppMenuSurface {
@@ -54,11 +63,32 @@ internal fun SendOptionsMenu(
                     icon = Icons.Outlined.NotificationsOff,
                     onClick = onSilent
                 )
+                onEffect?.let { effect ->
+                    AppMenuItem(
+                        text = stringResource(R.string.dialog_mc_send_with_effect),
+                        icon = Icons.Outlined.AutoAwesome,
+                        onClick = effect,
+                    )
+                }
                 AppMenuItem(
                     text = stringResource(R.string.dialog_send_schedule),
                     icon = Icons.Outlined.Schedule,
                     onClick = onSchedule
                 )
+                if (onSpoiler != null) {
+                    AppMenuItem(
+                        text = stringResource(R.string.dialog_send_spoiler),
+                        icon = Icons.Outlined.BlurOn,
+                        onClick = onSpoiler
+                    )
+                }
+                if (onMediaTtl != null) {
+                    AppMenuItem(
+                        text = stringResource(R.string.dialog_media_ttl),
+                        icon = Icons.Outlined.Timer,
+                        onClick = onMediaTtl
+                    )
+                }
             }
         }
     }

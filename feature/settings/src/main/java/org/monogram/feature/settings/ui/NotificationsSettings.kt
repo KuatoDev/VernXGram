@@ -1,7 +1,13 @@
 package org.monogram.feature.settings.ui
 
+import android.app.Activity
 import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -305,6 +311,13 @@ internal fun LazyListScope.notificationsItems(
                     checked = prefs.popup,
                     onToggle = { component.onNotification(NotificationsStore.Intent.SetCategoryPopup(key, it)) },
                 )
+                FolderCardDivider()
+                NotificationSoundRow(
+                    component,
+                    key,
+                    if (state.soundUris[key] == "none") "none" else "default",
+                    state.soundUris[key]?.takeIf { it != "none" },
+                )
             }
         }
     }
@@ -520,21 +533,7 @@ internal fun LazyListScope.notificationCategoryItems(
         onToggle = { component.onNotification(NotificationsStore.Intent.SetPreview(kind, it)) },
     )
     item {
-        SettingsTile(
-            icon = Icons.AutoMirrored.Outlined.VolumeUp,
-            title = stringResource(R.string.settings_notifications_sound),
-            subtitle = if (settings.sound == "none") {
-                stringResource(R.string.settings_notifications_sound_none)
-            } else {
-                stringResource(R.string.settings_notifications_sound_default)
-            },
-            iconColor = MaterialTheme.colorScheme.primary,
-            position = ItemPosition.MIDDLE,
-            onClick = {
-                val next = if (settings.sound == "none") "default" else "none"
-                component.onNotification(NotificationsStore.Intent.SetSound(kind, next))
-            },
-        )
+        NotificationSoundRow(component, kind, settings.sound, state.soundUris[kind])
     }
     switchValueRow(
         titleRes = R.string.settings_notifications_vibrate,
@@ -887,3 +886,135 @@ private fun modeSwitch(labelRes: Int, checked: Boolean, onCheckedChange: (Boolea
     }
 }
 
+
+
+@Composable
+private fun NotificationSoundRow(
+    component: SettingsComponent,
+    kind: String,
+    sound: String,
+    soundUri: String?,
+) {
+    val context = LocalContext.current
+    var choosing by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.getParcelableExtra<Uri>(
+                RingtoneManager.EXTRA_RINGTONE_PICKED_URI,
+            )
+            component.onNotification(
+                NotificationsStore.Intent.SetSoundUri(
+                    kind,
+                    uri?.toString()
+                        ?: "none".takeIf { kind.startsWith("folder_") },
+                ),
+            )
+            if (uri == null) {
+                component.onNotification(NotificationsStore.Intent.SetSound(kind, "none"))
+            }
+        }
+    }
+    val customTitle = remember(soundUri) {
+        soundUri?.let {
+            runCatching {
+                RingtoneManager.getRingtone(context, Uri.parse(it))?.getTitle(context)
+            }.getOrNull()
+        }
+    }
+    SettingsTile(
+        icon = Icons.AutoMirrored.Outlined.VolumeUp,
+        title = stringResource(R.string.settings_notifications_sound),
+        subtitle = when {
+            sound == "none" -> stringResource(R.string.settings_notifications_sound_none)
+            customTitle != null -> customTitle
+            else -> stringResource(R.string.settings_notifications_sound_default)
+        },
+        iconColor = MaterialTheme.colorScheme.primary,
+        position = ItemPosition.MIDDLE,
+        onClick = { choosing = true },
+    )
+    if (choosing) {
+        AppAlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text(stringResource(R.string.settings_notifications_sound)) },
+            text = {
+                Column {
+                    Text(
+                        stringResource(R.string.settings_notifications_sound_default),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                component.onNotification(
+                                    NotificationsStore.Intent.SetSoundUri(kind, null),
+                                )
+                                component.onNotification(
+                                    NotificationsStore.Intent.SetSound(kind, "default"),
+                                )
+                                choosing = false
+                            }
+                            .padding(vertical = 12.dp),
+                    )
+                    Text(
+                        stringResource(R.string.settings_notifications_sound_none),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                component.onNotification(
+                                    NotificationsStore.Intent.SetSoundUri(
+                                        kind,
+                                        "none".takeIf { kind.startsWith("folder_") },
+                                    ),
+                                )
+                                component.onNotification(
+                                    NotificationsStore.Intent.SetSound(kind, "none"),
+                                )
+                                choosing = false
+                            }
+                            .padding(vertical = 12.dp),
+                    )
+                    Text(
+                        stringResource(R.string.settings_notifications_sound_custom),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                choosing = false
+                                picker.launch(
+                                    Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                        putExtra(
+                                            RingtoneManager.EXTRA_RINGTONE_TYPE,
+                                            RingtoneManager.TYPE_NOTIFICATION,
+                                        )
+                                        putExtra(
+                                            RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT,
+                                            true,
+                                        )
+                                        putExtra(
+                                            RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT,
+                                            true,
+                                        )
+                                        soundUri?.let {
+                                            putExtra(
+                                                RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                                                Uri.parse(it),
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                SettingsSecondaryButton(onClick = { choosing = false }) {
+                    Text(stringResource(R.string.settings_cancel))
+                }
+            },
+        )
+    }
+}

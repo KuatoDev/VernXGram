@@ -1,9 +1,11 @@
 package org.monogram.feature.call.ui
 
 import android.Manifest
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -33,18 +35,27 @@ import androidx.compose.material.icons.outlined.Cameraswitch
 import androidx.compose.material.icons.outlined.Hearing
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.ScreenShare
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.StopScreenShare
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -53,6 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,12 +80,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.monogram.core.ui.components.PeerAvatar
 import org.monogram.feature.call.AudioRoute
 import org.monogram.feature.call.CallComponent
+import org.monogram.feature.call.CallRatingState
 import org.monogram.feature.call.CallState
 import org.monogram.feature.call.R
 import org.monogram.feature.call.SignalingMessage
+import org.monogram.feature.call.isLive
 import org.webrtc.RendererCommon
 import org.webrtc.SurfaceViewRenderer
 
@@ -84,6 +99,12 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val state by component.state.collectAsStateWithLifecycle()
     val engine by component.engineState.collectAsStateWithLifecycle()
+    val rating by component.ratingState.collectAsStateWithLifecycle()
+    val discardInFlight by component.discardInFlight.collectAsStateWithLifecycle()
+    val discardError by component.discardError.collectAsStateWithLifecycle()
+    val remoteScreencastTrack by component.remoteScreencastTrack
+        .collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val peer by component.peerInfo.collectAsStateWithLifecycle()
     var pendingAction by remember { mutableStateOf<PendingPermissionAction?>(null) }
     var deniedAction by remember { mutableStateOf<PendingPermissionAction?>(null) }
@@ -171,8 +192,40 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
             requestThen(PendingPermissionAction.StartOutgoing, component.video)
         }
     }
-    LaunchedEffect(state) {
-        if (state is CallState.Ended || state is CallState.Failed) {
+    // Screen-share grant: the mediaProjection foreground service must be
+    // running before capture starts, so upgrade it first and only then
+    // hand the grant to the engine.
+    val screenShareLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            scope.launch {
+                // Capture starts only after the service proves it is
+                // foreground with the mediaProjection type claimed.
+                if (component.session.ensureScreenShareService()) {
+                    component.startScreenShare(data)
+                } else {
+                    component.controller.engine.reportControlError(
+                        "Screen share failed: foreground service refused",
+                    )
+                }
+            }
+        }
+    }
+    fun requestScreenShare() {
+        val manager = context.getSystemService(MediaProjectionManager::class.java)
+        val intent = manager?.createScreenCaptureIntent() ?: return
+        screenShareLauncher.launch(intent)
+    }
+
+    // Auto-close only once no rating prompt is pending and no discard
+    // RPC is still in flight: its result may carry need_rating, and the
+    // prompt must not be lost to the 1.8s close.
+    LaunchedEffect(state, rating, discardInFlight) {
+        if ((state is CallState.Ended || state is CallState.Failed) &&
+            rating is CallRatingState.Idle && discardInFlight == 0
+        ) {
             delay(1800)
             component.close()
         }
@@ -180,14 +233,25 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
 
     val title = peer.title ?: stringResource(R.string.call_unknown_peer)
     val active = state as? CallState.Active
-    val showRemoteVideo =
+    // The track itself is proof of a screencast; MediaState can lag or
+    // be lost, so the renderer never depends on it alone.
+    val showRemoteScreencast = active != null &&
+        (engine.remoteScreencastState == SignalingMessage.VideoState.ACTIVE ||
+            remoteScreencastTrack != null)
+    val showRemoteVideo = !showRemoteScreencast &&
         active != null && engine.remoteVideoState == SignalingMessage.VideoState.ACTIVE
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
     ) {
-        if (showRemoteVideo) {
+        if (showRemoteScreencast) {
+            VideoRenderer(
+                attach = { component.controller.engine.attachScreencastRenderer(it) },
+                detach = { component.controller.engine.attachScreencastRenderer(null) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (showRemoteVideo) {
             VideoRenderer(
                 attach = { component.controller.engine.attachRemoteRenderer(it) },
                 detach = { component.controller.engine.attachRemoteRenderer(null) },
@@ -202,7 +266,7 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!showRemoteVideo) {
+            if (!showRemoteVideo && !showRemoteScreencast) {
                 Spacer(Modifier.height(48.dp))
                 PeerAvatar(title = title, size = 112.dp, imageFile = peer.avatarFile)
                 Spacer(Modifier.height(20.dp))
@@ -298,6 +362,15 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            discardError?.let { error ->
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
             engine.controlError?.let { error ->
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -333,7 +406,23 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                 state = state,
                 muted = engine.muted,
                 videoEnabled = engine.videoEnabled,
+                screenSharing = engine.screenSharing,
                 audioRoute = engine.audioRoute,
+                onToggleScreenShare = {
+                    if (engine.screenSharing) {
+                        component.stopScreenShare()
+                    } else {
+                        requestScreenShare()
+                    }
+                },
+                onAddParticipant = {
+                    // Adding a participant migrates a 1:1 call to a Telegram
+                    // conference (group) call; this build has no group-call
+                    // engine, so the failure is named, never faked.
+                    component.controller.engine.reportControlError(
+                        context.getString(R.string.call_add_participant_failed),
+                    )
+                },
                 onAccept = {
                     val incoming = state as? CallState.Incoming
                     requestThen(PendingPermissionAction.Accept, incoming?.video == true)
@@ -368,6 +457,99 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
             )
         }
     }
+    // A queued prompt stays hidden while a newer call is live and
+    // reappears when that call ends; it is never deleted by the new call.
+    if (rating !is CallRatingState.Idle && !state.isLive()) {
+        CallRatingDialog(
+            rating = rating,
+            onSubmit = component::submitRating,
+            onDismiss = {
+                component.dismissRating()
+                component.close()
+            },
+        )
+    }
+}
+
+@Composable
+private fun CallRatingDialog(
+    rating: CallRatingState,
+    onSubmit: (Int, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var stars by remember { mutableStateOf(0) }
+    var comment by remember { mutableStateOf("") }
+    val submitting = rating is CallRatingState.Submitting
+    AlertDialog(
+        onDismissRequest = { if (!submitting) onDismiss() },
+        title = { Text(stringResource(R.string.call_rating_title)) },
+        text = {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    for (value in 1..5) {
+                        IconButton(
+                            onClick = { stars = value },
+                            enabled = !submitting,
+                        ) {
+                            Icon(
+                                imageVector = if (value <= stars) {
+                                    Icons.Outlined.Star
+                                } else {
+                                    Icons.Outlined.StarBorder
+                                },
+                                contentDescription = stringResource(
+                                    R.string.call_rating_stars,
+                                    value,
+                                ),
+                                tint = if (value <= stars) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(36.dp),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = comment,
+                    onValueChange = { comment = it },
+                    label = { Text(stringResource(R.string.call_rating_comment)) },
+                    enabled = !submitting,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (rating is CallRatingState.Failed) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.call_rating_failed, rating.message),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (submitting) {
+                    Spacer(Modifier.height(12.dp))
+                    CircularProgressIndicator()
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSubmit(stars, comment) },
+                enabled = stars > 0 && !submitting,
+            ) {
+                Text(stringResource(R.string.call_rating_send))
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss, enabled = !submitting) {
+                Text(stringResource(R.string.call_rating_skip))
+            }
+        },
+    )
 }
 
 @Composable
@@ -425,7 +607,10 @@ private fun CallControls(
     state: CallState,
     muted: Boolean,
     videoEnabled: Boolean,
+    screenSharing: Boolean,
     audioRoute: AudioRoute,
+    onToggleScreenShare: () -> Unit,
+    onAddParticipant: () -> Unit,
     onAccept: () -> Unit,
     onEnableVideo: () -> Unit,
     onSelectRoute: (AudioRoute) -> Unit,
@@ -483,6 +668,7 @@ private fun CallControls(
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         onClick = { component.setMuted(!muted) },
+                        size = 52.dp,
                     )
                     AudioRouteButton(
                         route = audioRoute,
@@ -514,6 +700,7 @@ private fun CallControls(
                                 onEnableVideo()
                             }
                         },
+                        size = 52.dp,
                     )
                     if (videoEnabled) {
                         CallActionButton(
@@ -522,6 +709,7 @@ private fun CallControls(
                             container = MaterialTheme.colorScheme.surfaceVariant,
                             content = MaterialTheme.colorScheme.onSurfaceVariant,
                             onClick = { component.switchCamera() },
+                            size = 52.dp,
                         )
                     }
                 }
@@ -533,6 +721,49 @@ private fun CallControls(
                     onClick = component::end,
                 )
             }
+            if (inCall) {
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CallActionButton(
+                        icon = if (screenSharing) {
+                            Icons.Outlined.StopScreenShare
+                        } else {
+                            Icons.Outlined.ScreenShare
+                        },
+                        description = stringResource(
+                            if (screenSharing) {
+                                R.string.call_screen_share_stop
+                            } else {
+                                R.string.call_screen_share
+                            },
+                        ),
+                        container = if (screenSharing) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                        content = if (screenSharing) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        onClick = onToggleScreenShare,
+                        size = 52.dp,
+                    )
+                    CallActionButton(
+                        icon = Icons.Outlined.PersonAdd,
+                        description = stringResource(R.string.call_add_participant),
+                        container = MaterialTheme.colorScheme.surfaceVariant,
+                        content = MaterialTheme.colorScheme.onSurfaceVariant,
+                        onClick = onAddParticipant,
+                        size = 52.dp,
+                    )
+                }
+            }
         }
     }
 }
@@ -542,6 +773,7 @@ private fun AudioRouteButton(route: AudioRoute, onSelect: (AudioRoute) -> Unit) 
     var expanded by remember { mutableStateOf(false) }
     Box {
         CallActionButton(
+            size = 52.dp,
             icon = when (route) {
                 AudioRoute.EARPIECE -> Icons.Outlined.Hearing
                 AudioRoute.SPEAKER -> Icons.Outlined.VolumeUp
@@ -644,17 +876,22 @@ private fun CallActionButton(
     container: Color,
     content: Color,
     onClick: () -> Unit,
+    size: androidx.compose.ui.unit.Dp = 64.dp,
 ) {
     FilledIconButton(
         onClick = onClick,
-        modifier = Modifier.size(64.dp),
+        modifier = Modifier.size(size),
         shape = CircleShape,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = container,
             contentColor = content,
         ),
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(28.dp))
+        Icon(
+            icon,
+            contentDescription = description,
+            modifier = Modifier.size(size * 0.44f),
+        )
     }
 }
 

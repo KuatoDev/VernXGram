@@ -69,4 +69,9 @@
     <string name="folders_shared_add">Adicionar pasta</string>
     <string name="folders_shared_already">Esta pasta já está na sua lista de pastas.</string>
     <string name="folders_shared_choose_join">Escolha as conversas para entrar</string>
+    <string name="folders_tags_heading">Etiquetas de pastas (Premium)</string>
+    <string name="folders_tags_title">Mostrar etiquetas de pastas</string>
+    <string name="folders_tags_sub">Premium: nome colorido da pasta ao lado das conversas</string>
+    <string name="folders_suggested_heading">Pastas sugeridas</string>
+    <string name="folders_suggested_add">Adicionar</string>
 </resources>

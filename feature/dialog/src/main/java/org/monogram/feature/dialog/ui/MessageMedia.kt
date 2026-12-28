@@ -1,6 +1,7 @@
 package org.monogram.feature.dialog.ui
 
 import android.net.ConnectivityManager
+import android.os.Build
 import android.net.Network
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -12,7 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +33,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -47,6 +57,7 @@ import org.monogram.core.models.WebpagePreview
 import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.components.LocalMediaAnimationEnabled
 import org.monogram.core.ui.components.MediaPlaceholder
+import org.monogram.core.ui.media.MediaTtlCountdowns
 import org.monogram.core.ui.mp4File
 import org.monogram.core.ui.perf.RecompositionProbe
 import org.monogram.core.ui.rememberStrippedPreview
@@ -132,6 +143,153 @@ fun MessageMedia(
     onInstantView: ((WebpagePreview) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
 ) {
+    val visual = message.mediaKind == "photo" || message.mediaKind == "video"
+    if (!visual || (!message.mediaSpoiler && message.mediaTtlSeconds == null)) {
+        MessageMediaContent(
+            message, mediaRepository, modifier, fillBounds, previewOnly,
+            edgeToEdge, onStickerClick, onInstantView, onLongPress,
+        )
+        return
+    }
+    var revealed by remember(message.id, message.mediaSpoiler) {
+        mutableStateOf(!message.mediaSpoiler)
+    }
+    val ttl = message.mediaTtlSeconds
+    val countdownKey = "${message.id.chatId.value}:${message.id.id}"
+    var remainingSeconds by remember(message.id, ttl) {
+        mutableStateOf(
+            MediaTtlCountdowns.shared.remainingSeconds(countdownKey)
+                ?: ttl?.takeIf { it != Int.MAX_VALUE }
+        )
+    }
+    var expired by remember(message.id, ttl) {
+        mutableStateOf(MediaTtlCountdowns.shared.isExpired(countdownKey))
+    }
+    // Visibility alone never starts the countdown; it only ticks a
+    // deadline that opening or revealing the media already started.
+    LaunchedEffect(message.id, ttl) {
+        if (ttl == null || ttl == Int.MAX_VALUE) return@LaunchedEffect
+        while (!expired) {
+            val remaining = MediaTtlCountdowns.shared.remainingSeconds(countdownKey)
+            if (remaining != null) {
+                remainingSeconds = remaining
+                if (remaining <= 0) {
+                    expired = true
+                    if (message.mediaSpoiler) revealed = false
+                    break
+                }
+            }
+            delay(250)
+        }
+    }
+    val concealed = (message.mediaSpoiler && !revealed) || expired
+    Box(modifier) {
+        Box(
+            when {
+                concealed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    Modifier.graphicsLayer {
+                        renderEffect = BlurEffect(48f, 48f, TileMode.Clamp)
+                    }
+                // RenderEffect blur needs API 31; below it the media itself
+                // must not show through the scrim at all.
+                concealed -> Modifier.graphicsLayer { alpha = 0f }
+                else -> Modifier
+            },
+        ) {
+            MessageMediaContent(
+                message, mediaRepository,
+                if (fillBounds) Modifier.fillMaxSize() else Modifier,
+                fillBounds, previewOnly,
+                edgeToEdge, onStickerClick, onInstantView, onLongPress,
+                spoilerConcealed = concealed,
+                onViewportVisible = { visible ->
+                    if (!visible && message.mediaSpoiler && revealed && !expired) {
+                        revealed = false
+                    }
+                },
+            )
+        }
+        if (concealed) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        MaterialTheme.colorScheme.scrim.copy(
+                            alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                0.35f
+                            } else {
+                                0.92f
+                            },
+                        ),
+                    )
+                    .clickable(enabled = !expired) {
+                        MediaTtlCountdowns.shared.start(countdownKey, ttl)
+                        revealed = true
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.VisibilityOff,
+                    contentDescription = stringResource(R.string.dialog_media_spoiler_reveal),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+        ttl?.let {
+            Surface(
+                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp),
+            ) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = if (it == Int.MAX_VALUE) {
+                            Icons.Outlined.Visibility
+                        } else {
+                            Icons.Outlined.Timer
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = if (it == Int.MAX_VALUE) {
+                            stringResource(R.string.dialog_media_view_once)
+                        } else {
+                            stringResource(
+                                R.string.dialog_media_ttl_seconds,
+                                remainingSeconds ?: it,
+                            )
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MessageMediaContent(
+    message: Message,
+    mediaRepository: MediaRepository?,
+    modifier: Modifier = Modifier,
+    fillBounds: Boolean = false,
+    previewOnly: Boolean = false,
+    edgeToEdge: Boolean = false,
+    onStickerClick: (() -> Unit)? = null,
+    onInstantView: ((WebpagePreview) -> Unit)? = null,
+    onLongPress: (() -> Unit)? = null,
+    spoilerConcealed: Boolean = false,
+    onViewportVisible: ((Boolean) -> Unit)? = null,
+) {
     val kind = message.mediaKind ?: return
     RecompositionProbe("MessageMedia")
     val animationEnabled = LocalMediaAnimationEnabled.current
@@ -174,7 +332,8 @@ fun MessageMedia(
         Modifier
     }
     val (mediaVisible, visibilityModifier) = rememberViewportVisible(fullKey)
-    val mediaAnimationEnabled = animationEnabled && mediaVisible
+    LaunchedEffect(mediaVisible) { onViewportVisible?.invoke(mediaVisible) }
+    val mediaAnimationEnabled = animationEnabled && mediaVisible && !spoilerConcealed
     val mediaModifier = if (sticker) {
         modifier.padding(vertical = 2.dp).then(stickerClick).then(visibilityModifier)
     } else if (fillBounds) {
@@ -213,7 +372,8 @@ fun MessageMedia(
     val albumMessages = LocalAlbumMessages.current
     var playing by remember(fullKey) {
         mutableStateOf(
-            kind == "gif" && downloadState.autoplayGifs && preset.allowsFull(
+            kind == "gif" && !message.mediaSpoiler && downloadState.autoplayGifs &&
+                preset.allowsFull(
                 "gif",
                 message.fileSize,
             ),
@@ -661,7 +821,7 @@ fun MessageMedia(
             val stillThumb = thumbFile?.takeIf { stillImageFile(it) }
             val sharpStill = (displayFile ?: fullFile)?.takeIf { stillImageFile(it) }
             val placeholder = shouldBlurMediaPreview(thumbKey, fullKey, sharpStill != null)
-            val inlineVideo = shouldAutoplayChatVideo(
+            val inlineVideo = !spoilerConcealed && shouldAutoplayChatVideo(
                 kind = kind,
                 supportsStreaming = message.supportsStreaming,
                 sizeBytes = message.fileSize,

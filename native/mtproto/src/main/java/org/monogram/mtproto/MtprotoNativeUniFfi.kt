@@ -16,16 +16,38 @@ import uniffi.monogram_mtproto.ContactsSearchDto
 import uniffi.monogram_mtproto.CreatedChatDto
 import uniffi.monogram_mtproto.DialogsPageDto
 import uniffi.monogram_mtproto.DiscussionDto
+import uniffi.monogram_mtproto.EmojiStatusOptionDto
+import uniffi.monogram_mtproto.FavoriteStickerDto
 import uniffi.monogram_mtproto.FolderDto
 import uniffi.monogram_mtproto.ForumTopicsPageDto
 import uniffi.monogram_mtproto.GlobalMessageSearchDto
 import uniffi.monogram_mtproto.GroupAdminRightsDto
 import uniffi.monogram_mtproto.GroupBannedRightsDto
 import uniffi.monogram_mtproto.GroupManagementStateDto
+import uniffi.monogram_mtproto.AdminLogPageDto
+import uniffi.monogram_mtproto.BannedParticipantsDto
+import uniffi.monogram_mtproto.BoostListDto
+import uniffi.monogram_mtproto.BoostStatusDto
+import uniffi.monogram_mtproto.ChatStatsDto
+import uniffi.monogram_mtproto.GiveawayOptionDto
+import uniffi.monogram_mtproto.GroupCallDto
+import uniffi.monogram_mtproto.GroupCallParticipantsDto
+import uniffi.monogram_mtproto.GroupManageSettingsDto
+import uniffi.monogram_mtproto.MyBoostDto
+import uniffi.monogram_mtproto.PeerRefDto
+import uniffi.monogram_mtproto.RtmpUrlDto
+import uniffi.monogram_mtproto.StarRefBotDto
+import uniffi.monogram_mtproto.SuggestedPostDto
+import uniffi.monogram_mtproto.StarsRevenueDto
+import uniffi.monogram_mtproto.GroupStarsStatusDto
+import uniffi.monogram_mtproto.StarsStatusDto
+import uniffi.monogram_mtproto.SuggestedStarRefDto
+import uniffi.monogram_mtproto.WelcomeMessageDto
 import uniffi.monogram_mtproto.InitConnectionInfo
 import uniffi.monogram_mtproto.InlineBotResultsDto
 import uniffi.monogram_mtproto.InstantViewDto
 import uniffi.monogram_mtproto.InvitePreviewDto
+import uniffi.monogram_mtproto.ManagedStickerPackDto
 import uniffi.monogram_mtproto.MessageDto
 import uniffi.monogram_mtproto.MessagesPageDto
 import uniffi.monogram_mtproto.MtprotoException
@@ -34,6 +56,9 @@ import uniffi.monogram_mtproto.NotifySettingsDto
 import uniffi.monogram_mtproto.OutboxReadDto
 import uniffi.monogram_mtproto.ParticipantRightsDto
 import uniffi.monogram_mtproto.PollVotersDto
+import uniffi.monogram_mtproto.PrivacyKeyDto
+import uniffi.monogram_mtproto.PrivacySettingsDto
+import uniffi.monogram_mtproto.ProfileMusicTrackDto
 import uniffi.monogram_mtproto.ProfileDto
 import uniffi.monogram_mtproto.ReactionChoiceDto
 import uniffi.monogram_mtproto.ReactionPeersDto
@@ -41,6 +66,7 @@ import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
 import uniffi.monogram_mtproto.RichMessagePolicyDto
+import uniffi.monogram_mtproto.SelfProfileExtrasDto
 import uniffi.monogram_mtproto.SavedGifDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.StickerListDto
@@ -125,6 +151,62 @@ import uniffi.monogram_mtproto.getForumTopicNotifications as nativeGetForumTopic
 import uniffi.monogram_mtproto.getForumTopicsById as nativeGetForumTopicsById
 import uniffi.monogram_mtproto.getGroupAdminTags as nativeGetGroupAdminTags
 import uniffi.monogram_mtproto.getGroupManagementState as nativeGetGroupManagementState
+import uniffi.monogram_mtproto.getGroupManageSettings as nativeGetGroupManageSettings
+import uniffi.monogram_mtproto.setSlowMode as nativeSetSlowMode
+import uniffi.monogram_mtproto.setSignatures as nativeSetSignatures
+import uniffi.monogram_mtproto.getDiscussionGroups as nativeGetDiscussionGroups
+import uniffi.monogram_mtproto.setDiscussionGroup as nativeSetDiscussionGroup
+import uniffi.monogram_mtproto.setDirectMessagesPrice as nativeSetDirectMessagesPrice
+import uniffi.monogram_mtproto.setNoForwards as nativeSetNoForwards
+import uniffi.monogram_mtproto.setPreHistoryHidden as nativeSetPreHistoryHidden
+import uniffi.monogram_mtproto.setGroupHistoryTtl as nativeSetGroupHistoryTtl
+import uniffi.monogram_mtproto.setJoinRequest as nativeSetJoinRequest
+import uniffi.monogram_mtproto.setAntiSpam as nativeSetAntiSpam
+import uniffi.monogram_mtproto.setAvailableReactions as nativeSetAvailableReactions
+import uniffi.monogram_mtproto.setChannelEmojiStatus as nativeSetChannelEmojiStatus
+import uniffi.monogram_mtproto.setChannelColor as nativeSetChannelColor
+import uniffi.monogram_mtproto.getBannedParticipants as nativeGetBannedParticipants
+import uniffi.monogram_mtproto.deleteGroupOrChannel as nativeDeleteGroupOrChannel
+import uniffi.monogram_mtproto.getWelcomeMessages as nativeGetWelcomeMessages
+import uniffi.monogram_mtproto.sendWelcomeMessage as nativeSendWelcomeMessage
+import uniffi.monogram_mtproto.deleteWelcomeMessage as nativeDeleteWelcomeMessage
+import uniffi.monogram_mtproto.deleteAllWelcomeMessages as nativeDeleteAllWelcomeMessages
+import uniffi.monogram_mtproto.createGroupCall as nativeCreateGroupCall
+import uniffi.monogram_mtproto.getGroupCall as nativeGetGroupCall
+import uniffi.monogram_mtproto.getGroupCallParticipants as nativeGetGroupCallParticipants
+import uniffi.monogram_mtproto.startScheduledGroupCall as nativeStartScheduledGroupCall
+import uniffi.monogram_mtproto.discardGroupCall as nativeDiscardGroupCall
+import uniffi.monogram_mtproto.editGroupCallTitle as nativeEditGroupCallTitle
+import uniffi.monogram_mtproto.setGroupCallSettings as nativeSetGroupCallSettings
+import uniffi.monogram_mtproto.setGroupCallRecord as nativeSetGroupCallRecord
+import uniffi.monogram_mtproto.editGroupCallParticipant as nativeEditGroupCallParticipant
+import uniffi.monogram_mtproto.inviteToGroupCall as nativeInviteToGroupCall
+import uniffi.monogram_mtproto.getRtmpUrl as nativeGetRtmpUrl
+import uniffi.monogram_mtproto.getGroupCallJoinAs as nativeGetGroupCallJoinAs
+import uniffi.monogram_mtproto.saveGroupCallJoinAs as nativeSaveGroupCallJoinAs
+import uniffi.monogram_mtproto.setGroupCallStartSubscription as nativeSetGroupCallStartSubscription
+import uniffi.monogram_mtproto.getChatStats as nativeGetChatStats
+import uniffi.monogram_mtproto.getAdminLog as nativeGetAdminLog
+import uniffi.monogram_mtproto.getSendAsPeers as nativeGetSendAsPeers
+import uniffi.monogram_mtproto.saveDefaultSendAs as nativeSaveDefaultSendAs
+import uniffi.monogram_mtproto.getSimilarChannels as nativeGetSimilarChannels
+import uniffi.monogram_mtproto.getBoostStatus as nativeGetBoostStatus
+import uniffi.monogram_mtproto.getBoostsList as nativeGetBoostsList
+import uniffi.monogram_mtproto.applyBoost as nativeApplyBoost
+import uniffi.monogram_mtproto.getMyBoosts as nativeGetMyBoosts
+import uniffi.monogram_mtproto.launchPrepaidGiveaway as nativeLaunchPrepaidGiveaway
+import uniffi.monogram_mtproto.getStarsGiveawayOptions as nativeGetStarsGiveawayOptions
+import uniffi.monogram_mtproto.getGroupStarsStatus as nativeGetGroupStarsStatus
+import uniffi.monogram_mtproto.getGroupStarsTransactions as nativeGetGroupStarsTransactions
+import uniffi.monogram_mtproto.getStarsRevenue as nativeGetStarsRevenue
+import uniffi.monogram_mtproto.getStarsWithdrawalUrl as nativeGetStarsWithdrawalUrl
+import uniffi.monogram_mtproto.getConnectedStarRefBots as nativeGetConnectedStarRefBots
+import uniffi.monogram_mtproto.getSuggestedStarRefBots as nativeGetSuggestedStarRefBots
+import uniffi.monogram_mtproto.connectStarRefBot as nativeConnectStarRefBot
+import uniffi.monogram_mtproto.editConnectedStarRefBot as nativeEditConnectedStarRefBot
+import uniffi.monogram_mtproto.sendSuggestedPost as nativeSendSuggestedPost
+import uniffi.monogram_mtproto.setSuggestedPostApproval as nativeSetSuggestedPostApproval
+import uniffi.monogram_mtproto.getSuggestedPosts as nativeGetSuggestedPosts
 import uniffi.monogram_mtproto.getHistory as nativeGetHistory
 import uniffi.monogram_mtproto.getHistoryPage as nativeGetHistoryPage
 import uniffi.monogram_mtproto.getInlineBotResults as nativeGetInlineBotResults
@@ -137,6 +219,7 @@ import uniffi.monogram_mtproto.getParticipantRights as nativeGetParticipantRight
 import uniffi.monogram_mtproto.getParticipants as nativeGetParticipants
 import uniffi.monogram_mtproto.getPinnedMessages as nativeGetPinnedMessages
 import uniffi.monogram_mtproto.getPollVotes as nativeGetPollVotes
+import uniffi.monogram_mtproto.getPrivacySettings as nativeGetPrivacySettings
 import uniffi.monogram_mtproto.getProfile as nativeGetProfile
 import uniffi.monogram_mtproto.getReadReceiptConfig as nativeGetReadReceiptConfig
 import uniffi.monogram_mtproto.getRecentReactions as nativeGetRecentReactions
@@ -241,6 +324,7 @@ import uniffi.monogram_mtproto.setForumTopicNotifications as nativeSetForumTopic
 import uniffi.monogram_mtproto.setChatActivity as nativeSetChatActivity
 import uniffi.monogram_mtproto.setDefaultEmojiReaction as nativeSetDefaultEmojiReaction
 import uniffi.monogram_mtproto.setInitConnectionInfo as nativeSetInitConnectionInfo
+import uniffi.monogram_mtproto.setPrivacySettings as nativeSetPrivacySettings
 import uniffi.monogram_mtproto.setProxy as nativeSetProxy
 import uniffi.monogram_mtproto.setTransportMode as nativeSetTransportMode
 import uniffi.monogram_mtproto.setTyping as nativeSetTyping
@@ -267,6 +351,48 @@ import uniffi.monogram_mtproto.updateSelfName as nativeUpdateSelfName
 import uniffi.monogram_mtproto.updateSelfUsername as nativeUpdateSelfUsername
 import uniffi.monogram_mtproto.updateStatus as nativeUpdateStatus
 import uniffi.monogram_mtproto.uploadSelfPhoto as nativeUploadSelfPhoto
+import uniffi.monogram_mtproto.getGifCandidates as nativeGetGifCandidates
+import uniffi.monogram_mtproto.setSavedGif as nativeSetSavedGif
+import uniffi.monogram_mtproto.installStickerSet as nativeInstallStickerSet
+import uniffi.monogram_mtproto.uninstallStickerSet as nativeUninstallStickerSet
+import uniffi.monogram_mtproto.setStickerSetArchived as nativeSetStickerSetArchived
+import uniffi.monogram_mtproto.getTrendingStickerSets as nativeGetTrendingStickerSets
+import uniffi.monogram_mtproto.getArchivedStickerSets as nativeGetArchivedStickerSets
+import uniffi.monogram_mtproto.getFavoriteStickers as nativeGetFavoriteStickers
+import uniffi.monogram_mtproto.getStickerCandidates as nativeGetStickerCandidates
+import uniffi.monogram_mtproto.setFavoriteSticker as nativeSetFavoriteSticker
+import uniffi.monogram_mtproto.getDefaultBackgroundEmojis as nativeGetDefaultBackgroundEmojis
+import uniffi.monogram_mtproto.getEmojiStatusOptions as nativeGetEmojiStatusOptions
+import uniffi.monogram_mtproto.setEmojiStatus as nativeSetEmojiStatus
+import uniffi.monogram_mtproto.getSelfProfileExtras as nativeGetSelfProfileExtras
+import uniffi.monogram_mtproto.setBirthday as nativeSetBirthday
+import uniffi.monogram_mtproto.setPersonalChannel as nativeSetPersonalChannel
+import uniffi.monogram_mtproto.getMusicCandidates as nativeGetMusicCandidates
+import uniffi.monogram_mtproto.setProfileMusic as nativeSetProfileMusic
+import uniffi.monogram_mtproto.setProfileColor as nativeSetProfileColor
+import uniffi.monogram_mtproto.setUsernameActive as nativeSetUsernameActive
+import uniffi.monogram_mtproto.reorderUsernames as nativeReorderUsernames
+import uniffi.monogram_mtproto.uploadSelfProfileVideo as nativeUploadSelfProfileVideo
+import uniffi.monogram_mtproto.addSuggestedFolder as nativeAddSuggestedFolder
+import uniffi.monogram_mtproto.getFolderTags as nativeGetFolderTags
+import uniffi.monogram_mtproto.getInviteText as nativeGetInviteText
+import uniffi.monogram_mtproto.getSavedReactionTags as nativeGetSavedReactionTags
+import uniffi.monogram_mtproto.getSuggestedFolders as nativeGetSuggestedFolders
+import uniffi.monogram_mtproto.reportChat as nativeReportChat
+import uniffi.monogram_mtproto.reportMessage as nativeReportMessage
+import uniffi.monogram_mtproto.getFolderFields as nativeGetFolderFields
+import uniffi.monogram_mtproto.getHistoryTtl as nativeGetHistoryTtl
+import uniffi.monogram_mtproto.restoreFolderFields as nativeRestoreFolderFields
+import uniffi.monogram_mtproto.pinChatInFolder as nativePinChatInFolder
+import uniffi.monogram_mtproto.searchSavedTagMessages as nativeSearchSavedTagMessages
+import uniffi.monogram_mtproto.setNotifyMute as nativeSetNotifyMute
+import uniffi.monogram_mtproto.updateFolderMembership as nativeUpdateFolderMembership
+import uniffi.monogram_mtproto.sendQuotedReply as nativeSendQuotedReply
+import uniffi.monogram_mtproto.setChatWallpaperBlur as nativeSetChatWallpaperBlur
+import uniffi.monogram_mtproto.setFolderColor as nativeSetFolderColor
+import uniffi.monogram_mtproto.setFolderTagsEnabled as nativeSetFolderTagsEnabled
+import uniffi.monogram_mtproto.setHistoryTtl as nativeSetHistoryTtl
+import uniffi.monogram_mtproto.updateSavedReactionTag as nativeUpdateSavedReactionTag
 
 object MtprotoNativeUniFfi : MtprotoNative {
     override fun getDeviceSessions(handle: Long) = nativeGetDeviceSessions(handle.toULong())
@@ -280,6 +406,89 @@ object MtprotoNativeUniFfi : MtprotoNative {
         handle: Long,
         hash: Long,
     ) = nativeRevokeDeviceSession(handle.toULong(), hash)
+    override fun getTwoStepState(handle: Long) =
+        uniffi.monogram_mtproto.getTwoStepState(handle.toULong())
+
+    override fun getTwoStepEmail(handle: Long, currentPassword: String) =
+        uniffi.monogram_mtproto.getTwoStepEmail(handle.toULong(), currentPassword)
+
+    override fun updateTwoStep(
+        handle: Long,
+        currentPassword: String?,
+        newPassword: String?,
+        hint: String,
+        email: String?,
+    ) = uniffi.monogram_mtproto.updateTwoStep(
+        handle.toULong(), currentPassword, newPassword, hint, email,
+    )
+
+    override fun deleteAccount(handle: Long, reason: String, password: String?) =
+        uniffi.monogram_mtproto.deleteAccount(handle.toULong(), reason, password)
+
+    override fun getAccountTtlDays(handle: Long) =
+        uniffi.monogram_mtproto.getAccountTtlDays(handle.toULong())
+
+    override fun setAccountTtlDays(handle: Long, days: Int) =
+        uniffi.monogram_mtproto.setAccountTtlDays(handle.toULong(), days)
+
+    override fun sendChangePhoneCode(handle: Long, phone: String) =
+        uniffi.monogram_mtproto.sendChangePhoneCode(handle.toULong(), phone)
+
+    override fun changePhone(
+        handle: Long,
+        phone: String,
+        phoneCodeHash: String,
+        phoneCode: String,
+    ) = uniffi.monogram_mtproto.changePhone(handle.toULong(), phone, phoneCodeHash, phoneCode)
+
+    override fun terminateOtherSessions(handle: Long) =
+        uniffi.monogram_mtproto.terminateOtherSessions(handle.toULong())
+
+    override fun signUp(
+        handle: Long,
+        phone: String,
+        phoneCodeHash: String,
+        firstName: String,
+        lastName: String,
+    ) = uniffi.monogram_mtproto.signUp(handle.toULong(), phone, phoneCodeHash, firstName, lastName)
+
+    override fun getThemes(handle: Long) =
+        uniffi.monogram_mtproto.getThemes(handle.toULong())
+
+    override fun installTheme(handle: Long, id: Long, accessHash: Long, dark: Boolean) =
+        uniffi.monogram_mtproto.installTheme(handle.toULong(), id, accessHash, dark)
+
+    override fun saveTheme(handle: Long, id: Long, accessHash: Long, unsave: Boolean) =
+        uniffi.monogram_mtproto.saveTheme(handle.toULong(), id, accessHash, unsave)
+
+    override fun createTheme(
+        handle: Long,
+        title: String,
+        slug: String,
+        accentColor: Int,
+        dark: Boolean,
+    ) = uniffi.monogram_mtproto.createTheme(handle.toULong(), title, slug, accentColor, dark)
+
+    override fun getChatThemes(handle: Long) =
+        uniffi.monogram_mtproto.getChatThemes(handle.toULong())
+
+    override fun setChatTheme(handle: Long, chatId: Long, emoticon: String?, giftSlug: String?) =
+        uniffi.monogram_mtproto.setChatTheme(handle.toULong(), chatId, emoticon, giftSlug)
+
+    override fun setChatWallpaper(
+        handle: Long,
+        chatId: Long,
+        wallpaperId: Long,
+        accessHash: Long,
+        forBoth: Boolean,
+        revert: Boolean,
+    ) = uniffi.monogram_mtproto.setChatWallpaper(
+        handle.toULong(), chatId, wallpaperId, accessHash, forBoth, revert,
+    )
+
+    override fun importHistory(handle: Long, chatId: Long, filePath: String) =
+        uniffi.monogram_mtproto.importHistory(handle.toULong(), chatId, filePath)
+
 
     override fun passkeysEnabled(handle: Long) = uniffi.monogram_mtproto.passkeysEnabled(handle.toULong())
 
@@ -1175,8 +1384,224 @@ object MtprotoNativeUniFfi : MtprotoNative {
     ): List<uniffi.monogram_mtproto.BotCommandDto> =
         uniffi.monogram_mtproto.getBotCommands(handle.toULong(), peerId)
 
+override fun getAllStories(handle: Long, stateToken: String?, hidden: Boolean) =
+        uniffi.monogram_mtproto.getAllStories(handle.toULong(), stateToken, hidden)
+
+    override fun getPeerStories(handle: Long, peerId: Long) =
+        uniffi.monogram_mtproto.getPeerStories(handle.toULong(), peerId)
+
+    override fun readStories(handle: Long, peerId: Long, maxId: Int) =
+        uniffi.monogram_mtproto.readStories(handle.toULong(), peerId, maxId)
+
+    override fun downloadStoryMedia(handle: Long, peerId: Long, storyId: Int, destPath: String) =
+        uniffi.monogram_mtproto.downloadStoryMedia(handle.toULong(), peerId, storyId, destPath)
+
+    override fun sendStory(
+        handle: Long,
+        peerId: Long,
+        path: String,
+        kind: String,
+        mimeType: String,
+        fileName: String,
+        caption: String,
+        privacy: String,
+        selectedPeerIds: List<Long>,
+        period: Int,
+        pinned: Boolean,
+        noforwards: Boolean,
+        width: Int,
+        height: Int,
+        duration: Int,
+    ) = uniffi.monogram_mtproto.sendStory(
+        handle.toULong(),
+        peerId,
+        path,
+        kind,
+        mimeType,
+        fileName,
+        caption,
+        privacy,
+        selectedPeerIds,
+        period,
+        pinned,
+        noforwards,
+        width,
+        height,
+        duration,
+    )
+
+    override fun sendStoryReaction(handle: Long, peerId: Long, storyId: Int, emoticon: String) =
+        uniffi.monogram_mtproto.sendStoryReaction(handle.toULong(), peerId, storyId, emoticon)
+
+    override fun replyToStory(handle: Long, peerId: Long, storyId: Int, text: String) =
+        uniffi.monogram_mtproto.replyToStory(handle.toULong(), peerId, storyId, text)
+
+    override fun getStoriesArchive(handle: Long, peerId: Long, offsetId: Int, limit: Int) =
+        uniffi.monogram_mtproto.getStoriesArchive(handle.toULong(), peerId, offsetId, limit)
+
+    override fun deleteStories(handle: Long, peerId: Long, ids: List<Int>) =
+        uniffi.monogram_mtproto.deleteStories(handle.toULong(), peerId, ids)
+
+    override fun toggleStoryPinned(handle: Long, peerId: Long, ids: List<Int>, pinned: Boolean) =
+        uniffi.monogram_mtproto.toggleStoryPinned(handle.toULong(), peerId, ids, pinned)
+
+    override fun startLiveStory(
+        handle: Long,
+        peerId: Long,
+        caption: String,
+        privacy: String,
+        selectedPeerIds: List<Long>,
+        rtmpStream: Boolean,
+        messagesEnabled: Boolean,
+    ) = uniffi.monogram_mtproto.startLiveStory(
+        handle.toULong(),
+        peerId,
+        caption,
+        privacy,
+        selectedPeerIds,
+        rtmpStream,
+        messagesEnabled,
+    )
+
+    override fun getLiveStoryRtmpUrl(handle: Long, peerId: Long) =
+        uniffi.monogram_mtproto.getLiveStoryRtmpUrl(handle.toULong(), peerId)
+    override fun getNearbyPeers(
+        handle: Long,
+        latitude: Double,
+        longitude: Double,
+        accuracyRadius: Int?,
+        selfExpires: Int?,
+    ): uniffi.monogram_mtproto.NearbyResultDto =
+        uniffi.monogram_mtproto.getNearbyPeers(
+            handle.toULong(),
+            latitude,
+            longitude,
+            accuracyRadius,
+            selfExpires,
+        )
+
+    override fun getSponsoredMessages(
+        handle: Long,
+        peerId: Long,
+    ): uniffi.monogram_mtproto.SponsoredMessagesDto =
+        uniffi.monogram_mtproto.getSponsoredMessages(handle.toULong(), peerId)
+
+    override fun viewSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+    ): Boolean = uniffi.monogram_mtproto.viewSponsoredMessage(handle.toULong(), randomId)
+
+    override fun clickSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+        media: Boolean,
+        fullscreen: Boolean,
+    ): Boolean = uniffi.monogram_mtproto.clickSponsoredMessage(
+        handle.toULong(),
+        randomId,
+        media,
+        fullscreen,
+    )
+
+    override fun reportSponsoredMessage(
+        handle: Long,
+        randomId: ByteArray,
+        option: ByteArray,
+    ): uniffi.monogram_mtproto.SponsoredReportResultDto =
+        uniffi.monogram_mtproto.reportSponsoredMessage(handle.toULong(), randomId, option)
+
     override fun getContacts(handle: Long): List<uniffi.monogram_mtproto.SearchPeerDto> =
         uniffi.monogram_mtproto.getContacts(handle.toULong())
+
+    override fun getChatHistoryTtl(handle: Long, chatId: Long): Int =
+        uniffi.monogram_mtproto.getChatHistoryTtl(handle.toULong(), chatId)
+
+    override fun setChatHistoryTtl(handle: Long, chatId: Long, periodSeconds: Int) =
+        uniffi.monogram_mtproto.setChatHistoryTtl(handle.toULong(), chatId, periodSeconds)
+
+    override fun prepareSecretChatRequest(handle: Long, peerUserId: Long) =
+        uniffi.monogram_mtproto.prepareSecretChatRequest(handle.toULong(), peerUserId)
+
+    override fun transmitSecretChatRequest(handle: Long, stateJson: String) =
+        uniffi.monogram_mtproto.transmitSecretChatRequest(handle.toULong(), stateJson)
+
+    override fun prepareSecretChatAccept(
+        handle: Long,
+        chat: uniffi.monogram_mtproto.SecretChatDto,
+    ) = uniffi.monogram_mtproto.prepareSecretChatAccept(handle.toULong(), chat)
+
+    override fun transmitSecretChatAccept(handle: Long, stateJson: String) =
+        uniffi.monogram_mtproto.transmitSecretChatAccept(handle.toULong(), stateJson)
+
+    override fun applySecretChatUpdate(
+        handle: Long,
+        stateJson: String,
+        chat: uniffi.monogram_mtproto.SecretChatDto,
+    ) = uniffi.monogram_mtproto.applySecretChatUpdate(handle.toULong(), stateJson, chat)
+
+    override fun discardSecretChat(handle: Long, stateJson: String, deleteHistory: Boolean) =
+        uniffi.monogram_mtproto.discardSecretChat(handle.toULong(), stateJson, deleteHistory)
+
+    override fun discardSecretChatById(handle: Long, chatId: Int, deleteHistory: Boolean) =
+        uniffi.monogram_mtproto.discardSecretChatById(handle.toULong(), chatId, deleteHistory)
+
+    override fun flushSecretPending(handle: Long, stateJson: String) =
+        uniffi.monogram_mtproto.flushSecretPending(handle.toULong(), stateJson)
+
+    override fun sendSecretText(handle: Long, stateJson: String, text: String, ttlSeconds: Int) =
+        uniffi.monogram_mtproto.sendSecretText(handle.toULong(), stateJson, text, ttlSeconds)
+
+    override fun setSecretTtl(handle: Long, stateJson: String, ttlSeconds: Int) =
+        uniffi.monogram_mtproto.setSecretTtl(handle.toULong(), stateJson, ttlSeconds)
+
+    override fun readSecretHistory(handle: Long, stateJson: String, maxDate: Int) =
+        uniffi.monogram_mtproto.readSecretHistory(handle.toULong(), stateJson, maxDate)
+
+    override fun processSecretMessage(
+        handle: Long,
+        stateJson: String,
+        message: uniffi.monogram_mtproto.SecretEncryptedMessageDto,
+    ) = uniffi.monogram_mtproto.processSecretMessage(handle.toULong(), stateJson, message)
+
+    override fun sendUploadedMediaSecret(
+        handle: Long,
+        chatId: Long,
+        item: uniffi.monogram_mtproto.UploadItemDto,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        entitiesJson: String?,
+        options: uniffi.monogram_mtproto.SendOptions,
+        spoiler: Boolean,
+        ttlSeconds: Int?,
+    ): uniffi.monogram_mtproto.OutgoingMessageResult =
+        uniffi.monogram_mtproto.sendUploadedMediaSecret(
+            handle.toULong(),
+            chatId,
+            item,
+            replyToMsgId,
+            topMsgId,
+            entitiesJson,
+            options,
+            spoiler,
+            ttlSeconds,
+        )
+
+    override fun sendUploadedAlbumSpoiler(
+        handle: Long,
+        chatId: Long,
+        items: List<uniffi.monogram_mtproto.UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): List<uniffi.monogram_mtproto.OutgoingMessageResult> =
+        uniffi.monogram_mtproto.sendUploadedAlbumSpoiler(
+            handle.toULong(),
+            chatId,
+            items,
+            replyToMsgId,
+            topMsgId,
+            options,
+        )
 
     override fun sendLocationWithOptions(
         handle: Long,
@@ -2232,6 +2657,12 @@ object MtprotoNativeUniFfi : MtprotoNative {
     override fun getBlockedPeers(handle: Long, offset: Int): BlockedPeersPage =
         nativeGetBlockedPeers(handle.toULong(), offset)
 
+    override fun getPrivacySettings(handle: Long, key: PrivacyKeyDto): PrivacySettingsDto =
+        nativeGetPrivacySettings(handle.toULong(), key)
+
+    override fun setPrivacySettings(handle: Long, value: PrivacySettingsDto): PrivacySettingsDto =
+        nativeSetPrivacySettings(handle.toULong(), value)
+
     override fun addContact(handle: Long, peerId: Long, firstName: String, lastName: String) =
         nativeAddContact(handle.toULong(), peerId, firstName, lastName)
 
@@ -2328,4 +2759,653 @@ object MtprotoNativeUniFfi : MtprotoNative {
 
     override fun getRichMessagePolicy(handle: Long): RichMessagePolicyDto =
         nativeGetRichMessagePolicy(handle.toULong())
+
+    override fun getGifCandidates(handle: Long): List<SavedGifDto> =
+        nativeGetGifCandidates(handle.toULong())
+
+    override fun setSavedGif(handle: Long, documentId: Long, unsave: Boolean): Boolean =
+        nativeSetSavedGif(handle.toULong(), documentId, unsave)
+
+    override fun installStickerSet(
+        handle: Long,
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Boolean = nativeInstallStickerSet(handle.toULong(), setId, accessHash, archived)
+
+    override fun uninstallStickerSet(handle: Long, setId: Long, accessHash: Long): Boolean =
+        nativeUninstallStickerSet(handle.toULong(), setId, accessHash)
+
+    override fun setStickerSetArchived(
+        handle: Long,
+        setId: Long,
+        accessHash: Long,
+        archived: Boolean,
+    ): Boolean = nativeSetStickerSetArchived(handle.toULong(), setId, accessHash, archived)
+
+    override fun getTrendingStickerSets(handle: Long): List<ManagedStickerPackDto> =
+        nativeGetTrendingStickerSets(handle.toULong())
+
+    override fun getArchivedStickerSets(handle: Long): List<ManagedStickerPackDto> =
+        nativeGetArchivedStickerSets(handle.toULong())
+
+    override fun getFavoriteStickers(handle: Long): List<FavoriteStickerDto> =
+        nativeGetFavoriteStickers(handle.toULong())
+
+    override fun getStickerCandidates(handle: Long): List<FavoriteStickerDto> =
+        nativeGetStickerCandidates(handle.toULong())
+
+    override fun setFavoriteSticker(handle: Long, documentId: Long, unfave: Boolean): Boolean =
+        nativeSetFavoriteSticker(handle.toULong(), documentId, unfave)
+
+    override fun getEmojiStatusOptions(handle: Long): List<EmojiStatusOptionDto> =
+        nativeGetEmojiStatusOptions(handle.toULong())
+
+    override fun setEmojiStatus(
+        handle: Long,
+        documentId: Long,
+        collectibleId: Long?,
+        until: Int?,
+    ): Boolean = nativeSetEmojiStatus(handle.toULong(), documentId, collectibleId, until)
+
+    override fun getDefaultBackgroundEmojis(handle: Long): List<Long> =
+        nativeGetDefaultBackgroundEmojis(handle.toULong())
+
+    override fun getSelfProfileExtras(handle: Long): SelfProfileExtrasDto =
+        nativeGetSelfProfileExtras(handle.toULong())
+
+    override fun setBirthday(handle: Long, day: Int, month: Int, year: Int?): Boolean =
+        nativeSetBirthday(handle.toULong(), day, month, year)
+
+    override fun setPersonalChannel(handle: Long, channelId: Long): Boolean =
+        nativeSetPersonalChannel(handle.toULong(), channelId)
+
+    override fun getMusicCandidates(handle: Long): List<ProfileMusicTrackDto> =
+        nativeGetMusicCandidates(handle.toULong())
+
+    override fun setProfileMusic(handle: Long, documentId: Long, unsave: Boolean): Boolean =
+        nativeSetProfileMusic(handle.toULong(), documentId, unsave)
+
+    override fun setProfileColor(
+        handle: Long,
+        forProfile: Boolean,
+        color: Int?,
+        backgroundEmojiId: Long?,
+    ): Boolean = nativeSetProfileColor(handle.toULong(), forProfile, color, backgroundEmojiId)
+
+    override fun setUsernameActive(handle: Long, username: String, active: Boolean): Boolean =
+        nativeSetUsernameActive(handle.toULong(), username, active)
+
+    override fun reorderUsernames(handle: Long, order: List<String>): Boolean =
+        nativeReorderUsernames(handle.toULong(), order)
+
+    override fun uploadSelfProfileVideo(handle: Long, item: UploadItemDto) =
+        nativeUploadSelfProfileVideo(handle.toULong(), item)
+    override fun setUploadProgressListener(
+        handle: Long,
+        listener: ((Long, Int, Int, Int, Int) -> Unit)?,
+    ) {
+        uniffi.monogram_mtproto.setUploadProgressListener(
+            handle.toULong(),
+            listener?.let { cb ->
+                object : uniffi.monogram_mtproto.UploadProgressListener {
+                    override fun onUploadProgress(
+                        randomId: Long,
+                        uploadedParts: Int,
+                        totalParts: Int,
+                        itemIndex: Int,
+                        itemCount: Int,
+                    ) {
+                        cb(randomId, uploadedParts, totalParts, itemIndex, itemCount)
+                    }
+                }
+            },
+        )
+    }
+
+    override fun transcribeAudio(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+    ): uniffi.monogram_mtproto.TranscriptionDto =
+        uniffi.monogram_mtproto.transcribeAudio(handle.toULong(), chatId, messageId)
+
+    override fun getAvailableEffects(
+        handle: Long,
+    ): List<uniffi.monogram_mtproto.MessageEffectDto> =
+        uniffi.monogram_mtproto.getAvailableEffects(handle.toULong())
+
+    override fun sendTextWithEffect(
+        handle: Long,
+        chatId: Long,
+        text: String,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        entitiesJson: String?,
+        randomId: Long,
+        effectId: Long,
+        webpageUrl: String?,
+    ): MessageDto = uniffi.monogram_mtproto.sendTextWithEffect(
+        handle.toULong(), chatId, text, replyToMsgId, topMsgId, entitiesJson, randomId, effectId,
+        webpageUrl,
+    )
+
+    override fun sendMediaItems(
+        handle: Long,
+        chatId: Long,
+        items: List<UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        effectId: Long?,
+        waveform: ByteArray?,
+    ): List<MessageDto> = uniffi.monogram_mtproto.sendMediaItems(
+        handle.toULong(), chatId, items, replyToMsgId, topMsgId, effectId, waveform,
+    )
+
+    override fun sendMediaItemsWithOptions(
+        handle: Long,
+        chatId: Long,
+        items: List<UploadItemDto>,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        effectId: Long?,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): List<uniffi.monogram_mtproto.OutgoingMessageResult> =
+        uniffi.monogram_mtproto.sendMediaItemsWithOptions(
+            handle.toULong(), chatId, items, replyToMsgId, topMsgId, effectId, options,
+        )
+
+    override fun createStickerSet(
+        handle: Long,
+        title: String,
+        shortName: String,
+        path: String,
+        mimeType: String,
+        emoji: String,
+        emojis: Boolean,
+        randomId: Long,
+    ): uniffi.monogram_mtproto.CreatedStickerSetDto =
+        uniffi.monogram_mtproto.createStickerSet(
+            handle.toULong(), title, shortName, path, mimeType, emoji, emojis, randomId,
+        )
+
+    override fun addStickerToSet(
+        handle: Long,
+        setId: Long,
+        setAccessHash: Long,
+        shortName: String,
+        path: String,
+        mimeType: String,
+        emoji: String,
+        emojis: Boolean,
+        randomId: Long,
+    ): uniffi.monogram_mtproto.CreatedStickerSetDto =
+        uniffi.monogram_mtproto.addStickerToSet(
+            handle.toULong(), setId, setAccessHash, shortName, path, mimeType, emoji, emojis,
+            randomId,
+        )
+    override fun getStarsStatus(handle: Long, peerId: Long, ton: Boolean): uniffi.monogram_mtproto.StarsStatusDto =
+        uniffi.monogram_mtproto.getStarsStatus(handle.toULong(), peerId, ton)
+
+    override fun getStarsTransactions(handle: Long, peerId: Long, ton: Boolean, inbound: Boolean, outbound: Boolean, offset: String, limit: Int): uniffi.monogram_mtproto.StarsStatusDto =
+        uniffi.monogram_mtproto.getStarsTransactions(handle.toULong(), peerId, ton, inbound, outbound, offset, limit)
+
+    override fun getStarsSubscriptions(handle: Long, peerId: Long, offset: String): uniffi.monogram_mtproto.StarsStatusDto =
+        uniffi.monogram_mtproto.getStarsSubscriptions(handle.toULong(), peerId, offset)
+
+    override fun changeStarsSubscription(handle: Long, peerId: Long, subscriptionId: String, canceled: Boolean): Boolean =
+        uniffi.monogram_mtproto.changeStarsSubscription(handle.toULong(), peerId, subscriptionId, canceled)
+
+    override fun getStarGifts(handle: Long, hash: Int): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getStarGifts(handle.toULong(), hash)
+
+    override fun getSavedStarGifts(handle: Long, peerId: Long, offset: String, limit: Int, collectionId: Int?): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getSavedStarGifts(handle.toULong(), peerId, offset, limit, collectionId)
+
+    override fun checkCanSendGift(handle: Long, giftId: Long): String =
+        uniffi.monogram_mtproto.checkCanSendGift(handle.toULong(), giftId)
+
+    override fun upgradeStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, keepOriginalDetails: Boolean): Unit =
+        uniffi.monogram_mtproto.upgradeStarGift(handle.toULong(), peerId, msgId, savedId, slug, keepOriginalDetails)
+
+    override fun saveStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, unsave: Boolean): Boolean =
+        uniffi.monogram_mtproto.saveStarGift(handle.toULong(), peerId, msgId, savedId, slug, unsave)
+
+    override fun convertStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String): Boolean =
+        uniffi.monogram_mtproto.convertStarGift(handle.toULong(), peerId, msgId, savedId, slug)
+
+    override fun deleteStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String): Boolean =
+        uniffi.monogram_mtproto.deleteStarGift(handle.toULong(), peerId, msgId, savedId, slug)
+
+    override fun transferStarGift(handle: Long, peerId: Long, msgId: Int, savedId: Long, slug: String, toPeerId: Long): Unit =
+        uniffi.monogram_mtproto.transferStarGift(handle.toULong(), peerId, msgId, savedId, slug, toPeerId)
+
+    override fun getStarGiftCollections(handle: Long, peerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getStarGiftCollections(handle.toULong(), peerId)
+
+    override fun createStarGiftCollection(handle: Long, peerId: Long, title: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.createStarGiftCollection(handle.toULong(), peerId, title)
+
+    override fun deleteStarGiftCollection(handle: Long, peerId: Long, collectionId: Int): Boolean =
+        uniffi.monogram_mtproto.deleteStarGiftCollection(handle.toULong(), peerId, collectionId)
+
+    override fun renameStarGiftCollection(handle: Long, peerId: Long, collectionId: Int, title: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.renameStarGiftCollection(handle.toULong(), peerId, collectionId, title)
+
+    override fun reorderStarGiftCollections(handle: Long, peerId: Long, order: List<Int>): Boolean =
+        uniffi.monogram_mtproto.reorderStarGiftCollections(handle.toULong(), peerId, order)
+
+    override fun getPaymentForm(handle: Long, peerId: Long, msgId: Int, slug: String): uniffi.monogram_mtproto.PaymentFormDto =
+        uniffi.monogram_mtproto.getPaymentForm(handle.toULong(), peerId, msgId, slug)
+
+    override fun validateRequestedInfo(handle: Long, peerId: Long, msgId: Int, slug: String, save: Boolean, name: String, phone: String, email: String, streetLine1: String, streetLine2: String, city: String, region: String, countryIso2: String, postCode: String): uniffi.monogram_mtproto.ValidatedInfoDto =
+        uniffi.monogram_mtproto.validateRequestedInfo(handle.toULong(), peerId, msgId, slug, save, name, phone, email, streetLine1, streetLine2, city, region, countryIso2, postCode)
+
+    override fun sendStarsPaymentForm(handle: Long, formId: Long, peerId: Long, msgId: Int, slug: String): uniffi.monogram_mtproto.PaymentResultDto =
+        uniffi.monogram_mtproto.sendStarsPaymentForm(handle.toULong(), formId, peerId, msgId, slug)
+
+    override fun getPaymentReceipt(handle: Long, peerId: Long, msgId: Int): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.getPaymentReceipt(handle.toULong(), peerId, msgId)
+
+    override fun getSavedPaymentInfo(handle: Long): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.getSavedPaymentInfo(handle.toULong())
+
+    override fun clearSavedPaymentInfo(handle: Long, credentials: Boolean, info: Boolean): Boolean =
+        uniffi.monogram_mtproto.clearSavedPaymentInfo(handle.toULong(), credentials, info)
+
+    override fun getPremiumPromo(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getPremiumPromo(handle.toULong())
+
+    override fun getPremiumGiftCodeOptions(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getPremiumGiftCodeOptions(handle.toULong())
+
+    override fun getStarsGiftOptions(handle: Long, peerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getStarsGiftOptions(handle.toULong(), peerId)
+
+    override fun getStarsTopupOptions(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getStarsTopupOptions(handle.toULong())
+
+    override fun checkGiftCode(handle: Long, slug: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.checkGiftCode(handle.toULong(), slug)
+
+    override fun applyGiftCode(handle: Long, slug: String): Unit =
+        uniffi.monogram_mtproto.applyGiftCode(handle.toULong(), slug)
+
+    override fun getQuickReplies(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getQuickReplies(handle.toULong())
+
+    override fun editQuickReplyShortcut(handle: Long, shortcutId: Int, shortcut: String): Boolean =
+        uniffi.monogram_mtproto.editQuickReplyShortcut(handle.toULong(), shortcutId, shortcut)
+
+    override fun deleteQuickReplyShortcut(handle: Long, shortcutId: Int): Boolean =
+        uniffi.monogram_mtproto.deleteQuickReplyShortcut(handle.toULong(), shortcutId)
+
+    override fun reorderQuickReplies(handle: Long, order: List<Int>): Boolean =
+        uniffi.monogram_mtproto.reorderQuickReplies(handle.toULong(), order)
+
+    override fun sendQuickReplyMessages(handle: Long, peerId: Long, shortcutId: Int, messageIds: List<Int>, randomIds: List<Long>): Unit =
+        uniffi.monogram_mtproto.sendQuickReplyMessages(handle.toULong(), peerId, shortcutId, messageIds, randomIds)
+
+    override fun deleteQuickReplyMessages(handle: Long, shortcutId: Int, messageIds: List<Int>): Unit =
+        uniffi.monogram_mtproto.deleteQuickReplyMessages(handle.toULong(), shortcutId, messageIds)
+
+    override fun updateBusinessGreeting(handle: Long, shortcutId: Int, noActivityDays: Int, clear: Boolean, confirmAllPrivateChats: Boolean): Boolean =
+        uniffi.monogram_mtproto.updateBusinessGreeting(handle.toULong(), shortcutId, noActivityDays, clear, confirmAllPrivateChats)
+
+    override fun updateBusinessAway(handle: Long, shortcutId: Int, schedule: String, offlineOnly: Boolean, clear: Boolean, confirmAllPrivateChats: Boolean): Boolean =
+        uniffi.monogram_mtproto.updateBusinessAway(handle.toULong(), shortcutId, schedule, offlineOnly, clear, confirmAllPrivateChats)
+
+    override fun updateBusinessWorkHours(handle: Long, timezoneId: String, weeklyOpen: String, clear: Boolean): Boolean =
+        uniffi.monogram_mtproto.updateBusinessWorkHours(handle.toULong(), timezoneId, weeklyOpen, clear)
+
+    override fun updateBusinessLocation(handle: Long, latitude: Double, longitude: Double, address: String, clear: Boolean): Boolean =
+        uniffi.monogram_mtproto.updateBusinessLocation(handle.toULong(), latitude, longitude, address, clear)
+
+    override fun updateBusinessIntro(handle: Long, title: String, description: String, clear: Boolean): Boolean =
+        uniffi.monogram_mtproto.updateBusinessIntro(handle.toULong(), title, description, clear)
+
+    override fun getConnectedBots(handle: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getConnectedBots(handle.toULong())
+
+    override fun updateConnectedBot(handle: Long, botPeerId: Long, rights: String, deleted: Boolean, confirmAllPrivateChats: Boolean): Unit =
+        uniffi.monogram_mtproto.updateConnectedBot(handle.toULong(), botPeerId, rights, deleted, confirmAllPrivateChats)
+
+    override fun toggleConnectedBotPaused(handle: Long, peerId: Long, paused: Boolean): Boolean =
+        uniffi.monogram_mtproto.toggleConnectedBotPaused(handle.toULong(), peerId, paused)
+
+    override fun disablePeerConnectedBot(handle: Long, peerId: Long): Boolean =
+        uniffi.monogram_mtproto.disablePeerConnectedBot(handle.toULong(), peerId)
+
+    override fun getPaidMessagesRevenue(handle: Long, userPeerId: Long, parentPeerId: Long?): Long =
+        uniffi.monogram_mtproto.getPaidMessagesRevenue(handle.toULong(), userPeerId, parentPeerId)
+
+    override fun toggleNoPaidMessagesException(handle: Long, userPeerId: Long, requirePayment: Boolean, refundCharged: Boolean, parentPeerId: Long?): Boolean =
+        uniffi.monogram_mtproto.toggleNoPaidMessagesException(handle.toULong(), userPeerId, requirePayment, refundCharged, parentPeerId)
+
+    override fun toggleSuggestedPostApproval(handle: Long, peerId: Long, msgId: Int, reject: Boolean, scheduleDate: Int?, rejectComment: String?): Unit =
+        uniffi.monogram_mtproto.toggleSuggestedPostApproval(handle.toULong(), peerId, msgId, reject, scheduleDate, rejectComment)
+
+    override fun sendPaidReaction(handle: Long, peerId: Long, msgId: Int, count: Int, anonymous: Boolean, privacyPeerId: Long?): Unit =
+        uniffi.monogram_mtproto.sendPaidReaction(handle.toULong(), peerId, msgId, count, anonymous, privacyPeerId)
+
+    override fun togglePaidReactionPrivacy(handle: Long, peerId: Long, msgId: Int, anonymous: Boolean, privacyPeerId: Long?): Boolean =
+        uniffi.monogram_mtproto.togglePaidReactionPrivacy(handle.toULong(), peerId, msgId, anonymous, privacyPeerId)
+
+
+    override fun sendPaidMediaUpload(handle: Long, peerId: Long, starsAmount: Long, item: uniffi.monogram_mtproto.UploadItemDto, payload: String): Unit =
+        uniffi.monogram_mtproto.sendPaidMediaUpload(handle.toULong(), peerId, starsAmount, item, payload)
+
+    override fun requestBotWebView(handle: Long, peerId: Long, botPeerId: Long, mode: String, url: String, startParam: String, appShortName: String, platform: String): uniffi.monogram_mtproto.WebViewDto =
+        uniffi.monogram_mtproto.requestBotWebView(handle.toULong(), peerId, botPeerId, mode, url, startParam, appShortName, platform)
+
+    override fun sendWebViewData(handle: Long, botPeerId: Long, buttonText: String, data: String): Unit =
+        uniffi.monogram_mtproto.sendWebViewData(handle.toULong(), botPeerId, buttonText, data)
+
+    override fun getBotApp(handle: Long, botPeerId: Long, shortName: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.getBotApp(handle.toULong(), botPeerId, shortName)
+
+    override fun getBotMenuButton(handle: Long, botPeerId: Long): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.getBotMenuButton(handle.toULong(), botPeerId)
+
+    override fun getGameHighScores(handle: Long, peerId: Long, msgId: Int, userPeerId: Long): List<uniffi.monogram_mtproto.CommerceRowDto> =
+        uniffi.monogram_mtproto.getGameHighScores(handle.toULong(), peerId, msgId, userPeerId)
+
+    override fun getGameCallbackUrl(handle: Long, peerId: Long, msgId: Int): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.getGameCallbackUrl(handle.toULong(), peerId, msgId)
+
+    override fun requestUrlAuth(handle: Long, peerId: Long, msgId: Int, buttonId: Int, url: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.requestUrlAuth(handle.toULong(), peerId, msgId, buttonId, url)
+
+    override fun acceptUrlAuth(handle: Long, peerId: Long, msgId: Int, buttonId: Int, url: String, writeAllowed: Boolean, sharePhoneNumber: Boolean): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.acceptUrlAuth(handle.toULong(), peerId, msgId, buttonId, url, writeAllowed, sharePhoneNumber)
+
+    override fun declineUrlAuth(handle: Long, url: String): Boolean =
+        uniffi.monogram_mtproto.declineUrlAuth(handle.toULong(), url)
+
+    override fun getStarGiftPaymentForm(handle: Long, peerId: Long, giftId: Long, message: String, hideName: Boolean, includeUpgrade: Boolean): uniffi.monogram_mtproto.PaymentFormDto =
+        uniffi.monogram_mtproto.getStarGiftPaymentForm(handle.toULong(), peerId, giftId, message, hideName, includeUpgrade)
+
+    override fun sendStarGiftForm(handle: Long, formId: Long, peerId: Long, giftId: Long, message: String, hideName: Boolean, includeUpgrade: Boolean): uniffi.monogram_mtproto.PaymentResultDto =
+        uniffi.monogram_mtproto.sendStarGiftForm(handle.toULong(), formId, peerId, giftId, message, hideName, includeUpgrade)
+
+    override fun updateStarGiftCollectionGifts(handle: Long, peerId: Long, collectionId: Int, add: Boolean, msgId: Int, savedId: Long, slug: String): uniffi.monogram_mtproto.CommerceRowDto =
+        uniffi.monogram_mtproto.updateStarGiftCollectionGifts(handle.toULong(), peerId, collectionId, add, msgId, savedId, slug)
+
+    override fun createQuickReply(handle: Long, shortcut: String, message: String): Unit =
+        uniffi.monogram_mtproto.createQuickReply(handle.toULong(), shortcut, message)
+
+    override fun updatePaidMessagesPrice(handle: Long, peerId: Long, stars: Long, broadcastMessagesAllowed: Boolean): Unit =
+        uniffi.monogram_mtproto.updatePaidMessagesPrice(handle.toULong(), peerId, stars, broadcastMessagesAllowed)
+    override fun getGroupManageSettings(handle: Long, chatId: Long): GroupManageSettingsDto =
+        nativeGetGroupManageSettings(handle.toULong(), chatId)
+
+    override fun setSlowMode(handle: Long, chatId: Long, seconds: Int): Unit =
+        nativeSetSlowMode(handle.toULong(), chatId, seconds)
+
+    override fun setSignatures(handle: Long, chatId: Long, enabled: Boolean, profiles: Boolean): Unit =
+        nativeSetSignatures(handle.toULong(), chatId, enabled, profiles)
+
+    override fun getDiscussionGroups(handle: Long, chatId: Long): List<PeerRefDto> =
+        nativeGetDiscussionGroups(handle.toULong(), chatId)
+
+    override fun setDiscussionGroup(handle: Long, chatId: Long, groupChatId: Long): Unit =
+        nativeSetDiscussionGroup(handle.toULong(), chatId, groupChatId)
+
+    override fun setDirectMessagesPrice(handle: Long, chatId: Long, stars: Long, broadcastAllowed: Boolean): Unit =
+        nativeSetDirectMessagesPrice(handle.toULong(), chatId, stars, broadcastAllowed)
+
+    override fun setNoForwards(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        nativeSetNoForwards(handle.toULong(), chatId, enabled)
+
+    override fun setPreHistoryHidden(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        nativeSetPreHistoryHidden(handle.toULong(), chatId, enabled)
+
+    override fun setGroupHistoryTtl(handle: Long, chatId: Long, period: Int): Unit =
+        nativeSetGroupHistoryTtl(handle.toULong(), chatId, period)
+
+    override fun setJoinRequest(handle: Long, chatId: Long, enabled: Boolean, applyToInvites: Boolean): Unit =
+        nativeSetJoinRequest(handle.toULong(), chatId, enabled, applyToInvites)
+
+    override fun setAntiSpam(handle: Long, chatId: Long, enabled: Boolean): Unit =
+        nativeSetAntiSpam(handle.toULong(), chatId, enabled)
+
+    override fun setAvailableReactions(handle: Long, chatId: Long, mode: String, reactions: List<String>, limit: Int, allowCustom: Boolean, paidEnabled: Boolean?): Unit =
+        nativeSetAvailableReactions(handle.toULong(), chatId, mode, reactions, limit, allowCustom, paidEnabled)
+
+    override fun setChannelEmojiStatus(handle: Long, chatId: Long, documentId: Long): Unit =
+        nativeSetChannelEmojiStatus(handle.toULong(), chatId, documentId)
+
+    override fun setChannelColor(handle: Long, chatId: Long, forProfile: Boolean, color: Int, backgroundEmojiId: Long): Unit =
+        nativeSetChannelColor(handle.toULong(), chatId, forProfile, color, backgroundEmojiId)
+
+    override fun getBannedParticipants(handle: Long, chatId: Long, kicked: Boolean, offset: Int, limit: Int): BannedParticipantsDto =
+        nativeGetBannedParticipants(handle.toULong(), chatId, kicked, offset, limit)
+
+    override fun deleteGroupOrChannel(handle: Long, chatId: Long): Unit =
+        nativeDeleteGroupOrChannel(handle.toULong(), chatId)
+
+    override fun getWelcomeMessages(handle: Long, chatId: Long): List<WelcomeMessageDto> =
+        nativeGetWelcomeMessages(handle.toULong(), chatId)
+
+    override fun sendWelcomeMessage(handle: Long, chatId: Long, message: String): Unit =
+        nativeSendWelcomeMessage(handle.toULong(), chatId, message)
+
+    override fun deleteWelcomeMessage(handle: Long, chatId: Long, messageId: Int): Unit =
+        nativeDeleteWelcomeMessage(handle.toULong(), chatId, messageId)
+
+    override fun deleteAllWelcomeMessages(handle: Long, chatId: Long): Unit =
+        nativeDeleteAllWelcomeMessages(handle.toULong(), chatId)
+
+    override fun createGroupCall(handle: Long, chatId: Long, title: String?, scheduleDate: Int, rtmp: Boolean): GroupCallDto =
+        nativeCreateGroupCall(handle.toULong(), chatId, title, scheduleDate, rtmp)
+
+    override fun getGroupCall(handle: Long, callId: Long, callAccessHash: Long, limit: Int): GroupCallDto =
+        nativeGetGroupCall(handle.toULong(), callId, callAccessHash, limit)
+
+    override fun getGroupCallParticipants(handle: Long, callId: Long, callAccessHash: Long, offset: String, limit: Int): GroupCallParticipantsDto =
+        nativeGetGroupCallParticipants(handle.toULong(), callId, callAccessHash, offset, limit)
+
+    override fun startScheduledGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit =
+        nativeStartScheduledGroupCall(handle.toULong(), callId, callAccessHash)
+
+    override fun discardGroupCall(handle: Long, callId: Long, callAccessHash: Long): Unit =
+        nativeDiscardGroupCall(handle.toULong(), callId, callAccessHash)
+
+    override fun editGroupCallTitle(handle: Long, callId: Long, callAccessHash: Long, title: String): Unit =
+        nativeEditGroupCallTitle(handle.toULong(), callId, callAccessHash, title)
+
+    override fun setGroupCallSettings(handle: Long, callId: Long, callAccessHash: Long, joinMuted: Boolean?, messagesEnabled: Boolean?, resetInviteHash: Boolean): Unit =
+        nativeSetGroupCallSettings(handle.toULong(), callId, callAccessHash, joinMuted, messagesEnabled, resetInviteHash)
+
+    override fun setGroupCallRecord(handle: Long, callId: Long, callAccessHash: Long, start: Boolean, video: Boolean, title: String?): Unit =
+        nativeSetGroupCallRecord(handle.toULong(), callId, callAccessHash, start, video, title)
+
+    override fun editGroupCallParticipant(handle: Long, callId: Long, callAccessHash: Long, peerId: Long, muted: Boolean?, raiseHand: Boolean?, volume: Int?): Unit =
+        nativeEditGroupCallParticipant(handle.toULong(), callId, callAccessHash, peerId, muted, raiseHand, volume)
+
+    override fun inviteToGroupCall(handle: Long, callId: Long, callAccessHash: Long, userIds: List<Long>): Unit =
+        nativeInviteToGroupCall(handle.toULong(), callId, callAccessHash, userIds)
+
+    override fun getRtmpUrl(handle: Long, chatId: Long, revoke: Boolean): RtmpUrlDto =
+        nativeGetRtmpUrl(handle.toULong(), chatId, revoke)
+
+    override fun getGroupCallJoinAs(handle: Long, chatId: Long): List<PeerRefDto> =
+        nativeGetGroupCallJoinAs(handle.toULong(), chatId)
+
+    override fun saveGroupCallJoinAs(handle: Long, chatId: Long, joinAsId: Long): Unit =
+        nativeSaveGroupCallJoinAs(handle.toULong(), chatId, joinAsId)
+
+    override fun setGroupCallStartSubscription(handle: Long, callId: Long, callAccessHash: Long, subscribed: Boolean): Unit =
+        nativeSetGroupCallStartSubscription(handle.toULong(), callId, callAccessHash, subscribed)
+
+    override fun getChatStats(handle: Long, chatId: Long, broadcast: Boolean): ChatStatsDto =
+        nativeGetChatStats(handle.toULong(), chatId, broadcast)
+
+    override fun getAdminLog(handle: Long, chatId: Long, query: String, filter: String, maxId: Long, limit: Int): AdminLogPageDto =
+        nativeGetAdminLog(handle.toULong(), chatId, query, filter, maxId, limit)
+
+    override fun getSendAsPeers(handle: Long, chatId: Long): List<PeerRefDto> =
+        nativeGetSendAsPeers(handle.toULong(), chatId)
+
+    override fun saveDefaultSendAs(handle: Long, chatId: Long, sendAsId: Long): Unit =
+        nativeSaveDefaultSendAs(handle.toULong(), chatId, sendAsId)
+
+    override fun getSimilarChannels(handle: Long, chatId: Long): List<PeerRefDto> =
+        nativeGetSimilarChannels(handle.toULong(), chatId)
+
+    override fun getBoostStatus(handle: Long, chatId: Long): BoostStatusDto =
+        nativeGetBoostStatus(handle.toULong(), chatId)
+
+    override fun getBoostsList(handle: Long, chatId: Long, offset: String, limit: Int): BoostListDto =
+        nativeGetBoostsList(handle.toULong(), chatId, offset, limit)
+
+    override fun applyBoost(handle: Long, chatId: Long, slots: List<Int>): List<MyBoostDto> =
+        nativeApplyBoost(handle.toULong(), chatId, slots)
+
+    override fun getMyBoosts(handle: Long): List<MyBoostDto> =
+        nativeGetMyBoosts(handle.toULong())
+
+    override fun launchPrepaidGiveaway(handle: Long, chatId: Long, giveawayId: Long, stars: Long, quantity: Int, months: Int, untilDate: Int, onlyNewSubscribers: Boolean, winnersAreVisible: Boolean, prizeDescription: String?): Unit =
+        nativeLaunchPrepaidGiveaway(handle.toULong(), chatId, giveawayId, stars, quantity, months, untilDate, onlyNewSubscribers, winnersAreVisible, prizeDescription)
+
+    override fun getStarsGiveawayOptions(handle: Long): List<GiveawayOptionDto> =
+        nativeGetStarsGiveawayOptions(handle.toULong())
+
+    override fun getStarsStatus(handle: Long, chatId: Long): GroupStarsStatusDto =
+        nativeGetGroupStarsStatus(handle.toULong(), chatId)
+
+    override fun getStarsTransactions(handle: Long, chatId: Long, offset: String, limit: Int, inbound: Boolean): GroupStarsStatusDto =
+        nativeGetGroupStarsTransactions(handle.toULong(), chatId, offset, limit, inbound)
+
+    override fun getStarsRevenue(handle: Long, chatId: Long): StarsRevenueDto =
+        nativeGetStarsRevenue(handle.toULong(), chatId)
+
+    override fun getStarsWithdrawalUrl(handle: Long, chatId: Long, password: String): String =
+        nativeGetStarsWithdrawalUrl(handle.toULong(), chatId, password)
+
+    override fun getConnectedStarRefBots(handle: Long, chatId: Long): List<StarRefBotDto> =
+        nativeGetConnectedStarRefBots(handle.toULong(), chatId)
+
+    override fun getSuggestedStarRefBots(handle: Long, chatId: Long): List<SuggestedStarRefDto> =
+        nativeGetSuggestedStarRefBots(handle.toULong(), chatId)
+
+    override fun connectStarRefBot(handle: Long, chatId: Long, botId: Long): List<StarRefBotDto> =
+        nativeConnectStarRefBot(handle.toULong(), chatId, botId)
+
+    override fun editConnectedStarRefBot(handle: Long, chatId: Long, link: String, revoked: Boolean): List<StarRefBotDto> =
+        nativeEditConnectedStarRefBot(handle.toULong(), chatId, link, revoked)
+
+    override fun sendSuggestedPost(handle: Long, monoforumChatId: Long, message: String, priceStars: Long, scheduleDate: Int): Unit =
+        nativeSendSuggestedPost(handle.toULong(), monoforumChatId, message, priceStars, scheduleDate)
+
+    override fun getSuggestedPosts(handle: Long, monoforumChatId: Long, limit: Int): List<SuggestedPostDto> =
+        nativeGetSuggestedPosts(handle.toULong(), monoforumChatId, limit)
+
+    override fun setSuggestedPostApproval(handle: Long, monoforumChatId: Long, messageId: Int, approved: Boolean, scheduleDate: Int, rejectComment: String?): Unit =
+        nativeSetSuggestedPostApproval(handle.toULong(), monoforumChatId, messageId, approved, scheduleDate, rejectComment)
+    override fun reportChat(handle: Long, chatId: Long, reason: String, message: String) =
+        nativeReportChat(handle.toULong(), chatId, reason, message)
+
+    override fun reportMessage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        option: ByteArray,
+        message: String,
+    ) = nativeReportMessage(handle.toULong(), chatId, messageId, option, message)
+
+    override fun getSavedReactionTags(handle: Long) =
+        nativeGetSavedReactionTags(handle.toULong())
+
+    override fun updateSavedReactionTag(
+        handle: Long,
+        emoticon: String,
+        documentId: Long,
+        title: String?,
+    ) = nativeUpdateSavedReactionTag(handle.toULong(), emoticon, documentId, title)
+
+    override fun searchSavedTagMessages(
+        handle: Long,
+        emoticon: String,
+        documentId: Long,
+        offsetId: Int,
+    ) = nativeSearchSavedTagMessages(handle.toULong(), emoticon, documentId, offsetId)
+
+    override fun getInviteText(handle: Long) = nativeGetInviteText(handle.toULong())
+
+    override fun getFolderTags(handle: Long) = nativeGetFolderTags(handle.toULong())
+
+    override fun setFolderTagsEnabled(handle: Long, enabled: Boolean) =
+        nativeSetFolderTagsEnabled(handle.toULong(), enabled)
+
+    override fun setFolderColor(handle: Long, folderId: Int, color: Int?) =
+        nativeSetFolderColor(handle.toULong(), folderId, color)
+
+    override fun getSuggestedFolders(handle: Long) =
+        nativeGetSuggestedFolders(handle.toULong())
+
+    override fun addSuggestedFolder(handle: Long, title: String) =
+        nativeAddSuggestedFolder(handle.toULong(), title)
+
+    override fun setHistoryTtl(handle: Long, chatId: Long, period: Int) =
+        nativeSetHistoryTtl(handle.toULong(), chatId, period)
+
+    override fun setChatWallpaper(
+        handle: Long,
+        chatId: Long,
+        wallpaperId: Long,
+        accessHash: Long,
+        forBoth: Boolean,
+        blur: Boolean,
+        intensity: Int?,
+    ) = nativeSetChatWallpaperBlur(
+        handle.toULong(),
+        chatId,
+        wallpaperId,
+        accessHash,
+        forBoth,
+        blur,
+        intensity,
+    )
+
+    override fun pinChatInFolder(handle: Long, folderId: Int, chatId: Long, pinned: Boolean) =
+        nativePinChatInFolder(handle.toULong(), folderId, chatId, pinned)
+
+    override fun setNotifyMute(handle: Long, chatId: Long, muteUntil: Int) =
+        nativeSetNotifyMute(handle.toULong(), chatId, muteUntil)
+
+    override fun sendQuotedReply(
+        handle: Long,
+        targetChatId: Long,
+        sourceChatId: Long,
+        sourceMessageId: Int,
+        quoteText: String,
+        text: String,
+        randomId: Long,
+    ) = nativeSendQuotedReply(
+        handle.toULong(), targetChatId, sourceChatId, sourceMessageId, quoteText, text, randomId,
+    )
+
+    override fun getHistoryTtl(handle: Long, chatId: Long) =
+        nativeGetHistoryTtl(handle.toULong(), chatId)
+
+    override fun updateFolderMembership(
+        handle: Long,
+        folderId: Int,
+        chatId: Long,
+        included: Boolean,
+    ) = nativeUpdateFolderMembership(handle.toULong(), folderId, chatId, included)
+
+    override fun getFolderFields(handle: Long, folderId: Int) =
+        nativeGetFolderFields(handle.toULong(), folderId)
+
+    override fun restoreFolderFields(
+        handle: Long,
+        folderId: Int,
+        color: Int?,
+        emoticon: String,
+        titleNoanimate: Boolean,
+    ) = nativeRestoreFolderFields(
+        handle.toULong(), folderId, color, emoticon, titleNoanimate,
+    )
 }

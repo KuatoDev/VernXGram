@@ -142,7 +142,7 @@ internal val AlbumSaver = listSaver<List<Message>, Any>(
 )
 
 private const val VIEWER_MESSAGE_FORMAT = "message-media-viewer"
-private const val VIEWER_MESSAGE_VERSION = 1
+private const val VIEWER_MESSAGE_VERSION = 2
 
 private fun encodeViewerMessages(messages: List<Message>): List<Any> =
     listOf(VIEWER_MESSAGE_FORMAT, VIEWER_MESSAGE_VERSION) + messages.map { message ->
@@ -171,12 +171,17 @@ private fun encodeViewerMessages(messages: List<Message>): List<Any> =
                     arrayListOf<Any?>(entity.kind, entity.offset, entity.length, entity.url)
                 },
             ),
+            message.mediaSpoiler,
+            message.mediaTtlSeconds,
         )
     }
 
 private fun decodeMessages(values: List<Any>): List<Message> {
     if (values.firstOrNull() == VIEWER_MESSAGE_FORMAT) {
-        if (values.getOrNull(1) != VIEWER_MESSAGE_VERSION) return emptyList()
+        // Version 1 records end at entities; spoiler/TTL default off.
+        if (values.getOrNull(1) != 1 && values.getOrNull(1) != VIEWER_MESSAGE_VERSION) {
+            return emptyList()
+        }
         return values.drop(2).map { saved ->
             val fields = saved as List<*>
             Message(
@@ -207,6 +212,8 @@ private fun decodeMessages(values: List<Any>): List<Message> {
                         url = entity[3] as String?,
                     )
                 },
+                mediaSpoiler = fields.getOrNull(20) as? Boolean ?: false,
+                mediaTtlSeconds = fields.getOrNull(21) as? Int,
             )
         }
     }
@@ -540,7 +547,8 @@ private fun MessageMediaViewer(
             albumIndex = siblings.indexOfFirst { it.id == message.id }.coerceAtLeast(0),
             albumCount = siblings.size,
             groupedId = message.groupedId,
-            spoiler = message.entities.any { it.kind.equals("spoiler", ignoreCase = true) },
+            spoiler = message.mediaSpoiler,
+            ttlSeconds = message.mediaTtlSeconds,
             width = message.mediaWidth,
             height = message.mediaHeight,
             progress = message.fileSize?.takeIf { it > 0L }?.let { size ->

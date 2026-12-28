@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.models.Profile
 import org.monogram.core.models.UploadItem
 import org.monogram.core.ui.components.AppAlertDialog
+import org.monogram.feature.profile.ProfileExtrasStore
 import org.monogram.feature.profile.R
+import org.monogram.network.http.MediaRepository
 
 @Composable
 internal fun ProfileEditDialog(
@@ -32,6 +34,9 @@ internal fun ProfileEditDialog(
     error: String?,
     onDismiss: () -> Unit,
     onSave: (String, String, String, String, UploadItem?) -> Unit,
+    extrasState: ProfileExtrasStore.State = ProfileExtrasStore.State(),
+    mediaRepository: MediaRepository? = null,
+    onExtrasIntent: (ProfileExtrasStore.Intent) -> Unit = {},
 ) {
     var firstName by remember(profile.id) { mutableStateOf(profile.firstName.orEmpty()) }
     var lastName by remember(profile.id) { mutableStateOf(profile.lastName.orEmpty()) }
@@ -90,6 +95,11 @@ internal fun ProfileEditDialog(
                     },
                     onError = { copyError = it },
                     onCopyingChange = { copying = it },
+                )
+                ProfileExtrasSection(
+                    state = extrasState,
+                    mediaRepository = mediaRepository,
+                    onIntent = onExtrasIntent,
                 )
                 (copyError ?: error)?.let { message ->
                     Spacer(Modifier.height(12.dp))

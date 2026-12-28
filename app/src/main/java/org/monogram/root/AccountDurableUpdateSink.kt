@@ -17,6 +17,7 @@ import org.monogram.push.NotificationReadGuard
 
 internal class AccountDurableUpdateSink(
     private val cache: OfflineWarmup,
+    private val onSecretUpdate: suspend (MtprotoUpdate) -> Boolean = { true },
     private val canCommit: () -> Boolean = { true },
 ) : DurableUpdateSink {
     override suspend fun commit(batch: DurableUpdateBatch): Boolean = commitBatch(batch, projectChats = false).committed
@@ -25,6 +26,27 @@ internal class AccountDurableUpdateSink(
 
     private suspend fun commitBatch(batch: DurableUpdateBatch, projectChats: Boolean): DurableUpdateCommit {
         if (!canCommit()) return DurableUpdateCommit(false)
+        // Secret updates are processed and persisted before the Room
+        // cursor commits, so a failure replays the whole batch instead
+        // of acking a secret event that was never applied. Replaying a
+        // secret update is idempotent (duplicate seq is dropped).
+        for (update in batch.updates) {
+            if (update is MtprotoUpdate.SecretChatChanged ||
+                update is MtprotoUpdate.SecretMessageReceived ||
+                update is MtprotoUpdate.SecretChatTyping ||
+                update is MtprotoUpdate.SecretMessagesRead
+            ) {
+                val applied = try {
+                    onSecretUpdate(update)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    AppLog.warn("secret-chat", "durable secret update failed")
+                    false
+                }
+                if (!applied) return DurableUpdateCommit(false)
+            }
+        }
         val projectedIds = if (projectChats) projectedChatIds(batch.updates) else emptyList()
         var chatRows = emptyList<Chat>()
         val cursor = batch.cursor?.let {
@@ -101,7 +123,10 @@ internal class AccountDurableUpdateSink(
                 AppLog.warn("outgoing", "retained media cleanup deferred")
             }
         }
-        return DurableUpdateCommit(committed, if (committed) chatRows else emptyList())
+        return DurableUpdateCommit(
+            committed,
+            if (committed) chatRows else emptyList(),
+        )
     }
 
     private fun projectedChatIds(updates: List<MtprotoUpdate>): List<PeerId> {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,12 +24,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.Chat
 import org.monogram.core.models.PeerId
@@ -98,10 +102,15 @@ internal fun ContactPickerSheet(
     onOpenChat: (PeerId) -> Unit,
     onCreateGroup: () -> Unit = {},
     onCreateChannel: () -> Unit = {},
+    onOpenNearby: () -> Unit = {},
+    loadInviteText: (suspend () -> Outcome<String>)? = null,
 ) {
+    val inviteContext = LocalContext.current
+    val inviteScope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var retryKey by remember { mutableIntStateOf(0) }
     var loadState by remember { mutableStateOf<ContactsLoadState>(ContactsLoadState.Loading) }
+    var inviteError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(retryKey) {
         loadState = ContactsLoadState.Loading
         loadState = when (val result = loadContacts()) {
@@ -134,6 +143,47 @@ internal fun ContactPickerSheet(
                 text = stringResource(R.string.chats_new_channel),
                 style = MaterialTheme.typography.titleMedium,
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenNearby)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.chats_people_nearby),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        if (loadInviteText != null) {
+            val context = inviteContext
+            val scope = inviteScope
+            val inviteTitle = stringResource(R.string.chats_invite_friends)
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable {
+                    scope.launch {
+                        when (val result = loadInviteText()) {
+                            is Outcome.Ok -> {
+                                val send = android.content.Intent(
+                                    android.content.Intent.ACTION_SEND,
+                                ).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_TEXT, result.value)
+                                }
+                                context.startActivity(
+                                    android.content.Intent.createChooser(send, inviteTitle),
+                                )
+                            }
+                            is Outcome.Err -> inviteError = result.message
+                        }
+                    }
+                }.padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = inviteTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
         SearchField(
             query = query,
@@ -220,6 +270,18 @@ internal fun ContactPickerSheet(
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+    inviteError?.let { message ->
+        AlertDialog(
+            onDismissRequest = { inviteError = null },
+            title = { Text(stringResource(R.string.chats_invite_friends_failed)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { inviteError = null }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
     }
 }
 

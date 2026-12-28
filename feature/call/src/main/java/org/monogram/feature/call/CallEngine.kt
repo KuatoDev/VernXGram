@@ -1,6 +1,7 @@
 package org.monogram.feature.call
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
@@ -24,6 +25,7 @@ import org.webrtc.PeerConnection
 import org.webrtc.PeerConnectionFactory
 import org.webrtc.RtpReceiver
 import org.webrtc.RtpTransceiver
+import org.webrtc.ScreenCapturerAndroid
 import org.webrtc.SessionDescription
 import org.webrtc.SurfaceTextureHelper
 import org.webrtc.SurfaceViewRenderer
@@ -43,6 +45,9 @@ data class CallEngineState(
     val audioRoute: AudioRoute = AudioRoute.EARPIECE,
     val remoteMuted: Boolean = false,
     val remoteVideoState: SignalingMessage.VideoState = SignalingMessage.VideoState.INACTIVE,
+    val screenSharing: Boolean = false,
+    val remoteScreencastState: SignalingMessage.VideoState =
+        SignalingMessage.VideoState.INACTIVE,
     val reflectorCount: Int = 0,
     val failure: String? = null,
     /** Non-fatal control failure (audio route / camera switch) to surface. */
@@ -80,6 +85,10 @@ class CallEngine(
     private val _localVideoTrack = MutableStateFlow<VideoTrack?>(null)
     val localVideoTrack: StateFlow<VideoTrack?> = _localVideoTrack.asStateFlow()
 
+    private val _remoteScreencastTrack = MutableStateFlow<VideoTrack?>(null)
+    val remoteScreencastTrack: StateFlow<VideoTrack?> =
+        _remoteScreencastTrack.asStateFlow()
+
     private var eglBase: EglBase? = null
     private var factory: PeerConnectionFactory? = null
     private var peerConnection: PeerConnection? = null
@@ -91,6 +100,13 @@ class CallEngine(
     private var surfaceTextureHelper: SurfaceTextureHelper? = null
     private var remoteRenderer: SurfaceViewRenderer? = null
     private var localRenderer: SurfaceViewRenderer? = null
+    private var screencastRenderer: SurfaceViewRenderer? = null
+    private var screenSource: VideoSource? = null
+    private var screenTrack: VideoTrack? = null
+    private var screenCapturer: ScreenCapturerAndroid? = null
+    private var screenHelper: SurfaceTextureHelper? = null
+    private var screenTransceiver: RtpTransceiver? = null
+    private var screenTransceiverAdded = false
 
     private var started = false
     private var outgoing = false
@@ -247,6 +263,7 @@ class CallEngine(
                     it.copy(
                         remoteMuted = message.muted,
                         remoteVideoState = message.videoState,
+                        remoteScreencastState = message.screencastState,
                     )
                 }
             }
@@ -301,6 +318,152 @@ class CallEngine(
             }
         })
         return true
+    }
+
+    /**
+     * Starts sharing the screen on the tgcalls `screencast` channel: a
+     * second video transceiver plus a renegotiation offer carrying the
+     * screencast content. [projectionData] is the MediaProjection grant
+     * intent; the caller must already run the mediaProjection foreground
+     * service (Android 14+ rejects capture otherwise). Returns false with
+     * a named [CallEngineState.controlError] when capture cannot start;
+     * the call itself keeps running.
+     */
+    @Synchronized
+    fun startScreenShare(projectionData: Intent): Boolean {
+        val pc = peerConnection
+        val factory = this.factory
+        val egl = eglBase
+        if (!started || pc == null || factory == null || egl == null) {
+            _state.update {
+                it.copy(controlError = "Screen share failed: call media is not running")
+            }
+            return false
+        }
+        if (_state.value.screenSharing) return true
+        if (makingOffer || negotiationBusy || translator.hasPendingOffer) {
+            _state.update {
+                it.copy(
+                    controlError = "Screen share failed: channel negotiation " +
+                        "in progress, try again",
+                )
+            }
+            return false
+        }
+        val startedCapture = runCatching {
+            if (!screenTransceiverAdded) {
+                val source = factory.createVideoSource(true)
+                screenSource = source
+                val track = factory.createVideoTrack(SCREEN_TRACK_ID, source)
+                screenTrack = track
+                screenTransceiver = pc.addTransceiver(
+                    track,
+                    RtpTransceiver.RtpTransceiverInit(
+                        RtpTransceiver.RtpTransceiverDirection.SEND_RECV,
+                        listOf(STREAM_ID),
+                    ),
+                )
+                screenTransceiverAdded = true
+            }
+            val source = screenSource ?: error("screencast source missing")
+            val capturer = ScreenCapturerAndroid(
+                projectionData,
+                object : android.media.projection.MediaProjection.Callback() {
+                    override fun onStop() {
+                        synchronized(this@CallEngine) { stopScreenShareLocked() }
+                    }
+                },
+            )
+            // Registered before initialize/startCapture so a failure there
+            // still disposes the capturer and its projection.
+            screenCapturer = capturer
+            val helper = SurfaceTextureHelper.create("CallScreenCapture", egl.eglBaseContext)
+            screenHelper = helper
+            capturer.initialize(helper, appContext, source.capturerObserver)
+            val metrics = appContext.resources.displayMetrics
+            capturer.startCapture(metrics.widthPixels, metrics.heightPixels, 30)
+            screenTrack?.setEnabled(true)
+        }
+        if (startedCapture.isFailure) {
+            // Capture never started: tear the whole screencast channel
+            // down (capturer, track, source, transceiver) so no later
+            // offer advertises a channel that sends nothing. When the
+            // channel was already negotiated, renegotiate without it.
+            val wasOffered = screenShareOffered
+            disposeScreenChannel()
+            _state.update {
+                it.copy(
+                    screenSharing = false,
+                    controlError = "Screen share failed: " +
+                        (startedCapture.exceptionOrNull()?.message ?: "capture refused"),
+                )
+            }
+            if (wasOffered && offeredOwnChannels) createOffer(force = true)
+            return false
+        }
+        _state.update { it.copy(screenSharing = true, controlError = null) }
+        // First share adds the screencast content to the offer; later
+        // shares reuse the negotiated channel and only flip MediaState.
+        if (!offeredOwnChannels || screenShareOffered) {
+            sendMediaState()
+        } else {
+            createOffer(force = true)
+        }
+        return true
+    }
+
+    private var screenShareOffered = false
+
+    /** Surfaces a non-fatal control failure from the UI layer. */
+    @Synchronized
+    fun reportControlError(message: String) {
+        _state.update { it.copy(controlError = message) }
+    }
+
+    @Synchronized
+    fun stopScreenShare() {
+        stopScreenShareLocked()
+    }
+
+    private fun stopScreenShareLocked() {
+        if (!_state.value.screenSharing && screenCapturer == null) return
+        stopScreenCapture()
+        screenTrack?.setEnabled(false)
+        _state.update { it.copy(screenSharing = false) }
+        sendMediaState()
+    }
+
+    /** Stops capture and releases the screencast track/source/transceiver. */
+    private fun disposeScreenChannel() {
+        stopScreenCapture()
+        screenTrack?.setEnabled(false)
+        runCatching { screenTransceiver?.stop() }
+        screenTransceiver = null
+        screenTrack?.dispose()
+        screenSource?.dispose()
+        screenTrack = null
+        screenSource = null
+        screenTransceiverAdded = false
+        screenShareOffered = false
+    }
+
+    private fun stopScreenCapture() {
+        runCatching { screenCapturer?.stopCapture() }
+        screenCapturer?.dispose()
+        screenCapturer = null
+        screenHelper?.dispose()
+        screenHelper = null
+    }
+
+    /** Attaches (or detaches, with null) the remote screencast renderer. */
+    @Synchronized
+    fun attachScreencastRenderer(renderer: SurfaceViewRenderer?) {
+        screencastRenderer?.let { old -> _remoteScreencastTrack.value?.removeSink(old) }
+        screencastRenderer = renderer
+        if (renderer != null) {
+            initRenderer(renderer)
+            _remoteScreencastTrack.value?.addSink(renderer)
+        }
     }
 
     /**
@@ -385,12 +548,17 @@ class CallEngine(
         if (!started) return
         started = false
         stopCapturer()
+        stopScreenCapture()
         remoteRenderer?.let { _remoteVideoTrack.value?.removeSink(it) }
         localRenderer?.let { _localVideoTrack.value?.removeSink(it) }
+        screencastRenderer?.let { _remoteScreencastTrack.value?.removeSink(it) }
         remoteRenderer = null
         localRenderer = null
+        screencastRenderer = null
         _remoteVideoTrack.value = null
         _localVideoTrack.value = null
+        _remoteScreencastTrack.value = null
+        disposeScreenChannel()
         peerConnection?.close()
         peerConnection?.dispose()
         peerConnection = null
@@ -475,6 +643,11 @@ class CallEngine(
                 } else {
                     SignalingMessage.VideoState.INACTIVE
                 },
+                screencastState = if (_state.value.screenSharing) {
+                    SignalingMessage.VideoState.ACTIVE
+                } else {
+                    SignalingMessage.VideoState.INACTIVE
+                },
             ),
         )
     }
@@ -534,6 +707,12 @@ class CallEngine(
             } else {
                 SessionDescription.Type.ANSWER
             }
+            // An answer that omits the screencast content rejected our
+            // screen share: sharing must stop with a named failure, never
+            // keep capturing into a channel the peer never accepted.
+            val screencastRejected = kind == SignalingTranslator.MessageKind.ANSWER &&
+                _state.value.screenSharing &&
+                message.contents.none { it.type == "screencast" }
             negotiationBusy = true
             pc.setRemoteDescription(
                 sdpObserver(
@@ -544,6 +723,17 @@ class CallEngine(
                                 createAnswer(message)
                             } else {
                                 negotiationBusy = false
+                                if (screencastRejected) {
+                                    screenShareOffered = false
+                                    stopScreenShareLocked()
+                                    _state.update { state ->
+                                        state.copy(
+                                            controlError = "Screen share failed: " +
+                                                "peer answer did not accept the " +
+                                                "screencast channel",
+                                        )
+                                    }
+                                }
                                 drainPendingNegotiation()
                             }
                         }
@@ -567,9 +757,9 @@ class CallEngine(
         pendingCandidates.clear()
     }
 
-    private fun createOffer() {
+    private fun createOffer(force: Boolean = false) {
         val pc = peerConnection ?: return
-        if (makingOffer || offeredOwnChannels) return
+        if (makingOffer || (offeredOwnChannels && !force)) return
         makingOffer = true
         pc.createOffer(
             sdpObserver(
@@ -582,6 +772,9 @@ class CallEngine(
                                 onSuccess = {
                                     synchronized(this@CallEngine) {
                                         onLocalDescription(description.description)
+                                        if (_state.value.screenSharing) {
+                                            screenShareOffered = true
+                                        }
                                         listener.onLocalSignaling(
                                             translator.makeOffer(description.description),
                                         )
@@ -594,8 +787,20 @@ class CallEngine(
                                 },
                                 onFailure = {
                                     synchronized(this@CallEngine) {
-                                        offeredOwnChannels = false
-                                        fail("Local offer rejected: $it")
+                                        if (force) {
+                                            // Screencast renegotiation failed;
+                                            // the call itself stays up.
+                                            stopScreenShareLocked()
+                                            _state.update { state ->
+                                                state.copy(
+                                                    controlError = "Screen share failed: " +
+                                                        "renegotiation rejected: $it",
+                                                )
+                                            }
+                                        } else {
+                                            offeredOwnChannels = false
+                                            fail("Local offer rejected: $it")
+                                        }
                                     }
                                 },
                             ),
@@ -606,7 +811,17 @@ class CallEngine(
                 onFailure = {
                     synchronized(this@CallEngine) {
                         makingOffer = false
-                        fail("Offer creation failed: $it")
+                        if (force) {
+                            stopScreenShareLocked()
+                            _state.update { state ->
+                                state.copy(
+                                    controlError = "Screen share failed: " +
+                                        "offer creation failed: $it",
+                                )
+                            }
+                        } else {
+                            fail("Offer creation failed: $it")
+                        }
                     }
                 },
             ),
@@ -741,8 +956,15 @@ class CallEngine(
         override fun onAddTrack(receiver: RtpReceiver?, streams: Array<out MediaStream>?) {
             val track = receiver?.track() as? VideoTrack ?: return
             synchronized(this@CallEngine) {
-                _remoteVideoTrack.value = track
-                remoteRenderer?.let { track.addSink(it) }
+                // The synthesized remote SDP names screencast tracks
+                // `remote-screencast-track`; camera tracks keep the video slot.
+                if (track.id().contains("screencast")) {
+                    _remoteScreencastTrack.value = track
+                    screencastRenderer?.let { track.addSink(it) }
+                } else {
+                    _remoteVideoTrack.value = track
+                    remoteRenderer?.let { track.addSink(it) }
+                }
             }
         }
     }
@@ -751,5 +973,6 @@ class CallEngine(
         const val STREAM_ID = "vernxgram-call"
         const val AUDIO_TRACK_ID = "audio0"
         const val VIDEO_TRACK_ID = "video0"
+        const val SCREEN_TRACK_ID = "screencast0"
     }
 }

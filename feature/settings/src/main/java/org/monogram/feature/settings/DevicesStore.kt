@@ -13,7 +13,7 @@ import org.monogram.core.common.Outcome
 import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.models.DeviceSession
 import org.monogram.network.bridge.session.LoginTokenFailure
-import org.monogram.network.bridge.session.SessionOps
+import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.session.loginTokenFailure
 
 interface DevicesStore : Store<DevicesStore.Intent, DevicesStore.State, Nothing> {
@@ -27,6 +27,8 @@ interface DevicesStore : Store<DevicesStore.Intent, DevicesStore.State, Nothing>
         class Accept(val link: String) : Intent
 
         data class Revoke(val hash: Long) : Intent
+
+        data object TerminateAll : Intent
 
         data class DismissLinked(val hash: Long) : Intent
     }
@@ -42,7 +44,7 @@ interface DevicesStore : Store<DevicesStore.Intent, DevicesStore.State, Nothing>
 
 internal class DevicesStoreFactory(
     private val factory: StoreFactory,
-    private val client: SessionOps,
+    private val client: MtprotoClient,
 ) {
     fun create(): DevicesStore =
         object :
@@ -131,6 +133,11 @@ internal class DevicesStoreFactory(
                                                     },
                                             )
                                     )
+                                is Outcome.Err -> failure(result)
+                            }
+                        DevicesStore.Intent.TerminateAll ->
+                            when (val result = client.terminateOtherSessions()) {
+                                is Outcome.Ok -> refresh()
                                 is Outcome.Err -> failure(result)
                             }
                         is DevicesStore.Intent.DismissLinked,

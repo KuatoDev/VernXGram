@@ -103,6 +103,12 @@ class SettingsComponent(
         instanceKeeper.getStore("passkeys") { PasskeysStoreFactory(storeFactory, client).create() }
     }
     val passkeys: StateFlow<PasskeysStore.State> by lazy { passkeysStore.stateFlow }
+
+    private val commerceStore by lazy {
+        instanceKeeper.getStore("commerce") { CommerceStoreFactory(storeFactory, client).create() }
+    }
+    val commerce: StateFlow<CommerceStore.State> by lazy { commerceStore.stateFlow }
+    fun onCommerce(intent: CommerceStore.Intent) = commerceStore.accept(intent)
     fun onPasskeys(intent: PasskeysStore.Intent) = passkeysStore.accept(intent)
 
     private val devicesStore by lazy {
@@ -155,12 +161,29 @@ class SettingsComponent(
 
     fun onPrivacySettings(intent: PrivacySettingsStore.Intent) =
         privacySettingsStore.accept(intent)
+    private val stickersGifsStore by lazy {
+        instanceKeeper.getStore("stickers-gifs") {
+            StickersGifsStoreFactory(storeFactory, client).create()
+        }
+    }
+    val stickersGifs: StateFlow<StickersGifsStore.State> by lazy { stickersGifsStore.stateFlow }
+
+    fun onStickersGifs(intent: StickersGifsStore.Intent) = stickersGifsStore.accept(intent)
+
     private val wallpaperStore by lazy {
         instanceKeeper.getStore("wallpapers") {
             WallpaperStoreFactory(storeFactory) { WallpaperRepository(it, client) }.create()
         }
     }
     val wallpapers: StateFlow<WallpaperStore.State> by lazy { wallpaperStore.stateFlow }
+
+    private val accountStore by lazy {
+        instanceKeeper.getStore("account") {
+            AccountStoreFactory(storeFactory, client).create()
+        }
+    }
+    val account: StateFlow<AccountStore.State> by lazy { accountStore.stateFlow }
+    fun onAccount(intent: AccountStore.Intent) = accountStore.accept(intent)
 
     private val pageNavigation = StackNavigation<SettingsPage>()
 

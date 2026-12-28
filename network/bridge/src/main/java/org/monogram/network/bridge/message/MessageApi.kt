@@ -898,32 +898,20 @@ internal class MessageApi(
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("sendUploadedMedia failed") { activeHandle ->
-            if (item.kind in setOf("photo", "video", "document") && item.randomId != 0L) {
-                when (
-                    val result = core.native.sendUploadedMediaWithOptions(
-                        activeHandle,
-                        chatId.value,
-                        item.toDto(),
-                        replyToMsgId,
-                        topMsgId,
-                        entitiesJson ?: serialize(item.captionEntities),
-                        MessageSendOptions().toNative(),
-                    ).toModel()
-                ) {
-                    is OutgoingMessageResult.Sent -> result.message
-                    is OutgoingMessageResult.Scheduled -> result.message.message
-                }
-            } else {
-                core.native
-                    .sendUploadedMedia(
-                        activeHandle,
-                        chatId.value,
-                        item.toDto(),
-                        replyToMsgId,
-                        topMsgId,
-                        entitiesJson ?: serialize(item.captionEntities),
-                    ).toModel()
-            }
+            // Native media path: same staging lanes and journal staging as the
+            // options send, plus real per-part upload progress.
+            val dto = item.toDto().copy(
+                entitiesJson = entitiesJson ?: serialize(item.captionEntities),
+            )
+            core.native.sendMediaItems(
+                activeHandle,
+                chatId.value,
+                listOf(dto),
+                replyToMsgId,
+                topMsgId,
+                null,
+                null,
+            ).first().toModel()
         }
     }
 
@@ -938,14 +926,15 @@ internal class MessageApi(
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("sendUploadedAlbum failed") { activeHandle ->
-            core.native
-                .sendUploadedAlbum(
-                    activeHandle,
-                    chatId.value,
-                    items.map { it.toDto() },
-                    replyToMsgId,
-                    topMsgId,
-                ).map { it.toModel() }
+            core.native.sendMediaItems(
+                activeHandle,
+                chatId.value,
+                items.map { it.toDto() },
+                replyToMsgId,
+                topMsgId,
+                null,
+                null,
+            ).map { it.toModel() }
         }
     }
 
@@ -963,15 +952,19 @@ internal class MessageApi(
         }
         return core.rpcWrite("sendUploadedMediaWithOptions failed") { activeHandle ->
             core.native
-                .sendUploadedMediaWithOptions(
+                .sendMediaItemsWithOptions(
                     activeHandle,
                     chatId.value,
-                    item.toDto(),
+                    listOf(
+                        item.toDto().copy(
+                            entitiesJson = entitiesJson ?: serialize(item.captionEntities),
+                        ),
+                    ),
                     replyToMsgId,
                     topMsgId,
-                    entitiesJson ?: serialize(item.captionEntities),
+                    null,
                     options.toNative(),
-                ).toModel()
+                ).first().toModel()
         }
     }
 
@@ -988,12 +981,13 @@ internal class MessageApi(
         }
         return core.rpcWrite("sendUploadedAlbumWithOptions failed") { activeHandle ->
             core.native
-                .sendUploadedAlbumWithOptions(
+                .sendMediaItemsWithOptions(
                     activeHandle,
                     chatId.value,
                     items.map { it.toDto() },
                     replyToMsgId,
                     topMsgId,
+                    null,
                     options.toNative(),
                 ).map { it.toModel() }
         }

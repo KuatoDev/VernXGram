@@ -168,7 +168,7 @@ class ReadStateSyncTest {
                     client,
                     cache,
                     null,
-                    onOpenChat = { _, _, _ -> },
+                    onOpenChat = { _, _, _, _ -> },
                 )
             }
             withTimeout(5_000) { component.state.first { state -> state.chats.any { it.id == id } } }

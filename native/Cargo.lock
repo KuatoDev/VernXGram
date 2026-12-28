@@ -1096,6 +1096,7 @@ dependencies = [
  "mono-proto-messages",
  "mono-proto-observability",
  "mono-proto-runtime",
+ "mono-proto-session",
  "mono-proto-socket",
  "mono-proto-types",
  "num-bigint 0.5.1",

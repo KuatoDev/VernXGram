@@ -35,6 +35,7 @@ internal fun settingsSearchIndex(
     val textTools = appearance + R.string.settings_text_tools
     val wallpaper = appearance + R.string.settings_wallpaper
     val premium = home + R.string.settings_premium
+    val commerce = home + R.string.settings_commerce
     val archive = home + R.string.settings_archive
     val privacy = home + R.string.settings_privacy
     val notifications = home + R.string.settings_notifications
@@ -344,6 +345,13 @@ internal fun settingsSearchIndex(
         )
         add(
             SettingsSearchEntry(
+                R.string.settings_stickers_gifs, R.string.settings_stickers_gifs_sub,
+                home, SettingsPage.StickersGifs,
+                "stickers emoji gifs saved trending archived favorite packs",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
                 R.string.settings_archive_keep_unmuted,
                 R.string.settings_archive_keep_unmuted_sub,
                 archive, SettingsPage.Archive,
@@ -376,6 +384,51 @@ internal fun settingsSearchIndex(
                 R.string.settings_archive_no_unarchive_swipe,
                 R.string.settings_archive_no_unarchive_swipe_sub,
                 archive, SettingsPage.Archive, "unarchive swipe archived chat",
+            ),
+        )
+
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce, R.string.settings_commerce_sub,
+                home, SettingsPage.Commerce,
+                "commerce stars gifts business premium bots invoices payments ton",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_stars, null,
+                commerce, SettingsPage.Commerce, "stars ton balance transactions subscriptions",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_gifts, null,
+                commerce, SettingsPage.Commerce, "star gifts collectible upgrade transfer convert",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_invoice, null,
+                commerce, SettingsPage.Commerce, "invoice payment form receipt shipping checkout",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_business, null,
+                commerce, SettingsPage.Commerce,
+                "telegram business greeting away opening hours location chatbot quick replies intro",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_paid, null,
+                commerce, SettingsPage.Commerce, "paid media paid reaction stars unlock",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_commerce_bot, null,
+                commerce, SettingsPage.Commerce, "bot webapp mini app game login url auth",
             ),
         )
 

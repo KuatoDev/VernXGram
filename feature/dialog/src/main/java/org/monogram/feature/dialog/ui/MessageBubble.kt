@@ -153,7 +153,7 @@ fun MessageBubble(
     onQuoteClick: (() -> Unit)? = null,
     onOpenStickerPack: ((documentId: Long, emojiPack: Boolean) -> Unit)? = null,
     onInstantView: ((org.monogram.core.models.WebpagePreview) -> Unit)? = null,
-    onMarkupButton: ((org.monogram.core.models.ReplyButton) -> Unit)? = null,
+    onMarkupButton: ((org.monogram.core.models.ReplyButton, Int) -> Unit)? = null,
     checklistBusy: Boolean = false,
     onToggleChecklist: ((Int) -> Unit)? = null,
     onRemoveChecklistItem: ((Int) -> Unit)? = null,

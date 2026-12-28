@@ -130,6 +130,9 @@ internal fun AttachSheet(
     onSendContact: (() -> Unit)? = null,
     onToggleRich: (() -> Unit)? = null,
     richSelected: Boolean = false,
+    onOpenCamera: (() -> Unit)? = null,
+    onRecord: (() -> Unit)? = null,
+    onCreateSticker: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     requestHide: androidx.compose.runtime.MutableState<(() -> Unit)?>,
 ) {
@@ -234,6 +237,9 @@ internal fun AttachSheet(
                             onSendContact = onSendContact?.let { action -> { leave(action) } },
                             onToggleRich = onToggleRich?.let { action -> { leave(action) } },
                             richSelected = richSelected,
+                            onOpenCamera = onOpenCamera?.let { action -> { leave(action) } },
+                            onRecord = onRecord?.let { action -> { leave(action) } },
+                            onCreateSticker = onCreateSticker?.let { action -> { leave(action) } },
                         )
                     }
                     return@Crossfade
@@ -315,6 +321,11 @@ internal fun AttachSheet(
                                 onSendContact = onSendContact?.let { action -> { leave(action) } },
                                 onToggleRich = onToggleRich?.let { action -> { leave(action) } },
                                 richSelected = richSelected,
+                                onOpenCamera = onOpenCamera?.let { action -> { leave(action) } },
+                                onRecord = onRecord?.let { action -> { leave(action) } },
+                                onCreateSticker = onCreateSticker?.let { action ->
+                                    { leave(action) }
+                                },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .onSizeChanged { dockHeightPx = it.height }

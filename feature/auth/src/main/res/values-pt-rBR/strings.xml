@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Entrar com uma chave de acesso</string>
     <string name="auth_passkey_error">Chave de acesso indisponível. Verifique o provedor e a confiança no aplicativo e tente novamente</string>
     <string name="auth_passkey_missing">Nenhuma chave do Telegram encontrada. Escolha outro provedor ou entre por telefone ou QR</string>
+    <string name="auth_first_name">Nome</string>
+    <string name="auth_last_name">Sobrenome (opcional)</string>
+    <string name="auth_sign_up">Cadastrar-se</string>
+    <string name="auth_sign_up_prompt">Ainda não há conta para este número. Digite seu nome para criar uma.</string>
+    <string name="auth_sign_up_title">Criar conta</string>
 </resources>

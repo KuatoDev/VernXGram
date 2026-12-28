@@ -150,6 +150,8 @@
     <string name="media_sender_unknown">Невідомий відправник</string>
     <string name="media_viewer_album_item">%1$s %2$d з %3$d, від %4$s, %5$s</string>
     <string name="media_viewer_page_position">%1$d з %2$d</string>
+    <string name="media_viewer_view_once">Перегляд один раз</string>
+    <string name="media_viewer_ttl_seconds">%1$d сек.</string>
     <string name="media_viewer_page_item">%1$s, %2$s, %3$s, %4$s</string>
     <string name="media_viewer_kind_hdr">%1$s, %2$s</string>
     <string name="media_kind_video_note">відеоповідомлення</string>

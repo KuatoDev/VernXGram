@@ -26,6 +26,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
@@ -79,12 +80,16 @@ import org.monogram.core.models.NotifyDefaults
 import org.monogram.core.models.NotifyException
 import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.PhoneCallState
 import org.monogram.core.models.PushDebugState
 import org.monogram.core.models.PushTokenType
 import org.monogram.core.models.chatListPreviewSource
 import org.monogram.core.models.contains
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.feature.call.CallAlertPolicy
+import org.monogram.feature.call.CallSession
+import org.monogram.feature.call.CallState
 import org.monogram.network.bridge.MtprotoClient
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.http.MediaRepository
@@ -97,6 +102,8 @@ import java.util.concurrent.atomic.AtomicLong
 
 internal const val MAX_KNOWN_CHATS = 512
 private const val NOTIFY_SETTINGS_WAIT_MS = 2_500L
+private const val CALL_PUSH_WAIT_MS = 8_000L
+private const val CALL_PUSH_FOREGROUND_WAIT_MS = 2_000L
 private const val FOLDER_DIALOG_LOOKUP_TIMEOUT_MS = 1_000L
 private const val ENRICHMENT_COALESCE_MS = 350L
 
@@ -237,6 +244,21 @@ class PushCoordinator(
     private var accountUserId: Long = 0L
 
     private val recoveryRequests = Channel<Unit>(Channel.CONFLATED)
+
+    /**
+     * Latest computed alert policy per call peer, with the call it was
+     * computed for (null callId: computed from a push without one). The
+     * session gate reads this before ringing; a stale verdict for an
+     * older call never gates a newer one.
+     */
+    private val callAlertOverrides =
+        ConcurrentHashMap<Long, Pair<Long?, CallAlertPolicy>>()
+
+    /** Plain call notifications posted as fallback, by peer, so a ring
+     * that starts after the fallback replaces it instead of doubling. */
+    private val plainCallNotificationPeers: MutableSet<Long> =
+        ConcurrentHashMap.newKeySet()
+
     private var runtimeDeferredPolicy: NotificationPresenter.DeferredPolicy? = null
 
     init {
@@ -336,6 +358,28 @@ class PushCoordinator(
 
                         is MtprotoUpdate.NewMessage -> {
                             presentLiveMessage(update.message)
+                        }
+
+                        // The push coordinator is the one update forwarder
+                        // for calls: it exists per account even when the
+                        // process was started by FCM with no UI, so a
+                        // push-woken incoming call reaches the same session
+                        // the call screen later answers. Obtain (never
+                        // existing-or-drop): an update that arrives before
+                        // any UI or push created the session is the call
+                        // itself, not noise.
+                        is MtprotoUpdate.PhoneCallChanged,
+                        is MtprotoUpdate.PhoneCallSignalingData -> {
+                            val session = callSession()
+                            if (update is MtprotoUpdate.PhoneCallChanged) {
+                                onPhoneCallUpdate(update)
+                            }
+                            session.controller.onUpdate(update)
+                            if (update is MtprotoUpdate.PhoneCallChanged &&
+                                update.call.state == PhoneCallState.REQUESTED
+                            ) {
+                                afterIncomingCallUpdate(session, update)
+                            }
                         }
 
                         is MtprotoUpdate.MessageEdited -> {
@@ -1122,6 +1166,200 @@ class PushCoordinator(
         scope.launch { handlePayload(payload, wake = false, joinWake = false, timing = timing) }
     }
 
+    /** The account call session, with the mute/policy alert gate installed. */
+    private fun callSession(): CallSession {
+        val session = CallSession.obtain(context, client, sessionStore, mediaRepository)
+        if (session.alertPolicyProvider == null) {
+            session.alertPolicyProvider = { peer -> callAlertPolicy(peer) }
+        }
+        return session
+    }
+
+    /**
+     * Alert verdict from cached notify settings. Unknown metadata fails
+     * closed (no ring) until [afterIncomingCallUpdate] resolves the full
+     * decision and refreshes the alert; a muted peer never rings.
+     */
+    private fun callAlertPolicy(peer: PeerId): CallAlertPolicy {
+        callAlertOverrides[peer.value]?.let { return it.second }
+        val decision = decideDeferredNotification(callPushPayload(peer.value, null))
+            ?: return CallAlertPolicy(show = false, sound = false, vibrate = false)
+        return CallAlertPolicy(decision.show, decision.sound, decision.vibrate)
+    }
+
+    private fun callPushPayload(peerId: Long, callId: Long?): PushPayload =
+        PushPayload(
+            locKey = "PHONE_CALL_REQUEST",
+            locArgs = emptyList(),
+            title = "",
+            body = "",
+            chatId = peerId,
+            messageId = null,
+            maxId = null,
+            deletedIds = emptyList(),
+            mention = false,
+            silent = false,
+            sound = null,
+            attachB64 = null,
+            userId = null,
+            action = PushAction.Show,
+            channelKind = PushChannelKind.Calls,
+            senderId = peerId,
+            callId = callId,
+        )
+
+    /** Before forwarding: drop a stale policy verdict for an older call. */
+    private fun onPhoneCallUpdate(update: MtprotoUpdate.PhoneCallChanged) {
+        val call = update.call
+        when (call.state) {
+            PhoneCallState.REQUESTED -> {
+                val peer = call.adminId
+                val override = callAlertOverrides[peer]
+                if (override != null && override.first != null &&
+                    override.first != call.id
+                ) {
+                    callAlertOverrides.remove(peer)
+                }
+            }
+
+            PhoneCallState.DISCARDED -> {
+                for (peer in listOf(call.adminId, call.participantId)) {
+                    val override = callAlertOverrides[peer]
+                    if (override != null &&
+                        (override.first == null || override.first == call.id)
+                    ) {
+                        callAlertOverrides.remove(peer)
+                    }
+                }
+            }
+
+            else -> Unit
+        }
+    }
+
+    /**
+     * After forwarding a requested call: if it is ringing here, a plain
+     * fallback posted earlier for the same peer is replaced by the ring
+     * (never both), and the full policy decision is resolved so a ring
+     * suppressed only for missing metadata can still start.
+     */
+    private fun afterIncomingCallUpdate(
+        session: CallSession,
+        update: MtprotoUpdate.PhoneCallChanged,
+    ) {
+        val incoming = session.controller.state.value as? CallState.Incoming
+            ?: return
+        if (incoming.callId != update.call.id) return
+        val peer = incoming.peerId.value
+        if (plainCallNotificationPeers.remove(peer)) {
+            scope.launch { dismissChat(peer) }
+        }
+        scope.launch {
+            val (decision, _, _) = computeNotificationDecision(
+                callPushPayload(peer, incoming.callId),
+                NotificationTiming("call-update"),
+            )
+            callAlertOverrides[peer] = incoming.callId to
+                CallAlertPolicy(decision.show, decision.sound, decision.vibrate)
+            session.refreshIncomingAlert()
+        }
+    }
+
+    /**
+     * Wakes the MTProto connection for an incoming-call push and waits for
+     * that exact call (callId when the push carries one, else the peer)
+     * to ring in the session. True only on that proof, on a policy
+     * suppression (plain would be suppressed too), or when the user
+     * already declined it; another live call is never proof, so a busy
+     * second caller still gets the plain notification. The fallback also
+     * returns the moment this call is discarded instead of waiting out
+     * the ring timeout, and a ring that starts after the fallback
+     * replaces the plain entry (see [afterIncomingCallUpdate]).
+     */
+    private suspend fun handleCallPush(
+        payload: PushPayload,
+        decision: NotificationDecision,
+    ): Boolean {
+        val session = callSession()
+        val peerId = payload.senderId ?: payload.chatId
+        if (peerId != null) {
+            // Policy verdict lands before the wake, so the update that
+            // rings the session is gated by mute/settings from the start.
+            callAlertOverrides[peerId] = payload.callId to
+                CallAlertPolicy(decision.show, decision.sound, decision.vibrate)
+            // The call may already be ringing from the update path;
+            // apply this verdict to it now, not at the next state change.
+            session.refreshIncomingAlert()
+        }
+        if (!decision.show) {
+            wakeFetchAndJoin()
+            return true
+        }
+        if (callPushMatchesLive(session.controller.state.value, payload)) {
+            cancelPlainCallNotification(peerId)
+            return true
+        }
+        val baselineCallId = liveCallId(session.controller.state.value)
+        wakeFetchAndJoin()
+        if (callPushMatchesLive(session.controller.state.value, payload)) {
+            cancelPlainCallNotification(peerId)
+            return true
+        }
+        val waitMs = if (appForeground) CALL_PUSH_FOREGROUND_WAIT_MS else CALL_PUSH_WAIT_MS
+        val handled = withTimeoutOrNull(waitMs) {
+            coroutineScope {
+                val stateWait = async {
+                    session.controller.state.first { state ->
+                        callPushMatchesLive(state, payload) ||
+                            callPushEndedVerdict(state, payload) != null
+                    }
+                }
+                val discardWait = async {
+                    session.controller.discardedCalls.first { discardedId ->
+                        payload.callId?.let { discardedId == it }
+                            ?: (discardedId != baselineCallId)
+                    }
+                }
+                try {
+                    select<Boolean> {
+                        stateWait.onAwait { state ->
+                            callPushMatchesLive(state, payload) ||
+                                callPushEndedVerdict(state, payload) == true
+                        }
+                        discardWait.onAwait {
+                            // Discarded: plain fallback now, unless the
+                            // user already declined this exact call.
+                            val state = session.controller.state.value
+                            callPushMatchesLive(state, payload) ||
+                                callPushEndedVerdict(state, payload) == true
+                        }
+                    }
+                } finally {
+                    stateWait.cancel()
+                    discardWait.cancel()
+                }
+            }
+        }
+        val result = handled
+            ?: callPushMatchesLive(session.controller.state.value, payload)
+        if (result) cancelPlainCallNotification(peerId)
+        return result
+    }
+
+    private fun cancelPlainCallNotification(peerId: Long?) {
+        if (peerId != null && plainCallNotificationPeers.remove(peerId)) {
+            scope.launch { dismissChat(peerId) }
+        }
+    }
+
+    private fun liveCallId(state: CallState): Long? = when (state) {
+        is CallState.Incoming -> state.callId
+        is CallState.Outgoing -> state.callId
+        is CallState.Connecting -> state.callId
+        is CallState.Active -> state.callId
+        else -> null
+    }
+
     private suspend fun handlePayload(
         json: String,
         wake: Boolean,
@@ -1200,67 +1438,23 @@ class PushCoordinator(
 
             PushAction.Show -> {
                 AppLog.api("notify", "loc=${payload.locKey} fg=$appForeground")
-                ensureNotifySettings()
-                val mutedFolders = store.mutedFolders()
-                if (folders.isEmpty() && mutedFolders.isNotEmpty()) {
-                    notificationCache?.folders()?.takeIf { it.isNotEmpty() }?.let { cachedFolders ->
-                        updateNotificationFolders(cachedFolders)
+                // Policy first: mute/settings decide before any ring, and
+                // the same decision drives the plain fallback, so the two
+                // can never disagree or both post.
+                val (decision, folderId, shown) =
+                    computeNotificationDecision(payload, timing)
+                if (payload.locKey == "PHONE_CALL_REQUEST" && wake) {
+                    if (handleCallPush(payload, decision)) {
+                        // The call session rings with its full-screen
+                        // notification; a plain shade entry would duplicate
+                        // it and could not be answered.
+                        return
                     }
+                    // Anti-double race: the ring started while the
+                    // fallback was being prepared.
+                    val live = CallSession.existing(client)?.controller?.state?.value
+                    if (live != null && callPushMatchesLive(live, payload)) return
                 }
-                if (!notifySettingsLoaded && (
-                        !store.hasNotifySettingsCache ||
-                            mutedFolders.any { id -> folders.none { it.id == id } }
-                    )
-                ) {
-                    val settingsStarted = elapsedRealtime()
-                    withTimeoutOrNull(NOTIFY_SETTINGS_WAIT_MS) { notifySettingsJob?.join() }
-                    timing.mark("settings_wait", "durationMs=${elapsedRealtime() - settingsStarted} loaded=$notifySettingsLoaded")
-                }
-                val chatId = payload.chatId
-                var chat =
-                    chatId?.let { id ->
-                        knownChat(id) ?: notificationCache?.chat(PeerId(id))
-                    }
-                val folderSnapshot = folders
-                if (chatId != null && chat == null &&
-                    requiresFolderDialogLookup(PeerId(chatId), folderSnapshot, mutedFolders)
-                ) {
-                    val lookupStarted = elapsedRealtime()
-                    val dialogs = withTimeoutOrNull(FOLDER_DIALOG_LOOKUP_TIMEOUT_MS) { client.getFolderDialogs(listOf(PeerId(chatId))) }
-                    timing.mark("folder_lookup", "durationMs=${elapsedRealtime() - lookupStarted} result=${if (dialogs is Outcome.Ok) "ok" else if (dialogs == null) "timeout" else "error"}")
-                    if (dialogs is Outcome.Ok) {
-                        chat = dialogs.value.firstOrNull { it.id.value == chatId }
-                        chat?.let { rememberChatPhotos(listOf(it)) }
-                    }
-                }
-                timing.mark("policy", "cached=${store.hasNotifySettingsCache}")
-                val now = (System.currentTimeMillis() / 1000L).toInt()
-                val matchingFolders =
-                    if (chatId == null) {
-                        emptyList()
-                    } else {
-                        val peerId = PeerId(chatId)
-                        val availableFolders = if (chat == null) folderSnapshot else folders
-                        availableFolders.filter { it.matchesPeer(peerId, chat) }
-                    }
-                val mutedFolderChats =
-                    if (chatId != null && matchingFolders.any { it.id in mutedFolders }) {
-                        setOf(chatId)
-                    } else {
-                        emptySet()
-                    }
-                val decision =
-                    decideNotification(
-                        payload,
-                        policy(mutedFolderChats, chat, payload),
-                        now,
-                        appForeground,
-                        openChatId,
-                        openTopicId,
-                    )
-                val folderId = matchingFolders.firstOrNull()?.id
-                val folderPopup = folderId?.let { store.categoryPopup("folder_$it") } ?: true
-                val shown = if (folderPopup) decision else decision.copy(popup = false)
                 if (!shown.show) {
                     AppLog.api("notify", "suppressed loc=${payload.locKey}")
                 }
@@ -1271,11 +1465,90 @@ class PushCoordinator(
                 if (decision.show && delivered) {
                     lastPayload = payload
                     payload.chatId?.let { store.lastShownChatId = it }
+                    if (payload.locKey == "PHONE_CALL_REQUEST") {
+                        (payload.senderId ?: payload.chatId)?.let {
+                            plainCallNotificationPeers.add(it)
+                        }
+                    }
                     scheduleRepeat()
                 }
                 maybeWake()
             }
         }
+    }
+
+    /**
+     * The one notification decision: settings load, folder-mute lookup
+     * and [decideNotification], shared by the plain path and the call
+     * ring gate. Returns decision, folder id and the popup-adjusted
+     * decision actually presented.
+     */
+    private suspend fun computeNotificationDecision(
+        payload: PushPayload,
+        timing: NotificationTiming,
+    ): Triple<NotificationDecision, Int?, NotificationDecision> {
+        ensureNotifySettings()
+        val mutedFolders = store.mutedFolders()
+        if (folders.isEmpty() && mutedFolders.isNotEmpty()) {
+            notificationCache?.folders()?.takeIf { it.isNotEmpty() }?.let { cachedFolders ->
+                updateNotificationFolders(cachedFolders)
+            }
+        }
+        if (!notifySettingsLoaded && (
+                !store.hasNotifySettingsCache ||
+                    mutedFolders.any { id -> folders.none { it.id == id } }
+            )
+        ) {
+            val settingsStarted = elapsedRealtime()
+            withTimeoutOrNull(NOTIFY_SETTINGS_WAIT_MS) { notifySettingsJob?.join() }
+            timing.mark("settings_wait", "durationMs=${elapsedRealtime() - settingsStarted} loaded=$notifySettingsLoaded")
+        }
+        val chatId = payload.chatId
+        var chat =
+            chatId?.let { id ->
+                knownChat(id) ?: notificationCache?.chat(PeerId(id))
+            }
+        val folderSnapshot = folders
+        if (chatId != null && chat == null &&
+            requiresFolderDialogLookup(PeerId(chatId), folderSnapshot, mutedFolders)
+        ) {
+            val lookupStarted = elapsedRealtime()
+            val dialogs = withTimeoutOrNull(FOLDER_DIALOG_LOOKUP_TIMEOUT_MS) { client.getFolderDialogs(listOf(PeerId(chatId))) }
+            timing.mark("folder_lookup", "durationMs=${elapsedRealtime() - lookupStarted} result=${if (dialogs is Outcome.Ok) "ok" else if (dialogs == null) "timeout" else "error"}")
+            if (dialogs is Outcome.Ok) {
+                chat = dialogs.value.firstOrNull { it.id.value == chatId }
+                chat?.let { rememberChatPhotos(listOf(it)) }
+            }
+        }
+        timing.mark("policy", "cached=${store.hasNotifySettingsCache}")
+        val now = (System.currentTimeMillis() / 1000L).toInt()
+        val matchingFolders =
+            if (chatId == null) {
+                emptyList()
+            } else {
+                val peerId = PeerId(chatId)
+                val availableFolders = if (chat == null) folderSnapshot else folders
+                availableFolders.filter { it.matchesPeer(peerId, chat) }
+            }
+        val mutedFolderChats =
+            if (chatId != null && matchingFolders.any { it.id in mutedFolders }) {
+                setOf(chatId)
+            } else {
+                emptySet()
+            }
+        val decision =
+            decideNotification(
+                payload,
+                policy(mutedFolderChats, chat, payload),
+                now,
+                appForeground,
+                openChatId,
+                openTopicId,
+            )
+        val folderId = matchingFolders.firstOrNull()?.id
+        val folderPopup = folderId?.let { store.categoryPopup("folder_$it") } ?: true
+        val shown = if (folderPopup) decision else decision.copy(popup = false)
+        return Triple(decision, folderId, shown)
     }
 
     override fun handleNotificationAction(
@@ -2016,3 +2289,40 @@ internal fun requiresFolderDialogLookup(
                         folder.includeBots
                 )
         }
+
+/**
+ * Proof that the pushed call is the one live in the session: an incoming
+ * (or already accepted) call whose callId matches the push, or whose
+ * peer matches when the push carries no callId. Any other live call,
+ * including an outgoing call to the same peer, is not proof.
+ */
+internal fun callPushMatchesLive(state: CallState, payload: PushPayload): Boolean {
+    val peerId = payload.senderId ?: payload.chatId
+    fun matches(callId: Long, peer: PeerId): Boolean =
+        payload.callId?.let { it == callId } ?: (peerId != null && peer.value == peerId)
+    return when (state) {
+        is CallState.Incoming -> matches(state.callId, state.peerId)
+        is CallState.Connecting -> !state.outgoing && matches(state.callId, state.peerId)
+        is CallState.Active -> !state.outgoing && matches(state.callId, state.peerId)
+        else -> false
+    }
+}
+
+/**
+ * Verdict when the pushed call already ended: true when the user
+ * declined it (no plain fallback), false when it ended any other way
+ * (plain missed-call fallback, promptly), null when this state is not
+ * that call's end.
+ */
+internal fun callPushEndedVerdict(state: CallState, payload: PushPayload): Boolean? {
+    val callId = payload.callId ?: return null
+    return when (state) {
+        is CallState.Ended ->
+            if (state.callId == callId) state.reason == "declined" else null
+
+        is CallState.Failed ->
+            if (state.callId == callId) false else null
+
+        else -> null
+    }
+}

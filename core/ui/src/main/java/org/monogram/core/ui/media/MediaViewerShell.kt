@@ -290,6 +290,7 @@ fun MediaViewerShell(
                 )
                 else -> MediaPhotoPage(
                     item = item,
+                    active = active,
                     onToggleChrome = { chromeVisible = !chromeVisible; chromeTouchedAt++ },
                     onDragProgress = { dragging = true; dragDistance = it },
                     onDragEnd = { shouldDismiss ->
@@ -328,6 +329,53 @@ fun MediaViewerShell(
                     )
                 },
             )
+        }
+
+        current.ttlSeconds?.let { ttl ->
+            var remainingSeconds by remember(current.id, ttl) {
+                mutableStateOf(
+                    MediaTtlCountdowns.shared.remainingSeconds(current.id)
+                        ?: ttl.takeIf { it != Int.MAX_VALUE }
+                )
+            }
+            LaunchedEffect(current.id, ttl, current.spoiler) {
+                if (ttl == Int.MAX_VALUE) return@LaunchedEffect
+                // Opening the viewer starts the countdown only when the
+                // media is not spoiler-concealed; revealing starts it
+                // from the page. Returning to the item never resets it.
+                if (!current.spoiler) {
+                    MediaTtlCountdowns.shared.start(current.id, ttl)
+                }
+                while (true) {
+                    val remaining = MediaTtlCountdowns.shared.remainingSeconds(current.id)
+                    if (remaining != null) {
+                        remainingSeconds = remaining
+                        if (remaining <= 0) {
+                            dismiss()
+                            break
+                        }
+                    }
+                    delay(250)
+                }
+            }
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 16.dp, top = 76.dp),
+            ) {
+                Text(
+                    text = if (ttl == Int.MAX_VALUE) {
+                        stringResource(R.string.media_viewer_view_once)
+                    } else {
+                        stringResource(R.string.media_viewer_ttl_seconds, remainingSeconds ?: ttl)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
         }
 
         // Caption, timeline, transport and filmstrip share ONE contained surface, so the

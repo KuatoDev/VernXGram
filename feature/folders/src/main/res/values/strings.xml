@@ -69,4 +69,9 @@
     <string name="folders_shared_add">Add folder</string>
     <string name="folders_shared_already">This folder is already in your folder list.</string>
     <string name="folders_shared_choose_join">Choose chats to join</string>
+    <string name="folders_tags_heading">Folder tags (Premium)</string>
+    <string name="folders_tags_title">Show folder tags</string>
+    <string name="folders_tags_sub">Premium: colored folder name next to chats</string>
+    <string name="folders_suggested_heading">Suggested folders</string>
+    <string name="folders_suggested_add">Add</string>
 </resources>

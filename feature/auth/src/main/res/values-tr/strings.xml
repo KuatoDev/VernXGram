@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Geçiş anahtarıyla giriş yap</string>
     <string name="auth_passkey_error">Geçiş anahtarı kullanılamıyor. Sağlayıcıyı ve uygulama güven ayarlarını kontrol edip yeniden deneyin</string>
     <string name="auth_passkey_missing">Telegram geçiş anahtarı bulunamadı. Başka bir sağlayıcı seçin veya telefon ya da QR ile giriş yapın</string>
+    <string name="auth_first_name">Ad</string>
+    <string name="auth_last_name">Soyad (isteğe bağlı)</string>
+    <string name="auth_sign_up">Kaydol</string>
+    <string name="auth_sign_up_prompt">Bu numara için henüz hesap yok. Oluşturmak için adınızı girin.</string>
+    <string name="auth_sign_up_title">Hesap oluştur</string>
 </resources>

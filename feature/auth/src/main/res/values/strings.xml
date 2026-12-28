@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">Log in with a passkey</string>
     <string name="auth_passkey_error">Passkey unavailable. Check your credential provider and app trust settings, then retry</string>
     <string name="auth_passkey_missing">No Telegram passkey was found. Choose another credential provider or use phone or QR login</string>
+    <string name="auth_first_name">First name</string>
+    <string name="auth_last_name">Last name (optional)</string>
+    <string name="auth_sign_up">Sign up</string>
+    <string name="auth_sign_up_prompt">No account for this number yet. Enter your name to create one.</string>
+    <string name="auth_sign_up_title">Create account</string>
 </resources>

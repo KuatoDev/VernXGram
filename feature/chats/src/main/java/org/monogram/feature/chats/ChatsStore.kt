@@ -10,6 +10,8 @@ import org.monogram.core.models.Profile
 import org.monogram.core.models.SearchPeer
 import org.monogram.network.bridge.ConnectionStatus
 
+const val MUTE_LOCKED: String = "\u0000locked"
+
 interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
     sealed interface Intent {
         data class ConnectionStatusChanged(
@@ -58,12 +60,18 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         data class SetPinned(
             val chatId: PeerId,
             val pinned: Boolean,
+            val folderId: Int = 0,
         ) : Intent
 
         /** Archive or unarchive one dialog (`folders.editPeerFolders`). */
         data class SetArchived(
             val chatId: PeerId,
             val archived: Boolean,
+        ) : Intent
+
+        data class SetMuted(
+            val chatId: PeerId,
+            val muted: Boolean,
         ) : Intent
 
         /** Marks whole chats as read (folder menus); unread chats only. */
@@ -87,6 +95,8 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         data object DismissDeleteError : Intent
 
         data object DismissPinError : Intent
+
+        data object DismissMuteError : Intent
     }
 
     /** A failed delete or leave, shown with the server error instead of a silent no-op. */
@@ -140,6 +150,7 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         val deleteError: DeleteChatError? = null,
         val pinningChatId: PeerId? = null,
         val pinError: TelegramError? = null,
+        val muteError: String? = null,
     ) {
         internal fun chat(id: PeerId): Chat? =
             chats.firstOrNull { it.id == id }

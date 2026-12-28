@@ -214,6 +214,64 @@ class SignalingTranslatorTest {
         )
     }
 
+    @Test
+    fun `screencast is the second video section in offer answer and remote sdp`() {
+        val screenSdp = localSdp + listOf(
+            "m=video 9 UDP/TLS/RTP/SAVPF 96 97",
+            "c=IN IP4 0.0.0.0",
+            "a=mid:2",
+            "a=sendrecv",
+            "a=rtpmap:96 VP8/90000",
+            "a=ssrc:3003 cname:local",
+            "",
+        ).joinToString("\r\n", prefix = "\r\n")
+        val translator = SignalingTranslator { "exchange-screen" }
+        translator.setRemoteSetup(remoteSetup)
+
+        val offer = translator.makeOffer(screenSdp)
+        assertEquals(
+            listOf("audio", "video", "screencast"),
+            offer.contents.map { it.type },
+        )
+        assertEquals(3003L, offer.contents[2].ssrc)
+
+        // Peer offers its own screencast: accepted, and the remote SDP
+        // carries it as a third (video) section named for the renderer.
+        val peerOffer = SignalingMessage.NegotiateChannels(
+            exchangeId = "peer-screen",
+            contents = listOf(
+                SignalingMessage.Content("audio", 9001L),
+                SignalingMessage.Content("video", 9002L),
+                SignalingMessage.Content("screencast", 9004L),
+            ),
+        )
+        val remoteSdp = translator.buildRemoteOfferSdp(peerOffer, screenSdp)
+        assertNotNull(remoteSdp)
+        assertTrue(remoteSdp!!.contains("a=group:BUNDLE 0 1 2"))
+        assertTrue(remoteSdp.contains("a=mid:2"))
+        assertTrue(remoteSdp.contains("remote-screencast-track"))
+        assertTrue(remoteSdp.contains("a=ssrc:9004"))
+        assertEquals(
+            listOf("audio", "video", "screencast"),
+            translator.makeAnswer(peerOffer).contents.map { it.type },
+        )
+
+        // Peer rejects our screencast by omitting it from the answer: the
+        // synthesized answer keeps the third m-line instead of failing
+        // setRemoteDescription on a section-count mismatch.
+        val rejectingAnswer = SignalingMessage.NegotiateChannels(
+            exchangeId = "exchange-screen",
+            contents = listOf(
+                SignalingMessage.Content("audio", 1001L),
+                SignalingMessage.Content("video", 2002L),
+            ),
+        )
+        val answerSdp = translator.buildRemoteAnswerSdp(rejectingAnswer, screenSdp)
+        assertNotNull(answerSdp)
+        assertTrue(answerSdp!!.contains("a=group:BUNDLE 0 1 2"))
+        assertTrue(answerSdp.contains("a=mid:2"))
+    }
+
     private fun connection(
         id: Long,
         turn: Boolean = false,

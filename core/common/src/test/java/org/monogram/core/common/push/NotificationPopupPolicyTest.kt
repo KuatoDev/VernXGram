@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.monogram.core.models.NotifySettings
 
 /**
  * Popup (heads-up) precedence for `decideNotification`. The decision feeds
@@ -139,5 +140,25 @@ class NotificationPopupPolicyTest {
         assertFalse(decision.show)
         assertFalse(decision.popup)
         assertEquals(false, decision.vibrate)
+    }
+
+    @Test
+    fun incomingCallRingsWhileCallerChatIsOpen() {
+        val call = payload("PHONE_CALL_REQUEST", "\"from_id\":7,\"call_id\":9001")
+        val decision = decideNotification(call, NotificationPolicyState(), 10, true, openChatId = 7L)
+        assertTrue(decision.show)
+        assertTrue(decision.sound)
+        assertTrue(decision.vibrate)
+    }
+
+    @Test
+    fun muteAndFolderMuteStillSuppressCallWhileCallerChatIsOpen() {
+        val call = payload("PHONE_CALL_REQUEST", "\"from_id\":7,\"call_id\":9001")
+        val folderMuted = NotificationPolicyState(folderMutedChatIds = setOf(7L))
+        assertFalse(decideNotification(call, folderMuted, 10, true, openChatId = 7L).show)
+        val peerMuted = NotificationPolicyState(
+            exceptions = mapOf(7L to NotifySettings(muteUntil = Int.MAX_VALUE)),
+        )
+        assertFalse(decideNotification(call, peerMuted, 10, true, openChatId = 7L).show)
     }
 }

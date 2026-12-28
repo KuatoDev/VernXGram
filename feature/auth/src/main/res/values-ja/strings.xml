@@ -52,4 +52,9 @@
     <string name="auth_passkey_login">パスキーでログイン</string>
     <string name="auth_passkey_error">パスキーを使用できません。認証情報プロバイダとアプリの信頼設定を確認して再試行してください</string>
     <string name="auth_passkey_missing">Telegramのパスキーが見つかりません。別の認証情報プロバイダを選択するか、電話番号またはQRでログインしてください</string>
+    <string name="auth_first_name">名</string>
+    <string name="auth_last_name">姓（任意）</string>
+    <string name="auth_sign_up">登録</string>
+    <string name="auth_sign_up_prompt">この番号のアカウントはまだありません。名前を入力して作成してください。</string>
+    <string name="auth_sign_up_title">アカウントを作成</string>
 </resources>

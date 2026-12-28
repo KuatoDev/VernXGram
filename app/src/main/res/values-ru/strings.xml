@@ -98,4 +98,19 @@
     <string name="invite_fake">Фейк</string>
     <string name="invite_request_sent">Заявка на вступление отправлена. Администратор должен одобрить её, прежде чем вы сможете вступить.</string>
     <string name="invite_close">Закрыть</string>
+    <string name="browser_back">Назад</string>
+    <string name="browser_close">Закрыть</string>
+    <string name="browser_forward">Вперёд</string>
+    <string name="browser_open_external">Открыть в браузере</string>
+    <string name="browser_reload">Обновить</string>
+    <string name="live_location_channel">Геолокация</string>
+    <string name="live_location_text">Вы делитесь геолокацией</string>
+    <string name="live_location_title">Геолокация</string>
+    <string name="passcode_label">Код-пароль</string>
+    <string name="passcode_locked_out">Слишком много попыток. Попробуйте позже.</string>
+    <string name="passcode_prompt">Введите код-пароль для разблокировки</string>
+    <string name="passcode_title">Код-пароль</string>
+    <string name="passcode_unlock">Разблокировать</string>
+    <string name="passcode_use_device">Использовать отпечаток или PIN устройства</string>
+    <string name="passcode_wrong">Неверный код-пароль</string>
 </resources>

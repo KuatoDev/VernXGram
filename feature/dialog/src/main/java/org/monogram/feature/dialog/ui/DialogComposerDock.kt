@@ -80,6 +80,8 @@ internal fun DialogComposerDock(
     canSendStructured: Boolean = false,
     isChannel: Boolean,
     isGroup: Boolean = false,
+    isBot: Boolean = false,
+    isSelf: Boolean = false,
     left: Boolean = false,
     muted: Boolean = false,
     blockedByMe: Boolean = false,
@@ -115,6 +117,7 @@ internal fun DialogComposerDock(
     var showBotMenu by rememberSaveable { mutableStateOf(false) }
     var showSendOptions by rememberSaveable { mutableStateOf(false) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
+    var showMediaTtl by rememberSaveable { mutableStateOf(false) }
     var textLineCount by remember { mutableIntStateOf(1) }
     val mediaAllowed =
         pendingAttach.isNotEmpty() && pendingAttach.size <= 10 && (pendingAttach.all { it.kind == "photo" || it.kind == "video" } && canSendPhotos || pendingAttach.all { it.kind == "document" } && canSendPlain)
@@ -124,8 +127,15 @@ internal fun DialogComposerDock(
         if (!sendOptionsEnabled) {
             showSendOptions = false
             showSchedule = false
+            showMediaTtl = false
         }
     }
+    // Spoiler covers photo/video albums; the self-destruct timer is a
+    // single photo/video in a private chat only.
+    val secretMediaAllowed = mediaAllowed &&
+        pendingAttach.all { it.kind == "photo" || it.kind == "video" }
+    val mediaTtlAllowed = secretMediaAllowed && pendingAttach.size == 1 &&
+        !isGroup && !isChannel && !isBot && !isSelf
     val context = LocalContext.current
     val editorSlot by component.editorSlot.subscribeAsState()
     var editorMarkdown by rememberSaveable { mutableStateOf(false) }
@@ -234,8 +244,11 @@ internal fun DialogComposerDock(
         botKeyboard?.let { keyboard ->
             BotKeyboardGrid(
                 markup = keyboard,
-                onClick = { button ->
-                    component.onBotButton(botKeyboardMessageId, button, fromKeyboard = true)
+                onClick = { button, buttonIndex ->
+                    component.onBotButton(
+                        botKeyboardMessageId, button,
+                        fromKeyboard = true, buttonIndex = buttonIndex,
+                    )
                 },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 compact = false,
@@ -437,6 +450,33 @@ internal fun DialogComposerDock(
                             showSendOptions = false
                             showSchedule = true
                         },
+                        onEffect = {
+                            showSendOptions = false
+                            component.onMediaCreation(
+                                org.monogram.feature.dialog.MediaCreationAction.Open(
+                                    org.monogram.feature.dialog.MediaCreationSurface.Effects,
+                                ),
+                            )
+                        },
+                        onSpoiler = if (secretMediaAllowed) {
+                            {
+                                showSendOptions = false
+                                component.onSendWithOptions(
+                                    value.text,
+                                    MessageSendOptions(mediaSpoiler = true),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onMediaTtl = if (mediaTtlAllowed) {
+                            {
+                                showSendOptions = false
+                                showMediaTtl = true
+                            }
+                        } else {
+                            null
+                        },
                     )
                 },
                 onSendLongClick = if (sendOptionsEnabled) ({ showSendOptions = true }) else null,
@@ -465,6 +505,20 @@ internal fun DialogComposerDock(
                 onCancelEdit = component::onCancelEdit,
                 onClearReply = component::onClearReply,
                 onClearAttach = component::onClearAttach,
+                onEditAttach = if (pendingAttach.any { it.kind == "photo" || it.kind == "video" }) {
+                    {
+                        component.onMediaCreation(
+                            org.monogram.feature.dialog.MediaCreationAction.Open(
+                                org.monogram.feature.dialog.MediaCreationSurface.MediaEditor,
+                                editorItems = pendingAttach.filter {
+                                    it.kind == "photo" || it.kind == "video"
+                                },
+                            ),
+                        )
+                    }
+                } else {
+                    null
+                },
                 onReceiveMedia = receiveMedia,
                 hint = botPlaceholder,
                 botMenuAvailable = botCommands.isNotEmpty() && !editing && pendingAttach.isEmpty(),
@@ -481,6 +535,18 @@ internal fun DialogComposerDock(
                 component.onSendWithOptions(
                     value.text,
                     MessageSendOptions(scheduleDate = date),
+                )
+            },
+        )
+    }
+    if (showMediaTtl && sendOptionsEnabled && mediaTtlAllowed) {
+        MediaTtlSheet(
+            onDismiss = { showMediaTtl = false },
+            onSelect = { ttl ->
+                showMediaTtl = false
+                component.onSendWithOptions(
+                    value.text,
+                    MessageSendOptions(mediaTtlSeconds = ttl),
                 )
             },
         )

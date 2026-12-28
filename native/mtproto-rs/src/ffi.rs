@@ -1865,6 +1865,385 @@ pub fn get_bot_commands(
     crate::bot_menu::get_bot_commands(handle, peer_id)
 }
 
+/// Per-chat auto-delete timer (`dialog.ttl_period` seconds, 0 = off).
+#[uniffi::export]
+pub fn get_chat_history_ttl(handle: u64, chat_id: i64) -> Result<i32, MtprotoError> {
+    crate::secret::get_chat_history_ttl(handle, chat_id)
+}
+
+#[uniffi::export]
+pub fn set_chat_history_ttl(
+    handle: u64,
+    chat_id: i64,
+    period_seconds: i32,
+) -> Result<(), MtprotoError> {
+    crate::secret::set_chat_history_ttl(handle, chat_id, period_seconds)
+}
+
+/// Single photo/video with spoiler and/or self-destruct timer
+/// (`ttl_seconds` of `i32::MAX` is view-once).
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn send_uploaded_media_secret(
+    handle: u64,
+    chat_id: i64,
+    item: UploadItemDto,
+    reply_to_msg_id: i32,
+    top_msg_id: i32,
+    entities_json: Option<String>,
+    options: crate::SendOptions,
+    spoiler: bool,
+    ttl_seconds: Option<i32>,
+) -> Result<crate::OutgoingMessageResult, MtprotoError> {
+    crate::secret::send_uploaded_media_secret(
+        handle,
+        chat_id,
+        item,
+        reply_to_msg_id,
+        top_msg_id,
+        entities_json,
+        options,
+        spoiler,
+        ttl_seconds,
+    )
+}
+
+/// Album where every item carries the spoiler flag.
+#[uniffi::export]
+pub fn send_uploaded_album_spoiler(
+    handle: u64,
+    chat_id: i64,
+    items: Vec<UploadItemDto>,
+    reply_to_msg_id: i32,
+    top_msg_id: i32,
+    options: crate::SendOptions,
+) -> Result<Vec<crate::OutgoingMessageResult>, MtprotoError> {
+    crate::secret::send_uploaded_album_spoiler(
+        handle,
+        chat_id,
+        items,
+        reply_to_msg_id,
+        top_msg_id,
+        options,
+    )
+}
+
+/// Prepare a Secret Chat DH handshake request; no RPC is sent until
+/// the app persists the state and transmits it.
+#[uniffi::export]
+pub fn prepare_secret_chat_request(
+    handle: u64,
+    peer_user_id: i64,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::prepare_secret_chat_request(handle, peer_user_id)
+}
+
+#[uniffi::export]
+pub fn transmit_secret_chat_request(
+    handle: u64,
+    state_json: String,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::transmit_secret_chat_request(handle, state_json)
+}
+
+#[uniffi::export]
+pub fn prepare_secret_chat_accept(
+    handle: u64,
+    chat: crate::SecretChatDto,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::prepare_secret_chat_accept(handle, chat)
+}
+
+#[uniffi::export]
+pub fn transmit_secret_chat_accept(
+    handle: u64,
+    state_json: String,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::transmit_secret_chat_accept(handle, state_json)
+}
+
+#[uniffi::export]
+pub fn apply_secret_chat_update(
+    handle: u64,
+    state_json: String,
+    chat: crate::SecretChatDto,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::apply_secret_chat_update(handle, state_json, chat)
+}
+
+#[uniffi::export]
+pub fn discard_secret_chat(
+    handle: u64,
+    state_json: String,
+    delete_history: bool,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::discard_secret_chat(handle, state_json, delete_history)
+}
+
+#[uniffi::export]
+pub fn discard_secret_chat_by_id(
+    handle: u64,
+    chat_id: i32,
+    delete_history: bool,
+) -> Result<(), MtprotoError> {
+    crate::secret_chat::discard_secret_chat_by_id(handle, chat_id, delete_history)
+}
+
+#[uniffi::export]
+pub fn flush_secret_pending(
+    handle: u64,
+    state_json: String,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::flush_secret_pending(handle, state_json)
+}
+
+#[uniffi::export]
+pub fn send_secret_text(
+    handle: u64,
+    state_json: String,
+    text: String,
+    ttl_seconds: i32,
+) -> Result<crate::SecretSendResultDto, MtprotoError> {
+    crate::secret_chat::send_secret_text(handle, state_json, text, ttl_seconds)
+}
+
+#[uniffi::export]
+pub fn set_secret_ttl(
+    handle: u64,
+    state_json: String,
+    ttl_seconds: i32,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::set_secret_ttl(handle, state_json, ttl_seconds)
+}
+
+#[uniffi::export]
+pub fn read_secret_history(
+    handle: u64,
+    state_json: String,
+    max_date: i32,
+) -> Result<crate::SecretChatResultDto, MtprotoError> {
+    crate::secret_chat::read_secret_history(handle, state_json, max_date)
+}
+
+#[uniffi::export]
+pub fn process_secret_message(
+    handle: u64,
+    state_json: String,
+    message: crate::SecretEncryptedMessageDto,
+) -> Result<crate::SecretProcessResultDto, MtprotoError> {
+    crate::secret_chat::process_secret_message(handle, state_json, message)
+}
+
+#[uniffi::export]
+pub fn get_privacy_settings(
+    handle: u64,
+    key: crate::PrivacyKeyDto,
+) -> Result<crate::PrivacySettingsDto, MtprotoError> {
+    crate::privacy::get_privacy_settings(handle, key)
+}
+
+#[uniffi::export]
+pub fn set_privacy_settings(
+    handle: u64,
+    value: crate::PrivacySettingsDto,
+) -> Result<crate::PrivacySettingsDto, MtprotoError> {
+    crate::privacy::set_privacy_settings(handle, value)
+}
+
+#[uniffi::export]
+pub fn get_all_stories(
+    handle: u64,
+    state_token: Option<String>,
+    hidden: bool,
+) -> Result<crate::StoriesFeedDto, MtprotoError> {
+    crate::stories::get_all_stories(handle, state_token, hidden)
+}
+
+#[uniffi::export]
+pub fn get_peer_stories(
+    handle: u64,
+    peer_id: i64,
+) -> Result<crate::PeerStoriesDto, MtprotoError> {
+    crate::stories::get_peer_stories(handle, peer_id)
+}
+
+#[uniffi::export]
+pub fn read_stories(handle: u64, peer_id: i64, max_id: i32) -> Result<Vec<i32>, MtprotoError> {
+    crate::stories::read_stories(handle, peer_id, max_id)
+}
+
+#[uniffi::export]
+pub fn download_story_media(
+    handle: u64,
+    peer_id: i64,
+    story_id: i32,
+    dest_path: String,
+) -> Result<String, MtprotoError> {
+    crate::stories::download_story_media(handle, peer_id, story_id, dest_path)
+}
+
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn send_story(
+    handle: u64,
+    peer_id: i64,
+    path: String,
+    kind: String,
+    mime_type: String,
+    file_name: String,
+    caption: String,
+    privacy: String,
+    selected_peer_ids: Vec<i64>,
+    period: i32,
+    pinned: bool,
+    noforwards: bool,
+    width: i32,
+    height: i32,
+    duration: i32,
+) -> Result<crate::StoryDto, MtprotoError> {
+    crate::stories::send_story(
+        handle,
+        peer_id,
+        path,
+        kind,
+        mime_type,
+        file_name,
+        caption,
+        privacy,
+        selected_peer_ids,
+        period,
+        pinned,
+        noforwards,
+        width,
+        height,
+        duration,
+    )
+}
+
+#[uniffi::export]
+pub fn send_story_reaction(
+    handle: u64,
+    peer_id: i64,
+    story_id: i32,
+    emoticon: String,
+) -> Result<(), MtprotoError> {
+    crate::stories::send_story_reaction(handle, peer_id, story_id, emoticon)
+}
+
+#[uniffi::export]
+pub fn reply_to_story(
+    handle: u64,
+    peer_id: i64,
+    story_id: i32,
+    text: String,
+) -> Result<(), MtprotoError> {
+    crate::stories::reply_to_story(handle, peer_id, story_id, text)
+}
+
+#[uniffi::export]
+pub fn get_stories_archive(
+    handle: u64,
+    peer_id: i64,
+    offset_id: i32,
+    limit: i32,
+) -> Result<crate::StoryArchiveDto, MtprotoError> {
+    crate::stories::get_stories_archive(handle, peer_id, offset_id, limit)
+}
+
+#[uniffi::export]
+pub fn delete_stories(
+    handle: u64,
+    peer_id: i64,
+    ids: Vec<i32>,
+) -> Result<Vec<i32>, MtprotoError> {
+    crate::stories::delete_stories(handle, peer_id, ids)
+}
+
+#[uniffi::export]
+pub fn toggle_story_pinned(
+    handle: u64,
+    peer_id: i64,
+    ids: Vec<i32>,
+    pinned: bool,
+) -> Result<Vec<i32>, MtprotoError> {
+    crate::stories::toggle_story_pinned(handle, peer_id, ids, pinned)
+}
+
+#[uniffi::export]
+pub fn start_live_story(
+    handle: u64,
+    peer_id: i64,
+    caption: String,
+    privacy: String,
+    selected_peer_ids: Vec<i64>,
+    rtmp_stream: bool,
+    messages_enabled: bool,
+) -> Result<crate::StoryDto, MtprotoError> {
+    crate::stories::start_live_story(
+        handle,
+        peer_id,
+        caption,
+        privacy,
+        selected_peer_ids,
+        rtmp_stream,
+        messages_enabled,
+    )
+}
+
+#[uniffi::export]
+pub fn get_live_story_rtmp_url(
+    handle: u64,
+    peer_id: i64,
+) -> Result<crate::LiveRtmpUrlDto, MtprotoError> {
+    crate::stories::get_live_story_rtmp_url(handle, peer_id)
+}
+
+#[uniffi::export]
+pub fn get_nearby_peers(
+    handle: u64,
+    latitude: f64,
+    longitude: f64,
+    accuracy_radius: Option<i32>,
+    self_expires: Option<i32>,
+) -> Result<crate::NearbyResultDto, MtprotoError> {
+    crate::nearby::get_nearby_peers(handle, latitude, longitude, accuracy_radius, self_expires)
+}
+
+#[uniffi::export]
+pub fn get_sponsored_messages(
+    handle: u64,
+    peer_id: i64,
+) -> Result<crate::SponsoredMessagesDto, MtprotoError> {
+    crate::nearby::get_sponsored_messages(handle, peer_id)
+}
+
+#[uniffi::export]
+pub fn view_sponsored_message(
+    handle: u64,
+    random_id: Vec<u8>,
+) -> Result<bool, MtprotoError> {
+    crate::nearby::view_sponsored_message(handle, random_id)
+}
+
+#[uniffi::export]
+pub fn click_sponsored_message(
+    handle: u64,
+    random_id: Vec<u8>,
+    media: bool,
+    fullscreen: bool,
+) -> Result<bool, MtprotoError> {
+    crate::nearby::click_sponsored_message(handle, random_id, media, fullscreen)
+}
+
+#[uniffi::export]
+pub fn report_sponsored_message(
+    handle: u64,
+    random_id: Vec<u8>,
+    option: Vec<u8>,
+) -> Result<crate::SponsoredReportResultDto, MtprotoError> {
+    crate::nearby::report_sponsored_message(handle, random_id, option)
+}
+
 #[uniffi::export]
 pub fn get_contacts(handle: u64) -> Result<Vec<crate::SearchPeerDto>, MtprotoError> {
     mono_proto_client::contacts::get_contacts(handle)
@@ -2379,6 +2758,17 @@ pub fn update_notify_settings(
         stories_muted,
         sound,
     )
+}
+
+/// Change only `mute_until` for one dialog, retaining previews, sound,
+/// silent, stories and inherit flags exactly as the server has them.
+#[uniffi::export]
+pub fn set_notify_mute(
+    handle: u64,
+    chat_id: i64,
+    mute_until: i32,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::set_dialog_mute(handle, chat_id, Some(mute_until), || true)
 }
 
 #[uniffi::export]
@@ -3883,6 +4273,16 @@ pub fn save_call_debug(
 }
 
 #[uniffi::export]
+pub fn search_call_history(
+    handle: u64,
+    missed_only: bool,
+    offset_id: i32,
+    limit: i32,
+) -> Result<crate::CallHistoryPageDto, MtprotoError> {
+    crate::calls::search_call_history(handle, missed_only, offset_id, limit)
+}
+
+#[uniffi::export]
 pub fn get_dh_config(handle: u64, version: i32) -> Result<crate::DhConfigDto, MtprotoError> {
     crate::call_dh::get_dh_config(handle, version)
 }
@@ -4166,4 +4566,168 @@ pub fn get_rich_message_policy(
         max_media: policy.max_media as i32,
         max_table_columns: policy.max_table_columns as i32,
     })
+}
+
+#[uniffi::export]
+pub fn get_two_step_state(
+    handle: u64,
+) -> Result<crate::TwoStepStateDto, MtprotoError> {
+    mono_proto_client::account::get_two_step_state(handle)
+}
+
+#[uniffi::export]
+pub fn get_two_step_email(
+    handle: u64,
+    current_password: String,
+) -> Result<Option<String>, MtprotoError> {
+    mono_proto_client::account::get_two_step_email(handle, current_password)
+}
+
+#[uniffi::export]
+pub fn update_two_step(
+    handle: u64,
+    current_password: Option<String>,
+    new_password: Option<String>,
+    hint: String,
+    email: Option<String>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::update_two_step(
+        handle,
+        current_password,
+        new_password,
+        hint,
+        email,
+    )
+}
+
+#[uniffi::export]
+pub fn delete_account(
+    handle: u64,
+    reason: String,
+    password: Option<String>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::delete_account(handle, reason, password)
+}
+
+#[uniffi::export]
+pub fn get_account_ttl_days(handle: u64) -> Result<i32, MtprotoError> {
+    mono_proto_client::account::get_account_ttl_days(handle)
+}
+
+#[uniffi::export]
+pub fn set_account_ttl_days(handle: u64, days: i32) -> Result<(), MtprotoError> {
+    mono_proto_client::account::set_account_ttl_days(handle, days)
+}
+
+#[uniffi::export]
+pub fn send_change_phone_code(
+    handle: u64,
+    phone: String,
+) -> Result<AuthCodeSent, MtprotoError> {
+    mono_proto_client::account::send_change_phone_code(handle, phone)
+}
+
+#[uniffi::export]
+pub fn change_phone(
+    handle: u64,
+    phone: String,
+    phone_code_hash: String,
+    phone_code: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::change_phone(handle, phone, phone_code_hash, phone_code)
+}
+
+#[uniffi::export]
+pub fn terminate_other_sessions(handle: u64) -> Result<(), MtprotoError> {
+    mono_proto_client::account::terminate_other_sessions(handle)
+}
+
+#[uniffi::export]
+pub fn sign_up(
+    handle: u64,
+    phone: String,
+    phone_code_hash: String,
+    first_name: String,
+    last_name: String,
+) -> Result<AuthSignedIn, MtprotoError> {
+    mono_proto_client::account::sign_up(handle, phone, phone_code_hash, first_name, last_name)
+}
+
+#[uniffi::export]
+pub fn get_themes(handle: u64) -> Result<Vec<crate::ThemeDto>, MtprotoError> {
+    mono_proto_client::account::get_themes(handle)
+}
+
+#[uniffi::export]
+pub fn install_theme(
+    handle: u64,
+    id: i64,
+    access_hash: i64,
+    dark: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::install_theme(handle, id, access_hash, dark)
+}
+
+#[uniffi::export]
+pub fn save_theme(
+    handle: u64,
+    id: i64,
+    access_hash: i64,
+    unsave: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::save_theme(handle, id, access_hash, unsave)
+}
+
+#[uniffi::export]
+pub fn create_theme(
+    handle: u64,
+    title: String,
+    slug: String,
+    accent_color: i32,
+    dark: bool,
+) -> Result<crate::ThemeDto, MtprotoError> {
+    mono_proto_client::account::create_theme(handle, title, slug, accent_color, dark)
+}
+
+#[uniffi::export]
+pub fn get_chat_themes(handle: u64) -> Result<Vec<crate::ChatThemeDto>, MtprotoError> {
+    mono_proto_client::account::get_chat_themes(handle)
+}
+
+#[uniffi::export]
+pub fn set_chat_theme(
+    handle: u64,
+    chat_id: i64,
+    emoticon: Option<String>,
+    gift_slug: Option<String>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::set_chat_theme(handle, chat_id, emoticon, gift_slug)
+}
+
+#[uniffi::export]
+pub fn set_chat_wallpaper(
+    handle: u64,
+    chat_id: i64,
+    wallpaper_id: i64,
+    access_hash: i64,
+    for_both: bool,
+    revert: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::account::set_chat_wallpaper(
+        handle,
+        chat_id,
+        wallpaper_id,
+        access_hash,
+        for_both,
+        revert,
+    )
+}
+
+#[uniffi::export]
+pub fn import_history(
+    handle: u64,
+    chat_id: i64,
+    file_path: String,
+) -> Result<String, MtprotoError> {
+    mono_proto_client::account::import_history(handle, chat_id, file_path)
 }

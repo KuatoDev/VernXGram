@@ -5,6 +5,138 @@ pub struct BotCommandDto {
     pub description: String,
 }
 
+/// One `peerLocated` entry from `contacts.getLocated`.
+#[derive(uniffi::Record)]
+pub struct NearbyPeerDto {
+    pub peer_id: i64,
+    pub title: String,
+    pub username: Option<String>,
+    /// Active entries from the `usernames` vector, in server order.
+    pub usernames: Vec<String>,
+    /// `user`, `group`, or `channel`.
+    pub kind: String,
+    /// Server-reported distance in metres.
+    pub distance_m: i32,
+    pub members_count: Option<i32>,
+    /// Unix time until which the peer stays discoverable.
+    pub expires: i32,
+}
+
+/// `contacts.getLocated` result: nearby peers plus this account's own
+/// discoverability expiry (`peerSelfLocated`), when the server sent one.
+#[derive(uniffi::Record)]
+pub struct NearbyResultDto {
+    pub peers: Vec<NearbyPeerDto>,
+    pub self_expires: Option<i32>,
+    /// Named parts the server sent that could not be shown as-is
+    /// (missing title, unknown peer kind); never silently dropped.
+    pub failures: Vec<String>,
+}
+
+/// One `sponsoredMessage` from `messages.getSponsoredMessages`.
+#[derive(uniffi::Record)]
+pub struct SponsoredMessageDto {
+    /// Opaque id echoed back to view/click reporting.
+    pub random_id: Vec<u8>,
+    pub url: String,
+    pub title: String,
+    pub message: String,
+    pub button_text: String,
+    pub sponsor_info: Option<String>,
+    pub additional_info: Option<String>,
+    pub recommended: bool,
+    pub can_report: bool,
+    pub min_display_duration: Option<i32>,
+    pub max_display_duration: Option<i32>,
+    /// `entities` in the same JSON shape as message entities.
+    pub entities_json: Option<String>,
+    /// `photo.id` when the sponsored message carries a photo.
+    pub photo_id: Option<i64>,
+    /// Inline JPEG bytes from the photo's stripped/cached size, when sent.
+    pub photo_thumb: Option<Vec<u8>>,
+    /// `media` kind: `photo`, `video`, `document`, or the TL variant name.
+    pub media_kind: Option<String>,
+    /// Inline JPEG bytes from the media's stripped/cached thumb, when sent.
+    pub media_thumb: Option<Vec<u8>>,
+    /// Media-index key of the sponsored photo, for the existing
+    /// `download_message_media`/`download_message_display` path with the
+    /// channel peer id. Synthetic negative id, never a real message id.
+    pub photo_key: Option<i32>,
+    /// Media-index key of the sponsored media, same download path.
+    pub media_key: Option<i32>,
+    /// Original document file name, when the server sent one.
+    pub media_file_name: Option<String>,
+    /// Original media MIME type, when the server sent one. Photos carry
+    /// no MIME type in TL, so this stays `None` for them.
+    pub media_mime_type: Option<String>,
+    /// `color` PeerColor id, when the server sent a plain peer color.
+    pub color_id: Option<i32>,
+    /// Resolved accent RGB (`help.getPeerColors` set or collectible
+    /// `accent_color`), when resolution succeeded.
+    pub accent_color: Option<i32>,
+    pub accent_dark_color: Option<i32>,
+    /// Full gradient color set, when the peer color carries more than
+    /// the single accent; never truncated to the first entry silently.
+    pub accent_colors: Vec<i32>,
+    pub accent_dark_colors: Vec<i32>,
+    pub background_emoji_id: Option<i64>,
+    /// Named failure resolving `color`, when it could not be used.
+    pub color_error: Option<String>,
+    /// The `photo` field was present (including `photoEmpty`).
+    pub photo_present: bool,
+    /// The `media` field was present (including empty variants).
+    pub media_present: bool,
+    /// `media.spoiler` on photo/document media.
+    pub media_spoiler: bool,
+    /// Video document carries `nosound`.
+    pub media_video_nosound: bool,
+    /// Webpage fields, when `media` is a real `webPage`.
+    pub webpage_title: Option<String>,
+    pub webpage_description: Option<String>,
+    pub webpage_url: Option<String>,
+    pub webpage_display_url: Option<String>,
+    pub webpage_site_name: Option<String>,
+    pub webpage_author: Option<String>,
+    pub webpage_type: Option<String>,
+    pub webpage_embed_url: Option<String>,
+    pub webpage_embed_type: Option<String>,
+    pub webpage_embed_width: Option<i32>,
+    pub webpage_embed_height: Option<i32>,
+    pub webpage_duration: Option<i32>,
+    /// Webpage cover photo present alongside a webpage document.
+    pub webpage_photo_present: bool,
+    pub webpage_photo_key: Option<i32>,
+    pub webpage_photo_thumb: Option<Vec<u8>>,
+    /// Named media/entity parts present but not renderable here.
+    pub unsupported: Vec<String>,
+}
+
+/// One `sponsoredMessageReportOption` from a report flow.
+#[derive(uniffi::Record)]
+pub struct SponsoredReportOptionDto {
+    pub text: String,
+    pub option: Vec<u8>,
+}
+
+/// `channels.SponsoredMessageReportResult` from
+/// `messages.reportSponsoredMessage`.
+#[derive(uniffi::Record)]
+pub struct SponsoredReportResultDto {
+    /// `choose_option`, `ads_hidden`, or `reported`.
+    pub kind: String,
+    pub title: Option<String>,
+    pub options: Vec<SponsoredReportOptionDto>,
+}
+
+/// `messages.sponsoredMessages` page with its display cadence fields.
+#[derive(uniffi::Record)]
+pub struct SponsoredMessagesDto {
+    pub posts_between: Option<i32>,
+    pub start_delay: Option<i32>,
+    pub between_delay: Option<i32>,
+    pub messages: Vec<SponsoredMessageDto>,
+}
+
 #[derive(uniffi::Record)]
 pub struct HistoryPageDto {
     pub messages: Vec<MessageDto>,
@@ -352,6 +484,10 @@ pub struct MessageDto {
     /// `None` means the cached record predates media privacy metadata.
     #[uniffi(default = None)]
     pub media_preview_restricted: Option<bool>,
+    #[uniffi(default = None)]
+    pub media_spoiler: Option<bool>,
+    #[uniffi(default = None)]
+    pub media_ttl_seconds: Option<i32>,
     /// `message.summary_from_language`: server marked the message summarizable.
     #[uniffi(default = None)]
     pub summary_from_language: Option<String>,
@@ -713,6 +849,45 @@ pub enum UpdateEventDto {
         phone_call_id: i64,
         data: Vec<u8>,
     },
+    SecretChatChanged {
+        chat: SecretChatDto,
+    },
+    SecretMessageReceived {
+        message: SecretEncryptedMessageDto,
+    },
+    SecretChatTyping {
+        chat_id: i32,
+    },
+    SecretMessagesRead {
+        chat_id: i32,
+        max_date: i32,
+    },
+}
+
+pub type SecretChatDto = mono_proto_types::events::SecretChatDto;
+
+#[uniffi::remote(Record)]
+pub struct SecretChatDto {
+    pub id: i32,
+    pub access_hash: i64,
+    pub state: String,
+    pub admin_id: i64,
+    pub participant_id: i64,
+    pub date: i32,
+    pub g_a_or_b: Vec<u8>,
+    pub key_fingerprint: i64,
+    pub history_deleted: bool,
+}
+
+pub type SecretEncryptedMessageDto = mono_proto_types::events::SecretEncryptedMessageDto;
+
+#[uniffi::remote(Record)]
+pub struct SecretEncryptedMessageDto {
+    pub random_id: i64,
+    pub chat_id: i32,
+    pub date: i32,
+    pub bytes: Vec<u8>,
+    pub file_id: i64,
 }
 
 pub type ChannelCursorDto = mono_proto_types::dto::ChannelCursorDto;
@@ -1191,11 +1366,81 @@ pub struct CallKeyDto {
     pub key_fingerprint: i64,
 }
 
+/// One `messageActionPhoneCall` service message from the server call log
+/// (`messages.search` with `inputMessagesFilterPhoneCalls`, empty peer).
+#[derive(uniffi::Record)]
+pub struct CallHistoryEntryDto {
+    pub message_id: i32,
+    pub peer_id: i64,
+    /// Display name from the response's user list; empty when absent.
+    pub peer_title: String,
+    pub date: i32,
+    pub outgoing: bool,
+    pub video: bool,
+    pub call_id: i64,
+    /// `missed` | `disconnect` | `hangup` | `busy` | `migrate_conference_call`, empty when absent.
+    pub discard_reason: String,
+    pub duration: Option<i32>,
+}
+
+#[derive(uniffi::Record)]
+pub struct CallHistoryPageDto {
+    pub entries: Vec<CallHistoryEntryDto>,
+    /// Server-side total for the filter; -1 when the response carried no count.
+    pub total_count: i32,
+}
+
 #[derive(uniffi::Record)]
 pub struct ArchiveSettingsDto {
     pub keep_archived_unmuted: bool,
     pub keep_archived_folders: bool,
     pub archive_and_mute_new_noncontact_peers: bool,
+}
+
+/// One `inputPrivacyKey` (https://core.telegram.org/type/InputPrivacyKey).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PrivacyKeyDto {
+    StatusTimestamp,
+    ChatInvite,
+    PhoneCall,
+    PhoneP2p,
+    Forwards,
+    ProfilePhoto,
+    PhoneNumber,
+    AddedByPhone,
+    VoiceMessages,
+    About,
+    Birthday,
+    StarGiftsAutoSave,
+    NoPaidMessages,
+    SavedMusic,
+}
+
+/// Base audience of one privacy key: `privacyValueAllowAll`,
+/// `privacyValueAllowContacts`, or `privacyValueDisallowAll`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum PrivacyAudienceDto {
+    Everybody,
+    MyContacts,
+    Nobody,
+}
+
+/// Rules of one privacy key (`account.privacyRules`). User ids are raw
+/// Telegram user ids; chat ids are app `PeerId` values (basic groups
+/// `-id`, channels `-(1_000_000_000_000 + id)`), encoded from the raw TL
+/// ids by chat kind. `bots` is `None` when the server sent neither
+/// `privacyValueAllowBots` nor `privacyValueDisallowBots`.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PrivacySettingsDto {
+    pub key: PrivacyKeyDto,
+    pub audience: PrivacyAudienceDto,
+    pub always_allow_user_ids: Vec<i64>,
+    pub never_allow_user_ids: Vec<i64>,
+    pub always_allow_chat_ids: Vec<i64>,
+    pub never_allow_chat_ids: Vec<i64>,
+    pub allow_close_friends: bool,
+    pub allow_premium: bool,
+    pub bots: Option<bool>,
 }
 
 /// One exported invite link (`chatInviteExported`); the public-join-requests
@@ -1429,4 +1674,97 @@ pub struct RichMessagePolicyDto {
     pub max_depth: i32,
     pub max_media: i32,
     pub max_table_columns: i32,
+}
+
+/// One `storyItem` (https://core.telegram.org/constructor/storyItem).
+/// `media_kind` is `photo`, `video`, `live`, or `unsupported`; `privacy` is
+/// `everyone`, `contacts`, `close_friends`, `selected`, or empty when the
+/// server did not include privacy rules (other peers' stories).
+#[derive(uniffi::Record)]
+pub struct StoryDto {
+    pub peer_id: i64,
+    pub story_id: i32,
+    pub date: i32,
+    pub expire_date: i32,
+    pub caption: Option<String>,
+    pub media_kind: String,
+    pub width: i32,
+    pub height: i32,
+    pub duration: i32,
+    pub views_count: i32,
+    pub reactions_count: i32,
+    pub sent_reaction: Option<String>,
+    pub pinned: bool,
+    pub public: bool,
+    pub close_friends: bool,
+    pub out: bool,
+    pub privacy: String,
+    pub live_call_id: i64,
+    pub live_call_access_hash: i64,
+}
+
+#[derive(uniffi::Record)]
+pub struct PeerStoriesDto {
+    pub peer_id: i64,
+    pub title: String,
+    pub username: Option<String>,
+    pub max_read_id: i32,
+    pub stories: Vec<StoryDto>,
+}
+
+#[derive(uniffi::Record)]
+pub struct StoriesFeedDto {
+    pub state: String,
+    pub has_more: bool,
+    pub peers: Vec<PeerStoriesDto>,
+}
+
+#[derive(uniffi::Record)]
+pub struct StoryArchiveDto {
+    pub count: i32,
+    pub stories: Vec<StoryDto>,
+}
+
+/// `phone.groupCallStreamRtmpUrl` for a live story RTMP stream.
+#[derive(uniffi::Record)]
+pub struct LiveRtmpUrlDto {
+    pub url: String,
+    pub key: String,
+}
+
+pub type TwoStepStateDto = mono_proto_client::account::TwoStepStateDto;
+
+#[uniffi::remote(Record)]
+pub struct TwoStepStateDto {
+    pub has_password: bool,
+    pub hint: Option<String>,
+    pub has_recovery: bool,
+    pub email_unconfirmed_pattern: Option<String>,
+    pub pending_reset_date: Option<i32>,
+}
+
+pub type ChatThemeDto = mono_proto_client::account::ChatThemeDto;
+
+#[uniffi::remote(Record)]
+pub struct ChatThemeDto {
+    pub emoticon: Option<String>,
+    pub gift_slug: Option<String>,
+    pub gift_title: Option<String>,
+}
+
+pub type ThemeDto = mono_proto_client::account::ThemeDto;
+
+#[uniffi::remote(Record)]
+pub struct ThemeDto {
+    pub id: i64,
+    pub access_hash: i64,
+    pub slug: String,
+    pub title: String,
+    pub emoticon: Option<String>,
+    pub installs_count: Option<i32>,
+    pub creator: bool,
+    pub is_default: bool,
+    pub for_chat: bool,
+    pub accent_color: Option<i32>,
+    pub dark: bool,
 }

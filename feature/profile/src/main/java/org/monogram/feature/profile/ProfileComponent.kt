@@ -37,6 +37,15 @@ class ProfileComponent(
 
     val state: StateFlow<ProfileStore.State> = store.stateFlow
 
+    private val extrasStore by lazy {
+        instanceKeeper.getStore("profile-extras") {
+            ProfileExtrasStoreFactory(storeFactory, client).create()
+        }
+    }
+    val extrasState: StateFlow<ProfileExtrasStore.State> by lazy { extrasStore.stateFlow }
+
+    fun onProfileExtras(intent: ProfileExtrasStore.Intent) = extrasStore.accept(intent)
+
     fun onRefresh() = store.accept(ProfileStore.Intent.Refresh)
     fun onBack() = onBack.invoke()
     fun onMessage() = onOpenChat(peerId)
@@ -150,6 +159,9 @@ class ProfileComponent(
 
     fun onSetForum(enabled: Boolean, tabs: Boolean) =
         store.accept(ProfileStore.Intent.SetForum(enabled, tabs))
+
+    /** Group/channel management calls; rights stay server-enforced. */
+    val manageClient: MtprotoClient get() = client
 
     fun onClearManagementError() =
         store.accept(ProfileStore.Intent.ClearManagementError)

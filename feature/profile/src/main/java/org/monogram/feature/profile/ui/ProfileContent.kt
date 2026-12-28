@@ -257,6 +257,14 @@ fun ProfileContent(
                                     )
                                 }
                             }
+                            item(key = "group-manage") {
+                                Box(modifier = Modifier.animateItem()) {
+                                    ProfileGroupManageSection(
+                                        state = state,
+                                        component = component,
+                                    )
+                                }
+                            }
                             item(key = "user-actions") {
                                 ProfileUserActions(
                                     profile = profile,
@@ -302,12 +310,16 @@ fun ProfileContent(
         onDialogChange = { managementDialog = it },
     )
     if (showEdit && profile != null && profile.isSelf) {
+        val extrasState by component.extrasState.collectAsStateWithLifecycle()
         ProfileEditDialog(
             profile = profile,
             saving = state.editSaving,
             error = state.editError,
             onDismiss = { showEdit = false },
             onSave = component::onSaveSelfProfile,
+            extrasState = extrasState,
+            mediaRepository = component.mediaRepository,
+            onExtrasIntent = component::onProfileExtras,
         )
     }
     if (showAvatar) {

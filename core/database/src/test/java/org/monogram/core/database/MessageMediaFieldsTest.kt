@@ -19,7 +19,7 @@ import org.monogram.core.models.TextEntity
 class MessageMediaFieldsTest {
     @Test
     fun schemaVersionIsCurrent() {
-        assertEquals(15, DatabaseProvider.SCHEMA_VERSION)
+        assertEquals(17, DatabaseProvider.SCHEMA_VERSION)
     }
 
     @Test
@@ -35,6 +35,8 @@ class MessageMediaFieldsTest {
         assertTrue(DatabaseProvider.hasMigrationPath(11, 12))
         assertTrue(DatabaseProvider.hasMigrationPath(13, 14))
         assertTrue(DatabaseProvider.hasMigrationPath(14, 15))
+        assertTrue(DatabaseProvider.hasMigrationPath(15, 16))
+        assertTrue(DatabaseProvider.hasMigrationPath(16, 17))
         assertFalse(DatabaseProvider.hasMigrationPath(32))
         assertFalse(DatabaseProvider.hasMigrationPath(3, 2))
     }
@@ -78,6 +80,8 @@ class MessageMediaFieldsTest {
                 viaBot = "gif",
                 senderName = "Bob",
                 summaryFromLanguage = "en",
+                mediaSpoiler = true,
+                mediaTtlSeconds = 30,
                 replyMarkup =
                     ReplyMarkup(
                         kind = ReplyMarkupKind.Inline,
@@ -102,6 +106,8 @@ class MessageMediaFieldsTest {
         assertEquals(1280, back.mediaWidth)
         assertEquals(720, back.mediaHeight)
         assertEquals("video", back.mediaKind)
+        assertEquals(true, back.mediaSpoiler)
+        assertEquals(30, back.mediaTtlSeconds)
         assertEquals("doc:1:thumb", back.thumbCacheKey)
         assertEquals("bold", back.replyQuote)
         assertEquals(listOf(TextEntity("bold", 0, 4)), back.replyQuoteEntities)

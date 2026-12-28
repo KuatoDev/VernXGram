@@ -1,5 +1,6 @@
 package org.monogram.feature.dialog.ui
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -21,10 +22,15 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
     onLink: ((String) -> Unit)? = null,
     onSpoilerClick: (() -> Unit)? = null,
     markColor: Color = linkColor.copy(alpha = 0.24f),
+    linkBrush: Brush? = null,
 ) {
     val len = text.length
     val linkStyle = TextLinkStyles(
-        style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
+        style = SpanStyle(
+            color = linkColor,
+            brush = linkBrush,
+            textDecoration = TextDecoration.Underline,
+        ),
     )
     for (entity in entities) {
         val start = entity.offset.coerceIn(0, len)
@@ -78,7 +84,7 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
             }
 
             "blockquote" -> addStyle(
-                SpanStyle(fontStyle = FontStyle.Italic, color = linkColor.copy(alpha = 0.92f)),
+                SpanStyle(fontStyle = FontStyle.Italic, color = linkColor.copy(alpha = 0.92f), brush = linkBrush),
                 start,
                 end,
             )
@@ -103,7 +109,11 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
                     addLink(LinkAnnotation.Url(href, linkStyle), start, end)
                 } else if (entity.kind in setOf("hashtag", "bot_command", "cashtag", "mention")) {
                     addStyle(
-                        SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
+                        SpanStyle(
+                            color = linkColor,
+                            brush = linkBrush,
+                            textDecoration = TextDecoration.Underline,
+                        ),
                         start,
                         end,
                     )
