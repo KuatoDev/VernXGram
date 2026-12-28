@@ -82,6 +82,7 @@ class MessageMediaViewerSaverTest {
         val message = Message(
             id = MessageId(PeerId(1L), 7),
             senderId = PeerId(2L),
+            text = null,
             date = 1_700_000_000L,
             outgoing = false,
             mediaKind = "photo",

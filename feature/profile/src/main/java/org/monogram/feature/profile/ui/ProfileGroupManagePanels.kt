@@ -1103,10 +1103,7 @@ internal fun GmAffiliateDialog(context: GmContext, onDismiss: () -> Unit) {
 internal fun GmSuggestedPostsDialog(context: GmContext, onDismiss: () -> Unit) {
     val writer = remember { GmWriter(context, onDismiss) }
     val scope = rememberCoroutineScope()
-    val caps = groupManageCapabilities(
-        context.state.management,
-        context.settings,
-    )
+    val caps = context.caps
     val monoforumId = if (context.settings.monoforum) {
         context.peerId
     } else {

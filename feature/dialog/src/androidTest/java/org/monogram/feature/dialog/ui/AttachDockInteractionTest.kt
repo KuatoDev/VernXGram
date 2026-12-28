@@ -48,7 +48,7 @@ class AttachDockInteractionTest {
                                 true,
                                 { calls += "gallery" },
                                 { calls += "file" },
-                                { calls += "location" },
+                                onSendLocation = { calls += "location" },
                                 onCreatePoll = { calls += "poll" },
                                 onCreateChecklist = { calls += "checklist" })
                         }
