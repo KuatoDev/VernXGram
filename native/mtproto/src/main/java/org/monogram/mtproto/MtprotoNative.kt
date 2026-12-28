@@ -1341,7 +1341,7 @@ interface MtprotoNative {
         chatId: Long,
         userId: Long,
         revokeHistory: Boolean,
-    ) = throw MtprotoException.Message("removeGroupMember requires native rebuild")
+    ): Unit = throw MtprotoException.Message("removeGroupMember requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setChannelAdmin(
@@ -1350,7 +1350,7 @@ interface MtprotoNative {
         userId: Long,
         rights: GroupAdminRightsDto,
         rank: String?,
-    ) = throw MtprotoException.Message("setChannelAdmin requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setChannelAdmin requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setGroupAdmin(
@@ -1358,7 +1358,7 @@ interface MtprotoNative {
         chatId: Long,
         userId: Long,
         isAdmin: Boolean,
-    ) = throw MtprotoException.Message("setGroupAdmin requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setGroupAdmin requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setChannelRestrictions(
@@ -1366,42 +1366,42 @@ interface MtprotoNative {
         chatId: Long,
         participantId: Long,
         rights: GroupBannedRightsDto,
-    ) = throw MtprotoException.Message("setChannelRestrictions requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setChannelRestrictions requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setGroupTitle(
         handle: Long,
         chatId: Long,
         title: String,
-    ) = throw MtprotoException.Message("setGroupTitle requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setGroupTitle requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setGroupPhoto(
         handle: Long,
         chatId: Long,
         item: UploadItemDto,
-    ) = throw MtprotoException.Message("setGroupPhoto requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setGroupPhoto requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setGroupAbout(
         handle: Long,
         chatId: Long,
         about: String,
-    ) = throw MtprotoException.Message("setGroupAbout requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setGroupAbout requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setGroupUsername(
         handle: Long,
         chatId: Long,
         username: String,
-    ) = throw MtprotoException.Message("setGroupUsername requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setGroupUsername requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setDefaultRestrictions(
         handle: Long,
         chatId: Long,
         rights: GroupBannedRightsDto,
-    ) = throw MtprotoException.Message("setDefaultRestrictions requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setDefaultRestrictions requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun transferGroupOwnership(
@@ -1409,7 +1409,7 @@ interface MtprotoNative {
         chatId: Long,
         userId: Long,
         password: String,
-    ) = throw MtprotoException.Message("transferGroupOwnership requires native rebuild")
+    ): Unit = throw MtprotoException.Message("transferGroupOwnership requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun setForumEnabled(
@@ -1417,7 +1417,7 @@ interface MtprotoNative {
         chatId: Long,
         enabled: Boolean,
         tabs: Boolean,
-    ) = throw MtprotoException.Message("setForumEnabled requires native rebuild")
+    ): Unit = throw MtprotoException.Message("setForumEnabled requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun getGroupManagementState(
