@@ -204,8 +204,8 @@ internal fun ContactPickerSheet(
                                         android.content.Intent.createChooser(send, inviteTitle),
                                     )
                                 }
+                                is Outcome.Err -> inviteError = result.telegramError
                             }
-                            is Outcome.Err -> inviteError = result.telegramError
                         }
                     },
                 )
