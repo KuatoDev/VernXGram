@@ -108,7 +108,7 @@ private fun ByteArray.sponsoredKey(): String =
     joinToString("") { byte -> "%02x".format(byte) }
 
 /** One in-flight sponsored report: bound target, options, busy flag. */
-private data class SponsoredReportFlow(
+internal data class SponsoredReportFlow(
     val randomId: ByteArray,
     val choice: SponsoredReportResult? = null,
     val busy: Boolean = false,
@@ -1609,11 +1609,11 @@ private fun sponsoredAnnotatedText(
         ok
     }
     val linkStyle = TextLinkStyles(
-        style = SpanStyle(
-            color = linkColor,
-            brush = linkBrush,
-            textDecoration = TextDecoration.Underline,
-        ),
+        style = if (linkBrush != null) {
+            SpanStyle(brush = linkBrush, textDecoration = TextDecoration.Underline)
+        } else {
+            SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+        },
     )
     val annotated = buildAnnotatedString {
         appendWithCustomEmoji(text, valid)
@@ -1774,11 +1774,18 @@ private fun sponsoredAnnotatedText(
 
                 "blockquote" -> {
                     addStyle(
-                        SpanStyle(
-                            fontStyle = FontStyle.Italic,
-                            color = linkColor.copy(alpha = 0.92f),
-                            brush = linkBrush,
-                        ),
+                        if (linkBrush != null) {
+                            SpanStyle(
+                                fontStyle = FontStyle.Italic,
+                                brush = linkBrush,
+                                alpha = 0.92f,
+                            )
+                        } else {
+                            SpanStyle(
+                                fontStyle = FontStyle.Italic,
+                                color = linkColor.copy(alpha = 0.92f),
+                            )
+                        },
                         start,
                         end,
                     )

@@ -116,7 +116,7 @@ internal fun SecretChatSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Button(
-                        onClick = { run { gateway.create(peerUserId, peerTitle) } },
+                        onClick = { run({ gateway.create(peerUserId, peerTitle) }) },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -128,12 +128,12 @@ internal fun SecretChatSheet(
                         busy = busy,
                         draft = draft,
                         onDraftChange = { draft = it },
-                        onAccept = { run { gateway.accept(thread.chatId) } },
-                        onDiscard = { run { gateway.discard(thread.chatId) } },
+                        onAccept = { run({ gateway.accept(thread.chatId) }) },
+                        onDiscard = { run({ gateway.discard(thread.chatId) }) },
                         onSend = {
                             run({ gateway.sendText(thread.chatId, draft.trim()) }, clearDraft = true)
                         },
-                        onSetTtl = { ttl -> run { gateway.setTtl(thread.chatId, ttl) } },
+                        onSetTtl = { ttl -> run({ gateway.setTtl(thread.chatId, ttl) }) },
                         onShowFingerprint = { showFingerprint = true },
                     )
                 }
@@ -151,13 +151,13 @@ internal fun SecretChatSheet(
                         ) {
                             Text(request.peerTitle, Modifier.weight(1f))
                             Button(
-                                onClick = { run { gateway.accept(request.chatId) } },
+                                onClick = { run({ gateway.accept(request.chatId) }) },
                                 enabled = !busy,
                             ) {
                                 Text(stringResource(R.string.dialog_secret_chat_accept))
                             }
                             OutlinedButton(
-                                onClick = { run { gateway.discard(request.chatId) } },
+                                onClick = { run({ gateway.discard(request.chatId) }) },
                                 enabled = !busy,
                             ) {
                                 Text(stringResource(R.string.dialog_secret_chat_discard))

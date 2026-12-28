@@ -26,11 +26,11 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
 ) {
     val len = text.length
     val linkStyle = TextLinkStyles(
-        style = SpanStyle(
-            color = linkColor,
-            brush = linkBrush,
-            textDecoration = TextDecoration.Underline,
-        ),
+        style = if (linkBrush != null) {
+            SpanStyle(brush = linkBrush, textDecoration = TextDecoration.Underline)
+        } else {
+            SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
+        },
     )
     for (entity in entities) {
         val start = entity.offset.coerceIn(0, len)
@@ -84,7 +84,14 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
             }
 
             "blockquote" -> addStyle(
-                SpanStyle(fontStyle = FontStyle.Italic, color = linkColor.copy(alpha = 0.92f), brush = linkBrush),
+                if (linkBrush != null) {
+                    SpanStyle(fontStyle = FontStyle.Italic, brush = linkBrush, alpha = 0.92f)
+                } else {
+                    SpanStyle(
+                        fontStyle = FontStyle.Italic,
+                        color = linkColor.copy(alpha = 0.92f),
+                    )
+                },
                 start,
                 end,
             )
@@ -109,11 +116,17 @@ internal fun AnnotatedString.Builder.applyMessageEntities(
                     addLink(LinkAnnotation.Url(href, linkStyle), start, end)
                 } else if (entity.kind in setOf("hashtag", "bot_command", "cashtag", "mention")) {
                     addStyle(
-                        SpanStyle(
-                            color = linkColor,
-                            brush = linkBrush,
-                            textDecoration = TextDecoration.Underline,
-                        ),
+                        if (linkBrush != null) {
+                            SpanStyle(
+                                brush = linkBrush,
+                                textDecoration = TextDecoration.Underline,
+                            )
+                        } else {
+                            SpanStyle(
+                                color = linkColor,
+                                textDecoration = TextDecoration.Underline,
+                            )
+                        },
                         start,
                         end,
                     )

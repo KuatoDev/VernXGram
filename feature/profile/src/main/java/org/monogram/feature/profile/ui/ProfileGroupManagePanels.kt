@@ -1,5 +1,6 @@
 package org.monogram.feature.profile.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,9 +83,10 @@ internal fun GmStatisticsDialog(context: GmContext, onDismiss: () -> Unit) {
                     stringResource(gmGraphLabel(graph.key)),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                if (graph.error != null) {
+                val graphError = graph.error
+                if (graphError != null) {
                     Text(
-                        stringResource(R.string.gm_stats_graph_failed, graph.error),
+                        stringResource(R.string.gm_stats_graph_failed, graphError),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -218,11 +220,12 @@ private fun GmStatChart(series: List<List<Double>>) {
 
 /** Localizes `key:value` detail tokens coming from the native layer. */
 @Composable
-internal fun gmLocalizedDetail(detail: String): String =
-    detail.split(" ").joinToString(" · ") { token ->
+internal fun gmLocalizedDetail(detail: String): String {
+    val parts = mutableListOf<String>()
+    for (token in detail.split(" ")) {
         val key = token.substringBefore(":", "")
         val value = token.substringAfter(":", token)
-        when (key) {
+        parts += when (key) {
             "user" -> stringResource(R.string.gm_detail_user, value)
             "message" -> stringResource(R.string.gm_detail_message, value)
             "topic" -> stringResource(R.string.gm_detail_topic, value)
@@ -245,6 +248,8 @@ internal fun gmLocalizedDetail(detail: String): String =
             }
         }
     }
+    return parts.joinToString(" · ")
+}
 
 // ---------------------------------------------------------------- A21 admin log
 
@@ -441,7 +446,7 @@ internal fun GmViewAsDialog(
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .padding(end = 12.dp)
-                    .androidx.compose.foundation.background(
+                    .background(
                         MaterialTheme.colorScheme.primaryContainer,
                         androidx.compose.foundation.shape.CircleShape,
                     )

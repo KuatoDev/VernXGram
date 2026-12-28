@@ -41,7 +41,7 @@ import org.monogram.feature.dialog.DialogComponent
 import org.monogram.feature.dialog.DialogStore
 import org.monogram.feature.dialog.R
 
-internal enum class MessageExtraAction {
+enum class MessageExtraAction {
     Report, CopyLink, SaveToSaved, ReplyElsewhere
 }
 

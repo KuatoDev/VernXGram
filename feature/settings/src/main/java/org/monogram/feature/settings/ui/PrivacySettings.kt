@@ -560,7 +560,7 @@ private fun PrivacyExceptionsSheet(
         .forEach { chat ->
             usersById.putIfAbsent(
                 chat.id.value,
-                ExceptionPeer(chat.id.value, chat.title, chat.username),
+                ExceptionPeer(chat.id.value, chat.title, null),
             )
         }
     initialUsers.forEach { id ->
@@ -577,7 +577,7 @@ private fun PrivacyExceptionsSheet(
     state.exceptionChats
         .filter { it.isGroup || it.isChannel }
         .forEach { chat ->
-            chatsById[chat.id.value] = ExceptionPeer(chat.id.value, chat.title, chat.username)
+            chatsById[chat.id.value] = ExceptionPeer(chat.id.value, chat.title, null)
         }
     initialChats.forEach { id ->
         if (id !in chatsById) {

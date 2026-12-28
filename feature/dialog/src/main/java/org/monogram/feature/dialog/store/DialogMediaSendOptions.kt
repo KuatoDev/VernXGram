@@ -36,8 +36,9 @@ internal fun DialogExecutor.queueMediaSend(text: String?, options: MessageSendOp
     if (options.hasSecretMedia &&
         current.pendingAttach.any { it.kind != "photo" && it.kind != "video" }
     ) return
-    if (options.mediaTtlSeconds != null &&
-        (options.mediaTtlSeconds <= 0 || current.pendingAttach.size != 1)
+    val mediaTtlSeconds = options.mediaTtlSeconds
+    if (mediaTtlSeconds != null &&
+        (mediaTtlSeconds <= 0 || current.pendingAttach.size != 1)
     ) return
     val epoch = cache.outgoingAccountEpoch()
     val draft = current.cloudDraft(composerCloudDraft)
