@@ -1,7 +1,7 @@
 package org.monogram.core.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,16 +14,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,13 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSelectorOutline
 import java.util.Locale
 
 fun languageDisplayName(code: String, locale: Locale = Locale.getDefault()): String =
@@ -56,11 +61,11 @@ fun LanguagePickerDialog(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AppAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { LanguagePickerContent(searchLabel, emptyLabel, selected, multiple, onSelect) },
-        confirmButton = {},
+        confirmButton = { TextButton(onClick = onDismiss) { Text(doneLabel) } },
     )
 }
 
@@ -81,14 +86,23 @@ fun LanguagePickerSheet(
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)) {
-                Text(
-                    title,
-                    modifier = Modifier
+                Row(
+                    Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                        .semantics { heading() },
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                )
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { heading() },
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                    )
+                    FilledTonalIconButton(onClick = onDismiss) {
+                        Icon(Icons.Outlined.Close, contentDescription = doneLabel)
+                    }
+                }
                 LanguagePickerContent(
                     searchLabel, emptyLabel, setOf(selected), multiple = false, onSelect = onSelect,
                     clearSearchLabel = clearSearchLabel,
@@ -150,15 +164,6 @@ private fun LanguagePickerContent(
                 singleLine = true,
                 label = { Text(searchLabel) },
                 modifier = Modifier.fillMaxWidth(),
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = LocalAppearanceTokens.current.accent,
-                    unfocusedBorderColor =
-                        if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
-                            LocalAppearanceTokens.current.borderColor
-                        } else {
-                            MaterialTheme.colorScheme.outline
-                        },
-                ),
             )
         }
         if (filtered.isEmpty()) {
@@ -174,80 +179,36 @@ private fun LanguagePickerContent(
             itemsIndexed(filtered, key = { _, code -> code }) { index, code ->
                 val checked = code in selected
                 if (inSheet) {
-                    val tokens = LocalAppearanceTokens.current
-                    val topRadius = if (index == 0) tokens.largeCornerRadius else 4.dp
-                    val bottomRadius =
-                        if (index == filtered.lastIndex) tokens.largeCornerRadius else 4.dp
-                    val itemShape = RoundedCornerShape(
-                        topStart = topRadius,
-                        topEnd = topRadius,
-                        bottomStart = bottomRadius,
-                        bottomEnd = bottomRadius,
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clip(itemShape)
-                            .background(
-                                if (checked) {
-                                    tokens.selectedContainer(
-                                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    )
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHigh
-                                },
-                            )
-                            .appearanceSelectorOutline(
-                                tokens,
-                                checked,
-                                cornerRadius = topRadius,
-                                outlineUnselected = false,
-                                topCornerRadius = topRadius,
-                                bottomCornerRadius = bottomRadius,
-                            )
-                            .selectable(
-                                selected = checked,
-                                role = Role.RadioButton,
-                                onClick = { onSelect(code) },
-                            )
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            languageDisplayName(code, locale),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        if (checked) {
-                            Icon(
-                                Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = tokens.accent,
-                            )
-                        }
-                    }
+                    SegmentedListItem(
+                        selected = checked,
+                        onClick = { onSelect(code) },
+                        shapes = ListItemDefaults.segmentedShapes(index, filtered.size),
+                        trailingContent = if (checked) {
+                            { Icon(Icons.Outlined.Check, contentDescription = null) }
+                        } else null,
+                    ) { Text(languageDisplayName(code, locale)) }
                 } else Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clip(
-                            RoundedCornerShape(
-                                LocalAppearanceTokens.current.itemCornerRadius,
-                            ),
-                        )
+                        .clip(RoundedCornerShape(12.dp))
                         .background(
                             if (checked) {
-                                LocalAppearanceTokens.current.selectedTint
+                                MaterialTheme.colorScheme.primaryContainer
                             } else {
-                                androidx.compose.ui.graphics.Color.Transparent
+                                Color.Transparent
                             },
                         )
-                        .appearanceSelectorOutline(
-                            LocalAppearanceTokens.current,
-                            checked,
-                            cornerRadius = LocalAppearanceTokens.current.itemCornerRadius,
-                            outlineUnselected = false,
+                        .then(
+                            if (checked) {
+                                Modifier.border(
+                                    1.5.dp,
+                                    MaterialTheme.colorScheme.primary,
+                                    RoundedCornerShape(12.dp),
+                                )
+                            } else {
+                                Modifier
+                            },
                         )
                         .selectable(
                             selected = checked,
@@ -258,21 +219,8 @@ private fun LanguagePickerContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (multiple) Checkbox(
-                        checked = checked,
-                        onCheckedChange = null,
-                        colors = androidx.compose.material3.CheckboxDefaults.colors(
-                            checkedColor = LocalAppearanceTokens.current.accent,
-                            checkmarkColor = LocalAppearanceTokens.current.onAccent,
-                        ),
-                    )
-                    else RadioButton(
-                        selected = checked,
-                        onClick = null,
-                        colors = androidx.compose.material3.RadioButtonDefaults.colors(
-                            selectedColor = LocalAppearanceTokens.current.accent,
-                        ),
-                    )
+                    if (multiple) Checkbox(checked = checked, onCheckedChange = null)
+                    else RadioButton(selected = checked, onClick = null)
                     Text(languageDisplayName(code, locale))
                 }
             }

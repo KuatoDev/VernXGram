@@ -22,13 +22,11 @@ class SettingsSearchIndexTest {
     )
 
     private fun resolved(
-        updatesEnabled: Boolean = true,
         debugNotifications: Boolean = true,
         logsEnabled: Boolean = true,
         debugStatsEnabled: Boolean = true,
     ): List<ResolvedSettingsSearchEntry> =
         settingsSearchIndex(
-            updatesEnabled = updatesEnabled,
             debugNotifications = debugNotifications,
             logsEnabled = logsEnabled,
             debugStatsEnabled = debugStatsEnabled,
@@ -105,17 +103,14 @@ class SettingsSearchIndexTest {
     @Test
     fun buildGatedRowsOnlyAppearWhenPresent() {
         val without = resolved(
-            updatesEnabled = false,
             debugNotifications = false,
             logsEnabled = false,
             debugStatsEnabled = false,
         ).map { it.entry.titleRes }
-        assertTrue(R.string.settings_update_check !in without)
         assertTrue(R.string.settings_notifications_debug !in without)
         assertTrue(R.string.settings_logs !in without)
         assertTrue(R.string.settings_debug_stats !in without)
         val withAll = resolved().map { it.entry.titleRes }
-        assertTrue(R.string.settings_update_check in withAll)
         assertTrue(R.string.settings_notifications_debug in withAll)
         assertTrue(R.string.settings_logs in withAll)
         assertTrue(R.string.settings_debug_stats in withAll)

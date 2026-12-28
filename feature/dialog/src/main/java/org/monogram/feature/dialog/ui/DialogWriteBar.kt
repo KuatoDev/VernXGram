@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuDropdownProvider
@@ -124,9 +126,7 @@ import org.monogram.core.ui.ComposerSlotAction
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.canSend
 import org.monogram.core.ui.components.ChatComposerLayout
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.core.ui.theme.MonogramTheme
-import org.monogram.core.ui.theme.appearanceBorder
 import org.monogram.feature.dialog.R
 import org.monogram.feature.dialog.ReadOnlyBarAction
 import org.monogram.feature.dialog.readOnlyBarAction
@@ -263,11 +263,10 @@ internal fun DialogWriteBar(
         }
     }
     val scheme = MaterialTheme.colorScheme
-    val appearanceTokens = LocalAppearanceTokens.current
 
     Surface(
-        modifier = modifier.fillMaxWidth().appearanceEdgeBorder(appearanceTokens, top = true),
-        color = appearanceTokens.surfaceContainerWithAlpha,
+        modifier = modifier.fillMaxWidth(),
+        color = scheme.surfaceContainer,
         contentColor = scheme.onSurface,
     ) {
         Column(
@@ -293,10 +292,6 @@ internal fun DialogWriteBar(
                 TextButton(
                     onClick = onRetryFailed,
                     shapes = ExpressiveDefaults.buttonShapesFor(ButtonDefaults.MinHeight),
-                    modifier = Modifier.appearanceBorder(
-                        appearanceTokens,
-                        appearanceTokens.pillShape,
-                    ),
                 ) {
                     Text(stringResource(R.string.dialog_retry))
                 }
@@ -312,12 +307,7 @@ internal fun DialogWriteBar(
                                 onClick = replace,
                                 enabled = !sending,
                                 shapes = IconButtonDefaults.shapes(),
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .appearanceBorder(
-                                        appearanceTokens,
-                                        appearanceTokens.pillShape,
-                                    ),
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     Icons.Outlined.PhotoLibrary,
@@ -423,13 +413,7 @@ internal fun DialogWriteBar(
                             onClick = writingTools,
                             enabled = !sending,
                             colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.primary),
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(appearanceTokens.pillShape)
-                                .appearanceBorder(
-                                    appearanceTokens,
-                                    appearanceTokens.pillShape,
-                                ),
+                            modifier = Modifier.size(40.dp).clip(CircleShape),
                         ) {
                             Icon(
                                 Icons.Outlined.AutoAwesome,
@@ -444,13 +428,7 @@ internal fun DialogWriteBar(
                         IconButton(
                             onClick = onOpenEditor,
                             colors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurfaceVariant),
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(appearanceTokens.pillShape)
-                                .appearanceBorder(
-                                    appearanceTokens,
-                                    appearanceTokens.pillShape,
-                                ),
+                            modifier = Modifier.size(40.dp).clip(CircleShape),
                         ) {
                             Icon(
                                 Icons.Outlined.OpenInFull,
@@ -476,14 +454,7 @@ internal fun DialogWriteBar(
                         Button(
                             onClick = onBotMenuClick,
                             enabled = !sending,
-                            shape = appearanceTokens.pillShape,
-                            modifier = Modifier
-                                .heightIn(min = 36.dp)
-                                .padding(end = 8.dp)
-                                .appearanceBorder(
-                                    appearanceTokens,
-                                    appearanceTokens.pillShape,
-                                ),
+                            modifier = Modifier.heightIn(min = 36.dp).padding(end = 8.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                         ) {
                             Icon(
@@ -726,7 +697,6 @@ private fun LinkPreviewWriteBar(
     onDismiss: () -> Unit,
     onRestore: () -> Unit,
 ) {
-    val appearanceTokens = LocalAppearanceTokens.current
     val showChips = urls.size > 1
     val showCard = loading || hidden || preview?.hasContent == true
     AnimatedVisibility(
@@ -763,39 +733,21 @@ private fun LinkPreviewWriteBar(
                                 .widthIn(max = 144.dp)
                                 .semantics { contentDescription = description },
                             shapes = FilterChipDefaults.shapes(
-                                shape = appearanceTokens.pillShape,
-                                selectedShape = appearanceTokens.pillShape,
-                                pressedShape = appearanceTokens.pillShape,
+                                shape = RoundedCornerShape(percent = 50),
+                                selectedShape = RoundedCornerShape(percent = 50),
+                                pressedShape = RoundedCornerShape(percent = 50),
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = selected,
-                                borderColor = if (appearanceTokens.borderWidth > 0.dp) {
-                                    appearanceTokens.borderColor
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                                selectedBorderColor = appearanceTokens.accent,
-                                borderWidth = if (appearanceTokens.borderWidth > 0.dp) {
-                                    appearanceTokens.borderWidth
-                                } else {
-                                    1.dp
-                                },
-                                selectedBorderWidth = appearanceTokens.selectedBorderWidth,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                borderWidth = 1.dp,
+                                selectedBorderWidth = 1.dp,
                             ),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = if (appearanceTokens.isMaterial) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    appearanceTokens.selectedContainer(
-                                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    )
-                                },
-                                selectedLabelColor = if (appearanceTokens.isMaterial) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    appearanceTokens.onSurface
-                                },
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                         )
                     }
@@ -877,18 +829,16 @@ private fun ReadOnlyActionBar(
         },
     )
     val motion = MaterialTheme.motionScheme
-    val appearanceTokens = LocalAppearanceTokens.current
     Surface(
-        modifier = modifier.fillMaxWidth().appearanceEdgeBorder(appearanceTokens, top = true),
-        color = appearanceTokens.surfaceContainerWithAlpha,
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Button(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .appearanceBorder(appearanceTokens, appearanceTokens.pillShape),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             shapes = ExpressiveDefaults.buttonShapesFor(ButtonDefaults.MinHeight),
         ) {
             AnimatedContent(
@@ -911,10 +861,9 @@ internal fun RestrictionBar(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val appearanceTokens = LocalAppearanceTokens.current
     Surface(
-        modifier = modifier.fillMaxWidth().appearanceEdgeBorder(appearanceTokens, top = true),
-        color = appearanceTokens.surfaceContainerWithAlpha,
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Text(
@@ -938,7 +887,6 @@ private fun WriteBarContext(
     leading: (@Composable () -> Unit)? = null,
     clearDescription: String = stringResource(R.string.dialog_cancel),
 ) {
-    val appearanceTokens = LocalAppearanceTokens.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -951,7 +899,7 @@ private fun WriteBarContext(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = appearanceTokens.accent,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -966,9 +914,7 @@ private fun WriteBarContext(
         }
         IconButton(
             onClick = onClear,
-            modifier = Modifier
-                .size(IconButtonDefaults.smallContainerSize())
-                .appearanceBorder(appearanceTokens, appearanceTokens.pillShape),
+            modifier = Modifier.size(IconButtonDefaults.smallContainerSize()),
             shapes = ExpressiveDefaults.iconButtonShapes(),
         ) {
             Icon(
@@ -1171,45 +1117,26 @@ private fun ComposerFormattingActions(
             MaterialTheme.motionScheme.fastSpatialSpec(),
         ),
     ) {
-        val appearanceTokens = LocalAppearanceTokens.current
         FilterChip(
             selected = draftFormatting,
             onClick = { onDraftFormatting(!draftFormatting) },
             label = { Text(stringResource(R.string.dialog_send_formatted)) },
             shapes = FilterChipDefaults.shapes(
-                shape = appearanceTokens.pillShape,
-                selectedShape = appearanceTokens.pillShape,
-                pressedShape = appearanceTokens.pillShape,
+                shape = RoundedCornerShape(percent = 50),
+                selectedShape = RoundedCornerShape(percent = 50),
+                pressedShape = RoundedCornerShape(percent = 50),
             ),
             border = FilterChipDefaults.filterChipBorder(
                 enabled = true,
                 selected = draftFormatting,
-                borderColor = if (appearanceTokens.borderWidth > 0.dp) {
-                    appearanceTokens.borderColor
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-                selectedBorderColor = appearanceTokens.accent,
-                borderWidth = if (appearanceTokens.borderWidth > 0.dp) {
-                    appearanceTokens.borderWidth
-                } else {
-                    1.dp
-                },
-                selectedBorderWidth = appearanceTokens.selectedBorderWidth,
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                borderWidth = 1.dp,
+                selectedBorderWidth = 1.dp,
             ),
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = if (appearanceTokens.isMaterial) {
-                    MaterialTheme.colorScheme.secondaryContainer
-                } else {
-                    appearanceTokens.selectedContainer(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                    )
-                },
-                selectedLabelColor = if (appearanceTokens.isMaterial) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    appearanceTokens.onSurface
-                },
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ),
         )
     }

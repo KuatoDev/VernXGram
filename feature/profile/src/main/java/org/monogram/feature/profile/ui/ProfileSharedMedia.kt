@@ -42,7 +42,6 @@ import org.monogram.core.ui.components.SettingsTile
 import org.monogram.core.ui.loading.MonogramLoading
 import org.monogram.core.ui.loading.MonogramLoadingInlineSize
 import org.monogram.core.ui.rememberCacheGeneration
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.profile.ProfileComponent
 import org.monogram.feature.profile.ProfilePanel
 import org.monogram.feature.profile.ProfileStore
@@ -185,11 +184,10 @@ private fun MediaGridCell(
         }
         if (next != null) file = next
     }
-    val tokens = LocalAppearanceTokens.current
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(tokens.itemCornerRadius))
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

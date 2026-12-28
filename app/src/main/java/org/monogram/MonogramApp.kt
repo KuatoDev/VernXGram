@@ -39,7 +39,6 @@ import org.monogram.core.common.MediaCacheLimitStore
 import org.monogram.core.common.Outcome
 import org.monogram.core.common.PerfLog
 import org.monogram.core.common.RuntimePressure
-import org.monogram.core.common.SponsorRegistry
 import org.monogram.core.common.TelegramCredentials
 import org.monogram.core.common.TextToolsProviderSettings
 import org.monogram.core.common.push.NotificationLocalStore
@@ -51,7 +50,6 @@ import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.models.AuthSession
 import org.monogram.core.models.GeoPlace
 import org.monogram.core.models.PeerId
-import org.monogram.core.ui.AppUpdateSettings
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.DownloadState
@@ -95,8 +93,6 @@ import org.monogram.root.OutgoingTextSync
 import org.monogram.root.editRetainedLiveLocation
 import org.monogram.root.sendRetainedMessage
 import org.monogram.sponsor.SponsorSyncManager
-import org.monogram.update.AndroidAppUpdateInstaller
-import org.monogram.update.AppUpdateManager
 import org.monogram.widget.clearChatHomeEntries
 import java.io.File
 import java.util.Locale
@@ -119,8 +115,6 @@ class MonogramApp : Application() {
         private set
 
     lateinit var sponsorSync: SponsorSyncManager
-        private set
-    lateinit var appUpdate: AppUpdateManager
         private set
     lateinit var sessionStore: SessionMetadataStore
         private set
@@ -1320,7 +1314,6 @@ class MonogramApp : Application() {
                     ChatLock.install(this)
                     TextToolsSettings.install(this)
                     TextToolsProviderSettings.install(this)
-                    AppUpdateSettings.install(this)
                     ForumTopicsViewSettings.install(this)
                 }
             },
@@ -1551,48 +1544,6 @@ class MonogramApp : Application() {
                         db.sponsorDao(),
                         sessionStore,
                     )
-                appUpdate =
-                    AppUpdateManager(
-                        scope = settingsScope,
-                        isAuthorized = {
-                            resolveStartOnHome(
-                                sessionAuthorized = { sessionStore.isAuthorized() },
-                                locallyAuthorized = { client.isLocallyAuthorized() },
-                                explicitlySignedOut = {
-                                    sessionStore.readMeta(SessionMetadataStore.KEY_AUTHORIZED) == "0"
-                                },
-                            )
-                        },
-                        betaUpdates = { AppUpdateSettings.betaUpdates.value },
-                        isSupporter = {
-                            val id = sessionStore.readAuthorizedUserId()?.value
-                            id != null && id in SponsorRegistry.sponsorIds.value
-                        },
-                        resolveUsername = { username ->
-                            when (val outcome = client.resolveUsername(username)) {
-                                is Outcome.Ok -> Outcome.Ok(outcome.value.peerId.value)
-                                is Outcome.Err -> outcome
-                            }
-                        },
-                        getHistoryPage = { chatId, limit, offsetId ->
-                            client.getHistoryPage(PeerId(chatId), limit, offsetId)
-                        },
-                        telegramDownload = { message ->
-                            mediaRepository.ensureLocalMessageMedia(
-                                message,
-                                MediaPriority.USER,
-                            )
-                        },
-                        cancelDownloadKey = { key -> mediaRepository.cancel(key) },
-                        progress = mediaRepository.downloadProgress,
-                        currentVersionCode = { BuildConfig.VERSION_CODE },
-                        currentCommit = { BuildConfig.GIT_COMMIT },
-                        buildType = BuildConfig.BUILD_TYPE,
-                        inAppUpdatesEnabled = !BuildConfig.FOSS_BUILD,
-                        supportedAbis = { Build.SUPPORTED_ABIS.toList() },
-                        installer = AndroidAppUpdateInstaller(this),
-                        updateDir = File(cacheDir, "updates"),
-                    )
             },
             startPush = {
                 runCatching { push.start() }.onFailure {
@@ -1668,14 +1619,6 @@ class MonogramApp : Application() {
                     AppLog.warn(
                         "startup",
                         "sponsor start failed",
-                    )
-                }
-            },
-            startAppUpdate = {
-                runCatching { appUpdate.start() }.onFailure {
-                    AppLog.warn(
-                        "startup",
-                        "app update start failed",
                     )
                 }
             },

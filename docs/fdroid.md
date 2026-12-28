@@ -3,7 +3,7 @@
 Monogram has two product flavors on the `distribution` dimension:
 
 - `full` (default): Firebase Cloud Messaging push, Google Play services, and
-  the Play services backed passkey provider. In-app self-update is enabled.
+  the Play services backed passkey provider.
 - `foss`: the F-Droid flavor. It links no Google Play services, no Firebase,
   and no other proprietary library. The Gradle build also excludes the
   `com.google.firebase` and `com.google.android.gms` groups from every foss
@@ -12,7 +12,7 @@ Monogram has two product flavors on the `distribution` dimension:
 
 In the `foss` flavor push uses UnifiedPush. With no distributor installed,
 notifications only arrive while Monogram is connected; the app reports that
-state instead of pretending push works. In-app self-update is disabled, so
+state instead of pretending push works. The app has no in-app updater;
 updates come from the store that installed the app.
 
 Build it with:

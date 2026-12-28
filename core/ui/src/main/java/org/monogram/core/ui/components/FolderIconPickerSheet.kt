@@ -3,6 +3,7 @@ package org.monogram.core.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.FolderIcon
 import org.monogram.core.ui.R
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSelectorOutline
 
 private const val GRID_COLUMNS = 5
 
@@ -140,8 +139,7 @@ fun FolderIconPickerSheet(
             ) {
                 items(icons, key = { it.name }) { icon ->
                     val isSelected = icon == selected
-                    val tokens = LocalAppearanceTokens.current
-                    val itemShape = RoundedCornerShape(tokens.menuCornerRadius)
+                    val itemShape = RoundedCornerShape(16.dp)
                     val interactionSource = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
@@ -154,17 +152,21 @@ fun FolderIconPickerSheet(
                             .clip(itemShape)
                             .background(
                                 if (isSelected) {
-                                    tokens.selectedContainer(
-                                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    )
+                                    MaterialTheme.colorScheme.primaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
                             )
-                            .appearanceSelectorOutline(
-                                tokens,
-                                isSelected,
-                                cornerRadius = tokens.menuCornerRadius,
+                            .then(
+                                if (isSelected) {
+                                    Modifier.border(
+                                        1.5.dp,
+                                        MaterialTheme.colorScheme.primary,
+                                        itemShape,
+                                    )
+                                } else {
+                                    Modifier
+                                },
                             )
                             .selectable(
                                 selected = isSelected,
@@ -183,7 +185,7 @@ fun FolderIconPickerSheet(
                             contentDescription = null,
                             modifier = Modifier.size(24.dp),
                             tint = if (isSelected) {
-                                tokens.accent
+                                MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },

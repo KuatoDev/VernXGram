@@ -50,7 +50,6 @@ import org.monogram.core.models.ForumIo
 import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.ForumTopicsView
 import org.monogram.core.ui.components.UnreadBadge
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.R
 
 /** Overflow menu switching this chat between the topic list and topic tabs. */
@@ -127,11 +126,10 @@ internal fun TopicTabStrip(
         }
     }
     if (tabs.isEmpty()) return
-    val appearanceTokens = LocalAppearanceTokens.current
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .background(appearanceTokens.surfaceContainerWithAlpha),
+            .background(MaterialTheme.colorScheme.surfaceContainer),
         state = listState,
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -168,18 +166,23 @@ private fun TopicTab(
             append(unreadLabel)
         }
     }
-    val appearanceTokens = LocalAppearanceTokens.current
     Column(
         modifier = Modifier
             .widthIn(max = 180.dp)
-            .clip(appearanceTokens.pillShape)
-            .background(if (selected) appearanceTokens.selectedTint else Color.Transparent)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                } else {
+                    Color.Transparent
+                },
+            )
             .then(
                 if (selected) {
                     Modifier.border(
-                        width = appearanceTokens.selectedBorderWidth,
-                        color = appearanceTokens.accent,
-                        shape = appearanceTokens.pillShape,
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(percent = 50),
                     )
                 } else {
                     Modifier
@@ -210,7 +213,7 @@ private fun TopicTab(
                 text = topic.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = if (selected) {
-                    appearanceTokens.accent
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },

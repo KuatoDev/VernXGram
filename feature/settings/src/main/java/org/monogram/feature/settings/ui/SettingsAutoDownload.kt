@@ -34,7 +34,6 @@ import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.feature.settings.R
 import java.util.Locale
 import kotlin.math.abs
@@ -93,7 +92,7 @@ internal fun LazyListScope.autoDownloadItems(network: AutoDownloadNetwork, prese
             },
             trailingContent = {
                 Switch(
-                    colors = appearanceSwitchColors(),
+                    colors = settingsSwitchColors(),
                     checked = preset.enabled,
                     onCheckedChange = { enabled ->
                         DownloadSettings.setPreset(network, preset.copy(enabled = enabled))
@@ -155,7 +154,7 @@ internal fun LazyListScope.autoDownloadItems(network: AutoDownloadNetwork, prese
             },
             trailingContent = {
                 Switch(
-                    colors = appearanceSwitchColors(),
+                    colors = settingsSwitchColors(),
                     checked = preset.preloadVideo,
                     enabled = preset.enabled && preset.videos,
                     onCheckedChange = { enabled ->
@@ -189,7 +188,7 @@ private fun LazyListScope.mediaToggle(
             onClick = { onCheckedChange(!checked) },
             trailingContent = {
                 Switch(
-                    colors = appearanceSwitchColors(),
+                    colors = settingsSwitchColors(),
                     checked = checked,
                     enabled = enabled,
                     onCheckedChange = onCheckedChange,

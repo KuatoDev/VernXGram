@@ -8,7 +8,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -93,9 +91,6 @@ import org.monogram.core.ui.localizedServiceMessage
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceOutline
-import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.dialog.DialogTextToolsState
 import org.monogram.feature.dialog.DialogTime
 import org.monogram.feature.dialog.R
@@ -123,24 +118,14 @@ internal fun PinnedMessageBar(
     translation: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val appearanceTokens = LocalAppearanceTokens.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .appearanceSurface(
-                tokens = appearanceTokens,
-                shape = MaterialTheme.shapes.large,
-                containerColor = scheme.surfaceContainerHigh.copy(
-                    alpha = appearanceTokens.surfaceAlpha,
-                ),
-                elevated = true,
-            ),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         shape = MaterialTheme.shapes.large,
-        color = Color.Transparent,
-        // MD3 keeps its stock elevation; other modes use the inset ring instead.
-        shadowElevation = if (appearanceTokens.isMaterial) 2.dp else 0.dp,
-        tonalElevation = if (appearanceTokens.isMaterial) 2.dp else 0.dp,
+        color = scheme.surfaceContainerHigh,
+        shadowElevation = 2.dp,
+        tonalElevation = 2.dp,
         onClick = onJump,
     ) {
         Row(
@@ -278,31 +263,11 @@ private fun PinnedRow(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val appearanceTokens = LocalAppearanceTokens.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .background(
-                when {
-                    !selected -> Color.Transparent
-                    appearanceTokens.isMaterial -> scheme.surfaceContainerHigh
-                    else -> appearanceTokens.selectedContainer(scheme.surfaceContainerHigh)
-                },
-            )
-            .then(
-                // One line marker per mode: MD3 keeps its accent rail below, the
-                // other modes use this accent border and drop the rail.
-                if (selected && !appearanceTokens.isMaterial) {
-                    Modifier.border(
-                        width = appearanceTokens.selectedBorderWidth,
-                        color = appearanceTokens.accent,
-                        shape = RectangleShape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
+            .background(if (selected) scheme.surfaceContainerHigh else Color.Transparent)
             .selectable(
                 selected = selected,
                 role = Role.Button,
@@ -317,15 +282,7 @@ private fun PinnedRow(
                 .width(3.dp)
                 .height(40.dp)
                 .clip(MaterialTheme.shapes.small)
-                .background(
-                    when {
-                        // The selected border already marks the row outside MD3;
-                        // keeping the rail too would double the left line.
-                        selected && !appearanceTokens.isMaterial -> Color.Transparent
-                        selected -> scheme.primary
-                        else -> scheme.outlineVariant
-                    },
-                ),
+                .background(if (selected) scheme.primary else scheme.outlineVariant),
         )
         Spacer(Modifier.width(9.dp))
         PinnedLeadingThumb(
@@ -398,7 +355,6 @@ private fun PinnedLeadingThumb(
     mediaRepository: MediaRepository?,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val appearanceTokens = LocalAppearanceTokens.current
     val file = rememberPinnedThumb(message, mediaRepository)
     val inline = rememberStrippedPreview(
         identity = Triple(mediaRepository, message.id, message.thumbCacheKey ?: message.mediaCacheKey),
@@ -418,12 +374,7 @@ private fun PinnedLeadingThumb(
         modifier = Modifier
             .size(size)
             .clip(MaterialTheme.shapes.small)
-            .background(scheme.surfaceContainerHighest)
-            .appearanceOutline(
-                width = appearanceTokens.borderWidth,
-                color = appearanceTokens.borderColor,
-                cornerRadius = appearanceTokens.itemCornerRadius,
-            ),
+            .background(scheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
         if (painter.state is AsyncImagePainter.State.Success) {

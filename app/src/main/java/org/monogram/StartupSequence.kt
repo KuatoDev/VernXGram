@@ -28,7 +28,6 @@ internal data class StartupSteps(
     val startPush: () -> Unit = {},
     val startAccounts: suspend () -> Unit = {},
     val startSponsor: () -> Unit = {},
-    val startAppUpdate: () -> Unit = {},
 )
 
 internal suspend fun runFirstPaintStartup(
@@ -59,7 +58,6 @@ internal suspend fun startAfterFirstPaint(
     steps.startPush()
     steps.startAccounts()
     steps.startSponsor()
-    steps.startAppUpdate()
 }
 
 internal class StartupPushReadiness {

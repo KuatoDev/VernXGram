@@ -58,12 +58,7 @@ import org.monogram.core.ui.auth.PasskeyCredentials
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
-import org.monogram.core.ui.components.appearanceGroupBorder
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.SettingsCircularLoading
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.settings.PasskeysStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -207,11 +202,7 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.size(80.dp).appearanceOutline(
-                        LocalAppearanceTokens.current.borderWidth,
-                        LocalAppearanceTokens.current.borderColor,
-                        999.dp,
-                    ),
+                    modifier = Modifier.size(80.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -254,13 +245,6 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier
-                    .appearanceGroupBorder(
-                        LocalAppearanceTokens.current,
-                        ItemPosition.STANDALONE,
-                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                    )
-                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
             ) {
                 Text(
                     stringResource(
@@ -290,14 +274,7 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .appearanceGroupBorder(
-                            LocalAppearanceTokens.current,
-                            ItemPosition.STANDALONE,
-                            cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                        )
-                        .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         stringResource(R.string.settings_passkeys_empty),
@@ -321,13 +298,6 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier
-                    .appearanceGroupBorder(
-                        LocalAppearanceTokens.current,
-                        ItemPosition.STANDALONE,
-                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                    )
-                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
             ) {
                 ListItem(
                     headlineContent = { Text(key.name) },
@@ -336,7 +306,7 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ),
                     trailingContent = {
-                        AppearanceSecondaryButton(
+                        SettingsSecondaryButton(
                             onClick = { component.onPasskeys(PasskeysStore.Intent.Delete(key.id)) },
                             enabled = !state.loading,
                         ) { Text(stringResource(R.string.settings_passkeys_delete)) }

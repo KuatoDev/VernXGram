@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -51,7 +52,6 @@ import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugLogKind
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.components.SearchField
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.R
 import java.io.File
 import java.text.SimpleDateFormat
@@ -152,7 +152,6 @@ internal fun SettingsLogs(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items(logFilters, key = { it.name }) { filter ->
-                    val tokens = LocalAppearanceTokens.current
                     FilterChip(
                         selected = kind == filter.kind,
                         onClick = { onKind(filter.kind) },
@@ -162,19 +161,13 @@ internal fun SettingsLogs(
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = kind == filter.kind,
-                            borderColor = if (tokens.borderWidth > 0.dp) {
-                                tokens.borderColor
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                            selectedBorderColor = tokens.accent,
-                            borderWidth = maxOf(tokens.borderWidth, 1.dp),
-                            selectedBorderWidth = tokens.selectedBorderWidth,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            selectedBorderColor = MaterialTheme.colorScheme.primary,
+                            borderWidth = 1.dp,
+                            selectedBorderWidth = 1.dp,
                         ),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = tokens.selectedContainer(
-                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ),
+                            selectedContainerColor = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
                             selectedLabelColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     )

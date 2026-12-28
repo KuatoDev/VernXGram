@@ -23,10 +23,9 @@ internal data class ResolvedSettingsSearchEntry(
 
 /**
  * Every entry names a row or section that exists on [SettingsSearchEntry.page]. Rows that only
- * exist in some builds (updates, debug surfaces) are included only when they are present.
+ * exist in some builds (debug surfaces) are included only when they are present.
  */
 internal fun settingsSearchIndex(
-    updatesEnabled: Boolean,
     debugNotifications: Boolean,
     logsEnabled: Boolean,
     debugStatsEnabled: Boolean,
@@ -51,20 +50,6 @@ internal fun settingsSearchIndex(
                 "account add login sign in",
             ),
         )
-        if (updatesEnabled) {
-            add(
-                SettingsSearchEntry(
-                    R.string.settings_update_beta, R.string.settings_update_beta_sub,
-                    home, SettingsPage.Home, "beta update ci build",
-                ),
-            )
-            add(
-                SettingsSearchEntry(
-                    R.string.settings_update_check, R.string.settings_update_check_sub,
-                    home, SettingsPage.Home, "update upgrade version apk download",
-                ),
-            )
-        }
         add(
             SettingsSearchEntry(
                 R.string.settings_logout, null, home, SettingsPage.Home,

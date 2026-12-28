@@ -20,12 +20,12 @@ import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -33,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.common.CountryManager
 import org.monogram.core.models.Profile
 import org.monogram.core.ui.components.SectionHeader
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.profile.R
 import org.monogram.feature.profile.profilePhoneDetailLabel
 
@@ -104,16 +102,10 @@ internal fun ProfileInfoSection(
         stringResource(R.string.profile_info),
         modifier = Modifier.fillMaxWidth(),
     )
-    val tokens = LocalAppearanceTokens.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .appearanceSurface(
-                tokens = tokens,
-                shape = RoundedCornerShape(tokens.floatingCornerRadius),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            )
-            .clip(RoundedCornerShape(tokens.floatingCornerRadius)),
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column {
             rows.forEachIndexed { index, row ->

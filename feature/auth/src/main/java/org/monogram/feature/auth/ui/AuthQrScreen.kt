@@ -2,11 +2,9 @@ package org.monogram.feature.auth.ui
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -17,7 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,10 +37,6 @@ import kotlinx.coroutines.withContext
 import org.monogram.core.ui.components.QrCodeScreen
 import org.monogram.core.ui.loading.MonogramLoading
 import org.monogram.core.ui.qr.QrCode
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceBorder
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.auth.AuthStore
 import org.monogram.feature.auth.R
 
@@ -53,7 +46,6 @@ internal fun AuthQrScreen(
     onIntent: (AuthStore.Intent) -> Unit,
     modifier: Modifier,
 ) {
-    val tokens = LocalAppearanceTokens.current
     val onBack = { onIntent(AuthStore.Intent.BackToPhone) }
     BackHandler(onBack = onBack)
     val code = (state.phase as? AuthStore.Phase.QrEntry)?.code
@@ -101,7 +93,7 @@ internal fun AuthQrScreen(
             Modifier.padding(horizontal = 16.dp)
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(tokens.cardCornerRadius))
+                .clip(RoundedCornerShape(24.dp))
                 .background(background),
             contentAlignment = Alignment.Center,
         ) {
@@ -116,13 +108,6 @@ internal fun AuthQrScreen(
             } else if (state.error == null) {
                 MonogramLoading(size = maxWidth / 2, color = foreground)
             }
-            if (tokens.borderWidth > 0.dp) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .appearanceBorder(tokens, RoundedCornerShape(tokens.cardCornerRadius)),
-                )
-            }
         }
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -134,39 +119,12 @@ internal fun AuthQrScreen(
                 Button(
                     onClick = { onIntent(AuthStore.Intent.StartQrLogin) },
                     enabled = !state.loading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .appearanceOutline(
-                            tokens.borderWidth,
-                            tokens.borderColor,
-                            tokens.pillCornerRadius,
-                        )
-                        .appearanceElevation(tokens, tokens.pillShape),
-                    border = if (tokens.borderWidth > 0.dp) {
-                        BorderStroke(tokens.borderWidth, tokens.borderColor)
-                    } else {
-                        null
-                    },
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.auth_qr_retry))
                 }
             }
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .appearanceOutline(
-                        tokens.borderWidth,
-                        tokens.borderColor,
-                        tokens.pillCornerRadius,
-                    )
-                    .appearanceElevation(tokens, tokens.pillShape),
-                border = if (tokens.borderWidth > 0.dp) {
-                    BorderStroke(tokens.borderWidth, tokens.borderColor)
-                } else {
-                    ButtonDefaults.outlinedButtonBorder(enabled = true)
-                },
-            ) {
+            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.auth_qr_use_phone))
             }
         }

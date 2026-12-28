@@ -49,16 +49,6 @@ val selectedAbis =
 val appVersionCode = 22
 val appVersionName = "0.6.0"
 
-/** Short git SHA of the checked-out commit, shown next to the build type in settings. */
-val gitCommit: String =
-    providers
-        .exec {
-            commandLine("git", "rev-parse", "--short", "HEAD")
-            isIgnoreExitValue = true
-        }.standardOutput.asText
-        .get()
-        .trim()
-        .ifEmpty { "unknown" }
 
 android {
     namespace = "org.monogram"
@@ -77,7 +67,6 @@ android {
 
         buildConfigField("int", "TELEGRAM_API_ID", telegramApiId.toString())
         buildConfigField("String", "TELEGRAM_API_HASH", buildConfigString(telegramApiHash))
-        buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
         buildConfigField("boolean", "STARTUP_PREWARM", startupPrewarm.toString())
 
         // AGP rejects ndk abiFilters duplicating the splits ABI set. Splits
@@ -118,14 +107,11 @@ android {
         create("full") {
             dimension = "distribution"
             isDefault = true
-            buildConfigField("boolean", "FOSS_BUILD", "false")
         }
         // F-Droid flavor: no Google Play services, Firebase, or other
-        // proprietary libraries. Push uses UnifiedPush; in-app self-update
-        // is disabled so updates come from the store that installed the app.
+        // proprietary libraries. Push uses UnifiedPush.
         create("foss") {
             dimension = "distribution"
-            buildConfigField("boolean", "FOSS_BUILD", "true")
         }
     }
 
@@ -159,8 +145,7 @@ android {
         }
         create("play") {
             initWith(getByName("release"))
-            // Google Play delivers updates itself; the play manifest overlay removes the
-            // package-install permissions and AppUpdate disables the in-app updater.
+            // Google Play distribution build.
             matchingFallbacks += listOf("release")
         }
         create("beta") {

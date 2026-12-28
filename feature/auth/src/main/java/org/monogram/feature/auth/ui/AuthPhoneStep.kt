@@ -1,6 +1,5 @@
 package org.monogram.feature.auth.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,10 +27,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.auth.PasskeyCredentials
-import org.monogram.core.ui.components.appearanceSwitchColors
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.core.ui.theme.MonogramTheme
 import org.monogram.feature.auth.AuthStore
 import org.monogram.feature.auth.R
@@ -46,12 +41,6 @@ internal fun AuthPhoneStep(
     onIntent: (AuthStore.Intent) -> Unit,
     primaryAction: @Composable () -> Unit = {},
 ) {
-    val tokens = LocalAppearanceTokens.current
-    val buttonBorder = if (tokens.borderWidth > 0.dp) {
-        BorderStroke(tokens.borderWidth, tokens.borderColor)
-    } else {
-        null
-    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PhoneInput(
             value = state.phone,
@@ -97,7 +86,6 @@ internal fun AuthPhoneStep(
                 checked = state.useTestDc,
                 onCheckedChange = null,
                 enabled = enabled,
-                colors = appearanceSwitchColors(),
             )
         }
         Column(
@@ -109,14 +97,7 @@ internal fun AuthPhoneStep(
                 enabled = enabled,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .appearanceOutline(
-                        tokens.borderWidth,
-                        tokens.borderColor,
-                        tokens.pillCornerRadius,
-                    )
-                    .appearanceElevation(tokens, tokens.pillShape),
-                border = buttonBorder,
+                    .heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Outlined.QrCodeScanner, contentDescription = null)
                 Spacer(Modifier.width(12.dp))
@@ -128,14 +109,7 @@ internal fun AuthPhoneStep(
                     enabled = enabled,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .appearanceOutline(
-                            tokens.borderWidth,
-                            tokens.borderColor,
-                            tokens.pillCornerRadius,
-                        )
-                        .appearanceElevation(tokens, tokens.pillShape),
-                    border = buttonBorder,
+                        .heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Outlined.VpnKey, contentDescription = null)
                     Spacer(Modifier.width(12.dp))

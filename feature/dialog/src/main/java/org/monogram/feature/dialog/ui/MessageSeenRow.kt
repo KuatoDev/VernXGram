@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -63,7 +64,6 @@ import org.monogram.core.ui.menu.AppMenuItem
 import org.monogram.core.ui.menu.AppMenuMotion
 import org.monogram.core.ui.menu.AppMenuSurface
 import org.monogram.core.ui.rememberStrippedPreview
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.DialogTime
 import org.monogram.feature.dialog.R
 import org.monogram.network.http.MediaRepository
@@ -165,7 +165,6 @@ internal fun PeerListSheet(
     )
     val yesterday = stringResource(R.string.dialog_yesterday)
     val allLabel = stringResource(R.string.dialog_peer_list_all)
-    val appearanceTokens = LocalAppearanceTokens.current
     val chips = peerListFilterChips(users.orEmpty(), kind, poll)
     var selectedKey by rememberSaveable(kind, initialFilter) {
         mutableStateOf(initialFilter?.takeIf { it.isNotBlank() } ?: PEER_LIST_FILTER_ALL)
@@ -196,9 +195,9 @@ internal fun PeerListSheet(
                         },
                         leadingIcon = chipLeading(chip),
                         shapes = FilterChipDefaults.shapes(
-                            shape = appearanceTokens.pillShape,
-                            selectedShape = appearanceTokens.pillShape,
-                            pressedShape = appearanceTokens.pillShape,
+                            shape = RoundedCornerShape(percent = 50),
+                            selectedShape = RoundedCornerShape(percent = 50),
+                            pressedShape = RoundedCornerShape(percent = 50),
                         ),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,

@@ -31,7 +31,6 @@ import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.common.push.PushRegistration
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
-import org.monogram.core.models.AppUpdateState
 import org.monogram.core.models.PeerId
 import org.monogram.feature.settings.ui.ProxySession
 import org.monogram.network.bridge.MtprotoClient
@@ -55,8 +54,6 @@ class SettingsComponent(
     sessionStore: SessionMetadataStore?,
     warmup: OfflineWarmup?,
     val mediaRepository: MediaRepository?,
-    appVersion: String,
-    buildStamp: String,
     private val onBack: () -> Unit,
     private val onOpenProfile: (PeerId) -> Unit,
     private val onLoggedOut: () -> Unit,
@@ -66,8 +63,6 @@ class SettingsComponent(
     openFolders: Boolean = false,
     openProxy: Boolean = false,
     openNotifications: Boolean = false,
-    val appUpdate: AppUpdateController? = null,
-    val updatesEnabled: Boolean = true,
     onBeforeLogout: suspend () -> Unit = {},
     val accountUserIds: List<Long> = emptyList(),
     private val loadAccountDetails: suspend (Long, suspend (SettingsAccountDetails) -> Unit) -> Unit = { _, _ -> },
@@ -86,8 +81,6 @@ class SettingsComponent(
             sessionStore = sessionStore,
             warmup = warmup,
             mediaRepository = mediaRepository,
-            appVersion = appVersion,
-            buildStamp = buildStamp,
             pushRegistration = pushRegistration,
             beforeLogout = onBeforeLogout,
         ).create()
@@ -132,8 +125,6 @@ class SettingsComponent(
         onDevices(DevicesStore.Intent.Accept(link))
     }
 
-    val updateState: StateFlow<AppUpdateState> =
-        appUpdate?.state ?: MutableStateFlow(AppUpdateState.Idle)
     private val notificationsStore by lazy {
         instanceKeeper.getStore("notifications") {
             NotificationsStoreFactory(
@@ -238,10 +229,6 @@ class SettingsComponent(
     }
 
     fun onLogout() = store.accept(SettingsStore.Intent.Logout)
-    fun onCheckForUpdates() = appUpdate?.checkForUpdates()
-    fun onDownloadUpdate() = appUpdate?.downloadUpdate()
-    fun onCancelUpdateDownload() = appUpdate?.cancelDownload()
-    fun onInstallUpdate() = appUpdate?.installUpdate()
     fun onExportDebugStats() = store.accept(SettingsStore.Intent.ExportDebugStats)
     fun onClearDebugStats() = store.accept(SettingsStore.Intent.ClearDebugStats)
     fun openPage(page: SettingsPage) {

@@ -42,7 +42,6 @@ import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.GeneratedWallpaperStyle
 import org.monogram.core.ui.WallpaperMode
 import org.monogram.core.ui.components.AppModalSheet
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.ChatWallpaper
 import org.monogram.core.ui.components.GeneratedChatWallpaper
 import org.monogram.core.ui.components.ItemPosition
@@ -51,13 +50,8 @@ import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsTile as SettingsRow
 import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceGroupBorder
 import org.monogram.core.ui.loading.MonogramBusyButton
 import org.monogram.core.ui.loading.MonogramStateSwap
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
-import org.monogram.core.ui.theme.appearanceSelectorOutline
 import org.monogram.core.ui.theme.scaledToMessageSize
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -88,11 +82,7 @@ internal fun WallpaperPreview(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(0.82f).appearanceOutline(
-                    LocalAppearanceTokens.current.borderWidth,
-                    LocalAppearanceTokens.current.borderColor,
-                    LocalAppearanceTokens.current.floatingCornerRadius,
-                ),
+                modifier = Modifier.fillMaxWidth(0.82f),
                 color = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = MaterialTheme.shapes.extraLarge,
@@ -105,11 +95,7 @@ internal fun WallpaperPreview(
                 )
             }
             Surface(
-                modifier = Modifier.align(Alignment.End).appearanceOutline(
-                    LocalAppearanceTokens.current.borderWidth,
-                    LocalAppearanceTokens.current.borderColor,
-                    LocalAppearanceTokens.current.menuCornerRadius,
-                ),
+                modifier = Modifier.align(Alignment.End),
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = MaterialTheme.shapes.medium,
@@ -305,22 +291,7 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                 }
             }
         }
-        Surface(
-            color = LocalAppearanceTokens.current.floatingColor(MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .appearanceGroupBorder(
-                    LocalAppearanceTokens.current,
-                    ItemPosition.TOP,
-                    cornerRadius = 0.dp,
-                )
-                .appearanceElevation(
-                    LocalAppearanceTokens.current,
-                    androidx.compose.ui.graphics.RectangleShape,
-                    bottomEdge = false,
-                    topCornerRadius = 0.dp,
-                    bottomCornerRadius = 0.dp,
-                ),
-        ) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -336,14 +307,6 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                     enabled = mode != WallpaperMode.Image || previewPath != null,
                     modifier = Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
-                    border = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
-                        androidx.compose.foundation.BorderStroke(
-                            LocalAppearanceTokens.current.borderWidth,
-                            LocalAppearanceTokens.current.borderColor,
-                        )
-                    } else {
-                        null
-                    },
                 ) {
                     Text(stringResource(R.string.settings_wallpaper_apply))
                 }
@@ -395,7 +358,6 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
         component.onOpenWallpapers(context.cacheDir)
         onDispose { component.onCloseWallpapers() }
     }
-    val tokens = LocalAppearanceTokens.current
     AppModalSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -415,7 +377,7 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
             }
             if (state.error) {
                 Text(stringResource(R.string.settings_wallpaper_catalog_error), color = MaterialTheme.colorScheme.error)
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = component::onRetryWallpapers,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.settings_wallpaper_retry)) }
@@ -434,12 +396,6 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
                     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth().aspectRatio(.58f)
                             .clip(MaterialTheme.shapes.large)
-                            .appearanceGroupBorder(
-                                tokens,
-                                ItemPosition.STANDALONE,
-                                cornerRadius = tokens.largeCornerRadius,
-                            )
-                            .appearanceElevation(tokens, MaterialTheme.shapes.large)
                             .clickable(enabled = file != null, onClickLabel = label) { file?.let(onSelect) }) {
                         Box(contentAlignment = Alignment.Center) {
                             MonogramStateSwap(
@@ -502,10 +458,16 @@ private fun GeneratedStylePicker(
                         .fillMaxWidth()
                         .aspectRatio(0.72f)
                         .clip(MaterialTheme.shapes.large)
-                        .appearanceSelectorOutline(
-                            LocalAppearanceTokens.current,
-                            isSelected,
-                            cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
+                        .then(
+                            if (isSelected) {
+                                Modifier.border(
+                                    width = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = MaterialTheme.shapes.large,
+                                )
+                            } else {
+                                Modifier
+                            },
                         )
                         .clickable(enabled = enabled, onClickLabel = label) { onSelect(style) }
                         .semantics {
@@ -519,7 +481,7 @@ private fun GeneratedStylePicker(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isSelected) {
-                        LocalAppearanceTokens.current.accent
+                        MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },

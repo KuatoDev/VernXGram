@@ -111,7 +111,6 @@ import org.monogram.core.ui.components.LanguagePickerSheet
 import org.monogram.core.ui.components.languageDisplayName
 import org.monogram.core.ui.loading.MonogramLoading
 import org.monogram.core.ui.loading.MonogramLoadingInlineSize
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.AiComposerState
 import org.monogram.feature.dialog.AiTextTab
 import org.monogram.feature.dialog.DialogComponent
@@ -263,7 +262,6 @@ internal fun DialogTextToolsPages(
     val editorSlot by component.editorSlot.subscribeAsState()
     if ((editorSlot.child != null) != inEditor) return
     val tools = state.textTools
-    val appearanceTokens = LocalAppearanceTokens.current
     val motion = MaterialTheme.motionScheme
     val slot by component.textToolsSlot.subscribeAsState()
     tools.messageResult?.takeIf { !inEditor && slot.child == null }?.let { result ->
@@ -306,9 +304,9 @@ internal fun DialogTextToolsPages(
                                     },
                                     label = { Text(tone.title) },
                                     shapes = FilterChipDefaults.shapes(
-                                        shape = appearanceTokens.pillShape,
-                                        selectedShape = appearanceTokens.pillShape,
-                                        pressedShape = appearanceTokens.pillShape,
+                                        shape = RoundedCornerShape(percent = 50),
+                                        selectedShape = RoundedCornerShape(percent = 50),
+                                        pressedShape = RoundedCornerShape(percent = 50),
                                     ),
                                 )
                             }
@@ -327,9 +325,9 @@ internal fun DialogTextToolsPages(
                             Text(stringResource(if (result.summary) R.string.dialog_tools_summary_result else R.string.dialog_tools_result))
                         },
                         shapes = FilterChipDefaults.shapes(
-                            shape = appearanceTokens.pillShape,
-                            selectedShape = appearanceTokens.pillShape,
-                            pressedShape = appearanceTokens.pillShape,
+                            shape = RoundedCornerShape(percent = 50),
+                            selectedShape = RoundedCornerShape(percent = 50),
+                            pressedShape = RoundedCornerShape(percent = 50),
                         ),
                     )
                     FilterChip(
@@ -339,9 +337,9 @@ internal fun DialogTextToolsPages(
                             Text(stringResource(R.string.dialog_tools_original))
                         },
                         shapes = FilterChipDefaults.shapes(
-                            shape = appearanceTokens.pillShape,
-                            selectedShape = appearanceTokens.pillShape,
-                            pressedShape = appearanceTokens.pillShape,
+                            shape = RoundedCornerShape(percent = 50),
+                            selectedShape = RoundedCornerShape(percent = 50),
+                            pressedShape = RoundedCornerShape(percent = 50),
                         ),
                     )
                 }

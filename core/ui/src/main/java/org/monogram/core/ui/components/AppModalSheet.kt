@@ -41,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,9 +76,6 @@ import androidx.core.view.WindowCompat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.applyPopupBlurBehind
-import org.monogram.core.ui.theme.appearanceElevation
 
 private const val DISMISS_FRACTION = 0.35f
 private const val OVERSHOOT_RESISTANCE = 0.35f
@@ -116,7 +112,6 @@ fun AppModalSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
-    val tokens = LocalAppearanceTokens.current
     val view = LocalView.current
     val windowBounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         (view.context.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager).currentWindowMetrics.bounds
@@ -305,7 +300,6 @@ fun AppModalSheet(
                 .clipToBounds(),
         ) {
             TransparentPopupSystemBars()
-            SideEffect { applyPopupBlurBehind(popupView, tokens.frostedBlurSupported) }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -328,12 +322,9 @@ fun AppModalSheet(
             )
             val capped = maxWidth != Dp.Unspecified
             val sheetShape = if (capped) {
-                RoundedCornerShape(tokens.floatingCornerRadius)
+                RoundedCornerShape(28.dp)
             } else {
-                RoundedCornerShape(
-                    topStart = tokens.floatingCornerRadius,
-                    topEnd = tokens.floatingCornerRadius,
-                )
+                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
             }
             Surface(
                 modifier = Modifier
@@ -354,24 +345,13 @@ fun AppModalSheet(
                             )
                         if (fadeSheet) alpha = progress.value.coerceIn(0f, 1f)
                     }
-                    .appearanceGroupBorder(
-                        tokens,
-                        if (capped) ItemPosition.STANDALONE else ItemPosition.TOP,
-                        cornerRadius = tokens.floatingCornerRadius,
-                    )
-                    .appearanceElevation(
-                        tokens,
-                        sheetShape,
-                        topEdge = true,
-                        bottomEdge = capped,
-                    )
                     .clickable(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
                         onClick = {},
                     )
                     .then(modifier),
-                color = tokens.floatingColor(containerColor),
+                color = containerColor,
                 contentColor = contentColor,
                 shape = sheetShape,
                 tonalElevation = 0.dp,
@@ -413,7 +393,7 @@ fun AppModalSheet(
                                     .size(width = 36.dp, height = 4.dp)
                                     .clip(RoundedCornerShape(2.dp))
                                     .background(
-                                        tokens.onSurfaceVariant.copy(alpha = 0.4f),
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                     ),
                             )
                         }

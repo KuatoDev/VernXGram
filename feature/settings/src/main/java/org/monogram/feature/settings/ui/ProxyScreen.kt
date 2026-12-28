@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -92,13 +94,8 @@ import org.monogram.core.common.Outcome
 import org.monogram.core.ui.components.AppModalSheet
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsCard
-import org.monogram.core.ui.components.appearanceGroupBorder
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.core.ui.media.mediaViewerMotionEnabled
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceSelectorOutline
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.StoredProxy
 import org.monogram.network.bridge.MtprotoTransportMode
@@ -229,7 +226,7 @@ internal fun ProxyScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (profiles.isNotEmpty()) {
-                    AppearanceSecondaryButton(
+                    SettingsSecondaryButton(
                         onClick = onCheckAll,
                         enabled = profiles.any { it.profileKey() !in checking },
                     ) {
@@ -366,18 +363,10 @@ private fun ProxyStatus(
         failed -> stringResource(R.string.settings_proxy_unavailable)
         else -> stringResource(R.string.settings_proxy_not_checked)
     }
-    val tokens = LocalAppearanceTokens.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier
-            .fillMaxWidth()
-            .appearanceGroupBorder(
-                tokens,
-                ItemPosition.STANDALONE,
-                cornerRadius = tokens.floatingCornerRadius,
-            )
-            .appearanceElevation(tokens, MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -417,7 +406,7 @@ private fun ProxyStatus(
                     status = stringResource(R.string.settings_proxy_checking),
                 )
             } else if (onDisable != null) {
-                AppearanceSecondaryButton(onClick = onDisable, enabled = disableEnabled) {
+                SettingsSecondaryButton(onClick = onDisable, enabled = disableEnabled) {
                     Text(stringResource(R.string.settings_proxy_disable))
                 }
             }
@@ -445,7 +434,7 @@ private fun ProxyRow(
         append(proxyPingLabel(profile, checking))
     }
     val subtitleColor = if (active) {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else if (!checking && profile.latencyMs == null && profile.consecutiveFailures > 0) {
         MaterialTheme.colorScheme.error
     } else {
@@ -467,7 +456,7 @@ private fun ProxyRow(
                 Icon(
                     Icons.Outlined.Check,
                     contentDescription = null,
-                    tint = LocalAppearanceTokens.current.accent,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp).alpha(if (active) 1f else 0f),
                 )
                 Spacer(Modifier.width(12.dp))
@@ -580,7 +569,7 @@ private fun ProxyEditor(
                 ) {
                     Text(stringResource(R.string.settings_proxy_remove))
                 }
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = { confirmDelete = false },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -777,7 +766,7 @@ private fun ProxyEditor(
             }
         }
         if (editing) {
-            AppearanceSecondaryButton(
+            SettingsSecondaryButton(
                 onClick = { confirmDelete = true },
                 enabled = !saving,
                 modifier = Modifier.fillMaxWidth(),
@@ -807,7 +796,6 @@ private fun ProxyChoiceGroup(
     onSelect: (Int) -> Unit,
     enabled: (Int) -> Boolean = { true },
 ) {
-    val tokens = LocalAppearanceTokens.current
     Row(
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -822,16 +810,26 @@ private fun ProxyChoiceGroup(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .appearanceSelectorOutline(tokens, selected == index, enabled = itemEnabled)
+                    .then(
+                        if (selected == index) {
+                            Modifier.border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.primary.copy(
+                                    alpha = if (itemEnabled) 1f else 0.38f,
+                                ),
+                                shape = RoundedCornerShape(percent = 50),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
                     .semantics { role = Role.RadioButton },
                 shapes =
                     ToggleButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = tokens.selectedContainer(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
+                    checkedContainerColor = lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
                     checkedContentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),

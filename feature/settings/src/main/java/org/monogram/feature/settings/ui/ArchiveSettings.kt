@@ -22,11 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.monogram.core.ui.AppearanceSettings
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.feature.settings.ArchiveSettingsStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -140,7 +138,7 @@ private fun ArchiveSettingsBody(
         )
     }
     if ((state.loadError != null || state.foldersLoadFailed) && !state.loading) {
-        AppearanceSecondaryButton(
+        SettingsSecondaryButton(
             onClick = {
                 component.onArchiveSettings(ArchiveSettingsStore.Intent.Refresh)
             },
@@ -180,7 +178,7 @@ private fun ArchiveToggle(
         enabled = enabled,
         trailingContent = {
             Switch(
-                colors = appearanceSwitchColors(),
+                colors = settingsSwitchColors(),
                 checked = checked,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 enabled = enabled,

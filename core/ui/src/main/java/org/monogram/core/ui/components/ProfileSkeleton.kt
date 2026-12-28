@@ -14,17 +14,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.R
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSurface
 
 private val SkeletonAvatarSize = 112.dp
 private val SkeletonCardCorner = 28.dp
@@ -61,16 +59,10 @@ fun ProfileSkeleton(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ProfileSkeletonInfoCard() {
-    val tokens = LocalAppearanceTokens.current
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .appearanceSurface(
-                tokens = tokens,
-                shape = RoundedCornerShape(SkeletonCardCorner),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            )
-            .clip(RoundedCornerShape(SkeletonCardCorner)),
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SkeletonCardCorner),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column {
             repeat(4) { index ->

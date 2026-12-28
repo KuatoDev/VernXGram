@@ -1,7 +1,6 @@
 package org.monogram.feature.profile.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,10 +26,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,11 +52,6 @@ import org.monogram.core.ui.components.isPeerOnline
 import org.monogram.core.ui.components.peerStatusLabel
 import org.monogram.core.ui.components.rememberPeerStatusNow
 import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceBorder
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
-import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
@@ -168,26 +161,17 @@ internal fun ProfileHeader(
                 SponsorBadge(peerId = profile.id.value, size = 20.dp, gap = 0.dp)
             }
             if (profile.isSelf) {
-                val tokens = LocalAppearanceTokens.current
-                Box(
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .appearanceSurface(
-                            tokens = tokens,
-                            shape = MaterialTheme.shapes.small,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            elevated = false,
-                        ),
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(top = 6.dp),
                 ) {
-                    CompositionLocalProvider(
-                        LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.profile_self_badge),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.profile_self_badge),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
                 }
             } else {
                 val presenceNow = rememberPeerStatusNow(profile.status, profile.statusAt)
@@ -297,7 +281,6 @@ private fun ProfileStats(profile: Profile) {
         }
     }
     if (items.isEmpty()) return
-    val tokens = LocalAppearanceTokens.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -305,14 +288,10 @@ private fun ProfileStats(profile: Profile) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEach { (value, label) ->
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .appearanceSurface(
-                        tokens = tokens,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
+            Surface(
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
@@ -341,7 +320,6 @@ private fun ProfileActions(
     onMessage: () -> Unit,
     onCopyUsername: (() -> Unit)?,
 ) {
-    val tokens = LocalAppearanceTokens.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -350,19 +328,8 @@ private fun ProfileActions(
             onClick = onMessage,
             modifier = Modifier
                 .weight(1f)
-                .height(48.dp)
-                .appearanceOutline(
-                    tokens.borderWidth,
-                    tokens.borderColor,
-                    tokens.pillCornerRadius,
-                )
-                .appearanceElevation(tokens, tokens.pillShape),
+                .height(48.dp),
             shapes = ExpressiveDefaults.largeButtonShapes(),
-            border = if (tokens.borderWidth > 0.dp) {
-                BorderStroke(tokens.borderWidth, tokens.borderColor)
-            } else {
-                null
-            },
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         ) {
             Icon(
@@ -380,27 +347,15 @@ private fun ProfileActions(
             )
         }
         if (onCopyUsername != null) {
-            Box(modifier = Modifier.size(48.dp)) {
-                FilledTonalIconButton(
-                    onClick = onCopyUsername,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .appearanceElevation(tokens, CircleShape),
-                    shapes = ExpressiveDefaults.iconButtonShapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = stringResource(R.string.profile_copy_username),
-                    )
-                }
-                if (tokens.borderWidth > 0.dp) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .appearanceBorder(tokens, CircleShape),
-                    )
-                }
+            FilledTonalIconButton(
+                onClick = onCopyUsername,
+                modifier = Modifier.size(48.dp),
+                shapes = ExpressiveDefaults.iconButtonShapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(R.string.profile_copy_username),
+                )
             }
         }
     }

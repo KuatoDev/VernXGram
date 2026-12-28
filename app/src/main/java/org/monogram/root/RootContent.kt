@@ -749,10 +749,6 @@ private fun RootPlaybackContent(
                         .padding(bottom = 56.dp),
                 )
             }
-            UpdatePromptSheet(
-                controller = component.appUpdate,
-                enabled = !currentStack.active.instance.isSignedOut(),
-            )
         }
     }
 }

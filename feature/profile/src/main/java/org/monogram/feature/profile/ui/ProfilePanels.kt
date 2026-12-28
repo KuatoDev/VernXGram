@@ -1,6 +1,5 @@
 package org.monogram.feature.profile.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
@@ -46,11 +44,7 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.models.Message
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.ui.loading.MonogramLoading
-import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.loading.MonogramLoadingListSize
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.profile.ProfileComponent
 import org.monogram.feature.profile.ProfilePanel
 import org.monogram.feature.profile.ProfileStore
@@ -61,7 +55,6 @@ import org.monogram.feature.profile.R
 @Composable
 internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePanel) -> Unit) {
     if (state.panels.isEmpty()) return
-    val tokens = LocalAppearanceTokens.current
     val edge = MaterialTheme.colorScheme.surface
     val edgeFadeBrush = remember(edge) { Brush.horizontalGradient(listOf(edge.copy(alpha = 0f), edge)) }
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -78,10 +71,6 @@ internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePane
                 FilterChip(
                     selected = selected,
                     onClick = { onSelect(panel) },
-                    modifier = Modifier.appearanceElevation(
-                        tokens,
-                        RoundedCornerShape(tokens.itemCornerRadius),
-                    ),
                     label = { Text(profilePanelLabel(panel, state)) },
                     leadingIcon = panelIcon(panel)?.let { icon ->
                         {
@@ -93,46 +82,22 @@ internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePane
                         }
                     },
                     shapes = FilterChipDefaults.shapes(),
-                    colors = if (tokens.mode == AppearanceMode.MaterialDesign3 && !selected) {
+                    colors = if (selected) {
+                        FilterChipDefaults.filterChipColors(
+                            selectedContainerColor =
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                        )
+                    } else {
                         FilterChipDefaults.filterChipColors()
-                    } else if (tokens.mode == AppearanceMode.MaterialDesign3) {
-                        FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = tokens.selectedTint,
-                            selectedLabelColor = tokens.onSurface,
-                            selectedLeadingIconColor = tokens.accent,
-                        )
-                    } else {
-                        FilterChipDefaults.filterChipColors(
-                            containerColor = tokens.surfaceContainerWithAlpha,
-                            labelColor = tokens.onSurfaceVariant,
-                            iconColor = tokens.onSurfaceVariant,
-                            selectedContainerColor = tokens.selectedTint,
-                            selectedLabelColor = tokens.onSurface,
-                            selectedLeadingIconColor = tokens.accent,
-                        )
                     },
-                    border = if (tokens.mode == AppearanceMode.MaterialDesign3 && !selected) {
-                        FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = false,
-                        )
-                    } else if (tokens.mode == AppearanceMode.MaterialDesign3) {
-                        FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = true,
-                            selectedBorderColor = tokens.accent,
-                            selectedBorderWidth = tokens.selectedBorderWidth,
-                        )
-                    } else {
-                        FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = tokens.borderColor,
-                            selectedBorderColor = tokens.accent,
-                            borderWidth = tokens.borderWidth,
-                            selectedBorderWidth = tokens.selectedBorderWidth,
-                        )
-                    },
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        selectedBorderColor = MaterialTheme.colorScheme.primary,
+                        selectedBorderWidth = 1.dp,
+                    ),
                 )
             }
         }
@@ -257,23 +222,7 @@ internal fun PanelError(onRetry: () -> Unit) {
             color = MaterialTheme.colorScheme.error,
         )
         Spacer(Modifier.height(8.dp))
-        val tokens = LocalAppearanceTokens.current
-        Button(
-            onClick = onRetry,
-            modifier = Modifier
-                .fillMaxWidth()
-                .appearanceOutline(
-                    tokens.borderWidth,
-                    tokens.borderColor,
-                    tokens.pillCornerRadius,
-                )
-                .appearanceElevation(tokens, tokens.pillShape),
-            border = if (tokens.borderWidth > 0.dp) {
-                BorderStroke(tokens.borderWidth, tokens.borderColor)
-            } else {
-                null
-            },
-        ) {
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.profile_panel_retry))
         }
     }
@@ -291,23 +240,7 @@ internal fun PanelLoadMore(loading: Boolean, end: Boolean, onLoadMore: () -> Uni
         if (loading) {
             MonogramLoading(size = MonogramLoadingListSize)
         } else {
-            val tokens = LocalAppearanceTokens.current
-            FilledTonalButton(
-                onClick = onLoadMore,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .appearanceOutline(
-                        tokens.borderWidth,
-                        tokens.borderColor,
-                        tokens.pillCornerRadius,
-                    )
-                    .appearanceElevation(tokens, tokens.pillShape),
-                border = if (tokens.borderWidth > 0.dp) {
-                    BorderStroke(tokens.borderWidth, tokens.borderColor)
-                } else {
-                    null
-                },
-            ) {
+            FilledTonalButton(onClick = onLoadMore, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.profile_show_more))
             }
         }

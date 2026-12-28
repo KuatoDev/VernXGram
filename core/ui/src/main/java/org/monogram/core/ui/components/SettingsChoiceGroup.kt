@@ -2,6 +2,7 @@
 
 package org.monogram.core.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ButtonDefaults
@@ -28,8 +30,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSelectorOutline
 
 private val SettingsChoicePadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
 private val SettingsChoiceIconSize = 18.dp
@@ -48,13 +48,12 @@ fun SettingsChoiceGroup(
     modifier: Modifier = Modifier,
 ) {
     if (options.isEmpty()) return
-    val tokens = LocalAppearanceTokens.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 12.dp)
             .selectableGroup(),
-        // Same spacing in every mode so the layout never shifts between modes.
+        // Buttons stay spaced apart, never touching.
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -68,15 +67,23 @@ fun SettingsChoiceGroup(
                 modifier = Modifier
                     .weight(1f)
                     .height(ButtonDefaults.MediumContainerHeight)
-                    .appearanceSelectorOutline(tokens, selected)
+                    .then(
+                        if (selected) {
+                            Modifier.border(
+                                1.5.dp,
+                                MaterialTheme.colorScheme.primary,
+                                RoundedCornerShape(percent = 50),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
                     .semantics { role = Role.RadioButton },
                 shapes = shapes,
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = tokens.selectedContainer(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
+                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 contentPadding = SettingsChoicePadding,

@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.VpnKey
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -68,13 +69,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.monogram.core.ui.ExpressiveDefaults
-import org.monogram.core.ui.components.AppAlertDialog
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.loading.MonogramBusyButton
 import org.monogram.core.ui.loading.MonogramLinearProgress
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.auth.AuthStore
 import org.monogram.feature.auth.R
 import org.monogram.feature.auth.normalizePhone
@@ -159,7 +155,6 @@ fun AuthScreen(
         },
     )
 
-    val tokens = LocalAppearanceTokens.current
     val primaryAction: @Composable () -> Unit = {
         MonogramBusyButton(
             onClick = {
@@ -179,19 +174,8 @@ fun AuthScreen(
                 .widthIn(max = AuthFormMaxWidth)
                 .fillMaxWidth()
                 .height(56.dp)
-                .appearanceOutline(
-                    tokens.borderWidth,
-                    tokens.borderColor,
-                    tokens.pillCornerRadius,
-                )
-                .appearanceElevation(tokens, tokens.pillShape)
                 .testTag(AuthTestTags.PRIMARY),
             shapes = ExpressiveDefaults.largeButtonShapes(),
-            border = if (tokens.borderWidth > 0.dp) {
-                BorderStroke(tokens.borderWidth, tokens.borderColor)
-            } else {
-                null
-            },
         ) {
             Text(actionLabel)
         }
@@ -201,7 +185,7 @@ fun AuthScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag(AuthTestTags.ROOT),
-        containerColor = tokens.surface,
+        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
@@ -219,7 +203,7 @@ fun AuthScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = tokens.surface,
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ),
                 actions = {
                     if (onOpenProxy != null) {
@@ -237,7 +221,7 @@ fun AuthScreen(
             )
         },
         bottomBar = {
-            if (step != 0) Surface(color = tokens.surface) {
+            if (step != 0) Surface(color = MaterialTheme.colorScheme.surface) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -394,14 +378,15 @@ fun AuthScreen(
         }
     }
     if (showCodeHelp) {
-        AppAlertDialog(
+        AlertDialog(
             onDismissRequest = { showCodeHelp = false },
             title = { Text(stringResource(R.string.auth_code_help)) },
             text = { Text(stringResource(R.string.auth_code_help_message)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                TextButton(
                     onClick = { showCodeHelp = false },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(percent = 50),
                 ) {
                     Text(stringResource(R.string.auth_code_help_ok))
                 }

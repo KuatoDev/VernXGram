@@ -49,9 +49,8 @@ internal fun SettingsSearch(
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val entries = remember(component.updatesEnabled, component.debugNotifications) {
+    val entries = remember(component.debugNotifications) {
         settingsSearchIndex(
-            updatesEnabled = component.updatesEnabled,
             debugNotifications = component.debugNotifications,
             logsEnabled = DebugLog.enabled,
             debugStatsEnabled = DebugStats.enabled,

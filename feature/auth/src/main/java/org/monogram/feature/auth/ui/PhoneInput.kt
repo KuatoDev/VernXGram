@@ -1,7 +1,7 @@
 package org.monogram.feature.auth.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,13 +11,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,11 +49,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import org.monogram.core.common.Country
 import org.monogram.core.common.CountryManager
-import org.monogram.core.ui.AppearanceMode
-import org.monogram.core.ui.components.AppAlertDialog
-import org.monogram.core.ui.components.AppearanceSecondaryButton
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.auth.R
 import java.util.Locale
 
@@ -100,7 +97,6 @@ fun PhoneInput(
     }
     val field = if (editor.text == value) editor else TextFieldValue(value, TextRange(value.length))
     val transformation = remember(country) { PhoneNumberTransformation(country) }
-    val tokens = LocalAppearanceTokens.current
     val dialCodeLabel = stringResource(R.string.auth_dial_code)
     val countryLabel = stringResource(R.string.auth_country_selected, country.name)
 
@@ -136,7 +132,7 @@ fun PhoneInput(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .testTag(PhoneInputTags.COUNTRY)
-                    .clip(RoundedCornerShape(tokens.itemCornerRadius))
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable(enabled = enabled, role = Role.Button) { pickerVisible = true }
                     .semantics { contentDescription = countryLabel }
                     .padding(horizontal = 4.dp),
@@ -159,23 +155,6 @@ fun PhoneInput(
         ),
         visualTransformation = transformation,
         enabled = enabled,
-        colors = if (tokens.mode == AppearanceMode.MaterialDesign3) {
-            OutlinedTextFieldDefaults.colors()
-        } else {
-            OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = tokens.accent,
-                unfocusedBorderColor = if (tokens.borderWidth > 0.dp) {
-                    tokens.borderColor
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-                errorBorderColor = MaterialTheme.colorScheme.error,
-                focusedLabelColor = tokens.accent,
-                cursorColor = tokens.accent,
-                focusedContainerColor = tokens.surfaceWithAlpha,
-                unfocusedContainerColor = tokens.surfaceWithAlpha,
-            )
-        },
     )
 
     if (pickerVisible && enabled) {
@@ -200,7 +179,6 @@ private fun CountryPicker(
     onDismiss: () -> Unit,
     onSelect: (Country) -> Unit,
 ) {
-    val tokens = LocalAppearanceTokens.current
     var query by rememberSaveable { mutableStateOf("") }
     val all = remember { CountryManager.countries() }
     val matches = remember(query, all) {
@@ -217,7 +195,7 @@ private fun CountryPicker(
         }
     }
 
-    AppAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.auth_country_picker)) },
         text = {
@@ -229,23 +207,6 @@ private fun CountryPicker(
                     label = { Text(stringResource(R.string.auth_country_search_hint)) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
-        colors = if (tokens.mode == AppearanceMode.MaterialDesign3) {
-            OutlinedTextFieldDefaults.colors()
-        } else {
-            OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = tokens.accent,
-                unfocusedBorderColor = if (tokens.borderWidth > 0.dp) {
-                    tokens.borderColor
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-                errorBorderColor = MaterialTheme.colorScheme.error,
-                focusedLabelColor = tokens.accent,
-                cursorColor = tokens.accent,
-                focusedContainerColor = tokens.surfaceWithAlpha,
-                unfocusedContainerColor = tokens.surfaceWithAlpha,
-            )
-        },
                 )
                 if (matches.isNotEmpty()) {
                     HorizontalDivider()
@@ -256,7 +217,7 @@ private fun CountryPicker(
                 ) {
                     items(matches, key = { it.pickerKey }) { item ->
                         val selected = item.pickerKey == selectedKey
-                        val rowShape = RoundedCornerShape(tokens.itemCornerRadius)
+                        val rowShape = RoundedCornerShape(12.dp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -265,13 +226,14 @@ private fun CountryPicker(
                                     if (selected) {
                                         Modifier
                                             .background(
-                                                color = tokens.selectedTint,
+                                                color = MaterialTheme.colorScheme.primary
+                                                    .copy(alpha = 0.14f),
                                                 shape = rowShape,
                                             )
-                                            .appearanceOutline(
-                                                width = tokens.selectedBorderWidth,
-                                                color = tokens.accent,
-                                                cornerRadius = tokens.itemCornerRadius,
+                                            .border(
+                                                width = 1.dp,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shape = rowShape,
                                             )
                                     } else {
                                         Modifier
@@ -304,9 +266,10 @@ private fun CountryPicker(
             }
         },
         confirmButton = {
-            AppearanceSecondaryButton(
+            TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                shape = RoundedCornerShape(percent = 50),
             ) {
                 Text(stringResource(R.string.auth_cd_back))
             }

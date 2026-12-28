@@ -50,6 +50,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,22 +64,13 @@ import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceGroupBorder
-import org.monogram.core.ui.components.appearanceSwitchColors
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.SettingsCircularLoading
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.appearanceOutline
 import org.monogram.feature.settings.ContactSyncPreferences
 import org.monogram.feature.settings.ContactSyncStore
 import org.monogram.feature.settings.DeviceContact
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
 import org.monogram.feature.settings.contactImportSpecs
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
 private fun hasContactsPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
@@ -237,7 +231,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             title = { Text(stringResource(R.string.settings_contacts_sync)) },
             text = { Text(stringResource(R.string.settings_contacts_explanation)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = {
                         showExplanation = false
                         if (granted) {
@@ -249,7 +243,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 ) { Text(stringResource(R.string.settings_contacts_continue)) }
             },
             dismissButton = {
-                AppearanceSecondaryButton(onClick = { showExplanation = false }) {
+                SettingsSecondaryButton(onClick = { showExplanation = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -262,7 +256,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             title = { Text(stringResource(R.string.settings_contacts_delete_synced)) },
             text = { Text(stringResource(R.string.settings_contacts_delete_confirm)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = {
                         showDeleteConfirm = false
                         accountId?.let {
@@ -275,7 +269,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 ) { Text(stringResource(R.string.settings_contacts_delete_action)) }
             },
             dismissButton = {
-                AppearanceSecondaryButton(onClick = { showDeleteConfirm = false }) {
+                SettingsSecondaryButton(onClick = { showDeleteConfirm = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -298,11 +292,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.size(80.dp).appearanceOutline(
-                        LocalAppearanceTokens.current.borderWidth,
-                        LocalAppearanceTokens.current.borderColor,
-                        999.dp,
-                    ),
+                    modifier = Modifier.size(80.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -339,7 +329,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                     Switch(
                         checked = enabled,
                         onCheckedChange = null,
-                        colors = appearanceSwitchColors(),
+                        colors = settingsSwitchColors(),
                     )
                 },
             )
@@ -373,14 +363,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .appearanceGroupBorder(
-                        LocalAppearanceTokens.current,
-                        ItemPosition.STANDALONE,
-                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                    )
-                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -391,7 +374,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    AppearanceSecondaryButton(
+                    SettingsSecondaryButton(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             context.startActivity(
@@ -409,14 +392,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .appearanceGroupBorder(
-                        LocalAppearanceTokens.current,
-                        ItemPosition.STANDALONE,
-                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                    )
-                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     stringResource(R.string.settings_contacts_read_failed),
@@ -430,14 +406,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .appearanceGroupBorder(
-                        LocalAppearanceTokens.current,
-                        ItemPosition.STANDALONE,
-                        cornerRadius = LocalAppearanceTokens.current.largeCornerRadius,
-                    )
-                    .appearanceElevation(LocalAppearanceTokens.current, MaterialTheme.shapes.large),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),

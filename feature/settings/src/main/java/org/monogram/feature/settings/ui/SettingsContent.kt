@@ -71,12 +71,10 @@ import org.monogram.core.common.DebugLog
 import org.monogram.core.common.DebugStats
 import org.monogram.core.common.MediaCacheLimitStore
 import org.monogram.core.common.Outcome
-import org.monogram.core.common.SponsorRegistry
 import org.monogram.core.models.peerAvatarCacheKey
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.components.AppAlertDialog
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.AppBarSyncTitle
 import org.monogram.core.ui.components.AppStatusBanner
 import org.monogram.core.ui.components.AppSyncStatus
@@ -85,7 +83,6 @@ import org.monogram.core.ui.media.mediaViewerMotionEnabled
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.DevicesStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -263,11 +260,7 @@ fun SettingsContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = if (LocalAppearanceTokens.current.isMaterial) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            LocalAppearanceTokens.current.background
-        },
+        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (page != SettingsPage.DeviceScanner) {
@@ -387,11 +380,7 @@ fun SettingsContent(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (LocalAppearanceTokens.current.isMaterial) {
-                            MaterialTheme.colorScheme.surface
-                        } else {
-                            LocalAppearanceTokens.current.background
-                        },
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ),
                 )
             }
@@ -406,13 +395,7 @@ fun SettingsContent(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(
-                            if (LocalAppearanceTokens.current.isMaterial) {
-                                MaterialTheme.colorScheme.surface
-                            } else {
-                                LocalAppearanceTokens.current.background
-                            },
-                        ),
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
                     when (val visiblePage = child.instance) {
                         SettingsPage.Search -> {
@@ -453,8 +436,6 @@ fun SettingsContent(
 
                         SettingsPage.Home -> {
                             val accountDetails by component.accountDetails.collectAsStateWithLifecycle()
-                            val updateState by component.updateState.collectAsStateWithLifecycle()
-                            val sponsorIds by SponsorRegistry.sponsorIds.collectAsStateWithLifecycle()
                             val cacheGeneration = rememberCacheGeneration(
                                 remember(component.mediaRepository, profile?.id, profile?.avatarCacheKey) {
                                     profile?.id?.let { peer ->
@@ -525,17 +506,10 @@ fun SettingsContent(
                                     avatarFile = avatarFile,
                                     avatarPreview = selfAvatarPreview,
                                     avatarPoster = avatarPoster,
-                                    appVersion = state.appVersion,
-                                    buildStamp = state.buildStamp,
                                     onOpen = component::openPage,
                                     onLogout = { confirmLogout = true },
                                     loading = state.loading || state.loggingOut,
-                                    sponsorIds = sponsorIds,
-                                    selfPeerId = state.profile?.id?.value,
-                                    updateState = updateState,
-                                    updatesEnabled = component.updatesEnabled,
                                     devicesSubtitle = null,
-                                    apiLayer = state.apiLayer,
                                     accountUserIds = component.accountUserIds,
                                     accountDetails = accountDetails,
                                     activeAccountUserId = component.activeAccountUserId,
@@ -756,7 +730,7 @@ fun SettingsContent(
             title = { Text(stringResource(R.string.settings_remove_account)) },
             text = { Text(stringResource(R.string.settings_remove_account_confirm)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = {
                         confirmRemoveAccount?.let(component::removeAccount)
                         confirmRemoveAccount = null
@@ -765,7 +739,7 @@ fun SettingsContent(
                 ) { Text(stringResource(R.string.settings_remove_account)) }
             },
             dismissButton = {
-                AppearanceSecondaryButton(onClick = { confirmRemoveAccount = null }) {
+                SettingsSecondaryButton(onClick = { confirmRemoveAccount = null }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },
@@ -790,7 +764,7 @@ fun SettingsContent(
                 )
             },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = { component.onLogout() },
                     enabled = !state.loggingOut,
                     contentColor = MaterialTheme.colorScheme.error,
@@ -807,7 +781,7 @@ fun SettingsContent(
                 }
             },
             dismissButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = { confirmLogout = false },
                     enabled = !state.loggingOut,
                 ) {
@@ -864,7 +838,7 @@ fun SettingsContent(
             title = { Text(stringResource(R.string.settings_logs_clear)) },
             text = { Text(stringResource(R.string.settings_logs_clear_confirm)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = {
                         confirmClearLogs = false
                         DebugLog.clear()
@@ -875,7 +849,7 @@ fun SettingsContent(
                 }
             },
             dismissButton = {
-                AppearanceSecondaryButton(onClick = { confirmClearLogs = false }) {
+                SettingsSecondaryButton(onClick = { confirmClearLogs = false }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },

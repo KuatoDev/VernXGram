@@ -44,7 +44,6 @@ import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsTile
 import org.monogram.core.ui.components.listItemMotion
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.SettingsCircularLoading
 import org.monogram.feature.settings.DevicesStore
 import org.monogram.feature.settings.R
@@ -242,7 +241,7 @@ internal fun DevicesSettingsContent(
             title = { Text(stringResource(R.string.settings_devices_terminate)) },
             text = { Text(stringResource(R.string.settings_devices_terminate_confirm)) },
             confirmButton = {
-                AppearanceSecondaryButton(
+                SettingsSecondaryButton(
                     onClick = {
                         revokeHash = null
                         onIntent(DevicesStore.Intent.Revoke(hash))
@@ -252,7 +251,7 @@ internal fun DevicesSettingsContent(
                 }
             },
             dismissButton = {
-                AppearanceSecondaryButton(onClick = { revokeHash = null }) {
+                SettingsSecondaryButton(onClick = { revokeHash = null }) {
                     Text(stringResource(R.string.settings_cancel))
                 }
             },

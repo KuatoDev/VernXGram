@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
@@ -45,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -54,9 +54,6 @@ import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.ComposerSlotAction
 import org.monogram.core.ui.ComposerStyle
 import org.monogram.core.ui.loading.MonogramBusyIconButton
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceBorder
-import org.monogram.core.ui.theme.appearanceSurface
 
 fun composerSlotIcon(action: ComposerSlotAction, style: ComposerStyle): ImageVector =
     when (action) {
@@ -98,7 +95,6 @@ fun ChatComposerLayout(
     field: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val appearanceTokens = LocalAppearanceTokens.current
     val ios = style == ComposerStyle.IOS
     val sendColor by animateColorAsState(
         if (sendEnabled) scheme.primary else scheme.surfaceContainerHighest,
@@ -116,28 +112,12 @@ fun ChatComposerLayout(
     val fieldEnd = 4.dp
     val slotColors = IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurfaceVariant)
     val leftButton: @Composable () -> Unit = {
-        IconButton(
-            onClick = onLeft,
-            enabled = leftEnabled,
-            colors = slotColors,
-            modifier = Modifier
-                .size(iconSize)
-                .clip(appearanceTokens.pillShape)
-                .appearanceBorder(appearanceTokens, appearanceTokens.pillShape),
-        ) {
+        IconButton(onClick = onLeft, enabled = leftEnabled, colors = slotColors, modifier = Modifier.size(iconSize).clip(CircleShape)) {
             Icon(composerSlotIcon(leftAction, style), leftDescription)
         }
     }
     val rightButton: @Composable () -> Unit = {
-        IconButton(
-            onClick = onRight,
-            enabled = rightEnabled,
-            colors = slotColors,
-            modifier = Modifier
-                .size(iconSize)
-                .clip(appearanceTokens.pillShape)
-                .appearanceBorder(appearanceTokens, appearanceTokens.pillShape),
-        ) {
+        IconButton(onClick = onRight, enabled = rightEnabled, colors = slotColors, modifier = Modifier.size(iconSize).clip(CircleShape)) {
             Icon(composerSlotIcon(rightAction, style), rightDescription)
         }
     }
@@ -161,27 +141,16 @@ fun ChatComposerLayout(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(actionGap),
         ) {
-            val inputShape = RoundedCornerShape(appearanceTokens.cornerRadius + 8.dp)
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .appearanceSurface(
-                        tokens = appearanceTokens,
-                        shape = inputShape,
-                        containerColor = scheme.surfaceContainerHigh.copy(
-                            alpha = appearanceTokens.surfaceAlpha,
-                        ),
-                        elevated = true,
-                    )
                     .animateContentSize(
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         alignment = Alignment.BottomStart,
                     )
                     .heightIn(min = actionSize),
-                shape = inputShape,
-                color = Color.Transparent,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
+                shape = RoundedCornerShape(24.dp),
+                color = scheme.surfaceContainerHigh,
             ) {
                 Box {
                     Row(
@@ -233,21 +202,8 @@ fun ChatComposerLayout(
                     onLongClickLabel = sendOptionsDescription,
                     busy = sending,
                     enabled = sendEnabled,
-                    modifier = Modifier
-                        .size(actionSize)
-                        .appearanceBorder(
-                            appearanceTokens,
-                            if (style == ComposerStyle.Material) {
-                                RoundedCornerShape(appearanceTokens.cornerRadius)
-                            } else {
-                                appearanceTokens.pillShape
-                            },
-                        ),
-                    shape = if (style == ComposerStyle.Material) {
-                        RoundedCornerShape(appearanceTokens.cornerRadius)
-                    } else {
-                        appearanceTokens.pillShape
-                    },
+                    modifier = Modifier.size(actionSize),
+                    shape = if (style == ComposerStyle.Material) RoundedCornerShape(16.dp) else CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = sendColor,
                         contentColor = if (sendEnabled) scheme.onPrimary else scheme.onSurfaceVariant,

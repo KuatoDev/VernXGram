@@ -43,10 +43,6 @@ interface SettingsStore : Store<SettingsStore.Intent, SettingsStore.State, Setti
 
     data class State(
         val profile: Profile? = null,
-        val appVersion: String,
-        val buildStamp: String,
-        val nativeVersion: String,
-        val apiLayer: Int = 0,
         val cacheBytes: Long = 0L,
         val cacheByKind: Map<String, Long> = emptyMap(),
         val cacheChats: List<CacheChatRow> = emptyList(),
@@ -68,8 +64,6 @@ internal class SettingsStoreFactory(
     private val sessionStore: SessionMetadataStore?,
     private val warmup: OfflineWarmup?,
     private val mediaRepository: MediaRepository?,
-    private val appVersion: String,
-    private val buildStamp: String,
     private val pushRegistration: PushRegistration?,
     private val beforeLogout: suspend () -> Unit = {},
     private val clearKindCache: (String) -> Long = { kind ->
@@ -80,12 +74,7 @@ internal class SettingsStoreFactory(
     fun create(): SettingsStore = object : SettingsStore,
         Store<SettingsStore.Intent, SettingsStore.State, SettingsStore.Label> by storeFactory.create(
             name = "SettingsStore",
-            initialState = SettingsStore.State(
-                appVersion = appVersion,
-                buildStamp = buildStamp,
-                nativeVersion = client.libraryVersion(),
-                apiLayer = client.apiLayer(),
-            ),
+            initialState = SettingsStore.State(),
             bootstrapper = SimpleBootstrapper(Unit),
             executorFactory = ::ExecutorImpl,
             reducer = ReducerImpl,
@@ -100,8 +89,6 @@ internal class SettingsStoreFactory(
         data class CacheChats(val value: List<SettingsStore.CacheChatRow>) : Msg
         data class CacheMessage(val value: String?) : Msg
         data class Error(val value: TelegramError?) : Msg
-        data class NativeVersion(val value: String) : Msg
-        data class ApiLayer(val value: Int) : Msg
         data class DebugExportMessage(val value: String?) : Msg
     }
 
@@ -145,8 +132,6 @@ internal class SettingsStoreFactory(
 
         private fun refresh() {
             dispatch(Msg.Error(null))
-            dispatch(Msg.NativeVersion(client.libraryVersion()))
-            dispatch(Msg.ApiLayer(client.apiLayer()))
             scope.launch {
                 val cachedId = sessionStore?.readAuthorizedUserId()?.value
                 if (cachedId != null) {
@@ -269,8 +254,6 @@ internal class SettingsStoreFactory(
             is Msg.CacheChats -> copy(cacheChats = msg.value)
             is Msg.CacheMessage -> copy(cacheMessage = msg.value)
             is Msg.Error -> copy(error = msg.value)
-            is Msg.NativeVersion -> copy(nativeVersion = msg.value)
-            is Msg.ApiLayer -> copy(apiLayer = msg.value)
             is Msg.DebugExportMessage -> copy(debugExportMessage = msg.value)
         }
     }

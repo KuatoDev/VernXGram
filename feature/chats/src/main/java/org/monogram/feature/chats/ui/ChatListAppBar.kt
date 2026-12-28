@@ -9,14 +9,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -66,7 +63,6 @@ import org.monogram.core.ui.menu.AppMenuPopup
 import org.monogram.core.ui.menu.AppMenuSurface
 import org.monogram.core.ui.rememberEnsuredFile
 import org.monogram.core.ui.rememberStrippedPreview
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.chats.AccountMenuItem
 import org.monogram.feature.chats.R
 import org.monogram.network.bridge.session.ProxyConnectionStatus
@@ -118,12 +114,11 @@ internal fun ChatsTopBar(
     addAccountLabel: String = "Add account",
 ) {
     // Pinned single-row bar: it never moves, only its surface tone and content change.
-    val tokens = LocalAppearanceTokens.current
     val containerColor by animateColorAsState(
         targetValue = if (atTop) {
-            tokens.surfaceWithAlpha
+            MaterialTheme.colorScheme.surface
         } else {
-            tokens.surfaceContainerWithAlpha
+            MaterialTheme.colorScheme.surfaceContainer
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "appBarContainer",
@@ -133,9 +128,8 @@ internal fun ChatsTopBar(
         AppBarSubtitle(text = subtitleText)
     }
 
-    Box {
-        TopAppBar(
-            title = {
+    TopAppBar(
+        title = {
             AppBarTitle(
                 topTitle = topTitle,
                 titleEmojiDocumentId = titleEmojiDocumentId,
@@ -201,21 +195,11 @@ internal fun ChatsTopBar(
                 addAccountLabel = addAccountLabel,
             )
         },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = containerColor,
-                scrolledContainerColor = containerColor,
-            ),
-        )
-        if (tokens.borderWidth > 0.dp) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(tokens.borderWidth)
-                    .background(tokens.borderColor),
-            )
-        }
-    }
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = containerColor,
+            scrolledContainerColor = containerColor,
+        ),
+    )
 }
 
 /**

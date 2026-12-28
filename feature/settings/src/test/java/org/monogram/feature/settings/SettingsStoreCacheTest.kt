@@ -78,8 +78,6 @@ class SettingsStoreCacheTest {
             session,
             warmup = null,
             mediaRepository = null,
-            appVersion = "test",
-            buildStamp = "test",
             pushRegistration = null,
             ioDispatcher = dispatcher,
         ).create()
@@ -103,8 +101,6 @@ class SettingsStoreCacheTest {
             sessionStore = null,
             warmup = null,
             mediaRepository = null,
-            appVersion = "test",
-            buildStamp = "test",
             pushRegistration = null,
             clearKindCache = { kind ->
                 cleared += kind
@@ -137,8 +133,6 @@ class SettingsStoreCacheTest {
                 }
             },
             mediaRepository = null,
-            appVersion = "test",
-            buildStamp = "test",
             pushRegistration = null,
             beforeLogout = { steps += "stop-start"; stopped.await(); steps += "stop-end" },
             ioDispatcher = dispatcher,

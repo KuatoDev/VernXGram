@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,8 +23,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.monogram.core.models.TextEntity
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceSurface
 import org.monogram.feature.dialog.R
 
 @Composable
@@ -39,8 +36,7 @@ internal fun MessageReplyQuote(
     onQuoteClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val appearanceTokens = LocalAppearanceTokens.current
-    val linkColor = appearanceTokens.accent
+    val linkColor = MaterialTheme.colorScheme.primary
     val renderedQuote = remember(quote, quoteEntities, linkColor) {
         quote?.takeIf { it.isNotEmpty() }?.let { value ->
             quoteAnnotatedString(value, quoteEntities, linkColor)
@@ -51,12 +47,7 @@ internal fun MessageReplyQuote(
             .fillMaxWidthInBubble()
             .height(IntrinsicSize.Min)
             .clip(MaterialTheme.shapes.small)
-            .appearanceSurface(
-                tokens = appearanceTokens,
-                shape = RoundedCornerShape(appearanceTokens.itemCornerRadius),
-                containerColor = onContainer.copy(alpha = 0.08f),
-                elevated = true,
-            )
+            .background(onContainer.copy(alpha = 0.08f))
             .then(
                 if (onQuoteClick != null) {
                     Modifier.clickable(onClick = onQuoteClick)
@@ -69,7 +60,7 @@ internal fun MessageReplyQuote(
             modifier = Modifier
                 .width(3.dp)
                 .fillMaxHeight()
-                .background(appearanceTokens.accent),
+                .background(MaterialTheme.colorScheme.primary),
         )
         Column(
             modifier = Modifier.padding(
@@ -87,7 +78,7 @@ internal fun MessageReplyQuote(
                 Text(
                     text = name,
                     style = MaterialTheme.typography.labelSmall,
-                    color = appearanceTokens.accent,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -247,7 +247,6 @@ open class MainActivity : ComponentActivity() {
                     pushRegistration = bindings.push,
                     notificationLocal = bindings.notifications,
                     onIncomingShareConsumed = { pendingIncomingShare = null },
-                    appUpdate = app.appUpdate,
                     bubbleChatId =
                         if (this@MainActivity is BubbleActivity) {
                             intent.getLongExtra(NotificationPresenter.EXTRA_CHAT_ID, 0L).takeIf { it != 0L }
@@ -353,7 +352,6 @@ open class MainActivity : ComponentActivity() {
                         darkTheme = darkTheme,
                         dynamicColor = appearance.dynamicColor,
                         accentPreset = appearance.accentPreset,
-                        appearanceMode = appearance.appearanceMode,
                         fontWeightDelta = appearance.fontWeightDelta,
                         fontWidth = appearance.fontWidth,
                         fontRoundness = appearance.fontRoundness,

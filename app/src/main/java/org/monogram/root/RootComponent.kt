@@ -42,7 +42,6 @@ import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.markup.NativeMarkupParser
 import org.monogram.core.models.AccountState
-import org.monogram.core.models.AppUpdate
 import org.monogram.core.models.AuthSession
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.requiresForwardPhotoRight
@@ -66,7 +65,6 @@ import org.monogram.feature.dialog.scheduled.ScheduledQueueComponent
 import org.monogram.feature.dialog.ui.stopAudioMessagePlayback
 import org.monogram.feature.folders.FoldersComponent
 import org.monogram.feature.profile.ProfileComponent
-import org.monogram.feature.settings.AppUpdateController
 import org.monogram.feature.settings.SettingsAccountDetails
 import org.monogram.feature.settings.SettingsComponent
 import org.monogram.feature.settings.SettingsPage
@@ -91,7 +89,6 @@ class RootComponent(
     private val pushRegistration: PushRegistration? = null,
     private val notificationLocal: NotificationLocalStore? = null,
     private val onIncomingShareConsumed: () -> Unit = {},
-    val appUpdate: AppUpdateController? = null,
     private val bubbleChatId: Long? = null,
     private val liveLocations: LiveLocationRuntime? = null,
     private val onRootBack: () -> Unit = {},
@@ -1071,8 +1068,6 @@ class RootComponent(
                         sessionStore = sessionStore,
                         warmup = warmup,
                         mediaRepository = mediaRepository,
-                        appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                        buildStamp = "${BuildConfig.BUILD_TYPE} · ${BuildConfig.GIT_COMMIT}",
                         onBack = { navigation.pop() },
                         onOpenProfile = ::openProfile,
                         accountUserIds = accountUserIds,
@@ -1107,8 +1102,6 @@ class RootComponent(
                         openFolders = config.openFolders,
                         openProxy = config.openProxy,
                         openNotifications = config.openNotifications,
-                        appUpdate = appUpdate,
-                        updatesEnabled = !BuildConfig.FOSS_BUILD && AppUpdate.inAppUpdatesEnabled(BuildConfig.BUILD_TYPE),
                     )
                 }
             }

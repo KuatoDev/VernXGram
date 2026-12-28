@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -79,7 +77,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.monogram.core.ui.AccentPreset
-import org.monogram.core.ui.AppearanceMode
 import org.monogram.core.ui.AppearanceSettings
 import org.monogram.core.ui.AppearanceState
 import org.monogram.core.ui.ComposerSlotAction
@@ -93,16 +90,12 @@ import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsChoice
 import org.monogram.core.ui.components.SettingsChoiceGroup
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceSwitchColors
 import org.monogram.core.ui.components.composerSlotIcon
 import org.monogram.core.ui.menu.AppMenuGroup
 import org.monogram.core.ui.menu.AppMenuItem
 import org.monogram.core.ui.menu.AppMenuPopup
 import org.monogram.core.ui.menu.AppMenuSurface
-import org.monogram.core.ui.theme.LocalBaseColorScheme
 import org.monogram.core.ui.theme.accentSwatch
-import org.monogram.core.ui.theme.appearanceTokens
-import org.monogram.core.ui.theme.withAppearanceMode
 import org.monogram.feature.settings.R
 
 internal fun LazyListScope.appearanceItems(
@@ -144,13 +137,6 @@ internal fun LazyListScope.appearanceItems(
             )
             SettingsCardDivider()
             MessageTextSizeRow(appearance)
-        }
-    }
-
-    item { SectionHeader(stringResource(R.string.settings_appearance_mode)) }
-    item {
-        SettingsCard(position = ItemPosition.STANDALONE) {
-            AppearanceModeSelector(appearance)
         }
     }
 
@@ -547,7 +533,7 @@ private fun SwitchRow(
                 checked = checked,
                 onCheckedChange = null,
                 enabled = enabled,
-                colors = appearanceSwitchColors(),
+                colors = settingsSwitchColors(),
             )
         },
     )
@@ -577,7 +563,7 @@ private fun DynamicColorRow(appearance: AppearanceState) {
                 checked = appearance.dynamicColor && available,
                 onCheckedChange = null,
                 enabled = available,
-                colors = appearanceSwitchColors(),
+                colors = settingsSwitchColors(),
             )
         },
     )
@@ -914,104 +900,6 @@ private fun AccentPicker(
             }
         }
     }
-}
-
-@Composable
-private fun AppearanceModeSelector(appearance: AppearanceState) {
-    val systemDark = isSystemInDarkTheme()
-    val darkTheme = when (appearance.theme) {
-        ThemePreference.Light -> false
-        ThemePreference.Dark -> true
-        ThemePreference.System -> systemDark
-    }
-    val baseScheme = LocalBaseColorScheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 12.dp)
-            .selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AppearanceMode.entries.forEach { mode ->
-            val selected = mode == appearance.appearanceMode
-            val tokens = remember(mode, baseScheme, darkTheme) {
-                appearanceTokens(mode, baseScheme.withAppearanceMode(mode, darkTheme), darkTheme)
-            }
-            val shape = RoundedCornerShape(tokens.cornerRadius)
-            val container by animateColorAsState(
-                targetValue = if (selected) tokens.selectedTint else tokens.surfaceContainerWithAlpha,
-                label = "appearanceModeContainer",
-            )
-            val borderColor by animateColorAsState(
-                targetValue = when {
-                    selected -> tokens.accent
-                    tokens.borderWidth > 0.dp -> tokens.borderColor
-                    else -> baseScheme.outlineVariant
-                },
-                label = "appearanceModeBorder",
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clip(shape)
-                    .background(container)
-                    .border(
-                        width = if (selected) 2.dp else maxOf(tokens.borderWidth, 1.dp),
-                        color = borderColor,
-                        shape = shape,
-                    )
-                    .selectable(
-                        selected = selected,
-                        role = Role.RadioButton,
-                        onClick = { AppearanceSettings.setAppearanceMode(mode) },
-                    )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 44.dp, height = 32.dp)
-                        .clip(RoundedCornerShape(tokens.cornerRadius))
-                        .background(tokens.background),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 24.dp, height = 10.dp)
-                            .clip(tokens.pillShape)
-                            .background(tokens.accent),
-                    )
-                }
-                Text(
-                    text = appearanceModeLabel(mode),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (selected) tokens.accent else tokens.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                AnimatedVisibility(selected) {
-                    Icon(
-                        imageVector = Icons.Outlined.Check,
-                        contentDescription = null,
-                        tint = tokens.accent,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun appearanceModeLabel(mode: AppearanceMode): String = when (mode) {
-    AppearanceMode.MaterialDesign3 -> stringResource(R.string.settings_appearance_material_design_3)
-    AppearanceMode.Glassmorphism -> stringResource(R.string.settings_appearance_glassmorphism)
-    AppearanceMode.Neumorphism -> stringResource(R.string.settings_appearance_neumorphism)
-    AppearanceMode.CyberpunkNeon -> stringResource(R.string.settings_appearance_cyberpunk_neon)
-    AppearanceMode.NeoBrutalism -> stringResource(R.string.settings_appearance_neo_brutalism)
 }
 
 @Composable

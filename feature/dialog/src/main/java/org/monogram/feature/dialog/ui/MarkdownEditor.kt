@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -104,7 +105,6 @@ import org.monogram.core.models.toggleComposerEntity
 import org.monogram.core.ui.ExpressiveDefaults
 import org.monogram.core.ui.components.SettingsChoice
 import org.monogram.core.ui.components.SettingsChoiceGroup
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.dialog.R
 
 internal fun shouldShowFullScreenEditor(
@@ -450,15 +450,14 @@ internal fun MarkdownEditorScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (markdownAvailable) {
-                            val appearanceTokens = LocalAppearanceTokens.current
                             FilterChip(
                                 selected = markdownEnabled,
                                 onClick = { onMarkdownEnabled(!markdownEnabled) },
                                 label = { Text(stringResource(R.string.dialog_markdown_editor)) },
                                 shapes = FilterChipDefaults.shapes(
-                                    shape = appearanceTokens.pillShape,
-                                    selectedShape = appearanceTokens.pillShape,
-                                    pressedShape = appearanceTokens.pillShape,
+                                    shape = RoundedCornerShape(percent = 50),
+                                    selectedShape = RoundedCornerShape(percent = 50),
+                                    pressedShape = RoundedCornerShape(percent = 50),
                                 ),
                                 leadingIcon = {
                                     Icon(

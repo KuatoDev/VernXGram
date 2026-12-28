@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,7 +52,6 @@ import org.monogram.core.ui.components.MediaPreviewViewer
 import org.monogram.core.ui.components.ProfileSkeleton
 import org.monogram.core.ui.loading.MonogramRefreshBox
 import org.monogram.core.ui.rememberCacheGeneration
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.profile.ProfileComponent
 import org.monogram.feature.profile.R
 import org.monogram.network.http.MediaPriority
@@ -127,7 +127,7 @@ fun ProfileContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = LocalAppearanceTokens.current.surface,
+        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {

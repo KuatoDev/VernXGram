@@ -36,6 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -44,12 +48,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.monogram.core.ui.AppearanceMode
-import org.monogram.core.ui.theme.AppearanceTokens
-import org.monogram.core.ui.theme.LocalAppearanceTokens
-import org.monogram.core.ui.theme.appearanceBorder
-import org.monogram.core.ui.theme.appearanceElevation
-import org.monogram.core.ui.theme.drawSegmentedStroke
 
 val SettingsGroupCorner: Dp = 24.dp
 val SettingsGroupGap: Dp = 8.dp
@@ -59,79 +57,115 @@ private val RowVerticalPadding = 12.dp
 private val RowIconGap = 16.dp
 private val DividerInset = RowHorizontalPadding + RowIconSize + RowIconGap
 
-fun settingsGroupShape(tokens: AppearanceTokens, position: ItemPosition): RoundedCornerShape =
-    when (position) {
-        ItemPosition.TOP -> RoundedCornerShape(
-            topStart = tokens.cardCornerRadius,
-            topEnd = tokens.cardCornerRadius,
-        )
-
-        ItemPosition.MIDDLE -> RoundedCornerShape(0.dp)
-
-        ItemPosition.BOTTOM -> RoundedCornerShape(
-            bottomStart = tokens.cardCornerRadius,
-            bottomEnd = tokens.cardCornerRadius,
-        )
-
-        ItemPosition.STANDALONE -> RoundedCornerShape(tokens.cardCornerRadius)
-    }
-
 /**
- * Outer edge only for a grouped segment, so stacked segments never double the border
- * at the join. [ItemPosition.TOP] also serves a bottom sheet: top and side edges.
+ * Accent border around a selected grouped segment. The whole perimeter is drawn,
+ * including the join edge, so selection reads as tint plus border.
  */
-fun Modifier.appearanceGroupBorder(
-    tokens: AppearanceTokens,
-    position: ItemPosition,
-    cornerRadius: Dp = tokens.cardCornerRadius,
-    selected: Boolean = false,
-): Modifier {
-    val width = if (selected) tokens.selectedBorderWidth else tokens.borderWidth
-    if (width <= 0.dp) return this
-    val color = if (selected) tokens.accent else tokens.borderColor
-    return drawWithContent {
+private fun Modifier.selectedGroupBorder(position: ItemPosition, color: Color): Modifier =
+    drawWithContent {
         drawContent()
-        val stroke = width.toPx()
+        val width = 1.5.dp.toPx()
         val top = position == ItemPosition.TOP || position == ItemPosition.STANDALONE
         val bottom = position == ItemPosition.BOTTOM || position == ItemPosition.STANDALONE
-        // A selected segment carries the accent border around its whole perimeter,
-        // including the join edge; unselected segments draw only the outer edge.
         drawSegmentedStroke(
             color = color,
-            width = stroke,
-            inset = stroke / 2f,
-            topRadius = if (top) cornerRadius.toPx() else 0f,
-            bottomRadius = if (bottom) cornerRadius.toPx() else 0f,
-            drawTop = top || selected,
-            drawBottom = bottom || selected,
+            width = width,
+            inset = width / 2f,
+            topRadius = if (top) SettingsGroupCorner.toPx() else 0f,
+            bottomRadius = if (bottom) SettingsGroupCorner.toPx() else 0f,
+            drawTop = true,
+            drawBottom = true,
         )
     }
+
+/** Full-perimeter stroke inside the bounds, with separate top/bottom corner radii. */
+private fun DrawScope.drawSegmentedStroke(
+    color: Color,
+    width: Float,
+    inset: Float,
+    topRadius: Float,
+    bottomRadius: Float,
+    drawTop: Boolean = true,
+    drawBottom: Boolean = true,
+) {
+    val topR = topRadius.coerceAtMost(size.height / 2f)
+    val bottomR = bottomRadius.coerceAtMost(size.height / 2f)
+    if (drawTop) {
+        drawLine(color, Offset(topR, inset), Offset(size.width - topR, inset), width)
+        if (topR > width / 2f) {
+            drawArc(
+                color = color,
+                startAngle = 180f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = Size(topR * 2f - width, topR * 2f - width),
+                style = Stroke(width),
+            )
+            drawArc(
+                color = color,
+                startAngle = 270f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(size.width - topR * 2f + inset, inset),
+                size = Size(topR * 2f - width, topR * 2f - width),
+                style = Stroke(width),
+            )
+        }
+    }
+    if (drawBottom) {
+        drawLine(
+            color,
+            Offset(bottomR, size.height - inset),
+            Offset(size.width - bottomR, size.height - inset),
+            width,
+        )
+        if (bottomR > width / 2f) {
+            drawArc(
+                color = color,
+                startAngle = 90f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(inset, size.height - bottomR * 2f + inset),
+                size = Size(bottomR * 2f - width, bottomR * 2f - width),
+                style = Stroke(width),
+            )
+            drawArc(
+                color = color,
+                startAngle = 0f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(
+                    size.width - bottomR * 2f + inset,
+                    size.height - bottomR * 2f + inset,
+                ),
+                size = Size(bottomR * 2f - width, bottomR * 2f - width),
+                style = Stroke(width),
+            )
+        }
+    }
+    drawLine(
+        color,
+        Offset(inset, if (drawTop) topR else 0f),
+        Offset(inset, size.height - if (drawBottom) bottomR else 0f),
+        width,
+    )
+    drawLine(
+        color,
+        Offset(size.width - inset, if (drawTop) topR else 0f),
+        Offset(size.width - inset, size.height - if (drawBottom) bottomR else 0f),
+        width,
+    )
 }
 
 @Composable
 fun appearanceSwitchColors(): SwitchColors {
-    val tokens = LocalAppearanceTokens.current
-    val checkedThumb = if (tokens.isMaterial) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        tokens.onAccent
-    }
-    val checkedTrack = tokens.accent
-    val uncheckedThumb = if (tokens.isMaterial) {
-        MaterialTheme.colorScheme.outline
-    } else {
-        tokens.onSurfaceVariant
-    }
-    val uncheckedTrack = if (tokens.isMaterial) {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    } else {
-        tokens.surfaceContainerHigh
-    }
-    val uncheckedBorder = when {
-        tokens.borderWidth > 0.dp -> tokens.borderColor
-        tokens.isMaterial -> MaterialTheme.colorScheme.outline
-        else -> tokens.onSurfaceVariant.copy(alpha = 0.5f)
-    }
+    val scheme = MaterialTheme.colorScheme
+    val checkedThumb = scheme.onPrimary
+    val checkedTrack = scheme.primary
+    val uncheckedThumb = scheme.outline
+    val uncheckedTrack = scheme.surfaceContainerHighest
+    val uncheckedBorder = scheme.outline
     // Disabled colors match enabled colors: the card/row alpha fades a disabled
     // switch once, so the switch must not apply its own disabled alpha on top.
     return SwitchDefaults.colors(
@@ -197,22 +231,35 @@ fun SettingsCard(
     onLongClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val tokens = LocalAppearanceTokens.current
-    val shape = settingsGroupShape(tokens, position)
-    val baseContainer = when (tokens.mode) {
-        AppearanceMode.Neumorphism -> tokens.surfaceContainerHigh
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
+    val shape = when (position) {
+        ItemPosition.TOP -> RoundedCornerShape(
+            topStart = SettingsGroupCorner,
+            topEnd = SettingsGroupCorner,
+        )
+
+        ItemPosition.MIDDLE -> RoundedCornerShape(0.dp)
+
+        ItemPosition.BOTTOM -> RoundedCornerShape(
+            bottomStart = SettingsGroupCorner,
+            bottomEnd = SettingsGroupCorner,
+        )
+
+        ItemPosition.STANDALONE -> RoundedCornerShape(SettingsGroupCorner)
     }
     val container by animateColorAsState(
         targetValue = if (selected == true) {
-            tokens.selectedContainer(baseContainer)
+            MaterialTheme.colorScheme.secondaryContainer
         } else {
-            baseContainer
+            MaterialTheme.colorScheme.surfaceContainerLow
         },
         animationSpec = tween(durationMillis = 200),
         label = "settingsCardContainer",
     )
-    val contentColor = MaterialTheme.colorScheme.onSurface
+    val contentColor = if (selected == true) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     Surface(
         color = container,
         contentColor = contentColor,
@@ -223,16 +270,15 @@ fun SettingsCard(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
-            .appearanceGroupBorder(tokens, position, selected = selected == true)
-            .appearanceElevation(
-                tokens,
-                shape,
-                topEdge = position == ItemPosition.TOP ||
-                    position == ItemPosition.STANDALONE,
-                bottomEdge = position == ItemPosition.BOTTOM ||
-                    position == ItemPosition.STANDALONE,
-                topCornerRadius = tokens.cardCornerRadius,
-                bottomCornerRadius = tokens.cardCornerRadius,
+            .then(
+                if (selected == true) {
+                    Modifier.selectedGroupBorder(
+                        position,
+                        MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    Modifier
+                },
             )
             .then(
                 when {
@@ -272,11 +318,7 @@ fun SettingsCard(
                             .fillMaxWidth()
                             .height(1.dp)
                             .background(
-                                if (tokens.borderWidth > 0.dp) {
-                                    tokens.borderColor.copy(alpha = 0.5f)
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                                },
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                             ),
                     )
                 }
@@ -304,7 +346,6 @@ fun SettingsCardRow(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    val tokens = LocalAppearanceTokens.current
     // A switch row is toggled by the whole row, not just the switch: tapping the title has to work.
     val interaction = when {
         toggle != null && onToggle != null -> {
@@ -338,8 +379,7 @@ fun SettingsCardRow(
             Box(
                 modifier = Modifier
                     .size(RowIconSize)
-                    .background(color = iconColor.copy(alpha = 0.16f), shape = CircleShape)
-                    .appearanceBorder(tokens, CircleShape),
+                    .background(color = iconColor.copy(alpha = 0.16f), shape = CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -381,7 +421,7 @@ fun SettingsCardRow(
             Icon(
                 imageVector = Icons.Outlined.Check,
                 contentDescription = null,
-                tint = tokens.accent,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(20.dp)
                     .alpha(if (selected) 1f else 0f),

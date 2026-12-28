@@ -25,17 +25,18 @@ import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,14 +44,11 @@ import org.monogram.core.common.push.PeerNotificationMode
 import org.monogram.core.common.push.PushProviderMode
 import org.monogram.core.common.push.showsUnifiedPushSettings
 import org.monogram.core.ui.components.AppAlertDialog
-import org.monogram.core.ui.components.AppearanceSecondaryButton
 import org.monogram.core.ui.components.ItemPosition
 import org.monogram.core.ui.components.SectionHeader
 import org.monogram.core.ui.components.SettingsCard
 import org.monogram.core.ui.components.SettingsCardRow
 import org.monogram.core.ui.components.SettingsTile
-import org.monogram.core.ui.components.appearanceSwitchColors
-import org.monogram.core.ui.theme.LocalAppearanceTokens
 import org.monogram.feature.settings.NotificationsStore
 import org.monogram.feature.settings.R
 import org.monogram.feature.settings.SettingsComponent
@@ -156,13 +154,13 @@ private fun LazyListScope.notificationDeliveryItems(
                         )
                     },
                     confirmButton = {
-                        AppearanceSecondaryButton(onClick = {
+                        SettingsSecondaryButton(onClick = {
                             component.onNotification(NotificationsStore.Intent.SetGateway(draft.trim()))
                             open = false
                         }) { Text(stringResource(R.string.settings_save)) }
                     },
                     dismissButton = {
-                        AppearanceSecondaryButton(onClick = { open = false }) {
+                        SettingsSecondaryButton(onClick = { open = false }) {
                             Text(stringResource(android.R.string.cancel))
                         }
                     },
@@ -180,7 +178,7 @@ private fun LazyListScope.notificationDeliveryItems(
             position = ItemPosition.BOTTOM,
             onClick = { component.onNotification(NotificationsStore.Intent.SetBubbles(!state.bubbles)) },
             trailingContent = {
-                Switch(checked = state.bubbles, onCheckedChange = null, colors = appearanceSwitchColors())
+                Switch(checked = state.bubbles, onCheckedChange = null, colors = settingsSwitchColors())
             },
         )
     }
@@ -220,7 +218,7 @@ private fun LazyListScope.noMutedRow(
             position = position,
             onClick = { component.onNotification(NotificationsStore.Intent.SetNoMuted(!state.noMuted)) },
             trailingContent = {
-                Switch(checked = state.noMuted, onCheckedChange = null, colors = appearanceSwitchColors())
+                Switch(checked = state.noMuted, onCheckedChange = null, colors = settingsSwitchColors())
             },
         )
     }
@@ -669,7 +667,7 @@ private fun LazyListScope.globalRow(
             onClick = { onOpenCategory(kind) },
             trailingContent = {
                 Switch(
-                    colors = appearanceSwitchColors(),
+                    colors = settingsSwitchColors(),
                     checked = enabled,
                     onCheckedChange = { component.onNotification(NotificationsStore.Intent.ToggleGlobal(kind, it)) },
                 )
@@ -691,7 +689,7 @@ private fun LazyListScope.switchValueRow(
             iconColor = MaterialTheme.colorScheme.primary,
             position = position,
             onClick = { onToggle(!checked) },
-            trailingContent = { Switch(checked = checked, onCheckedChange = null, colors = appearanceSwitchColors()) },
+            trailingContent = { Switch(checked = checked, onCheckedChange = null, colors = settingsSwitchColors()) },
         )
     }
 }
@@ -738,7 +736,7 @@ private fun LazyListScope.switchRow(
             position = position,
             onClick = { component.onNotification(NotificationsStore.Intent.ToggleInApp(key, !checked)) },
             trailingContent = {
-                Switch(checked = checked, onCheckedChange = null, colors = appearanceSwitchColors())
+                Switch(checked = checked, onCheckedChange = null, colors = settingsSwitchColors())
             },
         )
     }
@@ -849,21 +847,14 @@ internal fun NotificationChatModeDialog(
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = index == selectedMute,
-                                borderColor = if (LocalAppearanceTokens.current.borderWidth > 0.dp) {
-                                LocalAppearanceTokens.current.borderColor
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                                selectedBorderColor = LocalAppearanceTokens.current.accent,
-                                borderWidth = maxOf(LocalAppearanceTokens.current.borderWidth, 1.dp),
-                                selectedBorderWidth =
-                                    LocalAppearanceTokens.current.selectedBorderWidth,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                borderWidth = 1.dp,
+                                selectedBorderWidth = 1.dp,
                             ),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor =
-                                    LocalAppearanceTokens.current.selectedContainer(
-                                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    ),
+                                    lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.14f),
                                 selectedLabelColor = MaterialTheme.colorScheme.onSurface,
                             ),
                             onClick = {
@@ -881,7 +872,12 @@ internal fun NotificationChatModeDialog(
             }
         },
         confirmButton = {
-            AppearanceSecondaryButton(
+            SettingsSecondaryButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_notifications_chat_done))
+            }
+        },
+        dismissButton = {
+            SettingsSecondaryButton(
                 onClick = {
                     component.onNotification(NotificationsStore.Intent.ClearPeerMode(chatId))
                     component.onNotification(NotificationsStore.Intent.ResetException(chatId))
@@ -902,7 +898,7 @@ private fun modeSwitch(labelRes: Int, checked: Boolean, onCheckedChange: (Boolea
         Text(stringResource(labelRes), modifier = Modifier
             .weight(1f)
             .padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, colors = appearanceSwitchColors())
+        Switch(checked = checked, onCheckedChange = onCheckedChange, colors = settingsSwitchColors())
     }
 }
 

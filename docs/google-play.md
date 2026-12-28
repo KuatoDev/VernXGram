@@ -8,18 +8,9 @@ at the bottom; nothing here claims the app is on Google Play.
 
 The `play` build type derives from `release` (same R8 optimization, same
 signing config resolution, same `applicationId` `id.vern.xgram`, same
-versionName/versionCode as every other variant). It differs in exactly the
-ways Play policy requires:
-
-- `app/src/play/AndroidManifest.xml` removes
-  `android.permission.REQUEST_INSTALL_PACKAGES` and
-  `android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION`, and removes the
-  `.update.UpdateInstallReceiver` receiver.
-- `AppUpdate.inAppUpdatesEnabled("play")` is `false`, so the in-app updater
-  (Telegram channel + GitHub artifacts check, APK download, package install)
-  never starts, manual checks return immediately, and the settings update
-  section is hidden. Direct `release`/`beta` builds keep self-update.
-- Updates for Play installs come from Google Play only.
+versionName/versionCode as every other variant). The app has no in-app
+updater and declares no package-install permission in any variant, so
+updates for Play installs come from Google Play only.
 
 Build the upload bundle (Android App Bundle, ABI/density/language splits
 enabled in `app/build.gradle.kts`):
@@ -55,10 +46,8 @@ only applied when that file exists).
 4. **Production** — staged rollout percentage per release.
 
 Promote the same AAB between tracks; do not rebuild per track. Testers on a
-testing track receive that track's builds through Play, so the Play variant
-needs no self-update mechanism at any stage. The existing direct-download
-`beta` build type (GitHub artifacts / Telegram channel) stays as the
-non-Play early channel.
+testing track receive that track's builds through Play. The `beta` build
+type stays as the non-Play early channel.
 
 Version codes must increase with every upload to any track. The current
 versionCode is shared across variants and is only changed by the project
