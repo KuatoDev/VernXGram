@@ -83,7 +83,7 @@ internal fun RecipientSelectionBar(component: RecipientPickerComponent, state: R
                 Text(
                     when {
                         state.interrupted -> stringResource(R.string.recipient_interrupted)
-                        !state.errorMessage.isNullOrBlank() -> state.errorMessage
+                        !state.errorMessage.isNullOrBlank() -> state.errorMessage.orEmpty()
                         else -> stringResource(R.string.recipient_error)
                     },
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,

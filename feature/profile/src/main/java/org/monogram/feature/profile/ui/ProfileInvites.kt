@@ -226,7 +226,7 @@ private fun InviteRow(
                 invite.publicJoinRequests ->
                     stringResource(R.string.profile_invites_public_requests)
 
-                !invite.title.isNullOrBlank() -> invite.title
+                !invite.title.isNullOrBlank() -> invite.title.orEmpty()
                 else -> invite.link
             },
             style = MaterialTheme.typography.titleSmall,

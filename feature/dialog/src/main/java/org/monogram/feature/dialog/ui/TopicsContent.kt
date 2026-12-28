@@ -535,6 +535,7 @@ private fun TopicRow(
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val muteUntil = topic.muteUntil
     val unreadLabel = buildString {
         if (topic.unreadCount > 0) {
             append(stringResource(R.string.dialog_topic_unread, topic.unreadCount))
@@ -558,8 +559,8 @@ private fun TopicRow(
             append(" · ")
             append(stringResource(R.string.dialog_topic_hidden))
         }
-        if (topic.muteUntil != null &&
-            topic.muteUntil > (System.currentTimeMillis() / 1000L).toInt()
+        if (muteUntil != null &&
+            muteUntil > (System.currentTimeMillis() / 1000L).toInt()
         ) {
             append(" · ")
             append(stringResource(R.string.dialog_topic_muted))
@@ -630,8 +631,8 @@ private fun TopicRow(
             if (actionInFlight) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp))
             }
-            if (topic.muteUntil != null &&
-                topic.muteUntil > (System.currentTimeMillis() / 1000L).toInt()
+            if (muteUntil != null &&
+                muteUntil > (System.currentTimeMillis() / 1000L).toInt()
             ) {
                 Icon(
                     imageVector = Icons.Outlined.NotificationsOff,
