@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/monogram.png" /></a>
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/vernxgram.png" /></a>
   <br />VernXGram
 </h1>
 

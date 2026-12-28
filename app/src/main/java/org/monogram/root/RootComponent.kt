@@ -501,7 +501,13 @@ class RootComponent(
             when (result) {
                 is Outcome.Ok -> {
                     sharedFolderJoinState.value = null
-                    folders.onRefresh()
+                    stack.value.items.forEach { item ->
+                        when (val instance = item.instance) {
+                            is Child.Home -> instance.component.folders.onRefresh()
+                            is Child.Settings -> instance.folders.onRefresh()
+                            else -> Unit
+                        }
+                    }
                 }
 
                 is Outcome.Err -> {
