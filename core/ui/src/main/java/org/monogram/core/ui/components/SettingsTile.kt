@@ -225,6 +225,10 @@ fun SettingsCard(
     modifier: Modifier = Modifier,
     position: ItemPosition = ItemPosition.STANDALONE,
     selected: Boolean? = null,
+    // Only the Settings account row opts out of the accent border; its
+    // selected state is the Material 3 secondaryContainer indicator alone.
+    // Every other selected card keeps the border exactly as before.
+    showSelectedBorder: Boolean = true,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -271,7 +275,7 @@ fun SettingsCard(
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
             .then(
-                if (selected == true) {
+                if (selected == true && showSelectedBorder) {
                     Modifier.selectedGroupBorder(
                         position,
                         MaterialTheme.colorScheme.primary,
@@ -441,6 +445,7 @@ fun SettingsTile(
     onClick: (() -> Unit)?,
     enabled: Boolean = true,
     selected: Boolean? = null,
+    showSelectedBorder: Boolean = true,
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -449,6 +454,7 @@ fun SettingsTile(
     SettingsCard(
         position = position,
         selected = selected,
+        showSelectedBorder = showSelectedBorder,
         enabled = enabled,
         onClick = onClick,
         onLongClick = onLongClick,

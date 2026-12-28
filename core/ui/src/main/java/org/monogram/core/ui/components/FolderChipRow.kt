@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -13,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
@@ -199,9 +199,12 @@ val FolderFloatingTabBarHeight: Dp = 56.dp
 /**
  * The folders-at-bottom placement for up to four folders: one floating tab bar, not a row of
  * chips. All folder tabs live inside a single pill-shaped surface; the selected tab expands to
- * icon plus label over a pill indicator that slides between tabs, and every other tab is icon
- * only. Tabs carry no border or container of their own. Tap selects, long press opens the
- * folder menu, and the bar scrolls horizontally when the folders outgrow the available width.
+ * icon plus label over the Material 3 secondaryContainer indicator (no border), and every
+ * other tab is icon only in a uniform slot. Tabs carry no border or container of their own.
+ * The label is capped to the width left by the uniform slots, edge padding and gaps, so the
+ * bar never outgrows its centered space beside the FAB and clips a slot at one edge. Tap
+ * selects, long press opens the folder menu, and the bar scrolls horizontally only when even
+ * the minimum label width outgrows the available width.
  */
 @Composable
 fun FolderFloatingTabBar(
@@ -258,90 +261,117 @@ fun FolderFloatingTabBar(
         scrollState.animateScrollTo((fromStart - viewportWidth / 2).coerceIn(0, scrollState.maxValue))
     }
 
-    Surface(
-        // Pinned, not derived from the 44.dp tabs plus 6.dp padding, so the
-        // bar height stays exactly FolderFloatingTabBarHeight.
-        modifier = modifier.height(FolderFloatingTabBarHeight),
-        shape = CircleShape,
-        color = barColor,
-        // 6.dp tonal matches the compose FAB's elevation beside the bar, so
-        // both surfaces render the identical color.
-        tonalElevation = 6.dp,
-        shadowElevation = 6.dp,
-    ) {
-        Box(modifier = Modifier.clip(CircleShape)) {
-            Box(
-                modifier = Modifier
-                    .onSizeChanged { viewportWidth = it.width }
-                    .horizontalScroll(scrollState),
-            ) {
-                Box {
-                    if (indicatorPlaced && selectedBounds != null) {
-                        val density = LocalDensity.current
+    BoxWithConstraints(modifier = modifier) {
+        // Symmetric geometry, identical for every selected position: 4.dp edge
+        // padding on both sides, 2.dp between every pair of slots, one 30.dp
+        // slot per icon-only tab and for the manage tab, and 8.dp padding on
+        // both sides of the selected pill's content. Only the label flexes: it
+        // is capped to whatever width those fixed parts leave inside the
+        // available (screen-centered, FAB-clear) width, so no slot is clipped
+        // at one edge while the other edge keeps its padding.
+        val selectedFolder = folders.firstOrNull { it.id == selectedId }
+        val fontScale = LocalDensity.current.fontScale
+        val badgeReserve = if (
+            selectedFolder != null && selectedFolder.showsBadge &&
+            (selectedFolder.unread > 0 || selectedFolder.mutedUnread > 0)
+        ) {
+            val counts = listOf(selectedFolder.unread, selectedFolder.mutedUnread).filter { it > 0 }
+            // 4.dp label-to-badge gap, then per badge 12.dp padding plus a
+            // 7.dp-per-digit allowance at labelSmall, 4.dp between badges.
+            (4.0 + counts.sumOf { 12.0 + it.toString().length * 7.0 * fontScale } +
+                4.0 * (counts.size - 1)).toFloat().dp
+        } else {
+            0.dp
+        }
+        val slotCount = folders.size + if (onManage != null) 1 else 0
+        val fixedWidth = 8.dp + 2.dp * (slotCount - 1) + 30.dp * (slotCount - 1) +
+            40.dp + badgeReserve
+        val labelMaxWidth = if (maxWidth == Dp.Infinity) {
+            160.dp
+        } else {
+            (maxWidth - fixedWidth).coerceIn(24.dp, 160.dp)
+        }
+        Surface(
+            // Pinned, not derived from the 44.dp tabs plus 6.dp padding, so the
+            // bar height stays exactly FolderFloatingTabBarHeight.
+            modifier = Modifier.height(FolderFloatingTabBarHeight),
+            shape = CircleShape,
+            color = barColor,
+            // 6.dp tonal matches the compose FAB's elevation beside the bar, so
+            // both surfaces render the identical color.
+            tonalElevation = 6.dp,
+            shadowElevation = 6.dp,
+        ) {
+            Box(modifier = Modifier.clip(CircleShape)) {
+                Box(
+                    modifier = Modifier
+                        .onSizeChanged { viewportWidth = it.width }
+                        .horizontalScroll(scrollState),
+                ) {
+                    Box {
+                        if (indicatorPlaced && selectedBounds != null) {
+                            val density = LocalDensity.current
+                            Box(
+                                modifier = Modifier
+                                    .align(AbsoluteAlignment.TopLeft)
+                                    .absoluteOffset {
+                                        IntOffset(indicatorX.value.roundToInt(), selectedBounds.y)
+                                    }
+                                    .width(with(density) { indicatorWidth.value.toDp() })
+                                    .height(with(density) { selectedBounds.height.toDp() })
+                                    .background(
+                                        MaterialTheme.colorScheme.secondaryContainer,
+                                        CircleShape,
+                                    ),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp, vertical = 6.dp)
+                                .selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            folders.forEach { folder ->
+                                FolderTab(
+                                    folder = folder,
+                                    selected = selectedId == folder.id,
+                                    onSelect = onSelect,
+                                    onLongPress = onLongPress,
+                                    labelMaxWidth = labelMaxWidth,
+                                    onBounds = { bounds ->
+                                        val key = folder.id ?: ALL_CHATS_KEY
+                                        if (tabBounds[key] != bounds) tabBounds[key] = bounds
+                                    },
+                                )
+                            }
+                            if (onManage != null) {
+                                FolderManageTab(
+                                    onManage = onManage,
+                                    contentDescription = manageContentDescription,
+                                )
+                            }
+                        }
+                    }
+                }
+                if (scrollState.canScrollForward) {
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val edgeFadeBrush = remember(barColor, rtl) {
+                        if (rtl) {
+                            Brush.horizontalGradient(listOf(barColor, Color.Transparent))
+                        } else {
+                            Brush.horizontalGradient(listOf(Color.Transparent, barColor))
+                        }
+                    }
+                    Box(modifier = Modifier.matchParentSize()) {
                         Box(
                             modifier = Modifier
-                                .align(AbsoluteAlignment.TopLeft)
-                                .absoluteOffset {
-                                    IntOffset(indicatorX.value.roundToInt(), selectedBounds.y)
-                                }
-                                .width(with(density) { indicatorWidth.value.toDp() })
-                                .height(with(density) { selectedBounds.height.toDp() })
-                                .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    CircleShape,
-                                )
-                                .border(
-                                    1.5.dp,
-                                    MaterialTheme.colorScheme.primary,
-                                    CircleShape,
-                                ),
+                                .align(Alignment.CenterEnd)
+                                .fillMaxHeight()
+                                .width(24.dp)
+                                .background(edgeFadeBrush),
                         )
                     }
-                    Row(
-                        modifier = Modifier
-                            .padding(6.dp)
-                            .selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        folders.forEach { folder ->
-                            FolderTab(
-                                folder = folder,
-                                selected = selectedId == folder.id,
-                                onSelect = onSelect,
-                                onLongPress = onLongPress,
-                                onBounds = { bounds ->
-                                    val key = folder.id ?: ALL_CHATS_KEY
-                                    if (tabBounds[key] != bounds) tabBounds[key] = bounds
-                                },
-                            )
-                        }
-                        if (onManage != null) {
-                            FolderManageTab(
-                                onManage = onManage,
-                                contentDescription = manageContentDescription,
-                            )
-                        }
-                    }
-                }
-            }
-            if (scrollState.canScrollForward) {
-                val rtl = layoutDirection == LayoutDirection.Rtl
-                val edgeFadeBrush = remember(barColor, rtl) {
-                    if (rtl) {
-                        Brush.horizontalGradient(listOf(barColor, Color.Transparent))
-                    } else {
-                        Brush.horizontalGradient(listOf(Color.Transparent, barColor))
-                    }
-                }
-                Box(modifier = Modifier.matchParentSize()) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .fillMaxHeight()
-                            .width(24.dp)
-                            .background(edgeFadeBrush),
-                    )
                 }
             }
         }
@@ -354,6 +384,7 @@ private fun FolderTab(
     selected: Boolean,
     onSelect: (Int?) -> Unit,
     onLongPress: ((FolderChipItem) -> Unit)?,
+    labelMaxWidth: Dp,
     onBounds: (FolderTabBounds) -> Unit,
 ) {
     RecompositionProbe("FolderTab", folder.id)
@@ -368,7 +399,7 @@ private fun FolderTab(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -408,9 +439,9 @@ private fun FolderTab(
                     Modifier.semantics { contentDescription = folder.label }
                 },
             )
-            .padding(horizontal = if (selected) 16.dp else 14.dp),
+            .padding(horizontal = if (selected) 8.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             folder.icon.imageVector,
@@ -421,12 +452,12 @@ private fun FolderTab(
         if (selected) {
             Text(
                 text = folder.label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 160.dp),
+                modifier = Modifier.widthIn(max = labelMaxWidth),
             )
             if (folder.showsBadge && (folder.unread > 0 || folder.mutedUnread > 0)) {
                 UnreadCountRow(
@@ -447,7 +478,8 @@ private fun FolderManageTab(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .width(30.dp)
+            .height(44.dp)
             .clip(CircleShape)
             .clickable(
                 interactionSource = interactionSource,
@@ -463,6 +495,7 @@ private fun FolderManageTab(
         Icon(
             Icons.Outlined.Add,
             contentDescription = null,
+            modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
