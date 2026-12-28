@@ -24,6 +24,7 @@ import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageSendOptions
 import org.monogram.core.models.MessageViewer
+import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.MessageViewers
 import org.monogram.core.models.OutboxReadState
 import org.monogram.core.models.PeerId
@@ -31,6 +32,7 @@ import org.monogram.core.models.Profile
 import org.monogram.core.models.ReactionChoice
 import org.monogram.core.models.ReadReceiptConfig
 import org.monogram.core.models.ReplyButton
+import org.monogram.core.models.RichMessagePolicy
 import org.monogram.core.models.SavedGif
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.StyledText
@@ -319,8 +321,32 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val documentId: Long,
         ) : Intent
 
+        data class SearchGifs(
+            val query: String,
+        ) : Intent
+
+        data object LoadMoreGifSearch : Intent
+
+        data class SendGifSearchResult(
+            val resultId: String,
+        ) : Intent
+
+        data class SetRichComposer(
+            val enabled: Boolean,
+        ) : Intent
+
+        data object ClearRichError : Intent
+
         data class SendSticker(
             val pack: StickerPack,
+            val documentId: Long,
+        ) : Intent
+
+        data class LoadStickerSuggestions(
+            val emoticon: String,
+        ) : Intent
+
+        data class SendSuggestedSticker(
             val documentId: Long,
         ) : Intent
 
@@ -345,6 +371,50 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
             val topicId: Int,
             val hidden: Boolean,
         ) : Intent
+
+        data class CreateTopic(
+            val title: String,
+            val randomId: Long,
+            val iconColor: Int?,
+            val iconEmojiId: Long?,
+        ) : Intent
+
+        data class EditTopic(
+            val topicId: Int,
+            val title: String?,
+            val iconEmojiId: Long?,
+        ) : Intent
+
+        data class PinTopic(
+            val topicId: Int,
+            val pinned: Boolean,
+        ) : Intent
+
+        data class ReorderPinnedTopics(
+            val order: List<Int>,
+        ) : Intent
+
+        data class DeleteTopic(
+            val topicId: Int,
+        ) : Intent
+
+        data class LoadTopicNotifications(
+            val topicId: Int,
+        ) : Intent
+
+        data class SetTopicNotifications(
+            val topicId: Int,
+            val settings: NotifySettings,
+        ) : Intent
+
+        data class SetTopicMute(
+            val topicId: Int,
+            val muteUntil: Int,
+        ) : Intent
+
+        data object ClearTopicActionError : Intent
+
+        data object LoadEmojiCatalog : Intent
 
         data class SendInlineResult(
             val resultId: String,
@@ -410,6 +480,12 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data class LoadReactionUsers(
             val messageId: Int,
+        ) : Intent
+
+        data class LoadFilteredReactionUsers(
+            val messageId: Int,
+            val emoticon: String,
+            val documentId: Long,
         ) : Intent
 
         data class LoadPollVoters(
@@ -522,6 +598,13 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val anchorAtTop: Boolean = false,
         val savedGifs: List<SavedGif> = emptyList(),
         val savedGifsLoaded: Boolean = false,
+        val gifSearchQuery: String = "",
+        val gifSearchResults: InlineBotResults? = null,
+        val gifSearchLoading: Boolean = false,
+        val gifSearchError: Boolean = false,
+        val richComposer: Boolean = false,
+        val richPolicy: RichMessagePolicy? = null,
+        val richError: String? = null,
         val savedGifsError: Boolean = false,
         val gifPickerOpen: Boolean = false,
         val composerPanel: String? = null,
@@ -536,6 +619,10 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val loadedStickerPacks: Map<Long, StickerPack> = emptyMap(),
         val loadingStickerPackIds: Set<Long> = emptySet(),
         val failedStickerPackIds: Set<Long> = emptySet(),
+        val stickerSuggestionsEmoticon: String? = null,
+        val stickerSuggestionIds: List<Long> = emptyList(),
+        val stickerSuggestionsLoading: Boolean = false,
+        val stickerSuggestionsError: Boolean = false,
         val pendingChatId: PeerId? = null,
         val pendingChatMessageId: Int? = null,
         val discussionUnread: Int = 0,
@@ -545,6 +632,11 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val topicsCount: Int = 0,
         val loadingTopics: Boolean = false,
         val hasMoreTopics: Boolean = false,
+        /** Topic ids with a management or notification write in flight; 0 is create/reorder. */
+        val topicActionsInFlight: Set<Int> = emptySet(),
+        val topicActionError: TelegramError? = null,
+        val topicNotifySettings: Map<Int, NotifySettings> = emptyMap(),
+        val topicNotifyLoading: Set<Int> = emptySet(),
         val topicClosed: Boolean = false,
         val topicIconColor: Int = 0,
         val topicIconEmojiId: Long? = null,
@@ -557,6 +649,8 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val reactionPages: Map<Int, ViewerPageState> = emptyMap(),
         val pollVoterPages: Map<Int, ViewerPageState> = emptyMap(),
         val reactionUsers: Map<Int, List<MessageViewer>> = emptyMap(),
+        val filteredReactionUsers: Map<String, List<MessageViewer>> = emptyMap(),
+        val filteredReactionPages: Map<String, ViewerPageState> = emptyMap(),
         val checklistMutations: Set<Int> = emptySet(),
         val pollVotesInFlight: Set<Int> = emptySet(),
         val pollVoters: Map<Int, List<MessageViewer>> = emptyMap(),

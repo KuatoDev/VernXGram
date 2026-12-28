@@ -3,9 +3,14 @@ package org.monogram.network.bridge.profile
 import org.monogram.core.models.BotCallbackAnswer
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
+import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.GlobalMessageSearch
+import org.monogram.core.models.GroupAdminRights
+import org.monogram.core.models.GroupBannedRights
+import org.monogram.core.models.GroupManagementState
 import org.monogram.core.models.InlineBotResult
 import org.monogram.core.models.InlineBotResults
+import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileExtras
@@ -17,8 +22,8 @@ import org.monogram.core.models.StickerCatalog
 import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.isForcedVerifiedUser
-import uniffi.monogram_mtproto.ProfileDto
 import org.monogram.network.bridge.message.toModel as toMessageModel
+import uniffi.monogram_mtproto.ProfileDto
 
 internal fun ProfileDto.toModel(): Profile {
     val extra = ProfileExtras.parse(extraJson)
@@ -167,4 +172,128 @@ internal fun uniffi.monogram_mtproto.GlobalMessageSearchDto.toModel() = GlobalMe
     nextRate = nextRate,
     nextPeerId = PeerId(nextPeerId),
     nextOffsetId = nextOffsetId,
+)
+
+internal fun uniffi.monogram_mtproto.GroupAdminRightsDto.toModel() = GroupAdminRights(
+    changeInfo = changeInfo,
+    postMessages = postMessages,
+    editMessages = editMessages,
+    deleteMessages = deleteMessages,
+    banUsers = banUsers,
+    inviteUsers = inviteUsers,
+    pinMessages = pinMessages,
+    addAdmins = addAdmins,
+    anonymous = anonymous,
+    manageCall = manageCall,
+    other = other,
+    manageTopics = manageTopics,
+    postStories = postStories,
+    editStories = editStories,
+    deleteStories = deleteStories,
+    manageDirectMessages = manageDirectMessages,
+    manageRanks = manageRanks,
+    manageLinkedPeers = manageLinkedPeers,
+    manageWelcomeMessages = manageWelcomeMessages,
+)
+
+internal fun GroupAdminRights.toDto() = uniffi.monogram_mtproto.GroupAdminRightsDto(
+    changeInfo = changeInfo,
+    postMessages = postMessages,
+    editMessages = editMessages,
+    deleteMessages = deleteMessages,
+    banUsers = banUsers,
+    inviteUsers = inviteUsers,
+    pinMessages = pinMessages,
+    addAdmins = addAdmins,
+    anonymous = anonymous,
+    manageCall = manageCall,
+    other = other,
+    manageTopics = manageTopics,
+    postStories = postStories,
+    editStories = editStories,
+    deleteStories = deleteStories,
+    manageDirectMessages = manageDirectMessages,
+    manageRanks = manageRanks,
+    manageLinkedPeers = manageLinkedPeers,
+    manageWelcomeMessages = manageWelcomeMessages,
+)
+
+internal fun uniffi.monogram_mtproto.GroupBannedRightsDto.toModel() = GroupBannedRights(
+    viewMessages = viewMessages,
+    sendMessages = sendMessages,
+    sendMedia = sendMedia,
+    sendStickers = sendStickers,
+    sendGifs = sendGifs,
+    sendGames = sendGames,
+    sendInline = sendInline,
+    embedLinks = embedLinks,
+    sendPolls = sendPolls,
+    changeInfo = changeInfo,
+    inviteUsers = inviteUsers,
+    pinMessages = pinMessages,
+    manageTopics = manageTopics,
+    sendPhotos = sendPhotos,
+    sendVideos = sendVideos,
+    sendRoundVideos = sendRoundVideos,
+    sendAudios = sendAudios,
+    sendVoices = sendVoices,
+    sendDocs = sendDocs,
+    sendPlain = sendPlain,
+    editRank = editRank,
+    sendReactions = sendReactions,
+    manageLinkedPeers = manageLinkedPeers,
+    untilDate = untilDate,
+)
+
+internal fun GroupBannedRights.toDto() = uniffi.monogram_mtproto.GroupBannedRightsDto(
+    viewMessages = viewMessages,
+    sendMessages = sendMessages,
+    sendMedia = sendMedia,
+    sendStickers = sendStickers,
+    sendGifs = sendGifs,
+    sendGames = sendGames,
+    sendInline = sendInline,
+    embedLinks = embedLinks,
+    sendPolls = sendPolls,
+    changeInfo = changeInfo,
+    inviteUsers = inviteUsers,
+    pinMessages = pinMessages,
+    manageTopics = manageTopics,
+    sendPhotos = sendPhotos,
+    sendVideos = sendVideos,
+    sendRoundVideos = sendRoundVideos,
+    sendAudios = sendAudios,
+    sendVoices = sendVoices,
+    sendDocs = sendDocs,
+    sendPlain = sendPlain,
+    editRank = editRank,
+    sendReactions = sendReactions,
+    manageLinkedPeers = manageLinkedPeers,
+    untilDate = untilDate,
+)
+
+internal fun uniffi.monogram_mtproto.GroupManagementStateDto.toModel() = GroupManagementState(
+    kind = kind,
+    selfId = PeerId(selfId),
+    creator = creator,
+    left = left,
+    isAdmin = isAdmin,
+    adminRights = adminRights.toModel(),
+    bannedRights = bannedRights.toModel(),
+    defaultBannedRights = defaultBannedRights.toModel(),
+    forum = forum,
+    forumTabs = forumTabs,
+    canSetUsername = canSetUsername,
+)
+
+internal fun uniffi.monogram_mtproto.CreatedChatDto.toModel() = CreatedChat(
+    chatId = PeerId(chatId),
+    missingInviteeIds = missingInviteeIds.map(::PeerId),
+)
+
+internal fun uniffi.monogram_mtproto.ParticipantRightsDto.toModel() = ParticipantRights(
+    isAdmin = isAdmin,
+    adminRights = adminRights.toModel(),
+    bannedRights = bannedRights.toModel(),
+    rank = rank,
 )

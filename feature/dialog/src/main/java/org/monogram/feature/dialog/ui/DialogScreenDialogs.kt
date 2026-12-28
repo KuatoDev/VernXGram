@@ -202,6 +202,30 @@ internal fun DialogScreenDialogs(
             },
         )
     }
+    state.richError?.let { richError ->
+        AlertDialog(
+            onDismissRequest = component::onClearRichError,
+            title = { Text(stringResource(R.string.dialog_rich_message)) },
+            text = {
+                Text(
+                    stringResource(
+                        when (richError) {
+                            "disabled" -> R.string.dialog_rich_disabled
+                            "premium" -> R.string.dialog_rich_premium
+                            "too_long" -> R.string.dialog_rich_too_long
+                            "revision_changed" -> R.string.dialog_rich_revision_changed
+                            else -> R.string.dialog_rich_policy_failed
+                        },
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = component::onClearRichError) {
+                    Text(stringResource(R.string.dialog_bot_ok))
+                }
+            },
+        )
+    }
     if (state.botAlert && !state.botNotice.isNullOrBlank()) {
         AlertDialog(
             onDismissRequest = component::onDismissBotAlert,

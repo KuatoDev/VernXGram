@@ -55,6 +55,7 @@ import org.monogram.core.models.ProfileMember
 import org.monogram.core.models.ProfileMemberPage
 import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
+import org.monogram.core.models.StickerList
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.TextEntity
 import org.monogram.core.ui.AppearanceSettings
@@ -679,6 +680,70 @@ class DialogForumStoreTest {
                     .hidden,
             )
             assertEquals(false, TopicListMemory.get(5).single { it.id == 1 }.hidden)
+            store.dispose()
+        }
+
+    @Test
+    fun topicPinDeleteFailureAndOwnMute() =
+        runBlocking {
+            val warmup = FakeWarmup()
+            warmup.storedChats[5] =
+                Chat(
+                    id = PeerId(5),
+                    title = "Forum",
+                    isGroup = true,
+                    isForum = true,
+                    accessKnown = true,
+                    canManageTopics = true,
+                )
+            val client = FakeClient(topicCount = 2).apply {
+                profileAccess = null
+                managementTopics = listOf(
+                    ForumTopic(id = 1, title = "General", date = 10, topMessageId = 8),
+                    ForumTopic(id = 8, title = "Bugs", date = 9, topMessageId = 7),
+                )
+                deleteError = "CHAT_ADMIN_REQUIRED"
+            }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup = warmup,
+                    sessionStore = null,
+                    chatId = PeerId(5),
+                    seedIsForum = true,
+                    mainContext = Dispatchers.Unconfined,
+                    markupContext = Dispatchers.Unconfined,
+                ).create()
+            yield()
+            assertTrue(store.state.canManageTopics)
+            store.accept(DialogStore.Intent.PinTopic(8, true))
+            yield()
+            assertEquals(1, client.pinCalls)
+            assertTrue(store.state.topics.single { it.id == 8 }.pinned)
+            store.accept(DialogStore.Intent.DeleteTopic(8))
+            yield()
+            assertTrue(store.state.topics.any { it.id == 8 })
+            assertEquals("CHAT_ADMIN_REQUIRED", store.state.topicActionError?.type)
+            store.accept(DialogStore.Intent.LoadTopicNotifications(8))
+            yield()
+            assertEquals(0, store.state.topicNotifySettings[8]?.muteUntil)
+            store.accept(
+                DialogStore.Intent.SetTopicNotifications(
+                    8,
+                    NotifySettings(showPreviews = true, silent = true, muteUntil = 0),
+                ),
+            )
+            yield()
+            assertEquals(
+                listOf(null, true, null, null, null, "keep"),
+                client.lastNotifyChange,
+            )
+            store.accept(DialogStore.Intent.SetTopicMute(8, Int.MAX_VALUE))
+            yield()
+            assertEquals(1, client.muteCalls)
+            assertEquals(Int.MAX_VALUE, client.lastMuteUntil)
+            assertEquals(Int.MAX_VALUE, store.state.topics.single { it.id == 8 }.muteUntil)
             store.dispose()
         }
 
@@ -2704,6 +2769,132 @@ class DialogForumStoreTest {
                 }
             } finally {
                 AppearanceSettings.setRemoveLinkTracking(true)
+            }
+        }
+
+    @Test
+    fun plainChecklistTitleEditUsesTitleBridgeAndKeepsItems() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val list = org.monogram.core.models.Checklist(
+                "Fixture",
+                items = listOf(org.monogram.core.models.ChecklistItem(1, "Item")),
+            )
+            val message = Message(
+                id = MessageId(PeerId(5), 8),
+                senderId = null,
+                text = "Fixture",
+                date = 1L,
+                outgoing = true,
+                mediaKind = "todo",
+                checklist = list,
+            )
+            val client = FakeClient().apply {
+                history = listOf(message)
+                pollRead = Outcome.Ok(message)
+                profileAccess = profileAccess?.copy(canSendPolls = true)
+            }
+            val store = DialogStoreFactory(
+                DefaultStoreFactory(), client, null, null, PeerId(5),
+                seedIsForum = false, mainContext = dispatcher, markupContext = dispatcher,
+            ).create()
+            try {
+                advanceUntilIdle()
+                store.accept(DialogStore.Intent.Edit(message))
+                store.accept(DialogStore.Intent.DraftChanged("  Renamed  "))
+                store.accept(DialogStore.Intent.Send())
+                advanceUntilIdle()
+                assertEquals(1, client.checklistTitleCalls)
+                assertEquals(0, client.todoCalls)
+                val updated = store.state.messages.single { it.id.id == 8 }.checklist!!
+                assertEquals("Renamed", updated.title)
+                assertEquals(listOf("Item"), updated.items.map { it.text })
+                assertNull(store.state.editing)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
+    fun plainChecklistTitleEditRefusesToOverwriteChangedServerTitleAndEnforcesLimit() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val list = org.monogram.core.models.Checklist(
+                "Fixture",
+                items = listOf(org.monogram.core.models.ChecklistItem(1, "Item")),
+            )
+            val message = Message(
+                id = MessageId(PeerId(5), 8),
+                senderId = null,
+                text = "Fixture",
+                date = 1L,
+                outgoing = true,
+                mediaKind = "todo",
+                checklist = list,
+            )
+            val server = message.copy(
+                text = "Server",
+                checklist = list.copy(title = "Server"),
+            )
+            val client = FakeClient().apply {
+                history = listOf(message)
+                pollRead = Outcome.Ok(server)
+                profileAccess = profileAccess?.copy(canSendPolls = true)
+            }
+            val store = DialogStoreFactory(
+                DefaultStoreFactory(), client, null, null, PeerId(5),
+                seedIsForum = false, mainContext = dispatcher, markupContext = dispatcher,
+            ).create()
+            try {
+                advanceUntilIdle()
+                store.accept(DialogStore.Intent.Edit(message))
+                // 31 ASCII units plus a surrogate pair is 33 UTF-16 units.
+                store.accept(DialogStore.Intent.DraftChanged("a".repeat(31) + "🙂"))
+                store.accept(DialogStore.Intent.Send())
+                advanceUntilIdle()
+                assertEquals(0, client.checklistTitleCalls)
+                assertNotNull(store.state.editing)
+                store.accept(DialogStore.Intent.DraftChanged("Renamed"))
+                store.accept(DialogStore.Intent.Send())
+                advanceUntilIdle()
+                assertEquals(0, client.checklistTitleCalls)
+                assertEquals(
+                    "Server",
+                    store.state.messages.single { it.id.id == 8 }.checklist!!.title,
+                )
+                assertNotNull(store.state.editing)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
+    fun stickerSuggestionsLoadFromEmoticonAndSendResolvedPack() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val client = FakeClient()
+            val store = DialogStoreFactory(
+                DefaultStoreFactory(), client, null, null, PeerId(5),
+                seedIsForum = false, mainContext = dispatcher, markupContext = dispatcher,
+            ).create()
+            try {
+                advanceUntilIdle()
+                store.accept(DialogStore.Intent.LoadStickerSuggestions("🙂"))
+                advanceUntilIdle()
+                assertEquals("🙂", client.lastStickerSuggestionEmoticon)
+                assertEquals(listOf(42L), store.state.stickerSuggestionIds)
+                assertFalse(store.state.stickerSuggestionsLoading)
+                assertFalse(store.state.stickerSuggestionsError)
+                store.accept(DialogStore.Intent.SendSuggestedSticker(42L))
+                advanceUntilIdle()
+                assertEquals(Triple(9L, 11L, 42L), client.lastSentSticker)
+                client.stickerSuggestionError = "offline"
+                store.accept(DialogStore.Intent.LoadStickerSuggestions("🙁"))
+                advanceUntilIdle()
+                assertTrue(store.state.stickerSuggestionsError)
+                assertTrue(store.state.stickerSuggestionIds.isEmpty())
+            } finally {
+                store.dispose()
             }
         }
 
@@ -6769,7 +6960,7 @@ class DialogForumStoreTest {
                 store.accept(DialogStore.Intent.VisibleWindow(setOf(44)))
                 advanceUntilIdle()
                 assertEquals(0, store.state.unreadMentionsCount)
-                assertEquals(0, client.readMentionsCalls)
+                assertEquals(1, client.readMentionsCalls)
             } finally {
                 store.dispose()
             }
@@ -6802,7 +6993,7 @@ class DialogForumStoreTest {
                 store.accept(DialogStore.Intent.JumpMention)
                 advanceUntilIdle()
                 assertEquals(0, client.lastMentionAddOffset)
-                assertEquals(0, client.readMentionsCalls)
+                assertEquals(1, client.readMentionsCalls)
                 assertEquals(0, store.state.unreadMentionsCount)
             } finally {
                 store.dispose()
@@ -6842,7 +7033,7 @@ class DialogForumStoreTest {
                 store.accept(DialogStore.Intent.VisibleWindow(setOf(21)))
                 advanceUntilIdle()
                 assertEquals(0, store.state.unreadReactionsCount)
-                assertEquals(0, client.readReactionsCalls)
+                assertEquals(1, client.readReactionsCalls)
             } finally {
                 store.dispose()
             }
@@ -6908,7 +7099,7 @@ class DialogForumStoreTest {
                 store.accept(DialogStore.Intent.VisibleWindow(setOf(44)))
                 advanceUntilIdle()
                 assertEquals(0, store.state.unreadMentionsCount)
-                assertEquals(0, client.readMentionsCalls)
+                assertEquals(1, client.readMentionsCalls)
             } finally {
                 store.dispose()
             }
@@ -8913,6 +9104,11 @@ class DialogForumStoreTest {
                     .SavedGif(documentId = 11L, cacheKey = "gif:11"),
             )
         var stickerCatalogCalls = 0
+        var checklistTitleCalls = 0
+        var lastStickerSuggestionEmoticon: String? = null
+        var stickerSuggestionIds: List<Long> = listOf(42L)
+        var stickerSuggestionError: String? = null
+        var lastSentSticker: Triple<Long, Long, Long>? = null
         var stickerSetCalls = 0
         var stickerSetError: String? = null
         var stickerSetGate: CompletableDeferred<Unit>? = null
@@ -9564,6 +9760,59 @@ class DialogForumStoreTest {
             return Outcome.Ok(StickerCatalog(hash = 99L, notModified = false, sets = stickerSets))
         }
 
+        override suspend fun editChecklistTitle(
+            chatId: PeerId,
+            messageId: Int,
+            title: String,
+        ): Outcome<Unit> {
+            checklistTitleCalls++
+            if (todoResult is Outcome.Ok) {
+                history = history.map { message ->
+                    if (message.id.id != messageId) message
+                    else message.copy(
+                        checklist = message.checklist?.copy(title = title, entities = emptyList())
+                    )
+                }
+            }
+            pollRead = Outcome.Ok(history.firstOrNull { it.id.id == messageId })
+            return todoResult
+        }
+
+        override suspend fun getStickers(
+            emoticon: String,
+            hash: Long,
+        ): Outcome<StickerList> {
+            lastStickerSuggestionEmoticon = emoticon
+            stickerSuggestionError?.let { return Outcome.Err(it) }
+            return Outcome.Ok(StickerList(1L, false, stickerSuggestionIds))
+        }
+
+        override suspend fun getStickerPack(documentId: Long): Outcome<StickerPack> =
+            Outcome.Ok(loadedPack)
+
+        override suspend fun sendSticker(
+            chatId: PeerId,
+            setId: Long,
+            accessHash: Long,
+            documentId: Long,
+            replyToMsgId: Int,
+            topMsgId: Int,
+            randomId: Long,
+        ): Outcome<Message> {
+            lastSentSticker = Triple(setId, accessHash, documentId)
+            return Outcome.Ok(
+                Message(
+                    id = MessageId(chatId, 99),
+                    senderId = null,
+                    text = null,
+                    date = 1L,
+                    outgoing = true,
+                    mediaKind = "sticker",
+                    mediaCacheKey = "doc:$documentId",
+                )
+            )
+        }
+
         override suspend fun getStickerSet(
             setId: Long,
             accessHash: Long,
@@ -9676,8 +9925,7 @@ class DialogForumStoreTest {
             forumGate?.await()
             forumError?.let { return Outcome.Err(it) }
             lastForumOffsetTopic = offsetTopic
-            val topics =
-                if (offsetTopic == 0) {
+            val topics = managementTopics ?: if (offsetTopic == 0) {
                     listOf(
                         ForumTopic(
                             id = 1,
@@ -9705,6 +9953,68 @@ class DialogForumStoreTest {
             hideCalls++
             lastHide = topicId to hidden
             hideError?.let { return Outcome.Err(it) }
+            return Outcome.Ok(Unit)
+        }
+
+        var managementTopics: List<ForumTopic>? = null
+        var pinCalls = 0
+        var deleteError: String? = null
+        var muteCalls = 0
+        var lastMuteUntil: Int? = null
+        var topicNotifySettings = NotifySettings(showPreviews = true, muteUntil = 0)
+
+        override suspend fun pinForumTopic(
+            chatId: PeerId,
+            topicId: Int,
+            pinned: Boolean,
+        ): Outcome<Unit> {
+            pinCalls++
+            return Outcome.Ok(Unit)
+        }
+
+        override suspend fun deleteForumTopic(
+            chatId: PeerId,
+            topicId: Int,
+        ): Outcome<Unit> {
+            deleteError?.let { return Outcome.Err(it) }
+            return Outcome.Ok(Unit)
+        }
+
+        override suspend fun getForumTopicNotifications(
+            chatId: PeerId,
+            topicId: Int,
+        ): Outcome<NotifySettings> = Outcome.Ok(topicNotifySettings)
+
+        var lastNotifyChange: List<Any?>? = null
+
+        override suspend fun setForumTopicNotifications(
+            chatId: PeerId,
+            topicId: Int,
+            showPreviews: Boolean?,
+            silent: Boolean?,
+            muteUntil: Int?,
+            storiesMuted: Boolean?,
+            storiesHideSender: Boolean?,
+            sound: String,
+        ): Outcome<Unit> {
+            lastNotifyChange = listOf(
+                showPreviews,
+                silent,
+                muteUntil,
+                storiesMuted,
+                storiesHideSender,
+                sound,
+            )
+            return Outcome.Ok(Unit)
+        }
+
+        override suspend fun setForumTopicMute(
+            chatId: PeerId,
+            topicId: Int,
+            muteUntil: Int,
+        ): Outcome<Unit> {
+            muteCalls++
+            lastMuteUntil = muteUntil
             return Outcome.Ok(Unit)
         }
 

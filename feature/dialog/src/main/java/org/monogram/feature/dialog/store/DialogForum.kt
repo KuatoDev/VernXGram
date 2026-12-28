@@ -8,6 +8,7 @@ import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ForumIo
 import org.monogram.core.models.ForumTopic
+import org.monogram.core.models.NotifySettings
 import org.monogram.feature.dialog.encodeForumTopics
 import org.monogram.feature.dialog.forgetEvictedDialogMeta
 import org.monogram.feature.dialog.parseForumTopics
@@ -213,5 +214,244 @@ internal suspend fun DialogExecutor.persistForumTopics(topics: List<ForumTopic>)
     sessionStore?.writeMeta(
         topicsMetaKey(chatId.value),
         encodeForumTopics(topics),
+    )
+}
+
+/**
+ * Runs one topic write with progress in state. Manage-topics actions are
+ * gated on canManageTopics here as well as in the menu;
+ * notification and mute writes are the account's own and need no admin right.
+ * A failure rolls the optimistic list back and surfaces the server error as-is.
+ */
+private fun DialogExecutor.runTopicAction(
+    topicId: Int,
+    optimistic: List<ForumTopic>? = null,
+    call: suspend () -> Outcome<Unit>,
+    onSuccess: () -> Unit = {},
+    onFailure: () -> Unit = {},
+) {
+    if (topicId in snapshot().topicActionsInFlight) return
+    val previous = snapshot().topics
+    val previousCount = snapshot().topicsCount
+    emit(Msg.TopicActionError(null))
+    emit(Msg.TopicActionInFlight(topicId, true))
+    if (optimistic != null) {
+        val count = if (optimistic.size < previous.size) {
+            (previousCount - (previous.size - optimistic.size)).coerceAtLeast(optimistic.size)
+        } else {
+            previousCount
+        }
+        emit(Msg.Topics(optimistic, count, append = false))
+    }
+    work.launch {
+        try {
+            when (val result = call()) {
+                is Outcome.Ok -> {
+                    if (optimistic != null) persistForumTopics(snapshot().topics)
+                    onSuccess()
+                }
+
+                is Outcome.Err -> {
+                    if (optimistic != null) {
+                        emit(Msg.Topics(previous, previousCount, append = false))
+                        persistForumTopics(previous)
+                    }
+                    onFailure()
+                    AppLog.warn("dialog", result.telegramError.logLine())
+                    emit(Msg.TopicActionError(result.telegramError))
+                }
+            }
+        } finally {
+            emit(Msg.TopicActionInFlight(topicId, false))
+        }
+    }
+}
+
+internal fun DialogExecutor.createTopic(
+    title: String,
+    randomId: Long,
+    iconColor: Int?,
+    iconEmojiId: Long?,
+) {
+    if (!snapshot().canManageTopics || title.isBlank() || randomId == 0L) return
+    runTopicAction(
+        topicId = 0,
+        call = { client.createForumTopic(chatId, title.trim(), randomId, iconColor, iconEmojiId) },
+        onSuccess = { loadTopics(reset = true) },
+    )
+}
+
+internal fun DialogExecutor.editTopic(
+    topicId: Int,
+    title: String?,
+    iconEmojiId: Long?,
+) {
+    if (!snapshot().canManageTopics) return
+    if (title == null && iconEmojiId == null) return
+    val next = snapshot().topics.map { topic ->
+        if (topic.id != topicId) {
+            topic
+        } else {
+            topic.copy(
+                title = title?.trim()?.takeIf { it.isNotEmpty() } ?: topic.title,
+                iconEmojiId = when {
+                    iconEmojiId == null -> topic.iconEmojiId
+                    iconEmojiId == 0L -> null
+                    else -> iconEmojiId
+                },
+            )
+        }
+    }
+    runTopicAction(
+        topicId = topicId,
+        optimistic = next,
+        call = { client.editForumTopic(chatId, topicId, title?.trim(), iconEmojiId) },
+    )
+}
+
+internal fun DialogExecutor.pinTopic(
+    topicId: Int,
+    pinned: Boolean,
+) {
+    if (!snapshot().canManageTopics) return
+    val topics = snapshot().topics
+    val current = topics.firstOrNull { it.id == topicId } ?: return
+    if (current.pinned == pinned) return
+    val nextOrder = (topics.filter { it.pinned }.maxOfOrNull { it.pinnedOrder }
+        ?.takeIf { it != Int.MAX_VALUE } ?: -1) + 1
+    val next = topics.map { topic ->
+        if (topic.id != topicId) {
+            topic
+        } else {
+            topic.copy(
+                pinned = pinned,
+                pinnedOrder = if (pinned) nextOrder else Int.MAX_VALUE,
+            )
+        }
+    }
+    runTopicAction(
+        topicId = topicId,
+        optimistic = next,
+        call = { client.pinForumTopic(chatId, topicId, pinned) },
+    )
+}
+
+internal fun DialogExecutor.reorderPinnedTopics(order: List<Int>) {
+    if (!snapshot().canManageTopics || order.size < 2) return
+    val positions = order.withIndex().associate { (index, id) -> id to index }
+    val next = snapshot().topics.map { topic ->
+        val position = positions[topic.id]
+        if (position == null) topic else topic.copy(pinned = true, pinnedOrder = position)
+    }
+    runTopicAction(
+        topicId = 0,
+        optimistic = next,
+        call = { client.reorderPinnedForumTopics(chatId, order) },
+    )
+}
+
+internal fun DialogExecutor.deleteTopic(topicId: Int) {
+    if (!snapshot().canManageTopics || topicId == 1) return
+    val next = snapshot().topics.filterNot { it.id == topicId }
+    if (next.size == snapshot().topics.size) return
+    runTopicAction(
+        topicId = topicId,
+        optimistic = next,
+        call = { client.deleteForumTopic(chatId, topicId) },
+    )
+}
+
+internal fun DialogExecutor.loadTopicNotifications(topicId: Int) {
+    if (topicId in snapshot().topicNotifyLoading) return
+    emit(Msg.TopicActionError(null))
+    emit(Msg.TopicNotifyLoading(topicId, true))
+    work.launch {
+        try {
+            when (val result = client.getForumTopicNotifications(chatId, topicId)) {
+                is Outcome.Ok -> emit(Msg.TopicNotifySettings(topicId, result.value))
+                is Outcome.Err -> {
+                    AppLog.warn("dialog", result.telegramError.logLine())
+                    emit(Msg.TopicActionError(result.telegramError))
+                }
+            }
+        } finally {
+            emit(Msg.TopicNotifyLoading(topicId, false))
+        }
+    }
+}
+
+internal fun DialogExecutor.setTopicNotifications(
+    topicId: Int,
+    settings: NotifySettings,
+) {
+    val previous = snapshot().topicNotifySettings[topicId]
+    emit(Msg.TopicNotifySettings(topicId, settings))
+    runTopicAction(
+        topicId = topicId,
+        optimistic = snapshot().topics.map { topic ->
+            if (topic.id != topicId) {
+                topic
+            } else {
+                topic.copy(muteUntil = settings.muteUntil, hasNotifySettings = true)
+            }
+        },
+        call = {
+            val baselineResult = if (previous != null) {
+                Outcome.Ok(previous)
+            } else {
+                client.getForumTopicNotifications(chatId, topicId)
+            }
+            when (baselineResult) {
+                is Outcome.Err -> baselineResult
+                is Outcome.Ok -> {
+                    val baseline = baselineResult.value
+                    client.setForumTopicNotifications(
+                        chatId = chatId,
+                        topicId = topicId,
+                        showPreviews = settings.showPreviews.takeIf {
+                            !settings.previewInherited &&
+                                (baseline.previewInherited ||
+                                    baseline.showPreviews != settings.showPreviews)
+                        },
+                        silent = settings.silent.takeIf { baseline.silent != it },
+                        muteUntil = settings.muteUntil.takeIf { baseline.muteUntil != it },
+                        storiesMuted = settings.storiesMuted.takeIf {
+                            baseline.storiesMuted != it
+                        },
+                        storiesHideSender = settings.storiesHideSender.takeIf {
+                            baseline.storiesHideSender != it
+                        },
+                        sound = "keep",
+                    )
+                }
+            }
+        },
+        onFailure = {
+            if (previous != null) emit(Msg.TopicNotifySettings(topicId, previous))
+        },
+    )
+}
+
+internal fun DialogExecutor.setTopicMute(
+    topicId: Int,
+    muteUntil: Int,
+) {
+    val previous = snapshot().topicNotifySettings[topicId]
+    if (previous != null) {
+        emit(Msg.TopicNotifySettings(topicId, previous.copy(muteUntil = muteUntil)))
+    }
+    runTopicAction(
+        topicId = topicId,
+        optimistic = snapshot().topics.map { topic ->
+            if (topic.id != topicId) {
+                topic
+            } else {
+                topic.copy(muteUntil = muteUntil, hasNotifySettings = true)
+            }
+        },
+        call = { client.setForumTopicMute(chatId, topicId, muteUntil) },
+        onFailure = {
+            if (previous != null) emit(Msg.TopicNotifySettings(topicId, previous))
+        },
     )
 }

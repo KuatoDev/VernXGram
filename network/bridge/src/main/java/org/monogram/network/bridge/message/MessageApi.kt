@@ -14,6 +14,7 @@ import org.monogram.core.models.ContactImportSpec
 import org.monogram.core.models.ContactSendSpec
 import org.monogram.core.models.DiscussionRef
 import org.monogram.core.models.GeoPlace
+import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageSendOptions
 import org.monogram.core.models.MessageViewer
@@ -25,12 +26,15 @@ import org.monogram.core.models.PeerId
 import org.monogram.core.models.PollSendSpec
 import org.monogram.core.models.ReactionChoice
 import org.monogram.core.models.ReadReceiptConfig
+import org.monogram.core.models.RichMessagePolicy
+import org.monogram.core.models.RichPostingMode
 import org.monogram.core.models.SavedGif
 import org.monogram.core.models.ScheduledMessage
 import org.monogram.core.models.TextEntities.serialize
 import org.monogram.core.models.UploadItem
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.bridge.profile.ProfileOps
+import org.monogram.network.bridge.profile.toModel as toInlineModel
 import org.monogram.network.bridge.session.DispatchClass
 import org.monogram.network.bridge.session.SessionCore
 import uniffi.monogram_mtproto.HistoryPageDto
@@ -516,7 +520,18 @@ internal class MessageApi(
             is Outcome.Ok -> Unit
         }
         return core.rpcBackground("getCloudDrafts failed") { handle ->
-            core.native.getCloudDrafts(handle).map { it.toModel() }
+            core.native.getCloudDrafts(handle).map { native ->
+                val draft = native.toModel()
+                val rich = native.richMessage ?: return@map draft
+                val markdown = runCatching {
+                    core.native.decodeRichDraftMarkdown(rich.layer, rich.tl)
+                }.getOrNull()
+                if (markdown == null) {
+                    draft.copy(hasUnsupportedContent = true)
+                } else {
+                    draft.copy(richMarkdown = markdown, hasUnsupportedContent = false)
+                }
+            }
         }
     }
 
@@ -883,15 +898,32 @@ internal class MessageApi(
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("sendUploadedMedia failed") { activeHandle ->
-            core.native
-                .sendUploadedMedia(
-                    activeHandle,
-                    chatId.value,
-                    item.toDto(),
-                    replyToMsgId,
-                    topMsgId,
-                    entitiesJson ?: serialize(item.captionEntities),
-                ).toModel()
+            if (item.kind in setOf("photo", "video", "document") && item.randomId != 0L) {
+                when (
+                    val result = core.native.sendUploadedMediaWithOptions(
+                        activeHandle,
+                        chatId.value,
+                        item.toDto(),
+                        replyToMsgId,
+                        topMsgId,
+                        entitiesJson ?: serialize(item.captionEntities),
+                        MessageSendOptions().toNative(),
+                    ).toModel()
+                ) {
+                    is OutgoingMessageResult.Sent -> result.message
+                    is OutgoingMessageResult.Scheduled -> result.message.message
+                }
+            } else {
+                core.native
+                    .sendUploadedMedia(
+                        activeHandle,
+                        chatId.value,
+                        item.toDto(),
+                        replyToMsgId,
+                        topMsgId,
+                        entitiesJson ?: serialize(item.captionEntities),
+                    ).toModel()
+            }
         }
     }
 
@@ -1192,12 +1224,16 @@ internal class MessageApi(
         messageId: Int,
         title: String,
     ): Outcome<Unit> {
+        val trimmed = title.trim()
+        if (messageId <= 0 || trimmed.isEmpty() || trimmed.length > 32) {
+            return Outcome.Err("checklist title required")
+        }
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
         return core.rpcWrite("editChecklistTitle failed") { handle ->
-            core.native.editChecklistTitle(handle, chatId.value, messageId, title)
+            core.native.editChecklistTitle(handle, chatId.value, messageId, trimmed)
         }
     }
 
@@ -1485,5 +1521,167 @@ internal class MessageApi(
                     core.localUpdates.emit(MtprotoUpdate.UnreadReactions(chatId, stillUnread = 0))
                 }
             }
+    }
+
+    override suspend fun searchGifs(
+        chatId: PeerId,
+        query: String,
+        offset: String,
+    ): Outcome<InlineBotResults> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("searchGifs failed") { handle ->
+            core.native.searchGifs(handle, chatId.value, query, offset).toInlineModel()
+        }
+    }
+
+    override suspend fun getFilteredReactionUsersPage(
+        chatId: PeerId,
+        messageId: Int,
+        offset: String?,
+        filter: ReactionChoice?,
+    ): Outcome<MessageViewerPage> {
+        if (messageId <= 0) return Outcome.Err("message id required")
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getFilteredMessageReactionsPage failed") { handle ->
+            val page = core.native.getFilteredMessageReactionsPage(
+                handle,
+                chatId.value,
+                messageId,
+                offset,
+                filter?.let {
+                    uniffi.monogram_mtproto.ReactionChoiceDto(it.emoticon, it.documentId)
+                },
+            )
+            MessageViewerPage(
+                page.peers.map { it.toViewer() },
+                page.count,
+                page.nextOffset?.takeIf { it.isNotEmpty() },
+            )
+        }
+    }
+
+    override suspend fun searchMessagesPageInTopic(
+        chatId: PeerId,
+        topicId: Int,
+        query: String,
+        filter: String,
+        offsetId: Int,
+        addOffset: Int,
+        limit: Int,
+    ): Outcome<MessagePage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("searchMessagesPageInTopic failed") { handle ->
+            core.native
+                .searchMessagesPageInTopic(
+                    handle,
+                    chatId.value,
+                    topicId,
+                    query,
+                    filter,
+                    offsetId,
+                    addOffset,
+                    limit,
+                ).toModel()
+        }
+    }
+
+    override suspend fun saveRichCloudDraft(
+        draft: CloudDraft,
+        markdown: String,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("saveRichCloudDraft failed") { handle ->
+            core.native.saveRichCloudDraft(handle, draft.toNative(), markdown)
+        }
+    }
+
+    override suspend fun sendRichMessage(
+        chatId: PeerId,
+        markdown: String,
+        options: MessageSendOptions,
+        randomId: Long,
+        replyToMsgId: Int,
+        topMsgId: Int,
+    ): Outcome<OutgoingMessageResult> {
+        if (markdown.isBlank()) return Outcome.Err("rich message markdown required")
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("sendRichMessage failed") { handle ->
+            core.native
+                .sendRichMessage(
+                    handle,
+                    chatId.value,
+                    replyToMsgId,
+                    topMsgId,
+                    randomId,
+                    markdown,
+                    options.toNative(),
+                ).toModel()
+        }
+    }
+
+    override suspend fun editRichMessage(
+        chatId: PeerId,
+        messageId: Int,
+        markdown: String,
+    ): Outcome<Unit> {
+        if (markdown.isBlank()) return Outcome.Err("rich message markdown required")
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("editRichMessage failed") { handle ->
+            core.native.editRichMessage(handle, chatId.value, messageId, markdown)
+        }
+    }
+
+    override suspend fun fetchEditableRichDocument(
+        chatId: PeerId,
+        messageId: Int,
+        revision: Long,
+    ): Outcome<String?> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("fetchEditableRichDocument failed") { handle ->
+            core.native.fetchEditableRichDocument(handle, chatId.value, messageId, revision)
+        }
+    }
+
+    override suspend fun getRichMessagePolicy(): Outcome<RichMessagePolicy> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getRichMessagePolicy failed") { handle ->
+            val policy = core.native.getRichMessagePolicy(handle)
+            RichMessagePolicy(
+                posting = when (policy.posting) {
+                    "enabled" -> RichPostingMode.Enabled
+                    "premium" -> RichPostingMode.Premium
+                    else -> RichPostingMode.Disabled
+                },
+                maxTextLength = policy.maxTextLength,
+                maxBlocks = policy.maxBlocks,
+                maxDepth = policy.maxDepth,
+                maxMedia = policy.maxMedia,
+                maxTableColumns = policy.maxTableColumns,
+            )
+        }
     }
 }

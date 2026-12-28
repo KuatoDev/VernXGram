@@ -80,4 +80,20 @@
     <string name="widget_sign_in_first">Inicia sesión y abre tu lista de chats primero, luego añade el widget de nuevo.</string>
     <string name="widget_yesterday">Ayer</string>
     <string name="shortcut_unavailable">Este acceso directo ya no está disponible</string>
+    <string name="invite_preview_title">Enlace de invitación</string>
+    <string name="invite_loading">Cargando invitación…</string>
+    <string name="invite_join">Unirse</string>
+    <string name="invite_joining">Uniéndose…</string>
+    <string name="invite_request_to_join">Solicitar ingreso</string>
+    <string name="invite_request_needed">Un administrador debe aprobar tu solicitud de ingreso.</string>
+    <string name="invite_open">Abrir</string>
+    <string name="invite_cancel">Cancelar</string>
+    <string name="invite_members">%1$d miembros</string>
+    <string name="invite_channel">Canal</string>
+    <string name="invite_group">Grupo</string>
+    <string name="invite_verified">Verificado</string>
+    <string name="invite_scam">Estafa</string>
+    <string name="invite_fake">Falso</string>
+    <string name="invite_request_sent">Solicitud de ingreso enviada. Un administrador debe aprobarla antes de que puedas unirte.</string>
+    <string name="invite_close">Cerrar</string>
 </resources>

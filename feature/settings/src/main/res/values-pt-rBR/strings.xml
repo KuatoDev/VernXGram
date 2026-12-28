@@ -537,4 +537,13 @@
     <string name="settings_archive_retry">Tentar de novo</string>
     <string name="settings_archive_loading">Carregando configurações de arquivamento…</string>
     <string name="settings_archive_keep_folders">Sempre manter arquivadas</string>
+    <string name="settings_privacy_default_reaction">Reação padrão</string>
+    <string name="settings_privacy_default_reaction_sub">Enviada ao tocar duas vezes em uma mensagem</string>
+    <string name="settings_privacy_blocked_users">Usuários bloqueados</string>
+    <string name="settings_privacy_blocked_empty">Nenhum usuário bloqueado</string>
+    <string name="settings_privacy_unblock">Desbloquear</string>
+    <string name="settings_privacy_blocked_load_more">Carregar mais</string>
+    <string name="settings_privacy_retry">Tentar de novo</string>
+    <string name="settings_privacy_page_sub">Usuários bloqueados, reação padrão</string>
+    <string name="settings_privacy_default_reaction_custom">Emoji personalizado</string>
 </resources>

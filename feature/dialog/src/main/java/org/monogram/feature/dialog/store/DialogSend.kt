@@ -186,9 +186,11 @@ internal fun DialogExecutor.sendUpload(
         )
         finishOutgoingSend(
             pendingId = pending.id.id,
-            result = client.sendUploadedMedia(
-                chatId, item, replyId, topId, TextEntities.serialize(captionEntities)
-            ),
+            result = withUploadActivity(kind) {
+                client.sendUploadedMedia(
+                    chatId, item, replyId, topId, TextEntities.serialize(captionEntities)
+                )
+            },
             randomId = randomId,
         )
     }
@@ -252,12 +254,14 @@ internal fun DialogExecutor.sendAlbum(items: List<UploadItem>, useDraft: Boolean
     work.launch {
         warmup?.upsertMessages(pending.map { it.first })
         val (replyId, topId) = ForumIo.sendReplyIds(threadTopMsgId, current.composerReplyId)
-        when (val result = client.sendUploadedAlbum(
-            chatId,
-            pending.map { it.second },
-            replyId,
-            topId,
-        )) {
+        when (val result = withUploadActivity(pending.first().second.kind, album = true) {
+            client.sendUploadedAlbum(
+                chatId,
+                pending.map { it.second },
+                replyId,
+                topId,
+            )
+        }) {
             is Outcome.Ok -> {
                 pending.forEachIndexed { index, (local, _) ->
                     val sent = result.value.getOrNull(index)
@@ -571,6 +575,17 @@ internal fun DialogExecutor.send(
     val current = captured ?: snapshot()
     if (!current.canSendComposerContent || !snapshot().canSendComposerContent) return
     val raw = overrideText ?: current.draft
+    if (prepared == null && current.richComposer && current.pendingAttach.isEmpty() &&
+        current.forwardMessage == null
+    ) {
+        val richEditing = current.editing
+        when {
+            richEditing?.isRich == true -> editRich(raw, current)
+            richEditing == null -> sendRich(raw, current)
+            else -> Unit
+        }
+        if (richEditing == null || richEditing.isRich) return
+    }
     if (prepared == null && current.editing?.checklist != null && !current.draftFormatting) {
         val entities = remapTextEntities(
             current.draft, raw, current.checklistEditEntities()

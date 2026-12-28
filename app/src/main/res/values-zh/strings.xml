@@ -79,4 +79,20 @@
     <string name="widget_sign_in_first">请先登录并打开聊天列表，然后重新添加小部件。</string>
     <string name="widget_yesterday">昨天</string>
     <string name="shortcut_unavailable">此快捷方式已不可用</string>
+    <string name="invite_preview_title">邀请链接</string>
+    <string name="invite_loading">正在加载邀请…</string>
+    <string name="invite_join">加入</string>
+    <string name="invite_joining">正在加入…</string>
+    <string name="invite_request_to_join">请求加入</string>
+    <string name="invite_request_needed">管理员需批准你的加入请求。</string>
+    <string name="invite_open">打开</string>
+    <string name="invite_cancel">取消</string>
+    <string name="invite_members">%1$d 名成员</string>
+    <string name="invite_channel">频道</string>
+    <string name="invite_group">群组</string>
+    <string name="invite_verified">已认证</string>
+    <string name="invite_scam">诈骗</string>
+    <string name="invite_fake">仿冒</string>
+    <string name="invite_request_sent">加入请求已发送。管理员批准后你才能加入。</string>
+    <string name="invite_close">关闭</string>
 </resources>

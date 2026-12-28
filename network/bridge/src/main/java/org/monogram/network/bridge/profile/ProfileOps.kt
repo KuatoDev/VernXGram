@@ -1,18 +1,25 @@
 package org.monogram.network.bridge.profile
 
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.BlockedPeersPage
 import org.monogram.core.models.BotCallbackAnswer
 import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
+import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.GlobalMessageSearch
+import org.monogram.core.models.GroupAdminRights
+import org.monogram.core.models.GroupBannedRights
+import org.monogram.core.models.GroupManagementState
 import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.Message
+import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMemberPage
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
+import org.monogram.core.models.ReactionChoice
 import org.monogram.core.models.ResolvedPeer
 import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
@@ -41,6 +48,91 @@ interface ProfileOps {
         Outcome.Err("unsupported")
 
     suspend fun uploadSelfPhoto(item: UploadItem): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun createGroup(title: String, memberIds: List<PeerId>): Outcome<CreatedChat> =
+        Outcome.Err("unsupported")
+
+    /** [kind] is `broadcast`, `megagroup`, or `forum`. */
+    suspend fun createChannel(
+        title: String,
+        about: String,
+        kind: String,
+    ): Outcome<CreatedChat> = Outcome.Err("unsupported")
+
+    suspend fun getGroupManagementState(chatId: PeerId): Outcome<GroupManagementState> =
+        Outcome.Err("unsupported")
+
+    /** Returns invitees the server refused to add. */
+    suspend fun getParticipantRights(
+        chatId: PeerId,
+        userId: PeerId,
+    ): Outcome<ParticipantRights> = Outcome.Err("unsupported")
+
+    suspend fun inviteChannelMembers(
+        chatId: PeerId,
+        memberIds: List<PeerId>,
+    ): Outcome<List<PeerId>> = Outcome.Err("unsupported")
+
+    /** Returns invitees the server refused to add. */
+    suspend fun addGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+        forwardLimit: Int,
+    ): Outcome<List<PeerId>> = Outcome.Err("unsupported")
+
+    suspend fun removeGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+        revokeHistory: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun setChannelAdmin(
+        chatId: PeerId,
+        userId: PeerId,
+        rights: GroupAdminRights,
+        rank: String?,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun setGroupAdmin(
+        chatId: PeerId,
+        userId: PeerId,
+        isAdmin: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun setChannelRestrictions(
+        chatId: PeerId,
+        participantId: PeerId,
+        rights: GroupBannedRights,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun setGroupTitle(chatId: PeerId, title: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun setGroupPhoto(chatId: PeerId, item: UploadItem): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun setGroupAbout(chatId: PeerId, about: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun setGroupUsername(chatId: PeerId, username: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun setDefaultRestrictions(
+        chatId: PeerId,
+        rights: GroupBannedRights,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun transferGroupOwnership(
+        chatId: PeerId,
+        userId: PeerId,
+        password: String,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun setForumEnabled(
+        chatId: PeerId,
+        enabled: Boolean,
+        tabs: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
 
     suspend fun animatedEmojiMax(): Outcome<Int> = Outcome.Ok(0)
 
@@ -127,4 +219,32 @@ interface ProfileOps {
         emoticon: String,
         hash: Long = 0L,
     ): Outcome<StickerList> = Outcome.Err("unsupported")
+
+    suspend fun getBlockedPeers(offset: Int = 0): Outcome<BlockedPeersPage> =
+        Outcome.Err("blocked peers unavailable")
+
+    suspend fun addContact(
+        peerId: PeerId,
+        firstName: String,
+        lastName: String,
+    ): Outcome<Unit> = Outcome.Err("add contact unavailable")
+
+    suspend fun searchGlobalFiltered(
+        query: String,
+        filter: String,
+        offsetRate: Int = 0,
+        offsetPeerId: PeerId = PeerId(0),
+        offsetId: Int = 0,
+        limit: Int = 40,
+        folderId: Int = 0,
+    ): Outcome<GlobalMessageSearch> = Outcome.Err("filtered global search unavailable")
+
+    suspend fun getDefaultReaction(): Outcome<ReactionChoice?> =
+        Outcome.Err("default reaction unavailable")
+
+    suspend fun getStandardReactions(): Outcome<List<String>> =
+        Outcome.Err("standard reactions unavailable")
+
+    suspend fun setDefaultEmojiReaction(emoticon: String): Outcome<Boolean> =
+        Outcome.Err("default reaction unavailable")
 }

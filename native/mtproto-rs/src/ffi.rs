@@ -18,9 +18,12 @@ use crate::qr;
 use crate::vpx;
 use crate::waveform;
 use crate::{
-    AuthCodeSent, AuthSignedIn, BotCallbackAnswerDto, ChatDto, ContactsSearchDto, DeviceSessionDto,
+    AuthCodeSent, AuthSignedIn, BotCallbackAnswerDto, ChatDto, ChatInviteImportersPageDto,
+    ChatInviteLinkDto, ChatInvitesPageDto, ContactsSearchDto, CreatedChatDto, DeviceSessionDto,
     DialogsPageDto, DiscussionDto, FolderDto, ForumTopicsPageDto, GlobalMessageSearchDto,
-    InlineBotResultsDto, InstantViewDto, JoinChatDto, LottieSize, MessageDto, MessagesPageDto,
+    GroupAdminRightsDto, GroupBannedRightsDto, GroupManagementStateDto, InlineBotResultsDto,
+    InstantViewDto, InvitePreviewDto, JoinChatDto, LottieSize, MessageDto, MessagesPageDto,
+    ParticipantRightsDto,
     MtprotoError, NotifyExceptionDto, NotifySettingsDto, OutboxReadDto, PollVotersDto, ProfileDto,
     QrLoginDto, ReactionChoiceDto, ReactionPeersDto, ReadParticipantsDto, ReadReceiptConfigDto,
     ResolvedPeerDto, SavedGifDto, StickerCatalogDto, StickerListDto, StickerPackDto,
@@ -481,6 +484,314 @@ pub fn update_folder_order(handle: u64, order: Vec<i32>) -> Result<(), MtprotoEr
 }
 
 #[uniffi::export]
+pub fn export_shared_folder_invite(
+    handle: u64,
+    filter_id: i32,
+    title: String,
+    chat_ids: Vec<i64>,
+) -> Result<crate::SharedFolderInviteDto, MtprotoError> {
+    let response =
+        mono_proto_client::shared_folders::export_invite(handle, filter_id, &title, &chat_ids)?;
+    let mono_proto::latest::api::ChatlistsExportedChatlistInvite::ChatlistsExportedChatlistInvite(
+        exported,
+    ) = response;
+    Ok(shared_folder_invite_dto(&exported.invite))
+}
+
+#[uniffi::export]
+pub fn edit_shared_folder_invite(
+    handle: u64,
+    filter_id: i32,
+    slug: String,
+    title: Option<String>,
+    chat_ids: Option<Vec<i64>>,
+) -> Result<crate::SharedFolderInviteDto, MtprotoError> {
+    let invite =
+        mono_proto_client::shared_folders::edit_invite(handle, filter_id, &slug, title, chat_ids)?;
+    Ok(shared_folder_invite_dto(&invite))
+}
+
+#[uniffi::export]
+pub fn delete_shared_folder_invite(
+    handle: u64,
+    filter_id: i32,
+    slug: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::shared_folders::delete_invite(handle, filter_id, &slug)
+}
+
+#[uniffi::export]
+pub fn get_shared_folder_invites(
+    handle: u64,
+    filter_id: i32,
+) -> Result<crate::SharedFolderInvitesDto, MtprotoError> {
+    let response = mono_proto_client::shared_folders::get_invites(handle, filter_id)?;
+    let mono_proto::latest::api::ChatlistsExportedInvites::ChatlistsExportedInvites(result) =
+        response;
+    let names = shared_folder_peer_names(&result.users, &result.chats);
+    let invites = mono_proto_types::peers::vector_boxed_items(&result.invites)
+        .map(shared_folder_invite_dto)
+        .collect::<Vec<_>>();
+    let mut seen = std::collections::HashSet::new();
+    let chats = invites
+        .iter()
+        .flat_map(|invite| invite.chat_ids.iter().copied())
+        .filter(|id| seen.insert(*id))
+        .map(|id| shared_folder_chat_dto(id, &names, false))
+        .collect();
+    Ok(crate::SharedFolderInvitesDto { invites, chats })
+}
+
+#[uniffi::export]
+pub fn check_shared_folder_invite(
+    handle: u64,
+    slug: String,
+) -> Result<crate::SharedFolderPreviewDto, MtprotoError> {
+    use mono_proto::latest::api::ChatlistsChatlistInvite;
+    let response = mono_proto_client::shared_folders::check_invite(handle, &slug)?;
+    match response {
+        ChatlistsChatlistInvite::ChatlistsChatlistInvite(result) => {
+            let names = shared_folder_peer_names(&result.users, &result.chats);
+            let chats = mono_proto_types::peers::vector_boxed_items(&result.peers)
+                .map(|peer| {
+                    shared_folder_chat_dto(
+                        mono_proto_types::peers::peer_chat_id(peer),
+                        &names,
+                        false,
+                    )
+                })
+                .collect();
+            let mono_proto::latest::api::TextWithEntities::TextWithEntities(title) = *result.title;
+            Ok(crate::SharedFolderPreviewDto {
+                already_joined: false,
+                filter_id: 0,
+                title: title.text,
+                emoticon: result.emoticon.unwrap_or_default(),
+                chats,
+            })
+        }
+        ChatlistsChatlistInvite::ChatlistsChatlistInviteAlready(result) => {
+            let names = shared_folder_peer_names(&result.users, &result.chats);
+            let missing = mono_proto_types::peers::vector_boxed_items(&result.missing_peers)
+                .map(|peer| {
+                    shared_folder_chat_dto(
+                        mono_proto_types::peers::peer_chat_id(peer),
+                        &names,
+                        false,
+                    )
+                });
+            let already = mono_proto_types::peers::vector_boxed_items(&result.already_peers)
+                .map(|peer| {
+                    shared_folder_chat_dto(
+                        mono_proto_types::peers::peer_chat_id(peer),
+                        &names,
+                        true,
+                    )
+                });
+            Ok(crate::SharedFolderPreviewDto {
+                already_joined: true,
+                filter_id: result.filter_id,
+                title: String::new(),
+                emoticon: String::new(),
+                chats: missing.chain(already).collect(),
+            })
+        }
+    }
+}
+
+#[uniffi::export]
+pub fn join_shared_folder_invite(
+    handle: u64,
+    slug: String,
+    chat_ids: Vec<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::shared_folders::join_invite(handle, &slug, &chat_ids).map(|_| ())
+}
+
+#[uniffi::export]
+pub fn get_shared_folder_updates(
+    handle: u64,
+    filter_id: i32,
+) -> Result<crate::SharedFolderUpdatesDto, MtprotoError> {
+    let response = mono_proto_client::shared_folders::get_updates(handle, filter_id)?;
+    let mono_proto::latest::api::ChatlistsChatlistUpdates::ChatlistsChatlistUpdates(result) =
+        response;
+    let names = shared_folder_peer_names(&result.users, &result.chats);
+    let chats = mono_proto_types::peers::vector_boxed_items(&result.missing_peers)
+        .map(|peer| {
+            shared_folder_chat_dto(mono_proto_types::peers::peer_chat_id(peer), &names, false)
+        })
+        .collect();
+    Ok(crate::SharedFolderUpdatesDto { chats })
+}
+
+#[uniffi::export]
+pub fn join_shared_folder_updates(
+    handle: u64,
+    filter_id: i32,
+    chat_ids: Vec<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::shared_folders::join_updates(handle, filter_id, &chat_ids).map(|_| ())
+}
+
+#[uniffi::export]
+pub fn hide_shared_folder_updates(handle: u64, filter_id: i32) -> Result<(), MtprotoError> {
+    mono_proto_client::shared_folders::hide_updates(handle, filter_id)
+}
+
+#[uniffi::export]
+pub fn get_shared_folder_leave_suggestions(
+    handle: u64,
+    filter_id: i32,
+) -> Result<Vec<crate::SharedFolderChatDto>, MtprotoError> {
+    let peers = mono_proto_client::shared_folders::leave_suggestions(handle, filter_id)?;
+    Ok(mono_proto_types::peers::vector_boxed_items(&peers)
+        .map(|peer| crate::SharedFolderChatDto {
+            chat_id: mono_proto_types::peers::peer_chat_id(peer),
+            title: String::new(),
+            kind: shared_folder_peer_kind(peer).to_owned(),
+            already_joined: false,
+        })
+        .collect())
+}
+
+#[uniffi::export]
+pub fn leave_shared_folder(
+    handle: u64,
+    filter_id: i32,
+    chat_ids: Vec<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::shared_folders::leave(handle, filter_id, &chat_ids).map(|_| ())
+}
+
+/// Invite ownership for one folder, from `dialogFilterChatlist.has_my_invites`:
+/// only the account that created the invite links may list, edit, or delete
+/// them; a joined shared folder instead offers updates and leaving.
+#[uniffi::export]
+pub fn get_shared_folder_rights(
+    handle: u64,
+    filter_id: i32,
+) -> Result<crate::SharedFolderRightsDto, MtprotoError> {
+    use mono_proto::latest::api::{DialogFilter, MessagesDialogFilters};
+    let response = mono_proto_client::shared_folders::get_filters(handle)?;
+    let MessagesDialogFilters::MessagesDialogFilters(result) = response;
+    for filter in mono_proto_types::peers::vector_boxed_items(&result.filters) {
+        match filter {
+            DialogFilter::DialogFilterChatlist(chatlist) if chatlist.id == filter_id => {
+                return Ok(crate::SharedFolderRightsDto {
+                    shared: true,
+                    has_my_invites: chatlist.has_my_invites.is_some(),
+                });
+            }
+            DialogFilter::DialogFilter(regular) if regular.id == filter_id => {
+                return Ok(crate::SharedFolderRightsDto {
+                    shared: false,
+                    has_my_invites: false,
+                });
+            }
+            _ => {}
+        }
+    }
+    Err(MtprotoError::Message("folder not found".into()))
+}
+
+fn shared_folder_invite_dto(
+    invite: &mono_proto::latest::api::ExportedChatlistInvite,
+) -> crate::SharedFolderInviteDto {
+    let mono_proto::latest::api::ExportedChatlistInvite::ExportedChatlistInvite(invite) = invite;
+    crate::SharedFolderInviteDto {
+        title: invite.title.clone(),
+        slug: invite.url.rsplit('/').next().unwrap_or_default().to_owned(),
+        url: invite.url.clone(),
+        chat_ids: mono_proto_types::peers::vector_boxed_items(&invite.peers)
+            .map(mono_proto_types::peers::peer_chat_id)
+            .collect(),
+    }
+}
+
+fn shared_folder_peer_kind(peer: &mono_proto::latest::api::Peer) -> &'static str {
+    use mono_proto::latest::api::Peer;
+    match peer {
+        Peer::PeerUser(_) => "user",
+        Peer::PeerChat(_) => "group",
+        Peer::PeerChannel(_) => "channel",
+    }
+}
+
+fn shared_folder_chat_dto(
+    chat_id: i64,
+    names: &std::collections::HashMap<i64, (String, String)>,
+    already_joined: bool,
+) -> crate::SharedFolderChatDto {
+    let (title, kind) = names
+        .get(&chat_id)
+        .cloned()
+        .unwrap_or_else(|| (String::new(), "user".to_owned()));
+    crate::SharedFolderChatDto {
+        chat_id,
+        title,
+        kind,
+        already_joined,
+    }
+}
+
+/// Peer id -> (title, kind) for the users/chats a chatlist response carries.
+fn shared_folder_peer_names(
+    users: &mono_proto::latest::api::Vector<Box<mono_proto::latest::api::User>>,
+    chats: &mono_proto::latest::api::Vector<Box<mono_proto::latest::api::Chat>>,
+) -> std::collections::HashMap<i64, (String, String)> {
+    use mono_proto::latest::api::{Chat, User};
+    const CHANNEL_OFFSET: i64 = 1_000_000_000_000;
+    let mut names = std::collections::HashMap::new();
+    for user in mono_proto_types::peers::vector_boxed_items(users) {
+        if let User::User(user) = user {
+            let title = [user.first_name.as_deref(), user.last_name.as_deref()]
+                .into_iter()
+                .flatten()
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ");
+            let title = if title.is_empty() {
+                user.username.clone().unwrap_or_default()
+            } else {
+                title
+            };
+            let kind = if user.bot.is_some() { "bot" } else { "user" };
+            names.insert(user.id, (title, kind.to_owned()));
+        }
+    }
+    for chat in mono_proto_types::peers::vector_boxed_items(chats) {
+        let entry = match chat {
+            Chat::Chat(chat) => Some((-chat.id, chat.title.clone(), "group")),
+            Chat::ChatForbidden(chat) => Some((-chat.id, chat.title.clone(), "group")),
+            Chat::Channel(channel) => Some((
+                -(CHANNEL_OFFSET + channel.id),
+                channel.title.clone(),
+                if channel.megagroup.is_some() {
+                    "group"
+                } else {
+                    "channel"
+                },
+            )),
+            Chat::ChannelForbidden(channel) => Some((
+                -(CHANNEL_OFFSET + channel.id),
+                channel.title.clone(),
+                if channel.megagroup.is_some() {
+                    "group"
+                } else {
+                    "channel"
+                },
+            )),
+            _ => None,
+        };
+        if let Some((id, title, kind)) = entry {
+            names.insert(id, (title, kind.to_owned()));
+        }
+    }
+    names
+}
+
+#[uniffi::export]
 pub fn archive_chat(handle: u64, chat_id: i64, archived: bool) -> Result<(), MtprotoError> {
     mono_proto_client::management::archive_chat(handle, chat_id, archived)
 }
@@ -556,6 +867,390 @@ pub fn can_pin_messages(handle: u64, chat_id: i64) -> Result<bool, MtprotoError>
             }))
         })
     })
+}
+
+/// Whether the account may manage invite links and join requests in this
+/// group or channel: the creator or an admin with the `invite_users` right,
+/// read from the full-chat object like `can_pin_messages`.
+#[uniffi::export]
+pub fn can_manage_invites(handle: u64, chat_id: i64) -> Result<bool, MtprotoError> {
+    use mono_proto::latest::api::{
+        ChannelsGetFullChannelRequest, Chat, ChatAdminRights, InputChannel,
+        InputChannelConstructor, MessagesChatFull, MessagesGetFullChatRequest,
+    };
+    use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
+
+    fn invite_right(rights: Option<&ChatAdminRights>) -> bool {
+        matches!(
+            rights,
+            Some(ChatAdminRights::ChatAdminRights(rights)) if rights.invite_users.is_some()
+        )
+    }
+
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::access::ensure_ready(state)?;
+        let peer = require_usable_peer(&state.peers, chat_id)?.clone();
+        if peer.kind == PeerKind::User {
+            return Ok(false);
+        }
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            let response: MessagesChatFull = match peer.kind {
+                PeerKind::Chat => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    MessagesGetFullChatRequest { chat_id: peer.id },
+                )?,
+                PeerKind::Channel => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    ChannelsGetFullChannelRequest {
+                        channel: Box::new(InputChannel::InputChannel(
+                            InputChannelConstructor {
+                                channel_id: peer.id,
+                                access_hash: peer.access_hash,
+                            },
+                        )),
+                    },
+                )?,
+                PeerKind::User => return Ok(false),
+            };
+            let MessagesChatFull::MessagesChatFull(full) = response;
+            Ok(vector_boxed_items(&full.chats).any(|chat| match chat {
+                Chat::Chat(chat) => {
+                    chat.id == peer.id
+                        && (chat.creator.is_some() || invite_right(chat.admin_rights.as_deref()))
+                }
+                Chat::Channel(channel) => {
+                    channel.id == peer.id
+                        && (channel.creator.is_some()
+                            || invite_right(channel.admin_rights.as_deref()))
+                }
+                _ => false,
+            }))
+        })
+    })
+}
+
+#[uniffi::export]
+pub fn export_chat_invite(
+    handle: u64,
+    chat_id: i64,
+    title: Option<String>,
+    expire_date: Option<i32>,
+    usage_limit: Option<i32>,
+    request_needed: bool,
+) -> Result<ChatInviteLinkDto, MtprotoError> {
+    let invite = mono_proto_client::chat_invites::export_invite(
+        handle,
+        chat_id,
+        mono_proto_client::chat_invites::InviteOptions {
+            expire_date,
+            usage_limit,
+            title,
+            request_needed,
+            revoke_permanent: false,
+        },
+    )?;
+    Ok(invite_link_dto(&invite))
+}
+
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn edit_chat_invite(
+    handle: u64,
+    chat_id: i64,
+    link: String,
+    title: Option<String>,
+    expire_date: Option<i32>,
+    usage_limit: Option<i32>,
+    request_needed: Option<bool>,
+    revoked: bool,
+) -> Result<ChatInviteLinkDto, MtprotoError> {
+    use mono_proto::latest::api::MessagesExportedChatInvite;
+    let result = mono_proto_client::chat_invites::edit_invite(
+        handle,
+        chat_id,
+        &link,
+        mono_proto_client::chat_invites::InviteChanges {
+            expire_date,
+            usage_limit,
+            title,
+            request_needed,
+            revoked,
+        },
+    )?;
+    Ok(match result {
+        MessagesExportedChatInvite::MessagesExportedChatInvite(result) => {
+            invite_link_dto(&result.invite)
+        }
+        MessagesExportedChatInvite::MessagesExportedChatInviteReplaced(result) => {
+            invite_link_dto(&result.new_invite)
+        }
+    })
+}
+
+#[uniffi::export]
+pub fn get_chat_invites(
+    handle: u64,
+    chat_id: i64,
+    revoked: bool,
+    offset_date: Option<i32>,
+    offset_link: Option<String>,
+    limit: i32,
+) -> Result<ChatInvitesPageDto, MtprotoError> {
+    use mono_proto::latest::api::MessagesExportedChatInvites;
+    use mono_proto_types::peers::vector_boxed_items;
+    let cursor = match (offset_date, offset_link) {
+        (Some(date), Some(link)) => {
+            Some(mono_proto_client::chat_invites::InviteCursor { date, link })
+        }
+        _ => None,
+    };
+    let result =
+        mono_proto_client::chat_invites::get_invites(handle, chat_id, None, cursor, revoked, limit)?;
+    let MessagesExportedChatInvites::MessagesExportedChatInvites(result) = result;
+    Ok(ChatInvitesPageDto {
+        count: result.count,
+        invites: vector_boxed_items(&result.invites)
+            .map(invite_link_dto)
+            .collect(),
+    })
+}
+
+#[uniffi::export]
+pub fn delete_chat_invite(handle: u64, chat_id: i64, link: String) -> Result<(), MtprotoError> {
+    mono_proto_client::chat_invites::delete_invite(handle, chat_id, &link)
+}
+
+#[uniffi::export]
+pub fn check_chat_invite(handle: u64, hash: String) -> Result<InvitePreviewDto, MtprotoError> {
+    use mono_proto::latest::api::ChatInvite;
+    let invite = mono_proto_client::chat_invites::check_invite(handle, &hash)?;
+    Ok(match invite {
+        ChatInvite::ChatInvite(invite) => InvitePreviewDto {
+            title: invite.title,
+            about: invite.about,
+            participants_count: invite.participants_count,
+            is_channel: invite.channel.is_some(),
+            is_broadcast: invite.broadcast.is_some(),
+            is_megagroup: invite.megagroup.is_some(),
+            request_needed: invite.request_needed.is_some(),
+            verified: invite.verified.is_some(),
+            scam: invite.scam.is_some(),
+            fake: invite.fake.is_some(),
+            already_joined: false,
+            chat_id: 0,
+            expires: None,
+        },
+        ChatInvite::ChatInviteAlready(invite) => {
+            let (title, chat_id, participants_count, is_broadcast, is_megagroup) =
+                invite_chat_parts(&invite.chat);
+            InvitePreviewDto {
+                title,
+                about: None,
+                participants_count,
+                is_channel: is_broadcast || is_megagroup,
+                is_broadcast,
+                is_megagroup,
+                request_needed: false,
+                verified: false,
+                scam: false,
+                fake: false,
+                already_joined: true,
+                chat_id,
+                expires: None,
+            }
+        }
+        ChatInvite::ChatInvitePeek(invite) => {
+            let (title, chat_id, participants_count, is_broadcast, is_megagroup) =
+                invite_chat_parts(&invite.chat);
+            InvitePreviewDto {
+                title,
+                about: None,
+                participants_count,
+                is_channel: is_broadcast || is_megagroup,
+                is_broadcast,
+                is_megagroup,
+                request_needed: false,
+                verified: false,
+                scam: false,
+                fake: false,
+                already_joined: false,
+                chat_id,
+                expires: Some(invite.expires),
+            }
+        }
+    })
+}
+
+/// Joins through an invite hash; returns the encoded peer id of the joined
+/// chat when the updates name it, else 0.
+#[uniffi::export]
+pub fn join_chat_invite(handle: u64, hash: String) -> Result<i64, MtprotoError> {
+    use mono_proto::latest::api::Updates;
+    use mono_proto_types::peers::vector_boxed_items;
+    let updates = mono_proto_client::chat_invites::join_invite(handle, &hash)?;
+    let chats = match &updates {
+        Updates::Updates(updates) => Some(&updates.chats),
+        Updates::UpdatesCombined(updates) => Some(&updates.chats),
+        _ => None,
+    };
+    Ok(chats
+        .and_then(|chats| {
+            vector_boxed_items(chats)
+                .map(|chat| invite_chat_parts(chat).1)
+                .find(|chat_id| *chat_id != 0)
+        })
+        .unwrap_or(0))
+}
+
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn get_chat_invite_importers(
+    handle: u64,
+    chat_id: i64,
+    link: Option<String>,
+    requested: bool,
+    offset_date: Option<i32>,
+    offset_user_id: Option<i64>,
+    limit: i32,
+) -> Result<ChatInviteImportersPageDto, MtprotoError> {
+    use mono_proto::latest::api::{ChatInviteImporter, MessagesChatInviteImporters, User};
+    use mono_proto_types::peers::vector_boxed_items;
+    let cursor = match (offset_date, offset_user_id) {
+        (Some(date), Some(user_id)) => {
+            Some(mono_proto_client::chat_invites::ImporterCursor { date, user_id })
+        }
+        _ => None,
+    };
+    let result = mono_proto_client::chat_invites::get_importers(
+        handle, chat_id, link, requested, cursor, limit,
+    )?;
+    let MessagesChatInviteImporters::MessagesChatInviteImporters(result) = result;
+    let users: std::collections::HashMap<i64, (String, Option<String>)> =
+        vector_boxed_items(&result.users)
+            .filter_map(|user| match user {
+                User::User(user) => {
+                    let name = [user.first_name.as_deref(), user.last_name.as_deref()]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    Some((user.id, (name, user.username.clone())))
+                }
+                User::UserEmpty(_) => None,
+            })
+            .collect();
+    Ok(ChatInviteImportersPageDto {
+        count: result.count,
+        importers: vector_boxed_items(&result.importers)
+            .map(|importer| {
+                let ChatInviteImporter::ChatInviteImporter(importer) = importer;
+                let (name, username) = users
+                    .get(&importer.user_id)
+                    .cloned()
+                    .unwrap_or_default();
+                crate::ChatInviteImporterDto {
+                    user_id: importer.user_id,
+                    name,
+                    username,
+                    date: importer.date,
+                    about: importer.about.clone(),
+                    requested: importer.requested.is_some(),
+                    approved_by: importer.approved_by,
+                }
+            })
+            .collect(),
+    })
+}
+
+#[uniffi::export]
+pub fn resolve_chat_join_request(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    approved: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::chat_invites::resolve_join_request(handle, chat_id, user_id, approved)
+        .map(|_| ())
+}
+
+#[uniffi::export]
+pub fn resolve_all_chat_join_requests(
+    handle: u64,
+    chat_id: i64,
+    link: Option<String>,
+    approved: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::chat_invites::resolve_all_join_requests(handle, chat_id, link, approved)
+        .map(|_| ())
+}
+
+fn invite_link_dto(
+    invite: &mono_proto::latest::api::ExportedChatInvite,
+) -> ChatInviteLinkDto {
+    use mono_proto::latest::api::ExportedChatInvite;
+    match invite {
+        ExportedChatInvite::ChatInviteExported(invite) => ChatInviteLinkDto {
+            link: invite.link.clone(),
+            title: invite.title.clone(),
+            admin_id: invite.admin_id,
+            date: invite.date,
+            expire_date: invite.expire_date,
+            usage_limit: invite.usage_limit,
+            usage: invite.usage,
+            requested: invite.requested,
+            revoked: invite.revoked.is_some(),
+            permanent: invite.permanent.is_some(),
+            request_needed: invite.request_needed.is_some(),
+            public_join_requests: false,
+        },
+        ExportedChatInvite::ChatInvitePublicJoinRequests(_) => ChatInviteLinkDto {
+            link: String::new(),
+            title: None,
+            admin_id: 0,
+            date: 0,
+            expire_date: None,
+            usage_limit: None,
+            usage: None,
+            requested: None,
+            revoked: false,
+            permanent: false,
+            request_needed: true,
+            public_join_requests: true,
+        },
+    }
+}
+
+/// Title, encoded peer id, participant count, broadcast, megagroup.
+fn invite_chat_parts(chat: &mono_proto::latest::api::Chat) -> (String, i64, i32, bool, bool) {
+    use mono_proto::latest::api::Chat;
+    use mono_proto_types::peers::{chat_id_for_channel, chat_id_for_chat};
+    match chat {
+        Chat::Chat(chat) => (
+            chat.title.clone(),
+            chat_id_for_chat(chat.id),
+            chat.participants_count,
+            false,
+            false,
+        ),
+        Chat::Channel(channel) => (
+            channel.title.clone(),
+            chat_id_for_channel(channel.id),
+            channel.participants_count.unwrap_or(0),
+            channel.broadcast.is_some(),
+            channel.megagroup.is_some(),
+        ),
+        Chat::ChatForbidden(chat) => (chat.title.clone(), chat_id_for_chat(chat.id), 0, false, false),
+        Chat::ChannelForbidden(channel) => (
+            channel.title.clone(),
+            chat_id_for_channel(channel.id),
+            0,
+            channel.broadcast.is_some(),
+            channel.megagroup.is_some(),
+        ),
+        _ => (String::new(), 0, 0, false, false),
+    }
 }
 
 fn archive_settings_dto(
@@ -745,6 +1440,229 @@ pub fn edit_forum_topic_hidden(
     hidden: bool,
 ) -> Result<(), MtprotoError> {
     mono_proto_client::dispatch::edit_forum_topic_hidden(handle, chat_id, topic_id, hidden)
+}
+
+/// Creates a forum topic. The caller keeps `random_id` stable across retries
+/// of the same creation so the server can deduplicate it.
+/// https://core.telegram.org/method/messages.createForumTopic
+#[uniffi::export]
+pub fn create_forum_topic(
+    handle: u64,
+    chat_id: i64,
+    title: String,
+    random_id: i64,
+    icon_color: Option<i32>,
+    icon_emoji_id: Option<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::forum_management::create_topic(
+        handle,
+        chat_id,
+        &title,
+        random_id,
+        icon_color,
+        icon_emoji_id,
+    )
+    .map(|_| ())
+}
+
+/// Edits a forum topic title and/or icon. `icon_emoji_id` of 0 removes the
+/// custom emoji icon; an absent field is left unchanged.
+/// https://core.telegram.org/method/messages.editForumTopic
+#[uniffi::export]
+pub fn edit_forum_topic(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    title: Option<String>,
+    icon_emoji_id: Option<i64>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::forum_management::edit_topic(
+        handle,
+        chat_id,
+        topic_id,
+        mono_proto_client::forum_management::TopicChanges {
+            title,
+            icon_emoji_id,
+            closed: None,
+            hidden: None,
+        },
+    )
+    .map(|_| ())
+}
+
+/// Pins or unpins a forum topic.
+/// https://core.telegram.org/method/messages.updatePinnedForumTopic
+#[uniffi::export]
+pub fn pin_forum_topic(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    pinned: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::forum_management::pin_topic(handle, chat_id, topic_id, pinned).map(|_| ())
+}
+
+/// Reorders the pinned forum topics. Without `force` the server rejects the
+/// change when the pinned set changed since it was read.
+/// https://core.telegram.org/method/messages.reorderPinnedForumTopics
+#[uniffi::export]
+pub fn reorder_pinned_forum_topics(
+    handle: u64,
+    chat_id: i64,
+    order: Vec<i32>,
+    force: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::forum_management::reorder_pinned_topics(handle, chat_id, &order, force)
+        .map(|_| ())
+}
+
+/// Deletes a forum topic and its history, repeating while the server reports
+/// more history to delete. The General topic cannot be deleted.
+/// https://core.telegram.org/method/messages.deleteTopicHistory
+#[uniffi::export]
+pub fn delete_forum_topic(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+) -> Result<(), MtprotoError> {
+    for _ in 0..10_000 {
+        let deletion =
+            mono_proto_client::forum_management::delete_topic(handle, chat_id, topic_id)?;
+        if !deletion.more {
+            return Ok(());
+        }
+    }
+    Err(MtprotoError::Message(
+        "topic deletion did not finish".into(),
+    ))
+}
+
+/// Reads this account's notification settings for one forum topic.
+/// https://core.telegram.org/method/account.getNotifySettings
+#[uniffi::export]
+pub fn get_forum_topic_notifications(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+) -> Result<NotifySettingsDto, MtprotoError> {
+    use mono_proto::latest::api::{Bool, NotificationSound, PeerNotifySettings};
+
+    fn flag(value: &Option<Box<Bool>>) -> bool {
+        matches!(value, Some(flag) if matches!(flag.as_ref(), Bool::BoolTrue(_)))
+    }
+
+    let settings =
+        mono_proto_client::forum_management::get_topic_notifications(handle, chat_id, topic_id)?;
+    let PeerNotifySettings::PeerNotifySettings(body) = settings;
+    let sound = match body.android_sound.as_deref().or(body.other_sound.as_deref()) {
+        Some(NotificationSound::NotificationSoundNone(_)) => "none",
+        Some(NotificationSound::NotificationSoundDefault(_)) | None => "default",
+        Some(_) => "custom",
+    };
+    Ok(NotifySettingsDto {
+        show_previews: body
+            .show_previews
+            .as_ref()
+            .map(|value| matches!(value.as_ref(), Bool::BoolTrue(_))),
+        silent: flag(&body.silent),
+        mute_until: body.mute_until.unwrap_or(0),
+        stories_muted: flag(&body.stories_muted),
+        stories_hide_sender: flag(&body.stories_hide_sender),
+        sound: sound.into(),
+    })
+}
+
+/// Writes this account's notification settings for one forum topic. Only
+/// present fields are flagged, so absent fields keep inheriting; a `sound`
+/// of "keep" leaves the current sound untouched.
+/// https://core.telegram.org/method/account.updateNotifySettings
+#[uniffi::export]
+pub fn set_forum_topic_notifications(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    show_previews: Option<bool>,
+    silent: Option<bool>,
+    mute_until: Option<i32>,
+    stories_muted: Option<bool>,
+    stories_hide_sender: Option<bool>,
+    sound: String,
+) -> Result<(), MtprotoError> {
+    use mono_proto::latest::api::{
+        Bool, BoolFalseConstructor, BoolTrueConstructor, InputPeerNotifySettings,
+        InputPeerNotifySettingsConstructor, NotificationSound, NotificationSoundDefaultConstructor,
+        NotificationSoundNoneConstructor,
+    };
+
+    fn tl_bool(value: bool) -> Box<Bool> {
+        if value {
+            Box::new(Bool::BoolTrue(BoolTrueConstructor {}))
+        } else {
+            Box::new(Bool::BoolFalse(BoolFalseConstructor {}))
+        }
+    }
+
+    let sound_value = match sound.as_str() {
+        "" | "keep" => None,
+        "none" => Some(Box::new(NotificationSound::NotificationSoundNone(
+            NotificationSoundNoneConstructor {},
+        ))),
+        _ => Some(Box::new(NotificationSound::NotificationSoundDefault(
+            NotificationSoundDefaultConstructor {},
+        ))),
+    };
+    let mut flags = 0;
+    if show_previews.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::SHOW_PREVIEWS_FLAG;
+    }
+    if silent.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::SILENT_FLAG;
+    }
+    if mute_until.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::MUTE_UNTIL_FLAG;
+    }
+    if stories_muted.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::STORIES_MUTED_FLAG;
+    }
+    if stories_hide_sender.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::STORIES_HIDE_SENDER_FLAG;
+    }
+    if sound_value.is_some() {
+        flags |= InputPeerNotifySettingsConstructor::SOUND_FLAG;
+    }
+    mono_proto_client::forum_management::set_topic_notifications(
+        handle,
+        chat_id,
+        topic_id,
+        InputPeerNotifySettings::InputPeerNotifySettings(InputPeerNotifySettingsConstructor {
+            flags,
+            show_previews: show_previews.map(tl_bool),
+            silent: silent.map(tl_bool),
+            mute_until,
+            sound: sound_value,
+            stories_muted: stories_muted.map(tl_bool),
+            stories_hide_sender: stories_hide_sender.map(tl_bool),
+            stories_sound: None,
+        }),
+    )
+}
+
+/// Mutes or unmutes one forum topic for this account until `mute_until`
+/// (epoch seconds; 0 unmutes, `i32::MAX` mutes forever).
+#[uniffi::export]
+pub fn set_forum_topic_mute(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    mute_until: i32,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::forum_management::set_topic_mute(
+        handle,
+        chat_id,
+        topic_id,
+        mute_until,
+        || true,
+    )
 }
 
 #[uniffi::export]
@@ -1189,7 +2107,7 @@ pub fn send_uploaded_media_with_options(
     entities_json: Option<String>,
     options: crate::SendOptions,
 ) -> Result<crate::OutgoingMessageResult, MtprotoError> {
-    mono_proto_client::dispatch::send_uploaded_media_with_options(
+    mono_proto_client::dispatch::send_uploaded_media_with_activity(
         handle,
         chat_id,
         item,
@@ -1197,6 +2115,7 @@ pub fn send_uploaded_media_with_options(
         top_msg_id,
         entities_json,
         options,
+        true,
     )
 }
 
@@ -1523,6 +2442,686 @@ pub fn update_self_username(handle: u64, username: String) -> Result<(), Mtproto
 #[uniffi::export]
 pub fn upload_self_photo(handle: u64, item: UploadItemDto) -> Result<(), MtprotoError> {
     mono_proto_client::dispatch::upload_self_photo(handle, item, || true)
+}
+
+fn group_flag(value: bool) -> Option<Box<mono_proto::latest::api::True>> {
+    value.then(|| {
+        Box::new(mono_proto::latest::api::True::True(
+            mono_proto::latest::api::TrueConstructor {},
+        ))
+    })
+}
+
+fn admin_rights_to_tl(
+    rights: &GroupAdminRightsDto,
+) -> mono_proto::latest::api::ChatAdminRights {
+    use mono_proto::latest::api::{ChatAdminRights, ChatAdminRightsConstructor};
+    let mut flags = 0_u32;
+    for (bit, value) in [
+        (0, rights.change_info),
+        (1, rights.post_messages),
+        (2, rights.edit_messages),
+        (3, rights.delete_messages),
+        (4, rights.ban_users),
+        (5, rights.invite_users),
+        (7, rights.pin_messages),
+        (9, rights.add_admins),
+        (10, rights.anonymous),
+        (11, rights.manage_call),
+        (12, rights.other),
+        (13, rights.manage_topics),
+        (14, rights.post_stories),
+        (15, rights.edit_stories),
+        (16, rights.delete_stories),
+        (17, rights.manage_direct_messages),
+        (18, rights.manage_ranks),
+        (19, rights.manage_linked_peers),
+        (20, rights.manage_welcome_messages),
+    ] {
+        if value {
+            flags |= 1 << bit;
+        }
+    }
+    ChatAdminRights::ChatAdminRights(ChatAdminRightsConstructor {
+        flags,
+        change_info: group_flag(rights.change_info),
+        post_messages: group_flag(rights.post_messages),
+        edit_messages: group_flag(rights.edit_messages),
+        delete_messages: group_flag(rights.delete_messages),
+        ban_users: group_flag(rights.ban_users),
+        invite_users: group_flag(rights.invite_users),
+        pin_messages: group_flag(rights.pin_messages),
+        add_admins: group_flag(rights.add_admins),
+        anonymous: group_flag(rights.anonymous),
+        manage_call: group_flag(rights.manage_call),
+        other: group_flag(rights.other),
+        manage_topics: group_flag(rights.manage_topics),
+        post_stories: group_flag(rights.post_stories),
+        edit_stories: group_flag(rights.edit_stories),
+        delete_stories: group_flag(rights.delete_stories),
+        manage_direct_messages: group_flag(rights.manage_direct_messages),
+        manage_ranks: group_flag(rights.manage_ranks),
+        manage_linked_peers: group_flag(rights.manage_linked_peers),
+        manage_welcome_messages: group_flag(rights.manage_welcome_messages),
+    })
+}
+
+fn admin_rights_from_tl(
+    rights: Option<&mono_proto::latest::api::ChatAdminRights>,
+) -> GroupAdminRightsDto {
+    use mono_proto::latest::api::ChatAdminRights;
+    match rights {
+        Some(ChatAdminRights::ChatAdminRights(rights)) => GroupAdminRightsDto {
+            change_info: rights.change_info.is_some(),
+            post_messages: rights.post_messages.is_some(),
+            edit_messages: rights.edit_messages.is_some(),
+            delete_messages: rights.delete_messages.is_some(),
+            ban_users: rights.ban_users.is_some(),
+            invite_users: rights.invite_users.is_some(),
+            pin_messages: rights.pin_messages.is_some(),
+            add_admins: rights.add_admins.is_some(),
+            anonymous: rights.anonymous.is_some(),
+            manage_call: rights.manage_call.is_some(),
+            other: rights.other.is_some(),
+            manage_topics: rights.manage_topics.is_some(),
+            post_stories: rights.post_stories.is_some(),
+            edit_stories: rights.edit_stories.is_some(),
+            delete_stories: rights.delete_stories.is_some(),
+            manage_direct_messages: rights.manage_direct_messages.is_some(),
+            manage_ranks: rights.manage_ranks.is_some(),
+            manage_linked_peers: rights.manage_linked_peers.is_some(),
+            manage_welcome_messages: rights.manage_welcome_messages.is_some(),
+        },
+        None => GroupAdminRightsDto::default(),
+    }
+}
+
+fn banned_rights_to_tl(
+    rights: &GroupBannedRightsDto,
+) -> mono_proto::latest::api::ChatBannedRights {
+    use mono_proto::latest::api::{ChatBannedRights, ChatBannedRightsConstructor};
+    let mut flags = 0_u32;
+    for (bit, value) in [
+        (0, rights.view_messages),
+        (1, rights.send_messages),
+        (2, rights.send_media),
+        (3, rights.send_stickers),
+        (4, rights.send_gifs),
+        (5, rights.send_games),
+        (6, rights.send_inline),
+        (7, rights.embed_links),
+        (8, rights.send_polls),
+        (10, rights.change_info),
+        (15, rights.invite_users),
+        (17, rights.pin_messages),
+        (18, rights.manage_topics),
+        (19, rights.send_photos),
+        (20, rights.send_videos),
+        (21, rights.send_round_videos),
+        (22, rights.send_audios),
+        (23, rights.send_voices),
+        (24, rights.send_docs),
+        (25, rights.send_plain),
+        (26, rights.edit_rank),
+        (27, rights.send_reactions),
+        (28, rights.manage_linked_peers),
+    ] {
+        if value {
+            flags |= 1 << bit;
+        }
+    }
+    ChatBannedRights::ChatBannedRights(ChatBannedRightsConstructor {
+        flags,
+        view_messages: group_flag(rights.view_messages),
+        send_messages: group_flag(rights.send_messages),
+        send_media: group_flag(rights.send_media),
+        send_stickers: group_flag(rights.send_stickers),
+        send_gifs: group_flag(rights.send_gifs),
+        send_games: group_flag(rights.send_games),
+        send_inline: group_flag(rights.send_inline),
+        embed_links: group_flag(rights.embed_links),
+        send_polls: group_flag(rights.send_polls),
+        change_info: group_flag(rights.change_info),
+        invite_users: group_flag(rights.invite_users),
+        pin_messages: group_flag(rights.pin_messages),
+        manage_topics: group_flag(rights.manage_topics),
+        send_photos: group_flag(rights.send_photos),
+        send_videos: group_flag(rights.send_videos),
+        send_roundvideos: group_flag(rights.send_round_videos),
+        send_audios: group_flag(rights.send_audios),
+        send_voices: group_flag(rights.send_voices),
+        send_docs: group_flag(rights.send_docs),
+        send_plain: group_flag(rights.send_plain),
+        edit_rank: group_flag(rights.edit_rank),
+        send_reactions: group_flag(rights.send_reactions),
+        manage_linked_peers: group_flag(rights.manage_linked_peers),
+        until_date: rights.until_date,
+    })
+}
+
+fn banned_rights_from_tl(
+    rights: Option<&mono_proto::latest::api::ChatBannedRights>,
+) -> GroupBannedRightsDto {
+    use mono_proto::latest::api::ChatBannedRights;
+    match rights {
+        Some(ChatBannedRights::ChatBannedRights(rights)) => GroupBannedRightsDto {
+            view_messages: rights.view_messages.is_some(),
+            send_messages: rights.send_messages.is_some(),
+            send_media: rights.send_media.is_some(),
+            send_stickers: rights.send_stickers.is_some(),
+            send_gifs: rights.send_gifs.is_some(),
+            send_games: rights.send_games.is_some(),
+            send_inline: rights.send_inline.is_some(),
+            embed_links: rights.embed_links.is_some(),
+            send_polls: rights.send_polls.is_some(),
+            change_info: rights.change_info.is_some(),
+            invite_users: rights.invite_users.is_some(),
+            pin_messages: rights.pin_messages.is_some(),
+            manage_topics: rights.manage_topics.is_some(),
+            send_photos: rights.send_photos.is_some(),
+            send_videos: rights.send_videos.is_some(),
+            send_round_videos: rights.send_roundvideos.is_some(),
+            send_audios: rights.send_audios.is_some(),
+            send_voices: rights.send_voices.is_some(),
+            send_docs: rights.send_docs.is_some(),
+            send_plain: rights.send_plain.is_some(),
+            edit_rank: rights.edit_rank.is_some(),
+            send_reactions: rights.send_reactions.is_some(),
+            manage_linked_peers: rights.manage_linked_peers.is_some(),
+            until_date: rights.until_date,
+        },
+        None => GroupBannedRightsDto::default(),
+    }
+}
+
+fn created_chat_id(updates: &mono_proto::latest::api::Updates) -> Option<i64> {
+    use mono_proto::latest::api::{Chat, Updates};
+    use mono_proto_types::peers::{chat_id_for_channel, vector_boxed_items};
+    let chats = match updates {
+        Updates::Updates(value) => &value.chats,
+        Updates::UpdatesCombined(value) => &value.chats,
+        _ => return None,
+    };
+    vector_boxed_items(chats).find_map(|chat| match chat {
+        Chat::Chat(chat) => Some(-chat.id),
+        Chat::ChatForbidden(chat) => Some(-chat.id),
+        Chat::Channel(chat) => Some(chat_id_for_channel(chat.id)),
+        Chat::ChannelForbidden(chat) => Some(chat_id_for_channel(chat.id)),
+        _ => None,
+    })
+}
+
+fn invited_users_result(
+    response: mono_proto::latest::api::MessagesInvitedUsers,
+    fallback_chat_id: Option<i64>,
+) -> Result<CreatedChatDto, MtprotoError> {
+    use mono_proto::latest::api::{MessagesInvitedUsers, MissingInvitee};
+    use mono_proto_types::peers::vector_boxed_items;
+    let MessagesInvitedUsers::MessagesInvitedUsers(result) = response;
+    let chat_id = created_chat_id(&result.updates)
+        .or(fallback_chat_id)
+        .ok_or_else(|| {
+            MtprotoError::Message("created chat missing from server response".into())
+        })?;
+    Ok(CreatedChatDto {
+        chat_id,
+        missing_invitee_ids: vector_boxed_items(&result.missing_invitees)
+            .map(|invitee| match invitee {
+                MissingInvitee::MissingInvitee(value) => value.user_id,
+            })
+            .collect(),
+    })
+}
+
+#[uniffi::export]
+pub fn create_group(
+    handle: u64,
+    title: String,
+    member_ids: Vec<i64>,
+) -> Result<CreatedChatDto, MtprotoError> {
+    invited_users_result(
+        mono_proto_client::group_management::create_group(handle, &title, &member_ids)?,
+        None,
+    )
+}
+
+/// `kind` is `broadcast`, `megagroup`, or `forum` (megagroup with topics).
+#[uniffi::export]
+pub fn create_channel(
+    handle: u64,
+    title: String,
+    about: String,
+    kind: String,
+) -> Result<CreatedChatDto, MtprotoError> {
+    use mono_proto_client::group_management::ChannelKind;
+    let kind = match kind.as_str() {
+        "broadcast" => ChannelKind::Broadcast,
+        "megagroup" => ChannelKind::Megagroup,
+        "forum" => ChannelKind::Forum,
+        _ => return Err(MtprotoError::Message("unknown channel kind".into())),
+    };
+    let updates =
+        mono_proto_client::group_management::create_channel(handle, &title, &about, kind)?;
+    let chat_id = created_chat_id(&updates).ok_or_else(|| {
+        MtprotoError::Message("created chat missing from server response".into())
+    })?;
+    Ok(CreatedChatDto {
+        chat_id,
+        missing_invitee_ids: Vec::new(),
+    })
+}
+
+/// Returns the invitees the server refused to add.
+#[uniffi::export]
+pub fn invite_channel_members(
+    handle: u64,
+    chat_id: i64,
+    member_ids: Vec<i64>,
+) -> Result<Vec<i64>, MtprotoError> {
+    Ok(invited_users_result(
+        mono_proto_client::group_management::invite_channel_members(
+            handle,
+            chat_id,
+            &member_ids,
+        )?,
+        Some(chat_id),
+    )?
+    .missing_invitee_ids)
+}
+
+/// Returns the invitees the server refused to add.
+#[uniffi::export]
+pub fn add_group_member(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    forward_limit: i32,
+) -> Result<Vec<i64>, MtprotoError> {
+    Ok(invited_users_result(
+        mono_proto_client::group_management::add_group_member(
+            handle,
+            chat_id,
+            user_id,
+            forward_limit,
+        )?,
+        Some(chat_id),
+    )?
+    .missing_invitee_ids)
+}
+
+#[uniffi::export]
+pub fn remove_group_member(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    revoke_history: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::remove_group_member(
+        handle,
+        chat_id,
+        user_id,
+        revoke_history,
+    )
+    .map(|_| ())
+}
+
+/// Empty rights demote the administrator.
+#[uniffi::export]
+pub fn set_channel_admin(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    rights: GroupAdminRightsDto,
+    rank: Option<String>,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_channel_admin(
+        handle,
+        chat_id,
+        user_id,
+        admin_rights_to_tl(&rights),
+        rank,
+    )
+    .map(|_| ())
+}
+
+#[uniffi::export]
+pub fn set_group_admin(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    is_admin: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_group_admin(handle, chat_id, user_id, is_admin)
+}
+
+#[uniffi::export]
+pub fn set_channel_restrictions(
+    handle: u64,
+    chat_id: i64,
+    participant_id: i64,
+    rights: GroupBannedRightsDto,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_channel_restrictions(
+        handle,
+        chat_id,
+        participant_id,
+        banned_rights_to_tl(&rights),
+    )
+    .map(|_| ())
+}
+
+#[uniffi::export]
+pub fn set_group_title(
+    handle: u64,
+    chat_id: i64,
+    title: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_title(handle, chat_id, &title).map(|_| ())
+}
+
+#[uniffi::export]
+pub fn set_group_photo(
+    handle: u64,
+    chat_id: i64,
+    item: UploadItemDto,
+) -> Result<(), MtprotoError> {
+    use mono_proto::latest::api::{
+        InputChatPhoto, InputChatUploadedPhotoConstructor,
+    };
+    let client = mono_proto_client::registry::get_client(handle)?;
+    let api_id = mono_proto_client::access::client_api_id(handle);
+    let staging = mono_proto_client::dispatch::save_items(
+        &client,
+        api_id,
+        std::slice::from_ref(&item),
+    )?;
+    let staged = staging.first().ok_or_else(|| {
+        MtprotoError::Message("group photo upload produced no file".into())
+    })?;
+    let file = proto_messages::upload_rpc::staged_input_file(&item, staged);
+    let photo = InputChatPhoto::InputChatUploadedPhoto(InputChatUploadedPhotoConstructor {
+        flags: 1,
+        file: Some(Box::new(file)),
+        video: None,
+        video_start_ts: None,
+        video_emoji_markup: None,
+    });
+    mono_proto_client::group_management::set_photo(handle, chat_id, photo).map(|_| ())
+}
+
+#[uniffi::export]
+pub fn set_group_about(
+    handle: u64,
+    chat_id: i64,
+    about: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_about(handle, chat_id, &about)
+}
+
+/// An empty username removes the public username.
+#[uniffi::export]
+pub fn set_group_username(
+    handle: u64,
+    chat_id: i64,
+    username: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_username(handle, chat_id, &username)
+}
+
+#[uniffi::export]
+pub fn set_default_restrictions(
+    handle: u64,
+    chat_id: i64,
+    rights: GroupBannedRightsDto,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_default_restrictions(
+        handle,
+        chat_id,
+        banned_rights_to_tl(&rights),
+    )
+    .map(|_| ())
+}
+
+/// Builds a fresh SRP proof from the account password, then transfers.
+/// The password and proof are never persisted or logged.
+#[uniffi::export]
+pub fn transfer_group_ownership(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+    password: String,
+) -> Result<(), MtprotoError> {
+    use mono_proto::latest::api::{
+        AccountGetPasswordRequest, AccountPassword, InputCheckPasswordEmptyConstructor,
+        InputCheckPasswordSrp, PasswordKdfAlgo,
+    };
+    let proof = mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::access::ensure_ready(state)?;
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            let response: AccountPassword = mono_proto_runtime::api_invoke::invoke_api(
+                &mut state.snapshot,
+                state.api_id,
+                AccountGetPasswordRequest {},
+            )?;
+            let AccountPassword::AccountPassword(account) = response;
+            let Some(algo) = account.current_algo else {
+                return Ok(InputCheckPasswordSrp::InputCheckPasswordEmpty(
+                    InputCheckPasswordEmptyConstructor {},
+                ));
+            };
+            let PasswordKdfAlgo::PasswordKdfAlgoSha256sha256pbkdf2hmacsha512iter100000Sha256ModPow(
+                algo,
+            ) = *algo
+            else {
+                return Err(MtprotoError::Message(
+                    "unsupported password KDF (client outdated?)".into(),
+                ));
+            };
+            let srp_b = account
+                .srp_b
+                .ok_or_else(|| MtprotoError::Message("missing srp_B".into()))?;
+            let srp_id = account
+                .srp_id
+                .ok_or_else(|| MtprotoError::Message("missing srp_id".into()))?;
+            proto_runtime::srp::input_check_password(&password, &algo, &srp_b, srp_id)
+                .map_err(MtprotoError::Message)
+        })
+    })?;
+    mono_proto_client::group_management::transfer_ownership(handle, chat_id, user_id, proof)
+        .map(|_| ())
+}
+
+#[uniffi::export]
+pub fn set_forum_enabled(
+    handle: u64,
+    chat_id: i64,
+    enabled: bool,
+    tabs: bool,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::group_management::set_forum_enabled(handle, chat_id, enabled, tabs)
+        .map(|_| ())
+}
+
+/// The account's own rights in this group/channel, from the full-chat object,
+/// so management options the account has no right for stay hidden.
+#[uniffi::export]
+pub fn get_group_management_state(
+    handle: u64,
+    chat_id: i64,
+) -> Result<GroupManagementStateDto, MtprotoError> {
+    use mono_proto::latest::api::{
+        ChannelsGetFullChannelRequest, Chat, ChatFull, InputChannel, InputChannelConstructor,
+        MessagesChatFull, MessagesGetFullChatRequest,
+    };
+    use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
+
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::access::ensure_ready(state)?;
+        let peer = require_usable_peer(&state.peers, chat_id)?.clone();
+        if peer.kind == PeerKind::User {
+            return Err(MtprotoError::Message(
+                "a group or channel is required".into(),
+            ));
+        }
+        let self_id = state.user_id.unwrap_or(0);
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            let response: MessagesChatFull = match peer.kind {
+                PeerKind::Chat => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    MessagesGetFullChatRequest { chat_id: peer.id },
+                )?,
+                PeerKind::Channel => mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    ChannelsGetFullChannelRequest {
+                        channel: Box::new(InputChannel::InputChannel(
+                            InputChannelConstructor {
+                                channel_id: peer.id,
+                                access_hash: peer.access_hash,
+                            },
+                        )),
+                    },
+                )?,
+                PeerKind::User => {
+                    return Err(MtprotoError::Message(
+                        "a group or channel is required".into(),
+                    ));
+                }
+            };
+            let MessagesChatFull::MessagesChatFull(full) = response;
+            let can_set_username = match full.full_chat.as_ref() {
+                ChatFull::ChannelFull(value) => value.can_set_username.is_some(),
+                ChatFull::ChatFull(value) => value.can_set_username.is_some(),
+                _ => false,
+            };
+            for chat in vector_boxed_items(&full.chats) {
+                match chat {
+                    Chat::Chat(value) if peer.kind == PeerKind::Chat && value.id == peer.id => {
+                        return Ok(GroupManagementStateDto {
+                            kind: "chat".into(),
+                            self_id,
+                            creator: value.creator.is_some(),
+                            left: value.left.is_some(),
+                            is_admin: value.admin_rights.is_some(),
+                            admin_rights: admin_rights_from_tl(
+                                value.admin_rights.as_deref(),
+                            ),
+                            banned_rights: GroupBannedRightsDto::default(),
+                            default_banned_rights: banned_rights_from_tl(
+                                value.default_banned_rights.as_deref(),
+                            ),
+                            forum: false,
+                            forum_tabs: false,
+                            can_set_username,
+                        });
+                    }
+                    Chat::Channel(value)
+                        if peer.kind == PeerKind::Channel && value.id == peer.id =>
+                    {
+                        let broadcast =
+                            value.broadcast.is_some() && value.megagroup.is_none();
+                        return Ok(GroupManagementStateDto {
+                            kind: if broadcast { "channel" } else { "group" }.into(),
+                            self_id,
+                            creator: value.creator.is_some(),
+                            left: value.left.is_some(),
+                            is_admin: value.admin_rights.is_some(),
+                            admin_rights: admin_rights_from_tl(
+                                value.admin_rights.as_deref(),
+                            ),
+                            banned_rights: banned_rights_from_tl(
+                                value.banned_rights.as_deref(),
+                            ),
+                            default_banned_rights: banned_rights_from_tl(
+                                value.default_banned_rights.as_deref(),
+                            ),
+                            forum: value.forum.is_some(),
+                            forum_tabs: value.forum_tabs.is_some(),
+                            can_set_username,
+                        });
+                    }
+                    _ => {}
+                }
+            }
+            Err(MtprotoError::Message(
+                "group or channel missing from server response".into(),
+            ))
+        })
+    })
+}
+
+/// Current admin/banned rights of one channel or megagroup participant
+/// (`channels.getParticipant`), so editing never starts from guessed rights.
+#[uniffi::export]
+pub fn get_participant_rights(
+    handle: u64,
+    chat_id: i64,
+    user_id: i64,
+) -> Result<ParticipantRightsDto, MtprotoError> {
+    use mono_proto::latest::api::{
+        ChannelParticipant, ChannelsChannelParticipant, ChannelsGetParticipantRequest,
+        InputChannel, InputChannelConstructor,
+    };
+    use mono_proto_types::peers::{
+        PeerKind, input_peer_from_cached, require_usable_peer,
+    };
+
+    mono_proto_client::access::with_client_mut(handle, |state| {
+        mono_proto_client::access::ensure_ready(state)?;
+        let channel = require_usable_peer(&state.peers, chat_id)?.clone();
+        if channel.kind != PeerKind::Channel {
+            return Err(MtprotoError::Message(
+                "a channel or megagroup is required".into(),
+            ));
+        }
+        let participant = require_usable_peer(&state.peers, user_id)?.clone();
+        mono_proto_client::session::call_with_migrate(state, |state| {
+            let response: ChannelsChannelParticipant =
+                mono_proto_runtime::api_invoke::invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    ChannelsGetParticipantRequest {
+                        channel: Box::new(InputChannel::InputChannel(
+                            InputChannelConstructor {
+                                channel_id: channel.id,
+                                access_hash: channel.access_hash,
+                            },
+                        )),
+                        participant: Box::new(input_peer_from_cached(&participant)),
+                    },
+                )?;
+            let ChannelsChannelParticipant::ChannelsChannelParticipant(result) = response;
+            Ok(match result.participant.as_ref() {
+                ChannelParticipant::ChannelParticipantAdmin(value) => ParticipantRightsDto {
+                    is_admin: true,
+                    admin_rights: admin_rights_from_tl(Some(value.admin_rights.as_ref())),
+                    banned_rights: GroupBannedRightsDto::default(),
+                    rank: value.rank.clone(),
+                },
+                ChannelParticipant::ChannelParticipantCreator(value) => {
+                    ParticipantRightsDto {
+                        is_admin: true,
+                        admin_rights: admin_rights_from_tl(Some(value.admin_rights.as_ref())),
+                        banned_rights: GroupBannedRightsDto::default(),
+                        rank: value.rank.clone(),
+                    }
+                }
+                ChannelParticipant::ChannelParticipantBanned(value) => ParticipantRightsDto {
+                    is_admin: false,
+                    admin_rights: GroupAdminRightsDto::default(),
+                    banned_rights: banned_rights_from_tl(Some(value.banned_rights.as_ref())),
+                    rank: value.rank.clone(),
+                },
+                _ => ParticipantRightsDto {
+                    is_admin: false,
+                    admin_rights: GroupAdminRightsDto::default(),
+                    banned_rights: GroupBannedRightsDto::default(),
+                    rank: None,
+                },
+            })
+        })
+    })
 }
 
 #[uniffi::export]
@@ -2309,4 +3908,262 @@ pub fn derive_call_key(
 #[uniffi::export]
 pub fn destroy_call_dh(session_id: u64) {
     crate::call_dh::destroy_call_dh(session_id)
+}
+
+#[uniffi::export]
+pub fn pin_chat(handle: u64, chat_id: i64, pinned: bool) -> Result<(), MtprotoError> {
+    mono_proto_client::management::pin_chat(handle, chat_id, pinned)
+}
+
+#[uniffi::export]
+pub fn block_user(handle: u64, chat_id: i64) -> Result<(), MtprotoError> {
+    mono_proto_client::dispatch::block_user(handle, chat_id)
+}
+
+#[uniffi::export]
+pub fn get_blocked_peers(
+    handle: u64,
+    offset: i32,
+) -> Result<crate::BlockedPeersPage, MtprotoError> {
+    mono_proto_client::contacts::get_blocked_peers(handle, offset)
+}
+
+#[uniffi::export]
+pub fn add_contact(
+    handle: u64,
+    peer_id: i64,
+    first_name: String,
+    last_name: String,
+) -> Result<(), MtprotoError> {
+    mono_proto_client::contacts::add_contact(handle, peer_id, &first_name, &last_name)
+}
+
+/// The resolved GIF search bot is cached per account handle so repeated
+/// searches and paging do not re-resolve it through `help.getConfig`.
+fn gif_bot_cache(
+) -> &'static std::sync::Mutex<std::collections::HashMap<u64, mono_proto_client::extras::GifSearchBot>>
+{
+    static CACHE: std::sync::OnceLock<
+        std::sync::Mutex<std::collections::HashMap<u64, mono_proto_client::extras::GifSearchBot>>,
+    > = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
+}
+
+#[uniffi::export]
+pub fn search_gifs(
+    handle: u64,
+    chat_id: i64,
+    query: String,
+    offset: String,
+) -> Result<InlineBotResultsDto, MtprotoError> {
+    let cached = gif_bot_cache()
+        .lock()
+        .ok()
+        .and_then(|cache| cache.get(&handle).copied());
+    let (bot, results) =
+        mono_proto_client::extras::search_gifs(handle, chat_id, cached, &query, &offset)?;
+    if let Ok(mut cache) = gif_bot_cache().lock() {
+        cache.insert(handle, bot);
+    }
+    Ok(results)
+}
+
+#[uniffi::export]
+pub fn get_filtered_message_reactions_page(
+    handle: u64,
+    chat_id: i64,
+    message_id: i32,
+    offset: Option<String>,
+    filter: Option<ReactionChoiceDto>,
+) -> Result<ReactionPeersDto, MtprotoError> {
+    mono_proto_client::extras::get_filtered_message_reactions_page(
+        handle,
+        chat_id,
+        message_id,
+        offset,
+        filter.as_ref(),
+    )
+}
+
+#[uniffi::export]
+pub fn search_messages_page_in_topic(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    query: String,
+    filter: String,
+    offset_id: i32,
+    add_offset: i32,
+    limit: i32,
+) -> Result<MessagesPageDto, MtprotoError> {
+    mono_proto_client::dispatch::search_messages_page_in_topic(
+        handle, chat_id, topic_id, query, filter, offset_id, add_offset, limit,
+    )
+}
+
+#[uniffi::export]
+pub fn search_global_filtered(
+    handle: u64,
+    query: String,
+    filter: String,
+    offset_rate: i32,
+    offset_peer_id: i64,
+    offset_id: i32,
+    limit: i32,
+    folder_id: i32,
+) -> Result<GlobalMessageSearchDto, MtprotoError> {
+    mono_proto_client::dispatch::search_global_filtered(
+        handle,
+        query,
+        filter,
+        offset_rate,
+        offset_peer_id,
+        offset_id,
+        limit,
+        folder_id,
+    )
+}
+
+/// `action` is one of `typing`, `record_audio`, `upload_audio`,
+/// `upload_photo`, `upload_video`, `upload_document`, or `cancel`; upload
+/// actions carry `progress` as a percentage.
+#[uniffi::export]
+pub fn set_chat_activity(
+    handle: u64,
+    chat_id: i64,
+    topic_id: i32,
+    action: String,
+    progress: i32,
+) -> Result<(), MtprotoError> {
+    use mono_proto_client::dispatch::ChatActivity;
+    let progress = progress.clamp(0, 100);
+    let activity = match action.as_str() {
+        "typing" => ChatActivity::Typing,
+        "record_audio" => ChatActivity::RecordVoice,
+        "upload_audio" => ChatActivity::UploadVoice(progress),
+        "upload_photo" => ChatActivity::UploadPhoto(progress),
+        "upload_video" => ChatActivity::UploadVideo(progress),
+        "upload_document" => ChatActivity::UploadFile(progress),
+        "cancel" => ChatActivity::Cancel,
+        other => {
+            return Err(MtprotoError::Message(format!(
+                "unknown chat activity: {other}"
+            )));
+        }
+    };
+    mono_proto_client::dispatch::set_chat_activity(handle, chat_id, topic_id, activity)
+}
+
+#[uniffi::export]
+pub fn get_default_reaction(
+    handle: u64,
+) -> Result<Option<ReactionChoiceDto>, MtprotoError> {
+    mono_proto_client::config::get_default_reaction(handle)
+}
+
+#[uniffi::export]
+pub fn get_standard_reactions(handle: u64) -> Result<Vec<String>, MtprotoError> {
+    mono_proto_client::config::get_standard_reactions(handle)
+}
+
+#[uniffi::export]
+pub fn set_default_emoji_reaction(
+    handle: u64,
+    emoticon: String,
+) -> Result<bool, MtprotoError> {
+    mono_proto_client::config::set_default_emoji_reaction(handle, &emoticon)
+}
+
+#[uniffi::export]
+pub fn save_rich_cloud_draft(
+    handle: u64,
+    draft: crate::CloudDraft,
+    markdown: String,
+) -> Result<(), MtprotoError> {
+    let document = crate::rich_markdown::markdown_document(&markdown);
+    mono_proto_client::drafts::save_rich_cloud_draft(handle, &draft, &document)
+}
+
+/// Decode a cloud draft's stored rich document back to editable markdown.
+/// `None` means the draft carries no rich document.
+#[uniffi::export]
+pub fn decode_rich_draft_markdown(
+    layer: u32,
+    tl: Vec<u8>,
+) -> Result<Option<String>, MtprotoError> {
+    let draft = crate::CloudRichDraft { layer, tl };
+    let document = draft.decode()?;
+    crate::rich_markdown::document_to_markdown(&document).map(Some)
+}
+
+#[uniffi::export]
+pub fn send_rich_message(
+    handle: u64,
+    chat_id: i64,
+    reply_to_msg_id: i32,
+    top_msg_id: i32,
+    client_random_id: i64,
+    markdown: String,
+    options: crate::SendOptions,
+) -> Result<crate::OutgoingMessageResult, MtprotoError> {
+    let document = crate::rich_markdown::markdown_document(&markdown);
+    mono_proto_client::rich_messages::send(
+        handle,
+        chat_id,
+        reply_to_msg_id,
+        top_msg_id,
+        client_random_id,
+        &document,
+        &options,
+    )
+}
+
+#[uniffi::export]
+pub fn edit_rich_message(
+    handle: u64,
+    chat_id: i64,
+    message_id: i32,
+    markdown: String,
+) -> Result<(), MtprotoError> {
+    let document = crate::rich_markdown::markdown_document(&markdown);
+    mono_proto_client::rich_messages::edit(handle, chat_id, message_id, &document)
+}
+
+/// Editable markdown for one outgoing rich message, or `None` when the
+/// server copy no longer matches `revision` (edit date, else send date).
+#[uniffi::export]
+pub fn fetch_editable_rich_document(
+    handle: u64,
+    chat_id: i64,
+    message_id: i32,
+    revision: i64,
+) -> Result<Option<String>, MtprotoError> {
+    let document = mono_proto_client::rich_messages::fetch_editable_document(
+        handle, chat_id, message_id, revision,
+    )?;
+    match document {
+        Some(document) => crate::rich_markdown::document_to_markdown(&document).map(Some),
+        None => Ok(None),
+    }
+}
+
+#[uniffi::export]
+pub fn get_rich_message_policy(
+    handle: u64,
+) -> Result<crate::RichMessagePolicyDto, MtprotoError> {
+    use mono_proto_client::rich_messages::PostingMode;
+    let policy = mono_proto_client::rich_messages::get_policy(handle)?;
+    Ok(crate::RichMessagePolicyDto {
+        posting: match policy.posting {
+            PostingMode::Disabled => "disabled",
+            PostingMode::Premium => "premium",
+            PostingMode::Enabled => "enabled",
+        }
+        .to_string(),
+        max_text_length: policy.max_text_length as i32,
+        max_blocks: policy.max_blocks as i32,
+        max_depth: policy.max_depth as i32,
+        max_media: policy.max_media as i32,
+        max_table_columns: policy.max_table_columns as i32,
+    })
 }

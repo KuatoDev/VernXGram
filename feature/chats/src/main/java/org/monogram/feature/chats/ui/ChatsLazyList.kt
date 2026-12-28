@@ -120,6 +120,7 @@ internal fun ChatsLazyList(
     onMarkRead: (PeerId) -> Unit,
     onMarkUnread: (PeerId) -> Unit,
     onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
+    onSetPinned: ((PeerId, Boolean) -> Unit)? = null,
     doNotUnarchiveBySwipe: Boolean = false,
     onClearSearch: (String) -> Unit,
     onLoadMore: () -> Unit,
@@ -154,6 +155,8 @@ internal fun ChatsLazyList(
     listedChats: List<Chat> = emptyList(),
     onOpenSearchMessage: (Message) -> Unit = {},
     onRetrySearch: () -> Unit = {},
+    searchFilter: String = "",
+    onSearchFilterChanged: (String) -> Unit = {},
     folderDiscoveryPages: Int = 0,
     onFolderUnderfilled: (Int, Int) -> Unit = { _, _ -> },
     enableIdlePaging: Boolean = true,
@@ -368,6 +371,7 @@ internal fun ChatsLazyList(
                 onMarkRead = onMarkRead,
                 onMarkUnread = onMarkUnread,
                 onSetArchived = onSetArchived,
+                onSetPinned = onSetPinned,
                 markReadLabel = markReadLabel,
                 markUnreadLabel = markUnreadLabel,
                 previewLabel = previewLabel,
@@ -438,6 +442,8 @@ internal fun ChatsLazyList(
             onOpenAvatar = onOpenAvatar,
             onOpenMessage = onOpenSearchMessage,
             onRetrySearch = onRetrySearch,
+            searchFilter = searchFilter,
+            onSearchFilterChanged = onSearchFilterChanged,
         )
     }
 }
@@ -478,6 +484,7 @@ internal fun ChatListItem(
     addToHomeLabel: String = "",
     onAddToHomeScreen: ((Chat) -> Unit)? = null,
     onSetArchived: (PeerId, Boolean) -> Unit = { _, _ -> },
+    onSetPinned: ((PeerId, Boolean) -> Unit)? = null,
     deleteLabel: String = "",
     onDeleteChat: (() -> Unit)? = null,
 ) {
@@ -566,6 +573,15 @@ internal fun ChatListItem(
                     onSetArchived = { archived ->
                         onDismissRowMenu()
                         onSetArchived(chat.id, archived)
+                    },
+                    pinned = chat.pinned,
+                    pinLabel = stringResource(R.string.chats_pin_action),
+                    unpinLabel = stringResource(R.string.chats_unpin_action),
+                    onSetPinned = onSetPinned?.let { setPinned ->
+                        { pinned ->
+                            onDismissRowMenu()
+                            setPinned(chat.id, pinned)
+                        }
                     },
                     locked = locked,
                     lockChatLabel = lockChatLabel,

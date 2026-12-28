@@ -16,6 +16,7 @@ enum class ChatActionKind(val wire: String) {
     ChooseSticker("choose_sticker"),
     Speaking("speaking"),
     WatchingEmoji("watching_emoji"),
+    Cancel("cancel"),
     ;
 
     companion object {

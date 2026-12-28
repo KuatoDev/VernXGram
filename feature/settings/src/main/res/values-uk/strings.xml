@@ -539,4 +539,13 @@
     <string name="settings_archive_retry">Повторити</string>
     <string name="settings_archive_loading">Завантаження налаштувань архіву…</string>
     <string name="settings_archive_keep_folders">Завжди зберігати в архіві</string>
+    <string name="settings_privacy_default_reaction">Реакція за замовчуванням</string>
+    <string name="settings_privacy_default_reaction_sub">Надсилається при подвійному натисканні на повідомлення</string>
+    <string name="settings_privacy_blocked_users">Заблоковані користувачі</string>
+    <string name="settings_privacy_blocked_empty">Немає заблокованих користувачів</string>
+    <string name="settings_privacy_unblock">Розблокувати</string>
+    <string name="settings_privacy_blocked_load_more">Завантажити ще</string>
+    <string name="settings_privacy_retry">Повторити</string>
+    <string name="settings_privacy_page_sub">Заблоковані користувачі, реакція за замовчуванням</string>
+    <string name="settings_privacy_default_reaction_custom">Користувацький емодзі</string>
 </resources>

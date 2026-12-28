@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +44,7 @@ import org.monogram.network.http.MediaRepository
 internal fun LazyListScope.membersPanel(
     state: ProfileStore.State,
     component: ProfileComponent,
+    onMemberMenu: (ProfileMember) -> Unit = {},
 ) {
     if (state.members.isEmpty() && state.membersLoading) {
         item(key = "members-loading") { PanelLoading() }
@@ -58,6 +63,11 @@ internal fun LazyListScope.membersPanel(
             member = member,
             repository = component.mediaRepository,
             onClick = { component.onOpenPeer(member.id) },
+            onMenu = if (memberActionsAvailable(state.management, member)) {
+                { onMemberMenu(member) }
+            } else {
+                null
+            },
         )
     }
     item(key = "members-more") {
@@ -99,6 +109,7 @@ private fun MemberRow(
     member: ProfileMember,
     repository: MediaRepository?,
     onClick: () -> Unit,
+    onMenu: (() -> Unit)? = null,
 ) {
     val avatarKey = member.avatarCacheKey?.let { peerAvatarCacheKey(member.id, it) }
     val avatar = rememberEnsuredFile(
@@ -164,6 +175,14 @@ private fun MemberRow(
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onMenu != null) {
+            IconButton(onClick = onMenu) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.profile_manage_member_actions),
                 )
             }
         }

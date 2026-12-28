@@ -539,4 +539,13 @@
     <string name="settings_archive_retry">Повторить</string>
     <string name="settings_archive_loading">Загрузка настроек архива…</string>
     <string name="settings_archive_keep_folders">Всегда сохранять в архиве</string>
+    <string name="settings_privacy_default_reaction">Реакция по умолчанию</string>
+    <string name="settings_privacy_default_reaction_sub">Отправляется при двойном нажатии на сообщение</string>
+    <string name="settings_privacy_blocked_users">Заблокированные пользователи</string>
+    <string name="settings_privacy_blocked_empty">Нет заблокированных пользователей</string>
+    <string name="settings_privacy_unblock">Разблокировать</string>
+    <string name="settings_privacy_blocked_load_more">Загрузить ещё</string>
+    <string name="settings_privacy_retry">Повторить</string>
+    <string name="settings_privacy_page_sub">Заблокированные пользователи, реакция по умолчанию</string>
+    <string name="settings_privacy_default_reaction_custom">Пользовательский эмодзи</string>
 </resources>

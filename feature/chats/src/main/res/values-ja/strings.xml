@@ -127,4 +127,27 @@
     <string name="chats_contacts_empty">まだ連絡先がありません</string>
     <string name="chats_contacts_loading">連絡先を読み込み中…</string>
     <string name="chats_contacts_load_failed">連絡先を読み込めませんでした</string>
+    <string name="chats_new_group">新しいグループ</string>
+    <string name="chats_new_channel">新しいチャンネル</string>
+    <string name="chats_create_title">タイトル</string>
+    <string name="chats_create_description">説明</string>
+    <string name="chats_create_members">メンバー</string>
+    <string name="chats_create_kind_channel">チャンネル</string>
+    <string name="chats_create_kind_supergroup">スーパーグループ</string>
+    <string name="chats_create_kind_forum">トピック付きグループ</string>
+    <string name="chats_create_action">作成</string>
+    <string name="chats_create_missing_title">一部のメンバーは追加されませんでした</string>
+    <string name="chats_create_missing_invitees">追加できませんでした: %1$s</string>
+    <string name="chats_create_open">開く</string>
+    <string name="chats_pin_action">チャットをピン留め</string>
+    <string name="chats_unpin_action">ピン留めを解除</string>
+    <string name="chats_search_filter_all">すべて</string>
+    <string name="chats_search_filter_photos">写真</string>
+    <string name="chats_search_filter_videos">動画</string>
+    <string name="chats_search_filter_files">ファイル</string>
+    <string name="chats_search_filter_links">リンク</string>
+    <string name="chats_search_filter_voice">ボイス</string>
+    <string name="chats_search_filter_music">音楽</string>
+    <string name="chats_search_filter_gifs">GIF</string>
+    <string name="chats_pin_failed">チャットをピン留めできませんでした</string>
 </resources>

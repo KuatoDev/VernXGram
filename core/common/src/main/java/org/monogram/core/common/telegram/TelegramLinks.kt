@@ -24,6 +24,9 @@ sealed class TelegramLink {
 
     data class Invite(val hash: String) : TelegramLink()
 
+    /** Shared-folder invite: `t.me/addlist/<slug>`. */
+    data class AddList(val slug: String) : TelegramLink()
+
     data class Share(val text: String) : TelegramLink()
 }
 
@@ -118,6 +121,8 @@ private fun parseHttps(url: ParsedUrl): TelegramLink? {
             if (channelId <= 0) return null
             return TelegramLink.PrivateChannel(channelId, messageId)
         }
+        first == "addlist" && url.path.size >= 2 ->
+            return TelegramLink.AddList(url.path[1])
         first == "joinchat" && url.path.size >= 2 ->
             return TelegramLink.Invite(url.path[1])
         first.startsWith("+") ->

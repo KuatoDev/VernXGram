@@ -5,16 +5,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items as lazyRowItems
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.monogram.feature.chats.R
 import org.monogram.core.ui.components.toUiMessage
 import org.monogram.core.common.telegram.TelegramError
 import org.monogram.core.models.Chat
@@ -59,8 +68,41 @@ internal fun LazyListScope.globalSearchSections(
     onOpenAvatar: (PeerId) -> Unit,
     onOpenMessage: (Message) -> Unit,
     onRetrySearch: () -> Unit,
+    searchFilter: String = "",
+    onSearchFilterChanged: (String) -> Unit = {},
 ) {
     if (query.isBlank()) return
+    item(key = "search-filter-chips", contentType = "search-filter") {
+        val filters = listOf(
+            "" to stringResource(R.string.chats_search_filter_all),
+            "photos" to stringResource(R.string.chats_search_filter_photos),
+            "videos" to stringResource(R.string.chats_search_filter_videos),
+            "document" to stringResource(R.string.chats_search_filter_files),
+            "url" to stringResource(R.string.chats_search_filter_links),
+            "voice" to stringResource(R.string.chats_search_filter_voice),
+            "music" to stringResource(R.string.chats_search_filter_music),
+            "gif" to stringResource(R.string.chats_search_filter_gifs),
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            lazyRowItems(filters, key = { it.first }) { (filter, label) ->
+                FilterChip(
+                    selected = searchFilter == filter,
+                    onClick = { onSearchFilterChanged(filter) },
+                    label = {
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                )
+            }
+        }
+    }
     if (people.isNotEmpty()) {
         item(key = "search-people-header", contentType = "search-header") {
             SearchSectionHeader(peopleLabel, showAvatar)

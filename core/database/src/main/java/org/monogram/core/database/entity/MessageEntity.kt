@@ -47,4 +47,5 @@ data class MessageEntity(
     val randomId: Long? = null,
     val checklistJson: String? = null,
     val summaryFromLanguage: String? = null,
+    @ColumnInfo(defaultValue = "0") val isRich: Boolean = false,
 )

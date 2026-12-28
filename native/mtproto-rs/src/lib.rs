@@ -18,6 +18,7 @@ mod lottie;
 #[allow(unsafe_code)]
 mod picker_video;
 mod qr;
+mod rich_markdown;
 mod text_tools;
 #[allow(unsafe_code)]
 mod vpx;

@@ -80,4 +80,20 @@
     <string name="widget_sign_in_first">Önce giriş yapıp sohbet listenizi açın, sonra widget\'ı tekrar ekleyin.</string>
     <string name="widget_yesterday">Dün</string>
     <string name="shortcut_unavailable">Bu kısayol artık kullanılamıyor</string>
+    <string name="invite_preview_title">Davet bağlantısı</string>
+    <string name="invite_loading">Davet yükleniyor…</string>
+    <string name="invite_join">Katıl</string>
+    <string name="invite_joining">Katılınıyor…</string>
+    <string name="invite_request_to_join">Katılma isteği gönder</string>
+    <string name="invite_request_needed">Katılma isteğinizi bir yöneticinin onaylaması gerekiyor.</string>
+    <string name="invite_open">Aç</string>
+    <string name="invite_cancel">İptal</string>
+    <string name="invite_members">%1$d üye</string>
+    <string name="invite_channel">Kanal</string>
+    <string name="invite_group">Grup</string>
+    <string name="invite_verified">Doğrulanmış</string>
+    <string name="invite_scam">Dolandırıcılık</string>
+    <string name="invite_fake">Sahte</string>
+    <string name="invite_request_sent">Katılma isteği gönderildi. Katılabilmeniz için bir yöneticinin onaylaması gerekiyor.</string>
+    <string name="invite_close">Kapat</string>
 </resources>

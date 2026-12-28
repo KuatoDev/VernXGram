@@ -36,6 +36,7 @@ internal fun DialogStore.State.cloudDraft(base: CloudDraft): CloudDraft = base.c
     ),
     replyToMessageId = composerReplyId ?: 0,
     noWebpage = linkPreviewHidden,
+    richMarkdown = draft.takeIf { richComposer && it.isNotBlank() },
 )
 
 private fun DialogExecutor.acceptComposerDraft(stored: CloudDraftState) {
@@ -47,7 +48,7 @@ private fun DialogExecutor.acceptComposerDraft(stored: CloudDraftState) {
 
     emit(Msg.CloudDraftRestored(stored.draft, stored.markdown && isPremium()))
 
-    scheduleComposerAt(stored.draft.text)
+    scheduleComposerAt(stored.draft.richMarkdown ?: stored.draft.text)
     scheduleDraftPreview()
     scheduleLinkPreview(stored.draft.text)
 }
@@ -79,7 +80,7 @@ internal fun DialogExecutor.persistComposerDraft() {
     if (!current.accessKnown || current.editing != null) return
     val draft = current.cloudDraft(composerCloudDraft)
     composerCloudDraft = draft
-    val markdown = current.draftFormatting
+    val markdown = current.draftFormatting || current.richComposer
     composerMarkdown = markdown
     val cache = warmup ?: return
     writeComposerDraft { cache.saveLocalCloudDraft(draft, markdown) }
@@ -111,6 +112,6 @@ internal fun DialogExecutor.finishComposerEdit() {
     emit(Msg.Editing(null))
     emit(Msg.CloudDraftRestored(composerCloudDraft, composerMarkdown && isPremium()))
     scheduleDraftPreview()
-    scheduleComposerAt(composerCloudDraft.text)
+    scheduleComposerAt(composerCloudDraft.richMarkdown ?: composerCloudDraft.text)
     scheduleLinkPreview(composerCloudDraft.text)
 }

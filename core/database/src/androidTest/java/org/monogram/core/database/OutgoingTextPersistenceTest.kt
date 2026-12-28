@@ -149,6 +149,26 @@ class OutgoingTextPersistenceTest {
     }
 
     @Test
+    fun scheduledMessageReadWriteRejectsOldAccountEpoch() = runBlocking {
+        val warmup = OfflineWarmup(database)
+        val peer = org.monogram.core.models.PeerId(7)
+        val first = ScheduledMessage(row().message.copy(id = 37, pending = false).toModel())
+        val epoch = warmup.outgoingAccountEpoch()
+        assertFalse(warmup.applyScheduledMessageRead(epoch + 1, peer, 37, first))
+        assertTrue(database.scheduledMessageDao().forChat(7).isEmpty())
+        assertTrue(warmup.applyScheduledMessageRead(epoch, peer, 37, first))
+        assertEquals(
+            listOf(37),
+            database.scheduledMessageDao().forChat(7).map { it.message.id })
+        assertFalse(warmup.applyScheduledMessageRead(epoch + 1, peer, 37, null))
+        assertEquals(
+            listOf(37),
+            database.scheduledMessageDao().forChat(7).map { it.message.id })
+        assertTrue(warmup.applyScheduledMessageRead(epoch, peer, 37, null))
+        assertTrue(database.scheduledMessageDao().forChat(7).isEmpty())
+    }
+
+    @Test
     fun enqueueAndDraftConsumptionCommitTogetherWithoutErasingNewerEdits() = runBlocking {
         val warmup = OfflineWarmup(database)
         val draft = org.monogram.core.models.CloudDraft(

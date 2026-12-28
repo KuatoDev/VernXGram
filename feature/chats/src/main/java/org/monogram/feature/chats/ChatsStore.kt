@@ -51,6 +51,15 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
 
         data object RetrySearch : Intent
 
+        data class SearchFilterChanged(
+            val filter: String,
+        ) : Intent
+
+        data class SetPinned(
+            val chatId: PeerId,
+            val pinned: Boolean,
+        ) : Intent
+
         /** Archive or unarchive one dialog (`folders.editPeerFolders`). */
         data class SetArchived(
             val chatId: PeerId,
@@ -76,6 +85,8 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         ) : Intent
 
         data object DismissDeleteError : Intent
+
+        data object DismissPinError : Intent
     }
 
     /** A failed delete or leave, shown with the server error instead of a silent no-op. */
@@ -119,6 +130,7 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         val searchLoadingMore: Boolean = false,
         val searchHasMore: Boolean = false,
         val searchError: TelegramError? = null,
+        val searchFilter: String = "",
         val connectionStatus: ConnectionStatus = ConnectionStatus.Idle,
         val cachedBadgeRows: List<Chat> = emptyList(),
         val folderBadgeCatalogRows: List<Chat> = emptyList(),
@@ -126,6 +138,8 @@ interface ChatsStore : Store<ChatsStore.Intent, ChatsStore.State, Nothing> {
         val preview: ChatPreview? = null,
         val deletingChatId: PeerId? = null,
         val deleteError: DeleteChatError? = null,
+        val pinningChatId: PeerId? = null,
+        val pinError: TelegramError? = null,
     ) {
         internal fun chat(id: PeerId): Chat? =
             chats.firstOrNull { it.id == id }

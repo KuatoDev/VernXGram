@@ -537,4 +537,13 @@
     <string name="settings_archive_retry">Retry</string>
     <string name="settings_archive_loading">Loading archive settings…</string>
     <string name="settings_archive_keep_folders">Always keep archived</string>
+    <string name="settings_privacy_default_reaction">Default reaction</string>
+    <string name="settings_privacy_default_reaction_sub">Sent when you double-tap a message</string>
+    <string name="settings_privacy_blocked_users">Blocked users</string>
+    <string name="settings_privacy_blocked_empty">No blocked users</string>
+    <string name="settings_privacy_unblock">Unblock</string>
+    <string name="settings_privacy_blocked_load_more">Load more</string>
+    <string name="settings_privacy_retry">Retry</string>
+    <string name="settings_privacy_page_sub">Blocked users, default reaction</string>
+    <string name="settings_privacy_default_reaction_custom">Custom emoji</string>
 </resources>

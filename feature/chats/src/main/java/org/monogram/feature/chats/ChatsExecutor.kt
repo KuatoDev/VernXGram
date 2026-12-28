@@ -695,6 +695,17 @@ internal class ChatsExecutor(
                 startSearch(state().query, immediate = true)
             }
 
+            is ChatsStore.Intent.SearchFilterChanged -> {
+                if (state().searchFilter != intent.filter) {
+                    dispatch(Msg.SearchFilter(intent.filter))
+                    startSearch(state().query, immediate = true)
+                }
+            }
+
+            is ChatsStore.Intent.SetPinned -> {
+                setPinned(intent.chatId, intent.pinned)
+            }
+
             is ChatsStore.Intent.MarkRead -> {
                 markRead(intent.chatIds)
             }
@@ -719,6 +730,10 @@ internal class ChatsExecutor(
 
             ChatsStore.Intent.DismissDeleteError -> {
                 dispatch(Msg.DeleteError(null))
+            }
+
+            ChatsStore.Intent.DismissPinError -> {
+                dispatch(Msg.PinError(null))
             }
         }
     }
@@ -931,6 +946,59 @@ internal class ChatsExecutor(
                     }
                 }
             }
+    }
+
+    private fun setPinned(
+        chatId: PeerId,
+        pinned: Boolean,
+    ) {
+        if (ChatLock.blocksOpen(chatId.value)) return
+        if (state().pinningChatId != null) return
+        dispatch(Msg.Pinning(chatId))
+        scope.launch {
+            try {
+                when (val result = client.pinChat(chatId, pinned)) {
+                    is Outcome.Ok -> {
+                        applyPinnedEcho(chatId, pinned)
+                        refresh(force = true)
+                    }
+
+                    is Outcome.Err -> {
+                        AppLog.warn("chats", result.telegramError.logLine())
+                        dispatch(Msg.PinError(result.telegramError))
+                    }
+                }
+            } finally {
+                dispatch(Msg.Pinning(null))
+            }
+        }
+    }
+
+    private suspend fun applyPinnedEcho(
+        chatId: PeerId,
+        pinned: Boolean,
+    ) {
+        val updated =
+            listPublicationMutex.withLock {
+                val current = knownChat(chatId) ?: return@withLock null
+                if (current.pinned == pinned) return@withLock null
+                val row = current.copy(pinned = pinned)
+                val listed = allListed()
+                if (listed.any { it.id == chatId }) {
+                    republishListedLocked(
+                        listed.map { if (it.id == chatId) row else it },
+                        fromCache = state().fromCache,
+                        keep = paintKeep(),
+                    )
+                }
+                row
+            }
+        if (updated != null) {
+            badgeUpdate(chatId) {
+                it.copy(pinned = pinned)
+            }
+            warmup?.upsertChats(listOf(updated))
+        }
     }
 
     private fun setArchived(
@@ -2603,6 +2671,21 @@ internal class ChatsExecutor(
             }
     }
 
+    private suspend fun searchGlobalPage(
+        query: String,
+        offsetRate: Int,
+        offsetPeerId: PeerId,
+        offsetId: Int,
+        limit: Int,
+        folderId: Int,
+    ) = if (state().searchFilter.isEmpty()) {
+        client.searchGlobal(query, offsetRate, offsetPeerId, offsetId, limit, folderId)
+    } else {
+        client.searchGlobalFiltered(
+            query, state().searchFilter, offsetRate, offsetPeerId, offsetId, limit, folderId,
+        )
+    }
+
     private suspend fun runSearch(
         query: String,
         gen: Int,
@@ -2628,7 +2711,7 @@ internal class ChatsExecutor(
                         }
                     val globalDeferred =
                         async {
-                            client.searchGlobal(
+                            searchGlobalPage(
                                 query = query,
                                 offsetRate = 0,
                                 offsetPeerId = PeerId(0),
@@ -2650,7 +2733,7 @@ internal class ChatsExecutor(
                 }
             } else {
                 val global =
-                    client.searchGlobal(
+                    searchGlobalPage(
                         query = query,
                         offsetRate = searchNextRate,
                         offsetPeerId = PeerId(searchNextPeerId),

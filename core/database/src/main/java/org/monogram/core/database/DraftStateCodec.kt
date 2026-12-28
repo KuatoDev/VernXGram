@@ -22,6 +22,7 @@ internal fun encodeDraftState(state: CloudDraftState): String =
             discardingUnsupported = state.discardingUnsupported,
             markdown = state.markdown,
             remoteDate = state.lastRemoteDate,
+            richMarkdown = state.draft.richMarkdown,
         )
     )
 
@@ -38,6 +39,7 @@ internal fun decodeDraftState(raw: String): CloudDraftState = readStoredPayload 
             date = value.date,
             noWebpage = value.noWebpage,
             hasUnsupportedContent = value.unsupported,
+            richMarkdown = value.richMarkdown,
         ),
         revision = value.revision,
         dirty = value.dirty,
@@ -63,6 +65,7 @@ private data class StoredDraftState(
     val discardingUnsupported: Boolean = false,
     val markdown: Boolean = false,
     val remoteDate: Int,
+    val richMarkdown: String? = null,
 )
 
 internal fun draftContextFromMetaKey(key: String): Pair<PeerId, Int>? {

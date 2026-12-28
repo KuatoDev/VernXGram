@@ -536,4 +536,13 @@
     <string name="settings_archive_retry">再試行</string>
     <string name="settings_archive_loading">アーカイブ設定を読み込み中…</string>
     <string name="settings_archive_keep_folders">常にアーカイブに保持</string>
+    <string name="settings_privacy_default_reaction">デフォルトのリアクション</string>
+    <string name="settings_privacy_default_reaction_sub">メッセージをダブルタップすると送信されます</string>
+    <string name="settings_privacy_blocked_users">ブロック中のユーザー</string>
+    <string name="settings_privacy_blocked_empty">ブロック中のユーザーはいません</string>
+    <string name="settings_privacy_unblock">ブロック解除</string>
+    <string name="settings_privacy_blocked_load_more">さらに読み込む</string>
+    <string name="settings_privacy_retry">再試行</string>
+    <string name="settings_privacy_page_sub">ブロック中のユーザー、デフォルトのリアクション</string>
+    <string name="settings_privacy_default_reaction_custom">カスタム絵文字</string>
 </resources>

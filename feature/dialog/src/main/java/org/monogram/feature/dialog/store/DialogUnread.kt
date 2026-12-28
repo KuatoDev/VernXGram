@@ -121,10 +121,20 @@ internal fun DialogExecutor.consumeVisibleUnread(messageIds: Set<Int>) {
                             unreadReactionIds.removeAll(ids)
                             // A server snapshot received during the RPC already owns the counters.
                             if (revision == unreadRevision) {
-                                emit(Msg.UnreadMentionsCount(snapshot().unreadMentionsCount - mentions.size))
-                                emit(Msg.UnreadReactionsCount(snapshot().unreadReactionsCount - reactions.size))
+                                val mentionsLeft = snapshot().unreadMentionsCount - mentions.size
+                                val reactionsLeft = snapshot().unreadReactionsCount - reactions.size
+                                emit(Msg.UnreadMentionsCount(mentionsLeft))
+                                emit(Msg.UnreadReactionsCount(reactionsLeft))
                                 warmup?.addUnreadMentions(chatId, -mentions.size)
                                 warmup?.addUnreadReactions(chatId, -reactions.size)
+                                if (mentions.isNotEmpty() && mentionsLeft <= 0) {
+                                    val read = client.readMentions(chatId, threadTopMsgId)
+                                    if (read is Outcome.Err) handleError(read.telegramError, false)
+                                }
+                                if (reactions.isNotEmpty() && reactionsLeft <= 0) {
+                                    val read = client.readReactions(chatId, threadTopMsgId)
+                                    if (read is Outcome.Err) handleError(read.telegramError, false)
+                                }
                             }
                         }
                         is Outcome.Err -> {
@@ -159,17 +169,39 @@ private suspend fun visibleUnread(
 }
 
 internal suspend fun DialogExecutor.markMentionsCaughtUp() {
-    unreadMentionIds.clear()
-    unreadMentionsExhausted = true
-    emit(Msg.UnreadMentionsCount(0))
-    if (threadTopMsgId <= 0) warmup?.applyUnreadMentions(chatId, 0)
+    val revision = unreadRevision
+    when (val result = client.readMentions(chatId, threadTopMsgId)) {
+        is Outcome.Ok -> {
+            if (revision != unreadRevision) return
+            unreadMentionIds.clear()
+            unreadMentionsExhausted = true
+            emit(Msg.UnreadMentionsCount(0))
+            if (threadTopMsgId <= 0) warmup?.applyUnreadMentions(chatId, 0)
+        }
+
+        is Outcome.Err -> {
+            unreadMentionsExhausted = false
+            handleError(result.telegramError, false)
+        }
+    }
 }
 
 internal suspend fun DialogExecutor.markReactionsCaughtUp() {
-    unreadReactionIds.clear()
-    unreadReactionsExhausted = true
-    emit(Msg.UnreadReactionsCount(0))
-    if (threadTopMsgId <= 0) warmup?.applyUnreadReactions(chatId, 0)
+    val revision = unreadRevision
+    when (val result = client.readReactions(chatId, threadTopMsgId)) {
+        is Outcome.Ok -> {
+            if (revision != unreadRevision) return
+            unreadReactionIds.clear()
+            unreadReactionsExhausted = true
+            emit(Msg.UnreadReactionsCount(0))
+            if (threadTopMsgId <= 0) warmup?.applyUnreadReactions(chatId, 0)
+        }
+
+        is Outcome.Err -> {
+            unreadReactionsExhausted = false
+            handleError(result.telegramError, false)
+        }
+    }
 }
 
 internal fun DialogExecutor.invalidateUnreadPages() {

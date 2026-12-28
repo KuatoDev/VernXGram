@@ -56,6 +56,8 @@ import org.monogram.feature.dialog.R
 @Composable
 internal fun TopicsViewMenu(
     view: ForumTopicsView,
+    onCreateTopic: (() -> Unit)? = null,
+    onReorderPinnedTopics: (() -> Unit)? = null,
     onSelect: (ForumTopicsView) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -95,6 +97,24 @@ internal fun TopicsViewMenu(
                     onSelect(ForumTopicsView.Tabs)
                 },
             )
+            if (onCreateTopic != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.dialog_topic_create)) },
+                    onClick = {
+                        expanded = false
+                        onCreateTopic()
+                    },
+                )
+            }
+            if (onReorderPinnedTopics != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.dialog_topic_reorder)) },
+                    onClick = {
+                        expanded = false
+                        onReorderPinnedTopics()
+                    },
+                )
+            }
         }
     }
 }

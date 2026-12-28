@@ -217,3 +217,39 @@ internal fun DialogExecutor.loadStickerPack(setId: Long, accessHash: Long) {
         }
     }
 }
+
+internal fun DialogExecutor.loadStickerSuggestions(emoticon: String) {
+    if (emoticon.isBlank()) return
+    emit(Msg.StickerSuggestions(emoticon, loading = true))
+    work.launch {
+        when (val result = client.getStickers(emoticon)) {
+            is Outcome.Ok -> {
+                if (snapshot().stickerSuggestionsEmoticon == emoticon) {
+                    emit(
+                        Msg.StickerSuggestions(
+                            emoticon,
+                            result.value.documentIds.filter { it > 0 }.distinct(),
+                        )
+                    )
+                }
+            }
+
+            is Outcome.Err -> {
+                if (snapshot().stickerSuggestionsEmoticon == emoticon) {
+                    emit(Msg.StickerSuggestions(emoticon, error = true))
+                }
+                handleError(result.telegramError, false)
+            }
+        }
+    }
+}
+
+internal fun DialogExecutor.sendSuggestedSticker(documentId: Long) {
+    if (documentId <= 0 || documentId !in snapshot().stickerSuggestionIds) return
+    work.launch {
+        when (val result = client.getStickerPack(documentId)) {
+            is Outcome.Ok -> sendSticker(result.value, documentId)
+            is Outcome.Err -> handleError(result.telegramError, false)
+        }
+    }
+}

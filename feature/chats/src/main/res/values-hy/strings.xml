@@ -129,4 +129,27 @@
     <string name="chats_contacts_empty">Դեռ կոնտակտներ չկան</string>
     <string name="chats_contacts_loading">Կոնտակտները բեռնվում են…</string>
     <string name="chats_contacts_load_failed">Չհաջողվեց բեռնել կոնտակտները</string>
+    <string name="chats_new_group">Նոր խումբ</string>
+    <string name="chats_new_channel">Նոր ալիք</string>
+    <string name="chats_create_title">Վերնագիր</string>
+    <string name="chats_create_description">Նկարագրություն</string>
+    <string name="chats_create_members">Մասնակիցներ</string>
+    <string name="chats_create_kind_channel">Ալիք</string>
+    <string name="chats_create_kind_supergroup">Գերխումբ</string>
+    <string name="chats_create_kind_forum">Խումբ թեմաներով</string>
+    <string name="chats_create_action">Ստեղծել</string>
+    <string name="chats_create_missing_title">Որոշ մասնակիցներ չավելացվեցին</string>
+    <string name="chats_create_missing_invitees">Չհաջողվեց ավելացնել՝ %1$s</string>
+    <string name="chats_create_open">Բացել</string>
+    <string name="chats_pin_action">Ամրացնել չաթը</string>
+    <string name="chats_unpin_action">Ապամրացնել չաթը</string>
+    <string name="chats_search_filter_all">Բոլորը</string>
+    <string name="chats_search_filter_photos">Լուսանկարներ</string>
+    <string name="chats_search_filter_videos">Տեսանյութեր</string>
+    <string name="chats_search_filter_files">Ֆայլեր</string>
+    <string name="chats_search_filter_links">Հղումներ</string>
+    <string name="chats_search_filter_voice">Ձայնային</string>
+    <string name="chats_search_filter_music">Երաժշտություն</string>
+    <string name="chats_search_filter_gifs">GIF-եր</string>
+    <string name="chats_pin_failed">Չհաջողվեց ամրացնել չաթը</string>
 </resources>

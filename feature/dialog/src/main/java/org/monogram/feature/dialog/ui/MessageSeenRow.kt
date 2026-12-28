@@ -138,6 +138,12 @@ fun MessageSeenByRow(
     }
 }
 
+internal fun peerListChipChoice(key: String): Pair<String, Long> = when {
+    key.startsWith("d:") -> "" to (key.removePrefix("d:").toLongOrNull() ?: 0L)
+    key.startsWith("e:") -> key.removePrefix("e:") to 0L
+    else -> "" to 0L
+}
+
 internal fun peerListInitialFilter(
     kind: String?,
     reaction: MessageReaction? = null,
@@ -158,6 +164,10 @@ internal fun PeerListSheet(
     initialFilter: String? = null,
     page: org.monogram.feature.dialog.ViewerPageState? = null,
     onLoadMore: (() -> Unit)? = null,
+    filteredUsers: ((String) -> List<MessageViewer>?)? = null,
+    filteredPage: ((String) -> org.monogram.feature.dialog.ViewerPageState?)? = null,
+    onFilterSelected: ((String) -> Unit)? = null,
+    onLoadMoreFiltered: ((String) -> Unit)? = null,
     mediaRepository: MediaRepository? = null,
 ) {
     val title = stringResource(
@@ -169,7 +179,10 @@ internal fun PeerListSheet(
     var selectedKey by rememberSaveable(kind, initialFilter) {
         mutableStateOf(initialFilter?.takeIf { it.isNotBlank() } ?: PEER_LIST_FILTER_ALL)
     }
-    val visible = filterPeerList(users.orEmpty(), selectedKey)
+    val filtered = selectedKey != PEER_LIST_FILTER_ALL && filteredUsers != null
+    val filteredRows = if (filtered) filteredUsers?.invoke(selectedKey) else null
+    val visible = if (filtered) filteredRows.orEmpty() else filterPeerList(users.orEmpty(), selectedKey)
+    val effectivePage = if (filtered) filteredPage?.invoke(selectedKey) else page
     AppModalSheet(onDismissRequest = onDismiss) {
         Text(
             text = title,
@@ -185,7 +198,10 @@ internal fun PeerListSheet(
                 items(chips, key = { it.key }, contentType = { "seen-filter" }) { chip ->
                     FilterChip(
                         selected = selectedKey == chip.key,
-                        onClick = { selectedKey = chip.key },
+                        onClick = {
+                            selectedKey = chip.key
+                            if (chip.key != PEER_LIST_FILTER_ALL) onFilterSelected?.invoke(chip.key)
+                        },
                         label = {
                             Text(
                                 text = chipLabel(chip, allLabel),
@@ -209,7 +225,7 @@ internal fun PeerListSheet(
             }
         }
         when {
-            users == null && page?.failed != true -> {
+            (users == null || filtered && filteredRows == null) && effectivePage?.failed != true -> {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -256,23 +272,28 @@ internal fun PeerListSheet(
                 }
             }
         }
-        if (page?.failed == true) {
+        if (effectivePage?.failed == true) {
             Text(
                 stringResource(R.string.dialog_peer_list_load_failed),
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
         }
-        if (onLoadMore != null && page != null && (page.loaded || page.failed) && (page.nextOffset != null || page.failed)) {
+        if (effectivePage != null && (effectivePage.loaded || effectivePage.failed) &&
+            (effectivePage.nextOffset != null || effectivePage.failed) &&
+            (if (filtered) onLoadMoreFiltered != null else onLoadMore != null)
+        ) {
             MonogramBusyButton(
-                onClick = onLoadMore,
-                busy = page.loading,
+                onClick = {
+                    if (filtered) onLoadMoreFiltered?.invoke(selectedKey) else onLoadMore?.invoke()
+                },
+                busy = effectivePage.loading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp),
             ) {
                 Text(
-                    stringResource(if (page.failed) org.monogram.core.ui.R.string.status_retry else R.string.dialog_peer_list_load_more),
+                    stringResource(if (effectivePage.failed) org.monogram.core.ui.R.string.status_retry else R.string.dialog_peer_list_load_more),
                 )
             }
         }

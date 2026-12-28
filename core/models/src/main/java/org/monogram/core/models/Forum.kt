@@ -26,6 +26,11 @@ data class ForumTopic(
     val short: Boolean = false,
     val deleted: Boolean = false,
     val lastMessagePreview: String? = null,
+    /** Position among pinned topics as the server ordered them; [Int.MAX_VALUE] when unpinned or unknown. */
+    val pinnedOrder: Int = Int.MAX_VALUE,
+    /** Own mute deadline for this topic; null when the topic carries no own notify settings. */
+    val muteUntil: Int? = null,
+    val hasNotifySettings: Boolean = false,
 ) {
     val isGeneral: Boolean get() = id == GENERAL_FORUM_TOPIC_ID
 }
@@ -105,16 +110,18 @@ object ForumIo {
     }
 
     /**
-     * Hidden General sits above the list, then pinned topics, then the rest by
-     * most recent message. `date` is the topic creation date, so it only breaks
-     * ties (topics without a known last message); `topMessageId` is the last
-     * message sent to the topic and message ids grow with time in a channel.
+     * Hidden General sits above the list, then pinned topics in the order the
+     * server pinned them, then the rest by most recent message. `date` is the
+     * topic creation date, so it only breaks ties (topics without a known last
+     * message); `topMessageId` is the last message sent to the topic and
+     * message ids grow with time in a channel.
      */
     fun sortForumTopics(topics: List<ForumTopic>): List<ForumTopic> {
         if (topics.size <= 1) return topics
         return topics.sortedWith(
             compareByDescending<ForumTopic> { it.hidden }
                 .thenByDescending { it.pinned }
+                .thenBy { if (it.pinned) it.pinnedOrder else Int.MAX_VALUE }
                 .thenByDescending { it.topMessageId }
                 .thenByDescending { it.date }
                 .thenByDescending { it.id },

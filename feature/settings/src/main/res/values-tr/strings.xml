@@ -537,4 +537,13 @@
     <string name="settings_archive_retry">Yeniden dene</string>
     <string name="settings_archive_loading">Arşiv ayarları yükleniyor…</string>
     <string name="settings_archive_keep_folders">Her zaman arşivde tut</string>
+    <string name="settings_privacy_default_reaction">Varsayılan tepki</string>
+    <string name="settings_privacy_default_reaction_sub">Mesaja çift dokunduğunuzda gönderilir</string>
+    <string name="settings_privacy_blocked_users">Engellenen kullanıcılar</string>
+    <string name="settings_privacy_blocked_empty">Engellenen kullanıcı yok</string>
+    <string name="settings_privacy_unblock">Engeli kaldır</string>
+    <string name="settings_privacy_blocked_load_more">Daha fazla yükle</string>
+    <string name="settings_privacy_retry">Tekrar dene</string>
+    <string name="settings_privacy_page_sub">Engellenen kullanıcılar, varsayılan tepki</string>
+    <string name="settings_privacy_default_reaction_custom">Özel emoji</string>
 </resources>

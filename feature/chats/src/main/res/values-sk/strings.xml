@@ -133,4 +133,27 @@
     <string name="chats_contacts_empty">Zatiaľ žiadne kontakty</string>
     <string name="chats_contacts_loading">Načítavajú sa kontakty…</string>
     <string name="chats_contacts_load_failed">Kontakty sa nepodarilo načítať</string>
+    <string name="chats_new_group">Nová skupina</string>
+    <string name="chats_new_channel">Nový kanál</string>
+    <string name="chats_create_title">Názov</string>
+    <string name="chats_create_description">Popis</string>
+    <string name="chats_create_members">Členovia</string>
+    <string name="chats_create_kind_channel">Kanál</string>
+    <string name="chats_create_kind_supergroup">Superskupina</string>
+    <string name="chats_create_kind_forum">Skupina s témami</string>
+    <string name="chats_create_action">Vytvoriť</string>
+    <string name="chats_create_missing_title">Niektorí členovia neboli pridaní</string>
+    <string name="chats_create_missing_invitees">Nepodarilo sa pridať: %1$s</string>
+    <string name="chats_create_open">Otvoriť</string>
+    <string name="chats_pin_action">Pripnúť čet</string>
+    <string name="chats_unpin_action">Odopnúť čet</string>
+    <string name="chats_search_filter_all">Všetko</string>
+    <string name="chats_search_filter_photos">Fotky</string>
+    <string name="chats_search_filter_videos">Videá</string>
+    <string name="chats_search_filter_files">Súbory</string>
+    <string name="chats_search_filter_links">Odkazy</string>
+    <string name="chats_search_filter_voice">Hlasové</string>
+    <string name="chats_search_filter_music">Hudba</string>
+    <string name="chats_search_filter_gifs">GIFy</string>
+    <string name="chats_pin_failed">Nepodarilo sa pripnúť čet</string>
 </resources>

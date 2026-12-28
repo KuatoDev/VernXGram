@@ -113,6 +113,14 @@ class ForumIoTest {
     }
 
     @Test
+    fun pinnedTopicsKeepServerPinnedOrder() {
+        val first = ForumTopic(id = 2, title = "First", pinned = true, pinnedOrder = 0, topMessageId = 10)
+        val second = ForumTopic(id = 3, title = "Second", pinned = true, pinnedOrder = 1, topMessageId = 900)
+        val sorted = ForumIo.sortForumTopics(listOf(second, first))
+        assertEquals(listOf(2, 3), sorted.map { it.id })
+    }
+
+    @Test
     fun topicsWithoutLastMessageFallBackToCreationDate() {
         val active = ForumTopic(id = 2, title = "Active", date = 100, topMessageId = 5)
         val emptyNew = ForumTopic(id = 3, title = "Empty new", date = 999)

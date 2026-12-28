@@ -2243,6 +2243,27 @@ open class OfflineWarmup(
         Unit
     }
 
+    open suspend fun applyScheduledMessageRead(
+        expectedEpoch: Long,
+        chatId: PeerId,
+        messageId: Int,
+        message: ScheduledMessage?,
+    ): Boolean =
+        draftWriteMutex.withLock {
+            require(messageId > 0)
+            require(
+                message == null ||
+                    message.message.id.chatId == chatId && message.message.id.id == messageId
+            )
+            if (!outgoingAccountIsCurrent(expectedEpoch)) return@withLock false
+            if (message == null) {
+                deleteScheduledMessages(chatId, listOf(messageId))
+            } else {
+                applyScheduledMessage(message)
+            }
+            true
+        }
+
     open suspend fun clearAccountCache() =
         draftWriteMutex.withLock {
             outgoingAccountActive = false

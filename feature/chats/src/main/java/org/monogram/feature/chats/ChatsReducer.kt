@@ -51,6 +51,10 @@ internal object ChatsReducer : Reducer<ChatsStore.State, Msg> {
                 )
             }
 
+            is Msg.SearchFilter -> {
+                copy(searchFilter = msg.value, searchHasMore = false, searchError = null)
+            }
+
             is Msg.LoadingMore -> {
                 copy(loadingMore = msg.value)
             }
@@ -73,6 +77,14 @@ internal object ChatsReducer : Reducer<ChatsStore.State, Msg> {
 
             is Msg.DeleteError -> {
                 if (deleteError == msg.value) this else copy(deleteError = msg.value)
+            }
+
+            is Msg.Pinning -> {
+                if (pinningChatId == msg.chatId) this else copy(pinningChatId = msg.chatId)
+            }
+
+            is Msg.PinError -> {
+                if (pinError == msg.value) this else copy(pinError = msg.value)
             }
 
             is Msg.ChatRemoved -> {

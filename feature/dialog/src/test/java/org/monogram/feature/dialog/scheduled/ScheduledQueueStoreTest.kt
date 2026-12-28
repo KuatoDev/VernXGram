@@ -38,6 +38,25 @@ class ScheduledQueueStoreTest {
         }
 
         override fun observeScheduledMessages(chatId: PeerId) = rows
+        override suspend fun applyScheduledMessage(message: ScheduledMessage) {
+            rows.value = rows.value.filterNot { it.message.id.id == message.message.id.id } + message
+        }
+
+        override suspend fun deleteScheduledMessages(chatId: PeerId, ids: List<Int>) {
+            rows.value = rows.value.filterNot { it.message.id.id in ids }
+        }
+
+        var acceptRead = true
+        var readEpoch: Long? = null
+        override suspend fun applyScheduledMessageRead(
+            expectedEpoch: Long, chatId: PeerId, messageId: Int, message: ScheduledMessage?
+        ): Boolean {
+            readEpoch = expectedEpoch
+            return acceptRead && super.applyScheduledMessageRead(
+                expectedEpoch, chatId, messageId, message
+            )
+        }
+
         override suspend fun scheduledQueueRevision(chatId: PeerId, expectedEpoch: Long) = revision
         override suspend fun replaceScheduledMessagesIfCurrent(
             chatId: PeerId, expectedRevision: Long,
@@ -58,6 +77,9 @@ class ScheduledQueueStoreTest {
                 "Unexpected edit"
             )
         },
+        queryOne: suspend (List<Int>) -> Outcome<List<ScheduledMessage>> = {
+            error("Unexpected scheduled lookup")
+        },
         query: suspend () -> Outcome<List<ScheduledMessage>>,
     ): MessageOps {
         val unused = Proxy.newProxyInstance(
@@ -68,6 +90,8 @@ class ScheduledQueueStoreTest {
         } as MessageOps
         return object : MessageOps by unused {
             override suspend fun getScheduledHistory(chatId: PeerId) = query()
+            override suspend fun getScheduledMessages(chatId: PeerId, ids: List<Int>) =
+                queryOne(ids)
             override suspend fun sendScheduledMessages(chatId: PeerId, ids: List<Int>) = send(ids)
             override suspend fun deleteScheduledMessages(chatId: PeerId, ids: List<Int>) =
                 cancel(ids)
@@ -76,6 +100,70 @@ class ScheduledQueueStoreTest {
                 chatId: PeerId, messageId: Int, scheduleDate: Int,
                 text: String?, entitiesJson: String?, noWebpage: Boolean
             ) = edit(messageId, scheduleDate, text, entitiesJson, noWebpage)
+        }
+    }
+
+    @Test
+    fun refreshMessageFetchesOneByIdAndRemovesItWhenGone() = runTest {
+        val first = message(8)
+        val second = message(9, date = 200)
+        val cache = Cache().apply { rows.value = listOf(first, second) }
+        var lookupIds: List<Int>? = null
+        var lookup: Outcome<List<ScheduledMessage>> = Outcome.Ok(
+            listOf(first.copy(message = first.message.copy(text = "updated")))
+        )
+        val store = ScheduledQueueStoreFactory(
+            DefaultStoreFactory(),
+            client(queryOne = { ids -> lookupIds = ids; lookup }) {
+                Outcome.Ok(listOf(first, second))
+            },
+            cache, peer, UnconfinedTestDispatcher(testScheduler),
+        ).create()
+        try {
+            store.accept(ScheduledQueueStore.Intent.Resume); advanceUntilIdle()
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(8)); advanceUntilIdle()
+            assertEquals(listOf(8), lookupIds)
+            assertEquals(
+                "updated",
+                store.state.messages.single { it.message.id.id == 8 }.message.text,
+            )
+            assertEquals(2, store.state.messages.size)
+            lookup = Outcome.Ok(emptyList())
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(8)); advanceUntilIdle()
+            assertEquals(listOf(9), store.state.messages.map { it.message.id.id })
+            lookup = Outcome.Err("offline")
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(9)); advanceUntilIdle()
+            assertNotNull(store.state.error)
+            assertTrue(store.state.needsRefresh)
+            assertEquals(listOf(9), store.state.messages.map { it.message.id.id })
+            lookup = Outcome.Ok(listOf(second, second))
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(9)); advanceUntilIdle()
+            assertNotNull(store.state.error)
+            assertTrue(store.state.needsRefresh)
+            assertEquals(listOf(9), store.state.messages.map { it.message.id.id })
+            lookup = Outcome.Ok(
+                listOf(second.copy(message = second.message.copy(id = MessageId(PeerId(99), 9))))
+            )
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(9)); advanceUntilIdle()
+            assertNotNull(store.state.error)
+            assertTrue(store.state.needsRefresh)
+            assertEquals(listOf(9), store.state.messages.map { it.message.id.id })
+            cache.acceptRead = false
+            lookup = Outcome.Ok(listOf(second.copy(message = second.message.copy(text = "stale"))))
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(9)); advanceUntilIdle()
+            assertTrue(store.state.fromCache)
+            assertTrue(store.state.needsRefresh)
+            assertEquals("fixture", store.state.messages.single().message.text)
+            cache.acceptRead = true
+            lookup = Outcome.Ok(listOf(second.copy(message = second.message.copy(text = "fresh"))))
+            store.accept(ScheduledQueueStore.Intent.RefreshMessage(9)); advanceUntilIdle()
+            assertEquals(cache.outgoingAccountEpoch(), cache.readEpoch)
+            assertFalse(store.state.fromCache)
+            assertFalse(store.state.needsRefresh)
+            assertNull(store.state.error)
+            assertEquals("fresh", store.state.messages.single().message.text)
+        } finally {
+            store.dispose()
         }
     }
 

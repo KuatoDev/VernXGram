@@ -56,4 +56,5 @@ class ScheduledQueueComponent(
     fun onSendNow(id: Int) = store.accept(ScheduledQueueStore.Intent.SendNow(id))
     fun onCancel(id: Int) = store.accept(ScheduledQueueStore.Intent.Cancel(id))
     fun onRefresh() = store.accept(ScheduledQueueStore.Intent.Refresh)
+    fun onRefreshMessage(id: Int) = store.accept(ScheduledQueueStore.Intent.RefreshMessage(id))
 }

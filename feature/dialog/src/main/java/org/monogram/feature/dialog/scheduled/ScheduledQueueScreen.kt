@@ -58,6 +58,7 @@ fun ScheduledQueueContent(component: ScheduledQueueComponent) {
         component::onCancel,
         component::onReschedule,
         component::onEdit,
+        onRefreshMessage = component::onRefreshMessage,
         onPreview = if (component.mediaRepository != null) component::onPreview else null,
         onClosePreview = component::onClosePreview,
         onRetryPreview = component::onRetryPreview,
@@ -75,6 +76,7 @@ internal fun ScheduledQueueScreen(
     onCancel: ((Int) -> Unit)? = null,
     onReschedule: ((Int, Int) -> Unit)? = null,
     onEdit: ((ScheduledMessage, String, List<TextEntity>) -> Unit)? = null,
+    onRefreshMessage: ((Int) -> Unit)? = null,
     onPreview: ((Int) -> Unit)? = null,
     onClosePreview: (() -> Unit)? = null,
     onRetryPreview: (() -> Unit)? = null,
@@ -221,10 +223,12 @@ internal fun ScheduledQueueScreen(
                         },
                         trailingContent = if (onSendNow != null && onCancel != null) ({
                             var menu by remember { mutableStateOf(false) }
+                            val actionable =
+                                !state.fromCache && !state.needsRefresh && state.mutatingId == null && id !in state.uncertainIds
                             Box {
                                 IconButton(
                                     onClick = { menu = true },
-                                    enabled = !state.fromCache && !state.needsRefresh && state.mutatingId == null && id !in state.uncertainIds
+                                    enabled = actionable || (onRefreshMessage != null && !state.loading && state.mutatingId == null)
                                 ) {
                                     Icon(
                                         Icons.Outlined.MoreVert,
@@ -233,24 +237,35 @@ internal fun ScheduledQueueScreen(
                                 }
                                 AppMenuPopup(menu, { menu = false }, alignToAnchorEnd = true) {
                                     AppMenuSurface {
+                                        if (onRefreshMessage != null) AppMenuItem(
+                                            stringResource(R.string.dialog_refresh),
+                                            enabled = !state.loading && state.mutatingId == null,
+                                            onClick = {
+                                                menu = false; onRefreshMessage(id)
+                                            })
                                         AppMenuItem(
                                             stringResource(R.string.dialog_scheduled_send_now),
+                                            enabled = actionable,
                                             onClick = {
                                                 menu = false; actionId = id; sendAction = true
                                             })
                                         if (onEdit != null && scheduled.canEditText) AppMenuItem(
-                                            stringResource(R.string.dialog_edit), onClick = {
+                                            stringResource(R.string.dialog_edit),
+                                            enabled = actionable,
+                                            onClick = {
                                                 menu = false; editing =
                                                 QueueTextEditSession.capture(scheduled)
                                             })
                                         if (onReschedule != null) AppMenuItem(
                                             stringResource(R.string.dialog_scheduled_reschedule),
+                                            enabled = actionable,
                                             onClick = {
                                                 menu = false; rescheduleId = id
                                             })
                                         AppMenuItem(
                                             stringResource(R.string.dialog_scheduled_cancel),
                                             destructive = true,
+                                            enabled = actionable,
                                             onClick = {
                                                 menu = false; actionId = id; sendAction = false
                                             })

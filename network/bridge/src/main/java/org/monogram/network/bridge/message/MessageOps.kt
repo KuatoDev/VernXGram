@@ -2,6 +2,7 @@ package org.monogram.network.bridge.message
 
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.ChecklistSendSpec
+import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.ChecklistTextEdit
 import org.monogram.core.models.CloudDraft
 import org.monogram.core.models.ContactImportResult
@@ -20,6 +21,7 @@ import org.monogram.core.models.PeerId
 import org.monogram.core.models.PollSendSpec
 import org.monogram.core.models.ReactionChoice
 import org.monogram.core.models.ReadReceiptConfig
+import org.monogram.core.models.RichMessagePolicy
 import org.monogram.core.models.SavedGif
 import org.monogram.core.models.ScheduledMessage
 import org.monogram.core.models.UploadItem
@@ -453,6 +455,56 @@ interface MessageOps {
     /** https://core.telegram.org/method/messages.readReactions */
     suspend fun readReactions(chatId: PeerId, topMsgId: Int = 0): Outcome<Unit> =
         Outcome.Err("unsupported")
+
+    suspend fun searchGifs(
+        chatId: PeerId,
+        query: String,
+        offset: String = "",
+    ): Outcome<InlineBotResults> = Outcome.Err("gif search unavailable")
+
+    suspend fun getFilteredReactionUsersPage(
+        chatId: PeerId,
+        messageId: Int,
+        offset: String?,
+        filter: ReactionChoice?,
+    ): Outcome<MessageViewerPage> = Outcome.Err("filtered reaction pages unavailable")
+
+    suspend fun searchMessagesPageInTopic(
+        chatId: PeerId,
+        topicId: Int,
+        query: String = "",
+        filter: String = "",
+        offsetId: Int = 0,
+        addOffset: Int = 0,
+        limit: Int = 40,
+    ): Outcome<MessagePage> = Outcome.Err("topic search unavailable")
+
+    suspend fun saveRichCloudDraft(draft: CloudDraft, markdown: String): Outcome<Unit> =
+        Outcome.Err("rich cloud drafts unavailable")
+
+    suspend fun sendRichMessage(
+        chatId: PeerId,
+        markdown: String,
+        options: MessageSendOptions,
+        randomId: Long,
+        replyToMsgId: Int = 0,
+        topMsgId: Int = 0,
+    ): Outcome<OutgoingMessageResult> = Outcome.Err("rich message unavailable")
+
+    suspend fun editRichMessage(
+        chatId: PeerId,
+        messageId: Int,
+        markdown: String,
+    ): Outcome<Unit> = Outcome.Err("rich message unavailable")
+
+    suspend fun fetchEditableRichDocument(
+        chatId: PeerId,
+        messageId: Int,
+        revision: Long,
+    ): Outcome<String?> = Outcome.Err("rich message unavailable")
+
+    suspend fun getRichMessagePolicy(): Outcome<RichMessagePolicy> =
+        Outcome.Err("rich message policy unavailable")
 }
 
 private fun Outcome<List<Message>>.asNewerPage(): Outcome<HistoryPage> =

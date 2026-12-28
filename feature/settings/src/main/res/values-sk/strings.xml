@@ -538,4 +538,13 @@
     <string name="settings_archive_retry">Znova</string>
     <string name="settings_archive_loading">Načítavajú sa nastavenia archívu…</string>
     <string name="settings_archive_keep_folders">Vždy ponechať v archíve</string>
+    <string name="settings_privacy_default_reaction">Predvolená reakcia</string>
+    <string name="settings_privacy_default_reaction_sub">Odošle sa pri dvojitom klepnutí na správu</string>
+    <string name="settings_privacy_blocked_users">Blokovaní používatelia</string>
+    <string name="settings_privacy_blocked_empty">Žiadni blokovaní používatelia</string>
+    <string name="settings_privacy_unblock">Odblokovať</string>
+    <string name="settings_privacy_blocked_load_more">Načítať viac</string>
+    <string name="settings_privacy_retry">Skúsiť znova</string>
+    <string name="settings_privacy_page_sub">Blokovaní používatelia, predvolená reakcia</string>
+    <string name="settings_privacy_default_reaction_custom">Vlastné emoji</string>
 </resources>

@@ -56,11 +56,14 @@ internal fun DialogExecutor.editChecklistText(
     val current = snapshot()
     // The unformatted path reaches here with raw draft text; the formatted
     // path is already cleaned and cleaning again changes nothing.
-    val cleaned = LinkTrackingCleaner.cleanIfEnabled(
+    val linkCleaned = LinkTrackingCleaner.cleanIfEnabled(
         styled,
         AppearanceSettings.state.value.removeLinkTracking,
     )
-    if (cleaned.text.isBlank() || current.sending || !current.canCreateChecklist || current.editing?.id != editing.id || current.editingChecklistItemId != itemId || current.composerRevision != revision) return
+    // A checklist title is stored trimmed and capped at 32 UTF-16 units;
+    // enforce both before sending so reconcile compares the sent title.
+    val cleaned = if (itemId == null) linkCleaned.trimmedTitle() else linkCleaned
+    if (cleaned.text.isBlank() || (itemId == null && cleaned.text.length > 32) || current.sending || !current.canCreateChecklist || current.editing?.id != editing.id || current.editingChecklistItemId != itemId || current.composerRevision != revision) return
     val original = editing.checklist ?: return
     val originalItem = itemId?.let { id -> original.items.singleOrNull { it.id == id } }
     if (itemId != null && originalItem == null) return
@@ -78,7 +81,26 @@ internal fun DialogExecutor.editChecklistText(
                 ?: list.title) == expectedText && (item?.entities
                 ?: list.entities) == expectedEntities
         },
-        request = { client.editChecklistText(chatId, editing.id.id, spec) },
+        request = {
+            if (itemId == null && cleaned.entities.isEmpty()) {
+                // The title bridge carries no expected title, so re-read the
+                // server row first and refuse to overwrite a title that
+                // changed since editing started, as the spec path does.
+                when (val serverRead = client.getMessage(chatId, editing.id.id)) {
+                    is Outcome.Err -> serverRead
+                    is Outcome.Ok -> {
+                        val server = serverRead.value
+                        if (server == null || server.id != editing.id || server.checklist?.title != expectedText || server.checklist?.entities != expectedEntities) {
+                            Outcome.Err("Checklist title changed on the server")
+                        } else {
+                            client.editChecklistTitle(chatId, editing.id.id, cleaned.text)
+                        }
+                    }
+                }
+            } else {
+                client.editChecklistText(chatId, editing.id.id, spec)
+            }
+        },
         reconciled = { row ->
             val list = row?.checklist
             val item = itemId?.let { id -> list?.items?.singleOrNull { it.id == id } }
@@ -92,6 +114,19 @@ internal fun DialogExecutor.editChecklistText(
             }
         },
     )
+}
+
+private fun StyledText.trimmedTitle(): StyledText {
+    val start = text.indexOfFirst { !it.isWhitespace() }
+    if (start < 0) return StyledText("")
+    val end = text.indexOfLast { !it.isWhitespace() } + 1
+    if (start == 0 && end == text.length) return this
+    val trimmedEntities = entities.mapNotNull { entity ->
+        val from = maxOf(entity.offset, start)
+        val until = minOf(entity.offset + entity.length, end)
+        if (until <= from) null else entity.copy(offset = from - start, length = until - from)
+    }
+    return StyledText(text.substring(start, end), trimmedEntities)
 }
 
 private fun DialogExecutor.mutateChecklist(

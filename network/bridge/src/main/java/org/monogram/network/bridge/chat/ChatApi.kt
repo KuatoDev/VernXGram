@@ -5,17 +5,35 @@ import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.ArchiveSettings
 import org.monogram.core.models.Chat
+import org.monogram.core.models.ChatInviteImporter
+import org.monogram.core.models.ChatInviteImportersPage
+import org.monogram.core.models.ChatInviteLink
+import org.monogram.core.models.ChatInvitesPage
+import org.monogram.core.models.InvitePreview
+import org.monogram.core.models.ChatActionKind
 import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopicsPage
+import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.SharedFolderChat
+import org.monogram.core.models.SharedFolderInvite
+import org.monogram.core.models.SharedFolderInvites
+import org.monogram.core.models.SharedFolderPreview
+import org.monogram.core.models.SharedFolderRights
 import org.monogram.mtproto.MtprotoNative
 import org.monogram.network.bridge.DialogOffset
 import org.monogram.network.bridge.DialogPage
 import org.monogram.network.bridge.MtprotoUpdate
 import org.monogram.network.bridge.session.DispatchClass
+import org.monogram.network.bridge.notify.toModel
 import org.monogram.network.bridge.session.SessionCore
 import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.ChatDto
+import uniffi.monogram_mtproto.ChatInviteImporterDto
+import uniffi.monogram_mtproto.ChatInviteImportersPageDto
+import uniffi.monogram_mtproto.ChatInviteLinkDto
+import uniffi.monogram_mtproto.ChatInvitesPageDto
+import uniffi.monogram_mtproto.InvitePreviewDto
 import uniffi.monogram_mtproto.DialogsPageDto
 
 internal class ChatApi(
@@ -148,6 +166,182 @@ internal class ChatApi(
             core.native.updateFolderOrder(activeHandle, order)
             core.invalidateFolders()
             Unit
+        }
+    }
+
+    override suspend fun exportSharedFolderInvite(
+        filterId: Int,
+        title: String,
+        chatIds: List<PeerId>,
+    ): Outcome<SharedFolderInvite> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("exportSharedFolderInvite failed") { activeHandle ->
+            val invite = core.native.exportSharedFolderInvite(
+                activeHandle,
+                filterId,
+                title,
+                chatIds.map(PeerId::value),
+            ).toModel()
+            // Exporting turns the folder into a shared folder server-side.
+            core.invalidateFolders()
+            invite
+        }
+    }
+
+    override suspend fun editSharedFolderInvite(
+        filterId: Int,
+        slug: String,
+        title: String?,
+        chatIds: List<PeerId>?,
+    ): Outcome<SharedFolderInvite> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("editSharedFolderInvite failed") { activeHandle ->
+            core.native.editSharedFolderInvite(
+                activeHandle,
+                filterId,
+                slug,
+                title,
+                chatIds?.map(PeerId::value),
+            ).toModel()
+        }
+    }
+
+    override suspend fun deleteSharedFolderInvite(
+        filterId: Int,
+        slug: String,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("deleteSharedFolderInvite failed") { activeHandle ->
+            core.native.deleteSharedFolderInvite(activeHandle, filterId, slug)
+        }
+    }
+
+    override suspend fun getSharedFolderInvites(
+        filterId: Int,
+    ): Outcome<SharedFolderInvites> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getSharedFolderInvites failed") { activeHandle ->
+            core.native.getSharedFolderInvites(activeHandle, filterId).toModel()
+        }
+    }
+
+    override suspend fun checkSharedFolderInvite(
+        slug: String,
+    ): Outcome<SharedFolderPreview> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("checkSharedFolderInvite failed") { activeHandle ->
+            core.native.checkSharedFolderInvite(activeHandle, slug).toModel()
+        }
+    }
+
+    override suspend fun joinSharedFolderInvite(
+        slug: String,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("joinSharedFolderInvite failed") { activeHandle ->
+            core.native.joinSharedFolderInvite(activeHandle, slug, chatIds.map(PeerId::value))
+            core.invalidateFolders()
+            Unit
+        }
+    }
+
+    override suspend fun getSharedFolderUpdates(
+        filterId: Int,
+    ): Outcome<List<SharedFolderChat>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getSharedFolderUpdates failed") { activeHandle ->
+            core.native.getSharedFolderUpdates(activeHandle, filterId).chats.map { it.toModel() }
+        }
+    }
+
+    override suspend fun joinSharedFolderUpdates(
+        filterId: Int,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("joinSharedFolderUpdates failed") { activeHandle ->
+            core.native.joinSharedFolderUpdates(
+                activeHandle,
+                filterId,
+                chatIds.map(PeerId::value),
+            )
+            core.invalidateFolders()
+            Unit
+        }
+    }
+
+    override suspend fun hideSharedFolderUpdates(filterId: Int): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("hideSharedFolderUpdates failed") { activeHandle ->
+            core.native.hideSharedFolderUpdates(activeHandle, filterId)
+        }
+    }
+
+    override suspend fun getSharedFolderLeaveSuggestions(
+        filterId: Int,
+    ): Outcome<List<SharedFolderChat>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getSharedFolderLeaveSuggestions failed") { activeHandle ->
+            core.native.getSharedFolderLeaveSuggestions(activeHandle, filterId)
+                .map { it.toModel() }
+        }
+    }
+
+    override suspend fun leaveSharedFolder(
+        filterId: Int,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("leaveSharedFolder failed") { activeHandle ->
+            core.native.leaveSharedFolder(activeHandle, filterId, chatIds.map(PeerId::value))
+            core.invalidateFolders()
+            Unit
+        }
+    }
+
+    override suspend fun getSharedFolderRights(
+        filterId: Int,
+    ): Outcome<SharedFolderRights> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("getSharedFolderRights failed") { activeHandle ->
+            core.native.getSharedFolderRights(activeHandle, filterId).toModel()
         }
     }
 
@@ -460,6 +654,140 @@ internal class ChatApi(
         }
     }
 
+    override suspend fun createForumTopic(
+        chatId: PeerId,
+        title: String,
+        randomId: Long,
+        iconColor: Int?,
+        iconEmojiId: Long?,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("createForumTopic failed") { activeHandle ->
+            core.native.createForumTopic(
+                activeHandle,
+                chatId.value,
+                title,
+                randomId,
+                iconColor,
+                iconEmojiId,
+            )
+        }
+    }
+
+    override suspend fun editForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+        title: String?,
+        iconEmojiId: Long?,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("editForumTopic failed") { activeHandle ->
+            core.native.editForumTopic(activeHandle, chatId.value, topicId, title, iconEmojiId)
+        }
+    }
+
+    override suspend fun pinForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+        pinned: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("pinForumTopic failed") { activeHandle ->
+            core.native.pinForumTopic(activeHandle, chatId.value, topicId, pinned)
+        }
+    }
+
+    override suspend fun reorderPinnedForumTopics(
+        chatId: PeerId,
+        order: List<Int>,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("reorderPinnedForumTopics failed") { activeHandle ->
+            core.native.reorderPinnedForumTopics(activeHandle, chatId.value, order, false)
+        }
+    }
+
+    override suspend fun deleteForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("deleteForumTopic failed") { activeHandle ->
+            core.native.deleteForumTopic(activeHandle, chatId.value, topicId)
+        }
+    }
+
+    override suspend fun getForumTopicNotifications(
+        chatId: PeerId,
+        topicId: Int,
+    ): Outcome<NotifySettings> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getForumTopicNotifications failed") { activeHandle ->
+            core.native.getForumTopicNotifications(activeHandle, chatId.value, topicId).toModel()
+        }
+    }
+
+    override suspend fun setForumTopicNotifications(
+        chatId: PeerId,
+        topicId: Int,
+        showPreviews: Boolean?,
+        silent: Boolean?,
+        muteUntil: Int?,
+        storiesMuted: Boolean?,
+        storiesHideSender: Boolean?,
+        sound: String,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setForumTopicNotifications failed") { activeHandle ->
+            core.native.setForumTopicNotifications(
+                activeHandle,
+                chatId.value,
+                topicId,
+                showPreviews,
+                silent,
+                muteUntil,
+                storiesMuted,
+                storiesHideSender,
+                sound,
+            )
+        }
+    }
+
+    override suspend fun setForumTopicMute(
+        chatId: PeerId,
+        topicId: Int,
+        muteUntil: Int,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setForumTopicMute failed") { activeHandle ->
+            core.native.setForumTopicMute(activeHandle, chatId.value, topicId, muteUntil)
+        }
+    }
+
     override suspend fun joinChat(chatId: PeerId): Outcome<JoinMembership> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
@@ -490,7 +818,262 @@ internal class ChatApi(
             core.native.unblockUser(activeHandle, chatId.value)
         }
     }
+
+    override suspend fun canManageInvites(chatId: PeerId): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("canManageInvites failed") { activeHandle ->
+            core.native.canManageInvites(activeHandle, chatId.value)
+        }
+    }
+
+    override suspend fun exportChatInvite(
+        chatId: PeerId,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean,
+    ): Outcome<ChatInviteLink> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.exportChatInvite failed") { activeHandle ->
+            core.native.exportChatInvite(
+                activeHandle,
+                chatId.value,
+                title,
+                expireDate,
+                usageLimit,
+                requestNeeded,
+            ).toModel()
+        }
+    }
+
+    override suspend fun editChatInvite(
+        chatId: PeerId,
+        link: String,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean?,
+        revoked: Boolean,
+    ): Outcome<ChatInviteLink> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.editExportedChatInvite failed") { activeHandle ->
+            core.native.editChatInvite(
+                activeHandle,
+                chatId.value,
+                link,
+                title,
+                expireDate,
+                usageLimit,
+                requestNeeded,
+                revoked,
+            ).toModel()
+        }
+    }
+
+    override suspend fun getChatInvites(
+        chatId: PeerId,
+        revoked: Boolean,
+        offsetDate: Int?,
+        offsetLink: String?,
+        limit: Int,
+    ): Outcome<ChatInvitesPage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("messages.getExportedChatInvites failed") { activeHandle ->
+            core.native.getChatInvites(
+                activeHandle,
+                chatId.value,
+                revoked,
+                offsetDate,
+                offsetLink,
+                limit,
+            ).toModel()
+        }
+    }
+
+    override suspend fun deleteChatInvite(chatId: PeerId, link: String): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.deleteExportedChatInvite failed") { activeHandle ->
+            core.native.deleteChatInvite(activeHandle, chatId.value, link)
+        }
+    }
+
+    override suspend fun checkChatInvite(hash: String): Outcome<InvitePreview> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("messages.checkChatInvite failed") { activeHandle ->
+            core.native.checkChatInvite(activeHandle, hash).toModel()
+        }
+    }
+
+    override suspend fun joinChatInvite(hash: String): Outcome<PeerId> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.importChatInvite failed") { activeHandle ->
+            PeerId(core.native.joinChatInvite(activeHandle, hash))
+        }
+    }
+
+    override suspend fun getChatInviteImporters(
+        chatId: PeerId,
+        link: String?,
+        requested: Boolean,
+        offsetDate: Int?,
+        offsetUserId: PeerId?,
+        limit: Int,
+    ): Outcome<ChatInviteImportersPage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("messages.getChatInviteImporters failed") { activeHandle ->
+            core.native.getChatInviteImporters(
+                activeHandle,
+                chatId.value,
+                link,
+                requested,
+                offsetDate,
+                offsetUserId?.value,
+                limit,
+            ).toModel()
+        }
+    }
+
+    override suspend fun resolveChatJoinRequest(
+        chatId: PeerId,
+        userId: PeerId,
+        approved: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.hideChatJoinRequest failed") { activeHandle ->
+            core.native.resolveChatJoinRequest(activeHandle, chatId.value, userId.value, approved)
+        }
+    }
+
+    override suspend fun resolveAllChatJoinRequests(
+        chatId: PeerId,
+        link: String?,
+        approved: Boolean,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.hideAllChatJoinRequests failed") { activeHandle ->
+            core.native.resolveAllChatJoinRequests(activeHandle, chatId.value, link, approved)
+        }
+    }
+
+    override suspend fun pinChat(chatId: PeerId, pinned: Boolean): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("pinChat failed") { activeHandle ->
+            core.native.pinChat(activeHandle, chatId.value, pinned)
+        }
+    }
+
+    override suspend fun blockUser(chatId: PeerId): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("contacts.block failed") { activeHandle ->
+            core.native.blockUser(activeHandle, chatId.value)
+        }
+    }
+
+    override suspend fun setChatActivity(
+        chatId: PeerId,
+        topicId: Int,
+        action: ChatActionKind,
+        progress: Int,
+    ): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("setChatActivity failed") { activeHandle ->
+            core.native.setChatActivity(
+                activeHandle, chatId.value, topicId, action.wire, progress,
+            )
+        }
+    }
 }
+
+private fun ChatInviteLinkDto.toModel(): ChatInviteLink = ChatInviteLink(
+    link = link,
+    title = title,
+    adminId = PeerId(adminId),
+    date = date,
+    expireDate = expireDate,
+    usageLimit = usageLimit,
+    usage = usage,
+    requested = requested,
+    revoked = revoked,
+    permanent = permanent,
+    requestNeeded = requestNeeded,
+    publicJoinRequests = publicJoinRequests,
+)
+
+private fun ChatInvitesPageDto.toModel(): ChatInvitesPage = ChatInvitesPage(
+    count = count,
+    invites = invites.map { it.toModel() },
+)
+
+private fun InvitePreviewDto.toModel(): InvitePreview = InvitePreview(
+    title = title,
+    about = about,
+    participantsCount = participantsCount,
+    isChannel = isChannel,
+    isBroadcast = isBroadcast,
+    isMegagroup = isMegagroup,
+    requestNeeded = requestNeeded,
+    verified = verified,
+    scam = scam,
+    fake = fake,
+    alreadyJoined = alreadyJoined,
+    chatId = PeerId(chatId),
+    expires = expires,
+)
+
+private fun ChatInviteImporterDto.toModel(): ChatInviteImporter = ChatInviteImporter(
+    userId = PeerId(userId),
+    name = name,
+    username = username,
+    date = date,
+    about = about,
+    requested = requested,
+    approvedBy = approvedBy?.let(::PeerId),
+)
+
+private fun ChatInviteImportersPageDto.toModel(): ChatInviteImportersPage =
+    ChatInviteImportersPage(
+        count = count,
+        importers = importers.map { it.toModel() },
+    )
 
 private fun ArchiveSettingsDto.toModel(): ArchiveSettings =
     ArchiveSettings(

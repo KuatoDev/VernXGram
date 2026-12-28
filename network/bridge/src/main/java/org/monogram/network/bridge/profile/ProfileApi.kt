@@ -2,18 +2,26 @@ package org.monogram.network.bridge.profile
 
 import org.monogram.core.common.AppLog
 import org.monogram.core.common.Outcome
+import org.monogram.core.models.BlockedPeer
+import org.monogram.core.models.BlockedPeersPage
 import org.monogram.core.models.BotCallbackAnswer
 import org.monogram.core.models.BotCommand
 import org.monogram.core.models.Chat
 import org.monogram.core.models.ContactsSearch
+import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.GlobalMessageSearch
+import org.monogram.core.models.GroupAdminRights
+import org.monogram.core.models.GroupBannedRights
+import org.monogram.core.models.GroupManagementState
 import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.Message
+import org.monogram.core.models.ParticipantRights
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ProfileMemberPage
 import org.monogram.core.models.ProfileTab
 import org.monogram.core.models.ProfileTabCounts
+import org.monogram.core.models.ReactionChoice
 import org.monogram.core.models.ResolvedPeer
 import org.monogram.core.models.SearchPeer
 import org.monogram.core.models.StickerCatalog
@@ -127,6 +135,163 @@ internal class ProfileApi(
         editSelfProfile("uploadSelfPhoto failed") { handle ->
             core.native.uploadSelfPhoto(handle, item.toDto())
         }
+
+    override suspend fun createGroup(
+        title: String,
+        memberIds: List<PeerId>,
+    ): Outcome<CreatedChat> = groupWrite("createGroup failed") { handle ->
+        core.native.createGroup(handle, title, memberIds.map { it.value }).toModel()
+    }
+
+    override suspend fun createChannel(
+        title: String,
+        about: String,
+        kind: String,
+    ): Outcome<CreatedChat> = groupWrite("createChannel failed") { handle ->
+        core.native.createChannel(handle, title, about, kind).toModel()
+    }
+
+    override suspend fun getGroupManagementState(
+        chatId: PeerId,
+    ): Outcome<GroupManagementState> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getGroupManagementState failed") { handle ->
+            core.native.getGroupManagementState(handle, chatId.value).toModel()
+        }
+    }
+
+    override suspend fun getParticipantRights(
+        chatId: PeerId,
+        userId: PeerId,
+    ): Outcome<ParticipantRights> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getParticipantRights failed") { handle ->
+            core.native.getParticipantRights(handle, chatId.value, userId.value).toModel()
+        }
+    }
+
+    override suspend fun inviteChannelMembers(
+        chatId: PeerId,
+        memberIds: List<PeerId>,
+    ): Outcome<List<PeerId>> = groupWrite("inviteChannelMembers failed", chatId) { handle ->
+        core.native.inviteChannelMembers(handle, chatId.value, memberIds.map { it.value })
+            .map(::PeerId)
+    }
+
+    override suspend fun addGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+        forwardLimit: Int,
+    ): Outcome<List<PeerId>> = groupWrite("addGroupMember failed", chatId) { handle ->
+        core.native.addGroupMember(handle, chatId.value, userId.value, forwardLimit)
+            .map(::PeerId)
+    }
+
+    override suspend fun removeGroupMember(
+        chatId: PeerId,
+        userId: PeerId,
+        revokeHistory: Boolean,
+    ): Outcome<Unit> = groupWrite("removeGroupMember failed", chatId) { handle ->
+        core.native.removeGroupMember(handle, chatId.value, userId.value, revokeHistory)
+    }
+
+    override suspend fun setChannelAdmin(
+        chatId: PeerId,
+        userId: PeerId,
+        rights: GroupAdminRights,
+        rank: String?,
+    ): Outcome<Unit> = groupWrite("setChannelAdmin failed", chatId) { handle ->
+        core.native.setChannelAdmin(handle, chatId.value, userId.value, rights.toDto(), rank)
+    }
+
+    override suspend fun setGroupAdmin(
+        chatId: PeerId,
+        userId: PeerId,
+        isAdmin: Boolean,
+    ): Outcome<Unit> = groupWrite("setGroupAdmin failed", chatId) { handle ->
+        core.native.setGroupAdmin(handle, chatId.value, userId.value, isAdmin)
+    }
+
+    override suspend fun setChannelRestrictions(
+        chatId: PeerId,
+        participantId: PeerId,
+        rights: GroupBannedRights,
+    ): Outcome<Unit> = groupWrite("setChannelRestrictions failed", chatId) { handle ->
+        core.native.setChannelRestrictions(
+            handle,
+            chatId.value,
+            participantId.value,
+            rights.toDto(),
+        )
+    }
+
+    override suspend fun setGroupTitle(chatId: PeerId, title: String): Outcome<Unit> =
+        groupWrite("setGroupTitle failed", chatId) { handle ->
+            core.native.setGroupTitle(handle, chatId.value, title)
+        }
+
+    override suspend fun setGroupPhoto(chatId: PeerId, item: UploadItem): Outcome<Unit> =
+        groupWrite("setGroupPhoto failed", chatId) { handle ->
+            core.native.setGroupPhoto(handle, chatId.value, item.toDto())
+        }
+
+    override suspend fun setGroupAbout(chatId: PeerId, about: String): Outcome<Unit> =
+        groupWrite("setGroupAbout failed", chatId) { handle ->
+            core.native.setGroupAbout(handle, chatId.value, about)
+        }
+
+    override suspend fun setGroupUsername(chatId: PeerId, username: String): Outcome<Unit> =
+        groupWrite("setGroupUsername failed", chatId) { handle ->
+            core.native.setGroupUsername(handle, chatId.value, username)
+        }
+
+    override suspend fun setDefaultRestrictions(
+        chatId: PeerId,
+        rights: GroupBannedRights,
+    ): Outcome<Unit> = groupWrite("setDefaultRestrictions failed", chatId) { handle ->
+        core.native.setDefaultRestrictions(handle, chatId.value, rights.toDto())
+    }
+
+    override suspend fun transferGroupOwnership(
+        chatId: PeerId,
+        userId: PeerId,
+        password: String,
+    ): Outcome<Unit> = groupWrite("transferGroupOwnership failed", chatId) { handle ->
+        core.native.transferGroupOwnership(handle, chatId.value, userId.value, password)
+    }
+
+    override suspend fun setForumEnabled(
+        chatId: PeerId,
+        enabled: Boolean,
+        tabs: Boolean,
+    ): Outcome<Unit> = groupWrite("setForumEnabled failed", chatId) { handle ->
+        core.native.setForumEnabled(handle, chatId.value, enabled, tabs)
+    }
+
+    private suspend fun <T> groupWrite(
+        fallback: String,
+        chatId: PeerId? = null,
+        block: (Long) -> T,
+    ): Outcome<T> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite(fallback) { handle ->
+            val result = block(handle)
+            if (chatId != null) {
+                synchronized(cacheLock) { cache.remove(chatId.value) }
+                core.invalidateProfile(chatId.value)
+            }
+            result
+        }
+    }
 
     private suspend fun editSelfProfile(
         fallback: String,
@@ -446,6 +611,103 @@ internal class ProfileApi(
             core.native
                 .getBotCallbackAnswer(activeHandle, chatId.value, messageId, dataHex)
                 .toModel()
+        }
+    }
+
+    override suspend fun getBlockedPeers(offset: Int): Outcome<BlockedPeersPage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getBlockedPeers failed") { activeHandle ->
+            val page = core.native.getBlockedPeers(activeHandle, offset)
+            BlockedPeersPage(
+                peers = page.peers.map { peer ->
+                    BlockedPeer(
+                        id = PeerId(peer.id),
+                        title = peer.title,
+                        username = peer.username,
+                        canUnblock = peer.canUnblock,
+                    )
+                },
+                nextOffset = page.nextOffset,
+            )
+        }
+    }
+
+    override suspend fun addContact(
+        peerId: PeerId,
+        firstName: String,
+        lastName: String,
+    ): Outcome<Unit> {
+        if (firstName.isBlank()) return Outcome.Err("contact first name required")
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("addContact failed") { activeHandle ->
+            core.native.addContact(activeHandle, peerId.value, firstName.trim(), lastName.trim())
+        }
+    }
+
+    override suspend fun searchGlobalFiltered(
+        query: String,
+        filter: String,
+        offsetRate: Int,
+        offsetPeerId: PeerId,
+        offsetId: Int,
+        limit: Int,
+        folderId: Int,
+    ): Outcome<GlobalMessageSearch> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("searchGlobalFiltered failed") { activeHandle ->
+            core.native
+                .searchGlobalFiltered(
+                    activeHandle,
+                    query,
+                    filter,
+                    offsetRate,
+                    offsetPeerId.value,
+                    offsetId,
+                    limit,
+                    folderId,
+                ).toModel()
+        }
+    }
+
+    override suspend fun getDefaultReaction(): Outcome<ReactionChoice?> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getDefaultReaction failed") { activeHandle ->
+            core.native.getDefaultReaction(activeHandle)?.let { choice ->
+                ReactionChoice(emoticon = choice.emoticon, documentId = choice.documentId)
+            }
+        }
+    }
+
+    override suspend fun getStandardReactions(): Outcome<List<String>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getStandardReactions failed") { activeHandle ->
+            core.native.getStandardReactions(activeHandle)
+        }
+    }
+
+    override suspend fun setDefaultEmojiReaction(emoticon: String): Outcome<Boolean> {
+        if (emoticon.isBlank()) return Outcome.Err("default reaction emoticon required")
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("setDefaultEmojiReaction failed") { activeHandle ->
+            core.native.setDefaultEmojiReaction(activeHandle, emoticon)
         }
     }
 }

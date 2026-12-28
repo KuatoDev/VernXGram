@@ -8,14 +8,18 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -53,6 +57,7 @@ import org.monogram.core.ui.components.ProfileSkeleton
 import org.monogram.core.ui.loading.MonogramRefreshBox
 import org.monogram.core.ui.rememberCacheGeneration
 import org.monogram.feature.profile.ProfileComponent
+import org.monogram.feature.profile.ProfilePanel
 import org.monogram.feature.profile.R
 import org.monogram.network.http.MediaPriority
 import org.monogram.network.http.MediaRepository
@@ -90,6 +95,7 @@ fun ProfileContent(
     val clipboard = LocalClipboard.current
     var showAvatar by rememberSaveable { mutableStateOf(false) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
+    var managementDialog by remember { mutableStateOf<ManagementDialog?>(null) }
     LaunchedEffect(state.editSavedCount) {
         if (state.editSavedCount > 0) showEdit = false
     }
@@ -164,6 +170,27 @@ fun ProfileContent(
                 error = state.error,
                 onRetry = component::onRefresh,
             )
+            // Invite errors surface here when the invites panel itself is not
+            // shown (for example the rights check failed); the panel header
+            // shows them otherwise.
+            state.inviteError?.takeIf { state.selectedPanel != ProfilePanel.Invites }
+                ?.let { error ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = component::onClearInviteError) {
+                            Text(stringResource(R.string.profile_edit_cancel))
+                        }
+                    }
+                }
             MonogramRefreshBox(
                 isRefreshing = pullRefreshing,
                 onRefresh = {
@@ -221,6 +248,28 @@ fun ProfileContent(
                                     modifier = Modifier.animateItem(),
                                 )
                             }
+                            item(key = "management") {
+                                Box(modifier = Modifier.animateItem()) {
+                                    ProfileManagementSection(
+                                        state = state,
+                                        component = component,
+                                        onOpenDialog = { managementDialog = it },
+                                    )
+                                }
+                            }
+                            item(key = "user-actions") {
+                                ProfileUserActions(
+                                    profile = profile,
+                                    state = state,
+                                    onBlock = component::onBlockUser,
+                                    onUnblock = component::onUnblockUser,
+                                    onAddContact = component::onAddContact,
+                                    onClearError = component::onClearActionError,
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(vertical = 8.dp),
+                                )
+                            }
                             item(key = "panels") {
                                 Box(modifier = Modifier.animateItem()) {
                                     ProfilePanelStrip(
@@ -233,6 +282,10 @@ fun ProfileContent(
                                 state = state,
                                 component = component,
                                 onOpenMedia = { selectedMedia = it },
+                                onMemberMenu = { member ->
+                                    component.onClearManagementError()
+                                    managementDialog = ManagementDialog.MemberMenu(member)
+                                },
                             )
                         }
                     } else if (state.loading) {
@@ -242,6 +295,12 @@ fun ProfileContent(
             }
         }
     }
+    ProfileManagementDialogs(
+        state = state,
+        component = component,
+        dialog = managementDialog,
+        onDialogChange = { managementDialog = it },
+    )
     if (showEdit && profile != null && profile.isSelf) {
         ProfileEditDialog(
             profile = profile,

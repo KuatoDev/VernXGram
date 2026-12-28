@@ -40,6 +40,7 @@ import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageId
 import org.monogram.core.models.MessageSendOptions
+import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.TextEntity
@@ -566,6 +567,21 @@ class DialogComponent(
     fun onLoadReactionUsers(messageId: Int) =
         store.accept(DialogStore.Intent.LoadReactionUsers(messageId))
 
+    fun onLoadFilteredReactionUsers(messageId: Int, emoticon: String, documentId: Long) =
+        store.accept(DialogStore.Intent.LoadFilteredReactionUsers(messageId, emoticon, documentId))
+
+    fun onSearchGifs(query: String) = store.accept(DialogStore.Intent.SearchGifs(query))
+
+    fun onLoadMoreGifSearch() = store.accept(DialogStore.Intent.LoadMoreGifSearch)
+
+    fun onSendGifSearchResult(resultId: String) =
+        store.accept(DialogStore.Intent.SendGifSearchResult(resultId))
+
+    fun onSetRichComposer(enabled: Boolean) =
+        store.accept(DialogStore.Intent.SetRichComposer(enabled))
+
+    fun onClearRichError() = store.accept(DialogStore.Intent.ClearRichError)
+
     fun onLoadPollVoters(messageId: Int) =
         store.accept(DialogStore.Intent.LoadPollVoters(messageId))
 
@@ -589,6 +605,12 @@ class DialogComponent(
 
     fun onSendSticker(pack: StickerPack, documentId: Long) =
         store.accept(DialogStore.Intent.SendSticker(pack, documentId))
+
+    fun onLoadStickerSuggestions(emoticon: String) =
+        store.accept(DialogStore.Intent.LoadStickerSuggestions(emoticon))
+
+    fun onSendSuggestedSticker(documentId: Long) =
+        store.accept(DialogStore.Intent.SendSuggestedSticker(documentId))
 
     fun onReact(
         messageId: Int,
@@ -625,6 +647,46 @@ class DialogComponent(
         topicId: Int,
         hidden: Boolean,
     ) = store.accept(DialogStore.Intent.ToggleTopicHidden(topicId, hidden))
+
+    fun onCreateTopic(
+        title: String,
+        randomId: Long,
+        iconColor: Int?,
+        iconEmojiId: Long?,
+    ) = store.accept(DialogStore.Intent.CreateTopic(title, randomId, iconColor, iconEmojiId))
+
+    fun onEditTopic(
+        topicId: Int,
+        title: String?,
+        iconEmojiId: Long?,
+    ) = store.accept(DialogStore.Intent.EditTopic(topicId, title, iconEmojiId))
+
+    fun onPinTopic(
+        topicId: Int,
+        pinned: Boolean,
+    ) = store.accept(DialogStore.Intent.PinTopic(topicId, pinned))
+
+    fun onReorderPinnedTopics(order: List<Int>) =
+        store.accept(DialogStore.Intent.ReorderPinnedTopics(order))
+
+    fun onDeleteTopic(topicId: Int) = store.accept(DialogStore.Intent.DeleteTopic(topicId))
+
+    fun onLoadTopicNotifications(topicId: Int) =
+        store.accept(DialogStore.Intent.LoadTopicNotifications(topicId))
+
+    fun onSetTopicNotifications(
+        topicId: Int,
+        settings: NotifySettings,
+    ) = store.accept(DialogStore.Intent.SetTopicNotifications(topicId, settings))
+
+    fun onSetTopicMute(
+        topicId: Int,
+        muteUntil: Int,
+    ) = store.accept(DialogStore.Intent.SetTopicMute(topicId, muteUntil))
+
+    fun onClearTopicActionError() = store.accept(DialogStore.Intent.ClearTopicActionError)
+
+    fun onLoadEmojiCatalog() = store.accept(DialogStore.Intent.LoadEmojiCatalog)
 
     fun onRemoveChecklistItem(
         message: Message,

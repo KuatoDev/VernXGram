@@ -262,6 +262,10 @@ fun ChatsContent(
         }
     var archiveOpen by rememberSaveable { mutableStateOf(false) }
     var contactsOpen by rememberSaveable { mutableStateOf(false) }
+    var createChatKind by remember { mutableStateOf<CreateChatKind?>(null) }
+    var createdWithMissing by remember {
+        mutableStateOf<org.monogram.core.models.CreatedChat?>(null)
+    }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var folderMenu by remember { mutableStateOf<FolderChipItem?>(null) }
     var folderIconPicker by remember { mutableStateOf<FolderChipItem?>(null) }
@@ -1063,6 +1067,8 @@ fun ChatsContent(
                                 listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                 onOpenSearchMessage = stableOpenSearchMessage,
                                 onRetrySearch = stableRetrySearch,
+                                searchFilter = state.searchFilter,
+                                onSearchFilterChanged = component::onSearchFilterChanged,
                             )
                         } else {
                             FolderTransition(
@@ -1150,6 +1156,11 @@ fun ChatsContent(
                                     onMarkRead = stableMarkReadOne,
                                     onMarkUnread = stableMarkUnread,
                                     onSetArchived = stableSetArchived,
+                                    onSetPinned = if (folderId == null && !viewingArchive) {
+                                        component::onSetPinned
+                                    } else {
+                                        null
+                                    },
                                     doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
                                     onClearSearch = stableQueryChanged,
                                     onLoadMore = stableLoadMore,
@@ -1195,6 +1206,8 @@ fun ChatsContent(
                                     listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
                                     onOpenSearchMessage = stableOpenSearchMessage,
                                     onRetrySearch = stableRetrySearch,
+                                    searchFilter = state.searchFilter,
+                                    onSearchFilterChanged = component::onSearchFilterChanged,
                                     // Beside the bottom folder bar the FAB needs no
                                     // clearance of its own; the bar's 72.dp covers it.
                                     bottomFabClearance = !selectingRecipient &&
@@ -1314,6 +1327,61 @@ fun ChatsContent(
             onOpenChat = { id ->
                 contactsOpen = false
                 stableOpenChat(id)
+            },
+            onCreateGroup = {
+                contactsOpen = false
+                createChatKind = CreateChatKind.Group
+            },
+            onCreateChannel = {
+                contactsOpen = false
+                createChatKind = CreateChatKind.Channel
+            },
+        )
+    }
+    createChatKind?.let { kind ->
+        CreateChatDialog(
+            kind = kind,
+            selfPeerId = selfPeerId,
+            loadContacts = component::loadContacts,
+            createGroup = component::createGroup,
+            createChannel = component::createChannel,
+            onDismiss = { createChatKind = null },
+            onCreated = { created ->
+                createChatKind = null
+                if (created.missingInviteeIds.isEmpty()) {
+                    stableOpenChat(created.chatId)
+                } else {
+                    createdWithMissing = created
+                }
+            },
+        )
+    }
+    createdWithMissing?.let { created ->
+        AlertDialog(
+            onDismissRequest = { createdWithMissing = null },
+            title = { Text(stringResource(R.string.chats_create_missing_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.chats_create_missing_invitees,
+                        created.missingInviteeIds.joinToString(", ") { it.value.toString() },
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        createdWithMissing = null
+                        stableOpenChat(created.chatId)
+                    },
+                ) {
+                    Text(stringResource(R.string.chats_create_open))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { createdWithMissing = null }) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
             },
         )
     }
@@ -1474,6 +1542,26 @@ fun ChatsContent(
             },
         )
     }
+    if (state.pinningChatId != null) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.chats_pin_action)) },
+            text = { CircularProgressIndicator(modifier = Modifier.size(24.dp)) },
+            confirmButton = {},
+        )
+    }
+    state.pinError?.let { failure ->
+        AlertDialog(
+            onDismissRequest = component::onDismissPinError,
+            title = { Text(stringResource(R.string.chats_pin_failed)) },
+            text = { Text(failure.message) },
+            confirmButton = {
+                TextButton(onClick = component::onDismissPinError) {
+                    Text(stringResource(R.string.chats_share_cancel))
+                }
+            },
+        )
+    }
     state.preview?.let { preview ->
         ChatPreviewSheet(
             preview = preview,
@@ -1504,6 +1592,10 @@ internal fun ChatRowMenu(
     archiveLabel: String,
     unarchiveLabel: String,
     onSetArchived: (Boolean) -> Unit,
+    pinned: Boolean = false,
+    pinLabel: String = "",
+    unpinLabel: String = "",
+    onSetPinned: ((Boolean) -> Unit)? = null,
     locked: Boolean = false,
     lockChatLabel: String = "",
     removeLockLabel: String = "",
@@ -1536,6 +1628,13 @@ internal fun ChatRowMenu(
                     text = addToHomeLabel,
                     icon = Icons.Outlined.PushPin,
                     onClick = onAddToHomeScreen,
+                )
+            }
+            if (onSetPinned != null && pinLabel.isNotBlank()) {
+                AppMenuItem(
+                    text = if (pinned) unpinLabel else pinLabel,
+                    icon = Icons.Outlined.PushPin,
+                    onClick = { onSetPinned(!pinned) },
                 )
             }
             AppMenuItem(

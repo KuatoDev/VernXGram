@@ -5,23 +5,33 @@ import uniffi.monogram_mtproto.AiTextToneDto
 import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.AuthCodeSent
 import uniffi.monogram_mtproto.AuthSignedIn
+import uniffi.monogram_mtproto.BlockedPeersPage
 import uniffi.monogram_mtproto.BotCallbackAnswerDto
 import uniffi.monogram_mtproto.ChatDto
+import uniffi.monogram_mtproto.ChatInviteImportersPageDto
+import uniffi.monogram_mtproto.ChatInviteLinkDto
+import uniffi.monogram_mtproto.ChatInvitesPageDto
 import uniffi.monogram_mtproto.ContactsSearchDto
+import uniffi.monogram_mtproto.CreatedChatDto
 import uniffi.monogram_mtproto.DeviceSessionDto
 import uniffi.monogram_mtproto.DialogsPageDto
 import uniffi.monogram_mtproto.DiscussionDto
 import uniffi.monogram_mtproto.FolderDto
 import uniffi.monogram_mtproto.ForumTopicsPageDto
 import uniffi.monogram_mtproto.GlobalMessageSearchDto
+import uniffi.monogram_mtproto.GroupAdminRightsDto
+import uniffi.monogram_mtproto.GroupBannedRightsDto
+import uniffi.monogram_mtproto.GroupManagementStateDto
 import uniffi.monogram_mtproto.InlineBotResultsDto
 import uniffi.monogram_mtproto.InstantViewDto
+import uniffi.monogram_mtproto.InvitePreviewDto
 import uniffi.monogram_mtproto.MessageDto
 import uniffi.monogram_mtproto.MessagesPageDto
 import uniffi.monogram_mtproto.MtprotoException
 import uniffi.monogram_mtproto.NotifyExceptionDto
 import uniffi.monogram_mtproto.NotifySettingsDto
 import uniffi.monogram_mtproto.OutboxReadDto
+import uniffi.monogram_mtproto.ParticipantRightsDto
 import uniffi.monogram_mtproto.PollVotersDto
 import uniffi.monogram_mtproto.ProfileDto
 import uniffi.monogram_mtproto.QrLoginDto
@@ -30,7 +40,14 @@ import uniffi.monogram_mtproto.ReactionPeersDto
 import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
+import uniffi.monogram_mtproto.RichMessagePolicyDto
 import uniffi.monogram_mtproto.SavedGifDto
+import uniffi.monogram_mtproto.SharedFolderChatDto
+import uniffi.monogram_mtproto.SharedFolderInviteDto
+import uniffi.monogram_mtproto.SharedFolderInvitesDto
+import uniffi.monogram_mtproto.SharedFolderPreviewDto
+import uniffi.monogram_mtproto.SharedFolderRightsDto
+import uniffi.monogram_mtproto.SharedFolderUpdatesDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.StickerListDto
 import uniffi.monogram_mtproto.StickerPackDto
@@ -374,6 +391,88 @@ interface MtprotoNative {
         order: List<Int>,
     ): Unit = throw MtprotoException.Message("folder order requires native rebuild")
 
+    @Throws(MtprotoException::class)
+    fun exportSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        title: String,
+        chatIds: List<Long>,
+    ): SharedFolderInviteDto = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        slug: String,
+        title: String?,
+        chatIds: List<Long>?,
+    ): SharedFolderInviteDto = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        slug: String,
+    ): Unit = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSharedFolderInvites(
+        handle: Long,
+        filterId: Int,
+    ): SharedFolderInvitesDto = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun checkSharedFolderInvite(
+        handle: Long,
+        slug: String,
+    ): SharedFolderPreviewDto = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun joinSharedFolderInvite(
+        handle: Long,
+        slug: String,
+        chatIds: List<Long>,
+    ): Unit = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+    ): SharedFolderUpdatesDto = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun joinSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+        chatIds: List<Long>,
+    ): Unit = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun hideSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+    ): Unit = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSharedFolderLeaveSuggestions(
+        handle: Long,
+        filterId: Int,
+    ): List<SharedFolderChatDto> =
+        throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun leaveSharedFolder(
+        handle: Long,
+        filterId: Int,
+        chatIds: List<Long>,
+    ): Unit = throw MtprotoException.Message("shared folders require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getSharedFolderRights(
+        handle: Long,
+        filterId: Int,
+    ): SharedFolderRightsDto = throw MtprotoException.Message("shared folders require native rebuild")
+
     /** Moves a dialog into (`archived = true`, folder 1) or out of the archive. */
     @Throws(MtprotoException::class)
     fun archiveChat(
@@ -469,6 +568,77 @@ interface MtprotoNative {
     ): Unit = throw MtprotoException.Message("edit forum topic requires native rebuild")
 
     @Throws(MtprotoException::class)
+    fun createForumTopic(
+        handle: Long,
+        chatId: Long,
+        title: String,
+        randomId: Long,
+        iconColor: Int?,
+        iconEmojiId: Long?,
+    ): Unit = throw MtprotoException.Message("create forum topic requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        title: String?,
+        iconEmojiId: Long?,
+    ): Unit = throw MtprotoException.Message("edit forum topic requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun pinForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        pinned: Boolean,
+    ): Unit = throw MtprotoException.Message("pin forum topic requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun reorderPinnedForumTopics(
+        handle: Long,
+        chatId: Long,
+        order: List<Int>,
+        force: Boolean,
+    ): Unit = throw MtprotoException.Message("reorder pinned forum topics requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+    ): Unit = throw MtprotoException.Message("delete forum topic requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getForumTopicNotifications(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+    ): NotifySettingsDto =
+        throw MtprotoException.Message("forum topic notifications require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setForumTopicNotifications(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        showPreviews: Boolean?,
+        silent: Boolean?,
+        muteUntil: Int?,
+        storiesMuted: Boolean?,
+        storiesHideSender: Boolean?,
+        sound: String,
+    ): Unit = throw MtprotoException.Message("forum topic notifications require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setForumTopicMute(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        muteUntil: Int,
+    ): Unit = throw MtprotoException.Message("forum topic mute requires native rebuild")
+
+    @Throws(MtprotoException::class)
     fun loadMoreChats(
         handle: Long,
         offsetDate: Int,
@@ -554,6 +724,92 @@ interface MtprotoNative {
         handle: Long,
         chatId: Long,
     ): Boolean = throw MtprotoException.Message("pin rights require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun canManageInvites(
+        handle: Long,
+        chatId: Long,
+    ): Boolean = throw MtprotoException.Message("invite rights require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun exportChatInvite(
+        handle: Long,
+        chatId: Long,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean,
+    ): ChatInviteLinkDto = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editChatInvite(
+        handle: Long,
+        chatId: Long,
+        link: String,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean?,
+        revoked: Boolean,
+    ): ChatInviteLinkDto = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getChatInvites(
+        handle: Long,
+        chatId: Long,
+        revoked: Boolean,
+        offsetDate: Int?,
+        offsetLink: String?,
+        limit: Int,
+    ): ChatInvitesPageDto = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun deleteChatInvite(
+        handle: Long,
+        chatId: Long,
+        link: String,
+    ): Unit = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun checkChatInvite(
+        handle: Long,
+        hash: String,
+    ): InvitePreviewDto = throw MtprotoException.Message("invite links require native rebuild")
+
+    /** Returns the joined chat's peer id, or 0 when the updates do not name it. */
+    @Throws(MtprotoException::class)
+    fun joinChatInvite(
+        handle: Long,
+        hash: String,
+    ): Long = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getChatInviteImporters(
+        handle: Long,
+        chatId: Long,
+        link: String?,
+        requested: Boolean,
+        offsetDate: Int?,
+        offsetUserId: Long?,
+        limit: Int,
+    ): ChatInviteImportersPageDto =
+        throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun resolveChatJoinRequest(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        approved: Boolean,
+    ): Unit = throw MtprotoException.Message("invite links require native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun resolveAllChatJoinRequests(
+        handle: Long,
+        chatId: Long,
+        link: String?,
+        approved: Boolean,
+    ): Unit = throw MtprotoException.Message("invite links require native rebuild")
 
     @Throws(MtprotoException::class)
     fun getMessageReadParticipants(
@@ -1050,6 +1306,134 @@ interface MtprotoNative {
     )
 
     @Throws(MtprotoException::class)
+    fun createGroup(
+        handle: Long,
+        title: String,
+        memberIds: List<Long>,
+    ): CreatedChatDto = throw MtprotoException.Message("createGroup requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun createChannel(
+        handle: Long,
+        title: String,
+        about: String,
+        kind: String,
+    ): CreatedChatDto = throw MtprotoException.Message("createChannel requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun inviteChannelMembers(
+        handle: Long,
+        chatId: Long,
+        memberIds: List<Long>,
+    ): List<Long> = throw MtprotoException.Message("inviteChannelMembers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun addGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        forwardLimit: Int,
+    ): List<Long> = throw MtprotoException.Message("addGroupMember requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun removeGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        revokeHistory: Boolean,
+    ) = throw MtprotoException.Message("removeGroupMember requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setChannelAdmin(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        rights: GroupAdminRightsDto,
+        rank: String?,
+    ) = throw MtprotoException.Message("setChannelAdmin requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupAdmin(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        isAdmin: Boolean,
+    ) = throw MtprotoException.Message("setGroupAdmin requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setChannelRestrictions(
+        handle: Long,
+        chatId: Long,
+        participantId: Long,
+        rights: GroupBannedRightsDto,
+    ) = throw MtprotoException.Message("setChannelRestrictions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupTitle(
+        handle: Long,
+        chatId: Long,
+        title: String,
+    ) = throw MtprotoException.Message("setGroupTitle requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupPhoto(
+        handle: Long,
+        chatId: Long,
+        item: UploadItemDto,
+    ) = throw MtprotoException.Message("setGroupPhoto requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupAbout(
+        handle: Long,
+        chatId: Long,
+        about: String,
+    ) = throw MtprotoException.Message("setGroupAbout requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setGroupUsername(
+        handle: Long,
+        chatId: Long,
+        username: String,
+    ) = throw MtprotoException.Message("setGroupUsername requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setDefaultRestrictions(
+        handle: Long,
+        chatId: Long,
+        rights: GroupBannedRightsDto,
+    ) = throw MtprotoException.Message("setDefaultRestrictions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun transferGroupOwnership(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        password: String,
+    ) = throw MtprotoException.Message("transferGroupOwnership requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setForumEnabled(
+        handle: Long,
+        chatId: Long,
+        enabled: Boolean,
+        tabs: Boolean,
+    ) = throw MtprotoException.Message("setForumEnabled requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getGroupManagementState(
+        handle: Long,
+        chatId: Long,
+    ): GroupManagementStateDto = throw MtprotoException.Message("getGroupManagementState requires native rebuild")
+
+
+    @Throws(MtprotoException::class)
+    fun getParticipantRights(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+    ): ParticipantRightsDto = throw MtprotoException.Message("getParticipantRights requires native rebuild")
+
+    @Throws(MtprotoException::class)
     fun getGroupAdminTags(
         handle: Long,
         chatId: Long,
@@ -1479,6 +1863,123 @@ interface MtprotoNative {
         handle: Long,
         key: String,
     ): TextToolTextDto = throw MtprotoException.Message("text tools requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun pinChat(handle: Long, chatId: Long, pinned: Boolean): Unit =
+        throw MtprotoException.Message("pin chat requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun blockUser(handle: Long, chatId: Long): Unit =
+        throw MtprotoException.Message("block user requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getBlockedPeers(handle: Long, offset: Int): BlockedPeersPage =
+        throw MtprotoException.Message("blocked peers requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun addContact(handle: Long, peerId: Long, firstName: String, lastName: String): Unit =
+        throw MtprotoException.Message("add contact requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun searchGifs(handle: Long, chatId: Long, query: String, offset: String): InlineBotResultsDto =
+        throw MtprotoException.Message("gif search requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getFilteredMessageReactionsPage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        offset: String?,
+        filter: ReactionChoiceDto?,
+    ): ReactionPeersDto =
+        throw MtprotoException.Message("filtered reactions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun searchMessagesPageInTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        query: String,
+        filter: String,
+        offsetId: Int,
+        addOffset: Int,
+        limit: Int,
+    ): MessagesPageDto =
+        throw MtprotoException.Message("topic search requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun searchGlobalFiltered(
+        handle: Long,
+        query: String,
+        filter: String,
+        offsetRate: Int,
+        offsetPeerId: Long,
+        offsetId: Int,
+        limit: Int,
+        folderId: Int,
+    ): GlobalMessageSearchDto =
+        throw MtprotoException.Message("filtered global search requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setChatActivity(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        action: String,
+        progress: Int,
+    ): Unit = throw MtprotoException.Message("chat activity requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getDefaultReaction(handle: Long): ReactionChoiceDto? =
+        throw MtprotoException.Message("default reaction requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getStandardReactions(handle: Long): List<String> =
+        throw MtprotoException.Message("standard reactions requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun setDefaultEmojiReaction(handle: Long, emoticon: String): Boolean =
+        throw MtprotoException.Message("default reaction requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun saveRichCloudDraft(
+        handle: Long,
+        draft: uniffi.monogram_mtproto.CloudDraft,
+        markdown: String,
+    ): Unit = throw MtprotoException.Message("rich draft requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun decodeRichDraftMarkdown(layer: UInt, tl: ByteArray): String? =
+        throw MtprotoException.Message("rich draft requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun sendRichMessage(
+        handle: Long,
+        chatId: Long,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        clientRandomId: Long,
+        markdown: String,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): uniffi.monogram_mtproto.OutgoingMessageResult =
+        throw MtprotoException.Message("rich message requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun editRichMessage(handle: Long, chatId: Long, messageId: Int, markdown: String): Unit =
+        throw MtprotoException.Message("rich message requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun fetchEditableRichDocument(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        revision: Long,
+    ): String? = throw MtprotoException.Message("rich message requires native rebuild")
+
+    @Throws(MtprotoException::class)
+    fun getRichMessagePolicy(handle: Long): RichMessagePolicyDto =
+        throw MtprotoException.Message("rich message policy requires native rebuild")
+
 
     object Stub : MtprotoNative by MtprotoNativeStub
 

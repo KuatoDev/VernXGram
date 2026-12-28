@@ -5,11 +5,21 @@ import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.ForumTopicsPage
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.SharedFolderChat
+import org.monogram.core.models.SharedFolderInvite
+import org.monogram.core.models.SharedFolderInvites
+import org.monogram.core.models.SharedFolderPreview
+import org.monogram.core.models.SharedFolderRights
 import org.monogram.core.models.isForcedVerifiedChat
 import uniffi.monogram_mtproto.ChatDto
 import uniffi.monogram_mtproto.FolderDto
 import uniffi.monogram_mtproto.ForumTopicDto
 import uniffi.monogram_mtproto.ForumTopicsPageDto
+import uniffi.monogram_mtproto.SharedFolderChatDto
+import uniffi.monogram_mtproto.SharedFolderInviteDto
+import uniffi.monogram_mtproto.SharedFolderInvitesDto
+import uniffi.monogram_mtproto.SharedFolderPreviewDto
+import uniffi.monogram_mtproto.SharedFolderRightsDto
 
 internal fun List<ChatDto>.toChatModels(assignPinOrder: Boolean = true): List<Chat> {
     var pin = 0
@@ -73,6 +83,7 @@ internal fun FolderDto.toModel(): Folder = Folder(
     excludeMuted = excludeMuted,
     excludeRead = excludeRead,
     excludeArchived = excludeArchived,
+    shared = shared,
 )
 
 internal fun Folder.toDto(): FolderDto = FolderDto(
@@ -92,9 +103,42 @@ internal fun Folder.toDto(): FolderDto = FolderDto(
     // any emoticon the server auto-assigned or another client set.
     emoticon = "",
     pinnedChatIds = pinnedChatIds.map { it.value },
+    shared = shared,
 )
 
-internal fun ForumTopicDto.toModel(): ForumTopic = ForumTopic(
+internal fun SharedFolderChatDto.toModel(): SharedFolderChat = SharedFolderChat(
+    chatId = PeerId(chatId),
+    title = title,
+    kind = kind,
+    alreadyJoined = alreadyJoined,
+)
+
+internal fun SharedFolderInviteDto.toModel(): SharedFolderInvite = SharedFolderInvite(
+    title = title,
+    url = url,
+    slug = slug,
+    chatIds = chatIds.map(::PeerId),
+)
+
+internal fun SharedFolderInvitesDto.toModel(): SharedFolderInvites = SharedFolderInvites(
+    invites = invites.map { it.toModel() },
+    chats = chats.map { it.toModel() },
+)
+
+internal fun SharedFolderPreviewDto.toModel(): SharedFolderPreview = SharedFolderPreview(
+    alreadyJoined = alreadyJoined,
+    filterId = filterId,
+    title = title,
+    emoticon = emoticon,
+    chats = chats.map { it.toModel() },
+)
+
+internal fun SharedFolderRightsDto.toModel(): SharedFolderRights = SharedFolderRights(
+    shared = shared,
+    hasMyInvites = hasMyInvites,
+)
+
+internal fun ForumTopicDto.toModel(pinnedOrder: Int = Int.MAX_VALUE): ForumTopic = ForumTopic(
     id = id,
     title = title,
     iconColor = iconColor,
@@ -110,9 +154,17 @@ internal fun ForumTopicDto.toModel(): ForumTopic = ForumTopic(
     short = short,
     deleted = deleted,
     lastMessagePreview = lastMessagePreview,
+    pinnedOrder = if (pinned) pinnedOrder else Int.MAX_VALUE,
+    muteUntil = muteUntil,
+    hasNotifySettings = hasNotifySettings,
 )
 
-internal fun ForumTopicsPageDto.toModel(): ForumTopicsPage = ForumTopicsPage(
-    count = count,
-    topics = topics.map { it.toModel() }.filterNot { it.deleted },
-)
+internal fun ForumTopicsPageDto.toModel(): ForumTopicsPage {
+    var pin = 0
+    return ForumTopicsPage(
+        count = count,
+        topics = topics
+            .map { it.toModel(pinnedOrder = if (it.pinned) pin++ else Int.MAX_VALUE) }
+            .filterNot { it.deleted },
+    )
+}

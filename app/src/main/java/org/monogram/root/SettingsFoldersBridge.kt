@@ -33,6 +33,7 @@ fun rememberSettingsFolderHost(component: FoldersComponent): SettingsFolderHost 
             onBack = component::onCancelEdit,
             content = { innerPadding ->
                 val state by component.state.collectAsStateWithLifecycle()
+                val sharedState by component.shared.collectAsStateWithLifecycle()
                 LaunchedEffect(component) { component.onHydrateChats() }
                 val draft = editing
                 if (draft != null) {
@@ -43,6 +44,8 @@ fun rememberSettingsFolderHost(component: FoldersComponent): SettingsFolderHost 
                         innerPadding = innerPadding,
                         onChange = component::onChangeFolder,
                         onDelete = { component.onDeleteEdit() },
+                        sharedState = sharedState,
+                        sharedActions = component,
                     )
                 } else {
                     FoldersListScreen(

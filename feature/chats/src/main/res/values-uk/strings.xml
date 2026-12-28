@@ -133,4 +133,27 @@
     <string name="chats_contacts_empty">Поки немає контактів</string>
     <string name="chats_contacts_loading">Завантаження контактів…</string>
     <string name="chats_contacts_load_failed">Не вдалося завантажити контакти</string>
+    <string name="chats_new_group">Нова група</string>
+    <string name="chats_new_channel">Новий канал</string>
+    <string name="chats_create_title">Назва</string>
+    <string name="chats_create_description">Опис</string>
+    <string name="chats_create_members">Учасники</string>
+    <string name="chats_create_kind_channel">Канал</string>
+    <string name="chats_create_kind_supergroup">Супергрупа</string>
+    <string name="chats_create_kind_forum">Група з темами</string>
+    <string name="chats_create_action">Створити</string>
+    <string name="chats_create_missing_title">Деяких учасників не додано</string>
+    <string name="chats_create_missing_invitees">Не вдалося додати: %1$s</string>
+    <string name="chats_create_open">Відкрити</string>
+    <string name="chats_pin_action">Закріпити чат</string>
+    <string name="chats_unpin_action">Відкріпити чат</string>
+    <string name="chats_search_filter_all">Усе</string>
+    <string name="chats_search_filter_photos">Фото</string>
+    <string name="chats_search_filter_videos">Відео</string>
+    <string name="chats_search_filter_files">Файли</string>
+    <string name="chats_search_filter_links">Посилання</string>
+    <string name="chats_search_filter_voice">Голосові</string>
+    <string name="chats_search_filter_music">Музика</string>
+    <string name="chats_search_filter_gifs">GIF</string>
+    <string name="chats_pin_failed">Не вдалося закріпити чат</string>
 </resources>

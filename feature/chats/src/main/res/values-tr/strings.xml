@@ -129,4 +129,27 @@
     <string name="chats_contacts_empty">Henüz kişi yok</string>
     <string name="chats_contacts_loading">Kişiler yükleniyor…</string>
     <string name="chats_contacts_load_failed">Kişiler yüklenemedi</string>
+    <string name="chats_new_group">Yeni Grup</string>
+    <string name="chats_new_channel">Yeni Kanal</string>
+    <string name="chats_create_title">Başlık</string>
+    <string name="chats_create_description">Açıklama</string>
+    <string name="chats_create_members">Üyeler</string>
+    <string name="chats_create_kind_channel">Kanal</string>
+    <string name="chats_create_kind_supergroup">Süper grup</string>
+    <string name="chats_create_kind_forum">Konulu grup</string>
+    <string name="chats_create_action">Oluştur</string>
+    <string name="chats_create_missing_title">Bazı üyeler eklenemedi</string>
+    <string name="chats_create_missing_invitees">Eklenemedi: %1$s</string>
+    <string name="chats_create_open">Aç</string>
+    <string name="chats_pin_action">Sohbeti sabitle</string>
+    <string name="chats_unpin_action">Sabitlemeyi kaldır</string>
+    <string name="chats_search_filter_all">Tümü</string>
+    <string name="chats_search_filter_photos">Fotoğraflar</string>
+    <string name="chats_search_filter_videos">Videolar</string>
+    <string name="chats_search_filter_files">Dosyalar</string>
+    <string name="chats_search_filter_links">Bağlantılar</string>
+    <string name="chats_search_filter_voice">Sesli</string>
+    <string name="chats_search_filter_music">Müzik</string>
+    <string name="chats_search_filter_gifs">GIFler</string>
+    <string name="chats_pin_failed">Sohbet sabitlenemedi</string>
 </resources>

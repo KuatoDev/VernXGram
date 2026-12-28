@@ -87,6 +87,10 @@ internal sealed interface Msg {
         val value: String,
     ) : Msg
 
+    data class SearchFilter(
+        val value: String,
+    ) : Msg
+
     data class LoadingMore(
         val value: Boolean,
     ) : Msg
@@ -203,6 +207,14 @@ internal sealed interface Msg {
 
     data class DeleteError(
         val value: ChatsStore.DeleteChatError?,
+    ) : Msg
+
+    data class Pinning(
+        val chatId: PeerId?,
+    ) : Msg
+
+    data class PinError(
+        val value: TelegramError?,
     ) : Msg
 
     /** The server confirmed the delete or leave; drop the row from every projection. */

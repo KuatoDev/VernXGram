@@ -3,10 +3,12 @@ package org.monogram.feature.dialog.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,12 +26,16 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +72,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.SavedGif
 import org.monogram.core.models.StickerPack
 import org.monogram.core.ui.components.AppModalSheet
@@ -126,7 +133,20 @@ internal fun EmojiStickerGifPanel(
     onInsertCustomEmoji: (Long) -> Unit,
     onOpenPack: (StickerPack) -> Unit,
     onSendSticker: (StickerPack, Long) -> Unit,
+    stickerSuggestionsEmoticon: String? = null,
+    stickerSuggestionIds: List<Long> = emptyList(),
+    stickerSuggestionsLoading: Boolean = false,
+    stickerSuggestionsError: Boolean = false,
+    onLoadStickerSuggestions: (String) -> Unit = {},
+    onSendSuggestedSticker: (Long) -> Unit = {},
     onSendSavedGif: (Long) -> Unit,
+    gifSearchQuery: String = "",
+    gifSearchResults: InlineBotResults? = null,
+    gifSearchLoading: Boolean = false,
+    gifSearchError: Boolean = false,
+    onGifSearch: (String) -> Unit = {},
+    onGifSearchMore: () -> Unit = {},
+    onSendGifSearchResult: (String) -> Unit = {},
     onDismiss: () -> Unit,
     onPickerDocumentsVisible: (List<Long>, Set<Long>, Boolean) -> Unit = { _, _, _ -> },
     onPickerGifsVisible: (List<SavedGif>, Set<Long>, Boolean) -> Unit = { _, _, _ -> },
@@ -216,19 +236,48 @@ internal fun EmojiStickerGifPanel(
                                 animations = animations,
                             )
 
-                            ComposerPanels.TAB_GIFS -> SavedGifBrowser(
-                                gifs = gifs,
-                                mediaRepository = mediaRepository,
-                                loaded = gifsLoaded,
-                                error = gifsError,
-                                onSendDocument = onSendSavedGif,
-                                onRetry = { onTab(ComposerPanels.TAB_GIFS) },
-                                onGifsVisible = onPickerGifsVisible,
-                                panelEpoch = epoch,
-                                sheetVisible = sheetVisible,
-                                lifecycleStarted = lifecycleStarted,
-                                animations = animations,
-                            )
+                            ComposerPanels.TAB_GIFS -> Column(Modifier.fillMaxSize()) {
+                                var gifQuery by rememberSaveable { mutableStateOf(gifSearchQuery) }
+                                OutlinedTextField(
+                                    value = gifQuery,
+                                    onValueChange = {
+                                        gifQuery = it
+                                        onGifSearch(it)
+                                    },
+                                    singleLine = true,
+                                    placeholder = {
+                                        Text(stringResource(R.string.dialog_gif_search_hint))
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                )
+                                if (gifQuery.isBlank()) {
+                                    SavedGifBrowser(
+                                        gifs = gifs,
+                                        mediaRepository = mediaRepository,
+                                        loaded = gifsLoaded,
+                                        error = gifsError,
+                                        onSendDocument = onSendSavedGif,
+                                        onRetry = { onTab(ComposerPanels.TAB_GIFS) },
+                                        onGifsVisible = onPickerGifsVisible,
+                                        panelEpoch = epoch,
+                                        sheetVisible = sheetVisible,
+                                        lifecycleStarted = lifecycleStarted,
+                                        animations = animations,
+                                    )
+                                } else {
+                                    GifSearchBrowser(
+                                        results = gifSearchResults,
+                                        loading = gifSearchLoading,
+                                        error = gifSearchError,
+                                        mediaRepository = mediaRepository,
+                                        onSendResult = onSendGifSearchResult,
+                                        onLoadMore = onGifSearchMore,
+                                        onRetry = { onGifSearch(gifQuery) },
+                                    )
+                                }
+                            }
 
                             else -> SystemEmojiBrowser(
                                 packs = emojiSets,
@@ -240,6 +289,12 @@ internal fun EmojiStickerGifPanel(
                                 onInsertEmoji = onInsertEmoji,
                                 onInsertCustomEmoji = onInsertCustomEmoji,
                                 onOpenPack = onOpenPack,
+                                stickerSuggestionsEmoticon = stickerSuggestionsEmoticon,
+                                stickerSuggestionIds = stickerSuggestionIds,
+                                stickerSuggestionsLoading = stickerSuggestionsLoading,
+                                stickerSuggestionsError = stickerSuggestionsError,
+                                onLoadStickerSuggestions = onLoadStickerSuggestions,
+                                onSendSuggestedSticker = onSendSuggestedSticker,
                                 onDocumentsVisible = onPickerDocumentsVisible,
                                 panelEpoch = epoch,
                                 sheetVisible = sheetVisible,
@@ -329,6 +384,12 @@ private fun SystemEmojiBrowser(
     onInsertEmoji: (String) -> Unit,
     onInsertCustomEmoji: (Long) -> Unit,
     onOpenPack: (StickerPack) -> Unit,
+    stickerSuggestionsEmoticon: String? = null,
+    stickerSuggestionIds: List<Long> = emptyList(),
+    stickerSuggestionsLoading: Boolean = false,
+    stickerSuggestionsError: Boolean = false,
+    onLoadStickerSuggestions: (String) -> Unit = {},
+    onSendSuggestedSticker: (Long) -> Unit = {},
     onDocumentsVisible: (List<Long>, Set<Long>, Boolean) -> Unit = { _, _, _ -> },
     panelEpoch: Any,
     sheetVisible: Boolean,
@@ -431,6 +492,18 @@ private fun SystemEmojiBrowser(
             ready = ready,
             animations = animations,
         )
+        stickerSuggestionsEmoticon?.let { emoticon ->
+            StickerSuggestionRow(
+                emoticon = emoticon,
+                documentIds = stickerSuggestionIds,
+                loading = stickerSuggestionsLoading,
+                error = stickerSuggestionsError,
+                ready = ready,
+                animations = animations,
+                onRetry = { onLoadStickerSuggestions(emoticon) },
+                onSend = onSendSuggestedSticker,
+            )
+        }
         if (categories.isEmpty() && packs.isEmpty()) {
             PickerSkeleton(kind = PickerSkeletonKind.Emoji)
         } else {
@@ -444,6 +517,7 @@ private fun SystemEmojiBrowser(
                     onInsertEmoji(glyph)
                 },
                 onInsertCustomEmoji = onInsertCustomEmoji,
+                onLoadStickerSuggestions = onLoadStickerSuggestions,
                 onRetryPack = { packId -> packs.firstOrNull { it.id == packId }?.let(onOpenPack) },
                 onTogglePack = { packId ->
                     val next = if (packId in expanded) expanded - packId else expanded + packId
@@ -542,6 +616,7 @@ private fun EmojiPreviewRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EmojiPanelGrid(
     layout: EmojiPanelLayout,
@@ -549,6 +624,7 @@ private fun EmojiPanelGrid(
     playback: PanelGridPlayback,
     onInsertEmoji: (String) -> Unit,
     onInsertCustomEmoji: (Long) -> Unit,
+    onLoadStickerSuggestions: (String) -> Unit = {},
     onRetryPack: (Long) -> Unit,
     onTogglePack: (Long) -> Unit,
     onDocumentsVisible: (List<Long>, Set<Long>, Boolean) -> Unit,
@@ -591,7 +667,14 @@ private fun EmojiPanelGrid(
                     modifier = Modifier
                         .size(PickerMetrics.EmojiCell.dp)
                         .clip(MaterialTheme.shapes.small)
-                        .clickable { onInsertEmoji(cell.glyph) },
+                        .combinedClickable(
+                            onClick = { onInsertEmoji(cell.glyph) },
+                            onLongClickLabel = stringResource(
+                                R.string.dialog_sticker_suggestions,
+                                cell.glyph,
+                            ),
+                            onLongClick = { onLoadStickerSuggestions(cell.glyph) },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text = cell.glyph, style = MaterialTheme.typography.headlineMedium)
@@ -1189,5 +1272,154 @@ private fun ReportPickerVisible(
             val max = if (visible.isEmpty()) -1 else visible.maxOf { it.index }
             Triple(min, max, idleState.value)
         }.collect { (min, max, settled) -> current.value(min, max, settled) }
+    }
+}
+
+@Composable
+internal fun GifSearchBrowser(
+    results: InlineBotResults?,
+    loading: Boolean,
+    error: Boolean,
+    mediaRepository: MediaRepository?,
+    onSendResult: (String) -> Unit,
+    onLoadMore: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    when {
+        loading && results == null -> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+
+        error && results == null -> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.dialog_gif_search_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Button(onClick = onRetry) {
+                        Text(stringResource(R.string.dialog_gif_search_retry))
+                    }
+                }
+            }
+        }
+
+        results == null || results.results.isEmpty() -> {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.dialog_gif_search_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        else -> {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(88.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                items(results.results, key = { it.id }) { item ->
+                    InlineResultThumb(
+                        item = item,
+                        mediaRepository = mediaRepository,
+                        onClick = { onSendResult(item.id) },
+                    )
+                }
+                if (results.nextOffset != null || loading || error) {
+                    item(key = "gif-search-more", span = { GridItemSpan(maxLineSpan) }) {
+                        if (loading) {
+                            Box(
+                                Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        } else {
+                            Button(
+                                onClick = if (error) onRetry else onLoadMore,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (error) {
+                                            R.string.dialog_gif_search_retry
+                                        } else {
+                                            R.string.dialog_gif_search_load_more
+                                        },
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StickerSuggestionRow(
+    emoticon: String,
+    documentIds: List<Long>,
+    loading: Boolean,
+    error: Boolean,
+    ready: Boolean,
+    animations: Boolean,
+    onRetry: () -> Unit,
+    onSend: (Long) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        PickerSectionTitle(
+            text = stringResource(R.string.dialog_sticker_suggestions, emoticon),
+        )
+        when {
+            loading -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(PickerMetrics.StickerCell.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                MonogramLoading(size = 24.dp)
+            }
+
+            error -> PickerStatus(
+                text = stringResource(R.string.dialog_sticker_suggestions_error),
+                onRetry = onRetry,
+            )
+
+            documentIds.isEmpty() -> Text(
+                text = stringResource(R.string.dialog_sticker_suggestions_empty),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            )
+
+            else -> LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(PickerMetrics.StickerCell.dp),
+                contentPadding = PaddingValues(horizontal = PickerMetrics.GridPadding.dp),
+                horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items(documentIds, key = { "suggestion:$it" }) { documentId ->
+                    PickerDocumentButton(
+                        documentId = documentId,
+                        cell = PickerMetrics.StickerCell,
+                        playback = chipPlayback(
+                            selected = false,
+                            ready = ready,
+                            animations = animations,
+                            bucket = PanelBucket.KeyboardSticker,
+                        ),
+                        onClick = { onSend(documentId) },
+                    )
+                }
+            }
+        }
     }
 }

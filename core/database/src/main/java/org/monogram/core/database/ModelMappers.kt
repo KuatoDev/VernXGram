@@ -179,6 +179,7 @@ fun MessageEntity.toModel(): Message = Message(
     randomId = randomId,
     checklist = Checklists.parse(checklistJson),
     summaryFromLanguage = summaryFromLanguage,
+    isRich = isRich,
 )
 
 fun Message.toEntity(): MessageEntity = MessageEntity(
@@ -219,6 +220,7 @@ fun Message.toEntity(): MessageEntity = MessageEntity(
     randomId = randomId,
     checklistJson = Checklists.serialize(checklist),
     summaryFromLanguage = summaryFromLanguage,
+    isRich = isRich,
 )
 
 fun PeerEntity.toProfile(): Profile {

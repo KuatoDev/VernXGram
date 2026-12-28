@@ -43,6 +43,7 @@ interface ScheduledQueueStore :
         data object ClosePreview : Intent
         data object RetryPreview : Intent
         data object Refresh : Intent
+        data class RefreshMessage(val messageId: Int) : Intent
         data class SendNow(val messageId: Int) : Intent
         data class Cancel(val messageId: Int) : Intent
         data class Reschedule(val messageId: Int, val date: Int) : Intent
@@ -140,6 +141,7 @@ internal class ScheduledQueueStoreFactory(
                 ScheduledQueueStore.Intent.ClosePreview -> closePreview()
                 ScheduledQueueStore.Intent.RetryPreview -> state().preview?.let { openPreview(it.message.message.id.id) }
                 ScheduledQueueStore.Intent.Refresh -> if (resumed) fetch()
+                is ScheduledQueueStore.Intent.RefreshMessage -> if (resumed) fetchOne(intent.messageId)
                 is ScheduledQueueStore.Intent.SendNow -> mutate(
                     intent.messageId, QueueMutation.SendNow
                 )
@@ -341,6 +343,80 @@ internal class ScheduledQueueStoreFactory(
                         dispatch(state().copy(mutatingId = null))
                         if (confirmed && resumed) fetch()
                     }
+                }
+            }
+        }
+
+        private fun fetchOne(id: Int) {
+            if (state().mutatingId != null || refresh?.isActive == true) return
+            if (state().messages.none { it.message.id.id == id }) return
+            val token = ++generation
+            dispatch(state().copy(loading = true, error = null))
+            refresh = scope.launch {
+                try {
+                    accountEpoch?.let { warmup?.scheduledQueueRevision(chatId, it) }
+                    val wait = floodError()
+                    if (wait != null) {
+                        dispatch(state().copy(error = wait, needsRefresh = true))
+                        return@launch
+                    }
+                    when (val result = client.getScheduledMessages(chatId, listOf(id))) {
+                        is Outcome.Ok -> {
+                            currentCoroutineContext().ensureActive()
+                            if (token != generation) return@launch
+                            // Exactly the requested row or its absence; a
+                            // duplicate or foreign row is an error, never a
+                            // deletion of the cached row.
+                            require(
+                                result.value.size <= 1 && result.value.all {
+                                    it.message.id.chatId == chatId && it.message.id.id == id
+                                }
+                            )
+                            val row = result.value.singleOrNull()
+                            val accepted = warmup == null || (accountEpoch != null &&
+                                warmup.applyScheduledMessageRead(accountEpoch, chatId, id, row))
+                            currentCoroutineContext().ensureActive()
+                            if (token != generation) return@launch
+                            dispatch(
+                                state().copy(
+                                    messages = if (warmup == null) {
+                                        ordered(
+                                            state().messages.filterNot { it.message.id.id == id } +
+                                                listOfNotNull(row)
+                                        )
+                                    } else {
+                                        state().messages
+                                    },
+                                    fromCache = !accepted,
+                                    needsRefresh = !accepted,
+                                    uncertainIds = if (accepted) {
+                                        state().uncertainIds - id
+                                    } else {
+                                        state().uncertainIds
+                                    },
+                                )
+                            )
+                        }
+
+                        is Outcome.Err -> if (token == generation) {
+                            recordFlood(result.telegramError)
+                            dispatch(
+                                state().copy(
+                                    error = result.telegramError, needsRefresh = true
+                                )
+                            )
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (token == generation) dispatch(
+                        state().copy(
+                            error = TelegramError.parse("RPC 500: INTERNAL"), needsRefresh = true
+                        )
+                    )
+                } finally {
+                    if (token == generation) dispatch(state().copy(loading = false))
                 }
             }
         }

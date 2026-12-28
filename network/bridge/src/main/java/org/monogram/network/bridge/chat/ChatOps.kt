@@ -3,9 +3,20 @@ package org.monogram.network.bridge.chat
 import org.monogram.core.common.Outcome
 import org.monogram.core.models.ArchiveSettings
 import org.monogram.core.models.Chat
+import org.monogram.core.models.ChatInviteImportersPage
+import org.monogram.core.models.ChatInviteLink
+import org.monogram.core.models.ChatInvitesPage
+import org.monogram.core.models.InvitePreview
+import org.monogram.core.models.ChatActionKind
 import org.monogram.core.models.Folder
 import org.monogram.core.models.ForumTopicsPage
+import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.SharedFolderChat
+import org.monogram.core.models.SharedFolderInvite
+import org.monogram.core.models.SharedFolderInvites
+import org.monogram.core.models.SharedFolderPreview
+import org.monogram.core.models.SharedFolderRights
 import org.monogram.network.bridge.DialogPage
 
 data class JoinMembership(
@@ -35,6 +46,64 @@ interface ChatOps {
     suspend fun deleteFolder(id: Int): Outcome<Unit> = Outcome.Err("unsupported")
 
     suspend fun updateFolderOrder(order: List<Int>): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Creates a shared-folder invite link (`chatlists.exportChatlistInvite`). */
+    suspend fun exportSharedFolderInvite(
+        filterId: Int,
+        title: String,
+        chatIds: List<PeerId>,
+    ): Outcome<SharedFolderInvite> = Outcome.Err("unsupported")
+
+    /** Null [title]/[chatIds] leaves that part of the invite unchanged. */
+    suspend fun editSharedFolderInvite(
+        filterId: Int,
+        slug: String,
+        title: String?,
+        chatIds: List<PeerId>?,
+    ): Outcome<SharedFolderInvite> = Outcome.Err("unsupported")
+
+    suspend fun deleteSharedFolderInvite(
+        filterId: Int,
+        slug: String,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun getSharedFolderInvites(filterId: Int): Outcome<SharedFolderInvites> =
+        Outcome.Err("unsupported")
+
+    /** Preview of a `t.me/addlist/<slug>` link before joining. */
+    suspend fun checkSharedFolderInvite(slug: String): Outcome<SharedFolderPreview> =
+        Outcome.Err("unsupported")
+
+    suspend fun joinSharedFolderInvite(
+        slug: String,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Chats a joined shared folder gained; empty when there is nothing new. */
+    suspend fun getSharedFolderUpdates(filterId: Int): Outcome<List<SharedFolderChat>> =
+        Outcome.Err("unsupported")
+
+    suspend fun joinSharedFolderUpdates(
+        filterId: Int,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun hideSharedFolderUpdates(filterId: Int): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    /** Chats the server suggests also leaving when leaving the shared folder. */
+    suspend fun getSharedFolderLeaveSuggestions(
+        filterId: Int,
+    ): Outcome<List<SharedFolderChat>> = Outcome.Err("unsupported")
+
+    /** Leaves the shared folder; only [chatIds] are also left as chats. */
+    suspend fun leaveSharedFolder(
+        filterId: Int,
+        chatIds: List<PeerId>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun getSharedFolderRights(filterId: Int): Outcome<SharedFolderRights> =
+        Outcome.Err("unsupported")
 
     /** Archive (`folders.editPeerFolders` folder 1) or unarchive (folder 0) one dialog. */
     suspend fun setChatArchived(
@@ -132,6 +201,71 @@ interface ChatOps {
         hidden: Boolean,
     ): Outcome<Unit> = Outcome.Err("unsupported")
 
+    /** Create a topic; [randomId] stays stable across retries of one creation. Caller needs manage-topics rights. */
+    suspend fun createForumTopic(
+        chatId: PeerId,
+        title: String,
+        randomId: Long,
+        iconColor: Int?,
+        iconEmojiId: Long?,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Edit title and/or icon; [iconEmojiId] 0 removes the custom emoji. Caller needs manage-topics rights. */
+    suspend fun editForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+        title: String?,
+        iconEmojiId: Long?,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Pin or unpin a topic. Caller needs manage-topics rights. */
+    suspend fun pinForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+        pinned: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Reorder pinned topics; rejected by the server when the pinned set changed. */
+    suspend fun reorderPinnedForumTopics(
+        chatId: PeerId,
+        order: List<Int>,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Delete a topic and its history. Caller needs manage-topics rights; General cannot be deleted. */
+    suspend fun deleteForumTopic(
+        chatId: PeerId,
+        topicId: Int,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** This account's notification settings for one topic. */
+    suspend fun getForumTopicNotifications(
+        chatId: PeerId,
+        topicId: Int,
+    ): Outcome<NotifySettings> = Outcome.Err("unsupported")
+
+    /**
+     * Write only the changed notification fields for one topic. Null fields
+     * stay absent so inheritance is preserved; [sound] "keep" leaves the
+     * current sound untouched.
+     */
+    suspend fun setForumTopicNotifications(
+        chatId: PeerId,
+        topicId: Int,
+        showPreviews: Boolean? = null,
+        silent: Boolean? = null,
+        muteUntil: Int? = null,
+        storiesMuted: Boolean? = null,
+        storiesHideSender: Boolean? = null,
+        sound: String = "keep",
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Mute or unmute one topic for this account; [muteUntil] 0 unmutes. */
+    suspend fun setForumTopicMute(
+        chatId: PeerId,
+        topicId: Int,
+        muteUntil: Int,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
     suspend fun getGroupAdminTags(chatId: PeerId): Outcome<Map<PeerId, String>> = Outcome.Ok(emptyMap())
 
     suspend fun joinChat(chatId: PeerId): Outcome<JoinMembership> = Outcome.Err("unsupported")
@@ -139,6 +273,79 @@ interface ChatOps {
     suspend fun noteLocalChat(chat: Chat) = Unit
 
     suspend fun unblockUser(chatId: PeerId): Outcome<Unit> = Outcome.Err("unsupported")
+
+    /** Creator or admin with the `invite_users` right in this group/channel. */
+    suspend fun canManageInvites(chatId: PeerId): Outcome<Boolean> = Outcome.Err("unsupported")
+
+    suspend fun exportChatInvite(
+        chatId: PeerId,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean,
+    ): Outcome<ChatInviteLink> = Outcome.Err("unsupported")
+
+    suspend fun editChatInvite(
+        chatId: PeerId,
+        link: String,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean?,
+        revoked: Boolean,
+    ): Outcome<ChatInviteLink> = Outcome.Err("unsupported")
+
+    /** Own invite links; cursor is the last link's date and URL. */
+    suspend fun getChatInvites(
+        chatId: PeerId,
+        revoked: Boolean,
+        offsetDate: Int?,
+        offsetLink: String?,
+        limit: Int,
+    ): Outcome<ChatInvitesPage> = Outcome.Err("unsupported")
+
+    suspend fun deleteChatInvite(chatId: PeerId, link: String): Outcome<Unit> =
+        Outcome.Err("unsupported")
+
+    suspend fun checkChatInvite(hash: String): Outcome<InvitePreview> =
+        Outcome.Err("unsupported")
+
+    /** Joins via invite hash; value is the joined peer id, or 0 when unnamed. */
+    suspend fun joinChatInvite(hash: String): Outcome<PeerId> = Outcome.Err("unsupported")
+
+    /** Users who joined via [link] (null = all), or pending requests when [requested]. */
+    suspend fun getChatInviteImporters(
+        chatId: PeerId,
+        link: String?,
+        requested: Boolean,
+        offsetDate: Int?,
+        offsetUserId: PeerId?,
+        limit: Int,
+    ): Outcome<ChatInviteImportersPage> = Outcome.Err("unsupported")
+
+    suspend fun resolveChatJoinRequest(
+        chatId: PeerId,
+        userId: PeerId,
+        approved: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+
+    suspend fun resolveAllChatJoinRequests(
+        chatId: PeerId,
+        link: String?,
+        approved: Boolean,
+    ): Outcome<Unit> = Outcome.Err("unsupported")
+    suspend fun pinChat(chatId: PeerId, pinned: Boolean): Outcome<Unit> =
+        Outcome.Err("pin chat unavailable")
+
+    suspend fun blockUser(chatId: PeerId): Outcome<Unit> =
+        Outcome.Err("block user unavailable")
+
+    suspend fun setChatActivity(
+        chatId: PeerId,
+        topicId: Int = 0,
+        action: ChatActionKind,
+        progress: Int = 0,
+    ): Outcome<Unit> = Outcome.Err("chat activity unavailable")
 }
 
 private fun Outcome<List<Chat>>.withoutDialogOffset(): Outcome<DialogPage> =

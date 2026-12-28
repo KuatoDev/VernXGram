@@ -129,4 +129,27 @@
     <string name="chats_contacts_empty">No contacts yet</string>
     <string name="chats_contacts_loading">Loading contacts…</string>
     <string name="chats_contacts_load_failed">Couldn\'t load contacts</string>
+    <string name="chats_new_group">New Group</string>
+    <string name="chats_new_channel">New Channel</string>
+    <string name="chats_create_title">Title</string>
+    <string name="chats_create_description">Description</string>
+    <string name="chats_create_members">Members</string>
+    <string name="chats_create_kind_channel">Channel</string>
+    <string name="chats_create_kind_supergroup">Supergroup</string>
+    <string name="chats_create_kind_forum">Group with topics</string>
+    <string name="chats_create_action">Create</string>
+    <string name="chats_create_missing_title">Some members were not added</string>
+    <string name="chats_create_missing_invitees">Could not add: %1$s</string>
+    <string name="chats_create_open">Open</string>
+    <string name="chats_pin_action">Pin chat</string>
+    <string name="chats_unpin_action">Unpin chat</string>
+    <string name="chats_search_filter_all">All</string>
+    <string name="chats_search_filter_photos">Photos</string>
+    <string name="chats_search_filter_videos">Videos</string>
+    <string name="chats_search_filter_files">Files</string>
+    <string name="chats_search_filter_links">Links</string>
+    <string name="chats_search_filter_voice">Voice</string>
+    <string name="chats_search_filter_music">Music</string>
+    <string name="chats_search_filter_gifs">GIFs</string>
+    <string name="chats_pin_failed">Could not pin chat</string>
 </resources>

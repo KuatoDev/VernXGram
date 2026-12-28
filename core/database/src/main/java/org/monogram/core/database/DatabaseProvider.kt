@@ -22,7 +22,7 @@ object DatabaseProvider {
 
     private val instances = mutableMapOf<String, MonogramDatabase>()
 
-    const val SCHEMA_VERSION = 14
+    const val SCHEMA_VERSION = 15
 
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -106,6 +106,15 @@ object DatabaseProvider {
             )
             db.execSQL("DROP TABLE `folders`")
             db.execSQL("ALTER TABLE `folders_new` RENAME TO `folders`")
+        }
+    }
+
+    val MIGRATION_14_15 = object : Migration(14, 15) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE messages ADD COLUMN isRich INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE scheduled_messages ADD COLUMN isRich INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE outgoing_text_sends ADD COLUMN message_isRich INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE outgoing_media_items ADD COLUMN message_isRich INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -424,6 +433,7 @@ object DatabaseProvider {
             MIGRATION_11_12,
             MIGRATION_12_13,
             MIGRATION_13_14,
+            MIGRATION_14_15,
         ).setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .setQueryExecutor(roomQueryExecutor).setTransactionExecutor(roomTransactionExecutor)
             .addCallback(

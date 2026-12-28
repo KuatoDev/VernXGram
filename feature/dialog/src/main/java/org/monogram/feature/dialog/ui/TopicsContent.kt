@@ -27,11 +27,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.random.Random
 import org.monogram.core.models.ForumIo
 import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.ForumTopicsView
@@ -90,6 +94,27 @@ fun TopicsContent(
             ForumTopicsViewSettings.viewFor(state.chatId.value)
         }
         var autoOpened by remember(state.chatId.value) { mutableStateOf(false) }
+        var creatingTopic by remember(state.chatId.value) { mutableStateOf(false) }
+        var createRandomId by remember(state.chatId.value) { mutableLongStateOf(0L) }
+        var editingTopic by remember(state.chatId.value) { mutableStateOf<ForumTopic?>(null) }
+        var deletingTopic by remember(state.chatId.value) { mutableStateOf<ForumTopic?>(null) }
+        var notificationsTopic by remember(state.chatId.value) { mutableStateOf<ForumTopic?>(null) }
+        var reorderingPinned by remember(state.chatId.value) { mutableStateOf(false) }
+        var submittedAction by remember(state.chatId.value) { mutableStateOf<Int?>(null) }
+        var sawSubmittedInFlight by remember(state.chatId.value) { mutableStateOf(false) }
+        LaunchedEffect(state.topicActionsInFlight, state.topicActionError, submittedAction) {
+            val submitted = submittedAction ?: return@LaunchedEffect
+            if (submitted in state.topicActionsInFlight) {
+                sawSubmittedInFlight = true
+            } else if (sawSubmittedInFlight && state.topicActionError == null) {
+                creatingTopic = false
+                editingTopic = null
+                deletingTopic = null
+                reorderingPinned = false
+                submittedAction = null
+                sawSubmittedInFlight = false
+            }
+        }
         LaunchedEffect(view, state.topics) {
             if (view == ForumTopicsView.Tabs && !autoOpened) {
                 ForumIo.defaultTabTopic(state.topics)?.let { topic ->
@@ -123,7 +148,31 @@ fun TopicsContent(
                         }
                     },
                     actions = {
-                        TopicsViewMenu(view = view) { selected ->
+                        TopicsViewMenu(
+                            view = view,
+                            onCreateTopic = if (state.canManageTopics) {
+                                {
+                                    component.onClearTopicActionError()
+                                    createRandomId = generateSequence { Random.nextLong() }
+                                        .first { it != 0L }
+                                    component.onLoadEmojiCatalog()
+                                    creatingTopic = true
+                                }
+                            } else {
+                                null
+                            },
+                            onReorderPinnedTopics = if (
+                                state.canManageTopics &&
+                                state.topics.count { it.pinned && !it.hidden } >= 2
+                            ) {
+                                {
+                                    component.onClearTopicActionError()
+                                    reorderingPinned = true
+                                }
+                            } else {
+                                null
+                            },
+                        ) { selected ->
                             ForumTopicsViewSettings.setView(state.chatId.value, selected)
                         }
                     },
@@ -138,22 +187,156 @@ fun TopicsContent(
                     .fillMaxSize()
                     .padding(top = inner.calculateTopPadding()),
             ) {
-                AppStatusBanner(
-                    sync = sync,
-                    error = state.error,
-                    onRetry = component::onRefresh,
-                )
+                val topicActionError = state.topicActionError
+                if (topicActionError != null) {
+                    AppStatusBanner(
+                        text = stringResource(
+                            R.string.dialog_topic_action_failed,
+                            topicActionErrorDetail(topicActionError),
+                        ),
+                        failed = true,
+                        progress = false,
+                        onRetry = component::onRefresh,
+                    )
+                } else {
+                    AppStatusBanner(
+                        sync = sync,
+                        error = state.error,
+                        onRetry = component::onRefresh,
+                    )
+                }
                 TopicsList(
                     topics = state.topics,
                     loading = state.loadingTopics && state.topics.isEmpty(),
                     empty = !state.loadingTopics && state.topics.isEmpty() && state.error == null,
                     hasMore = state.hasMoreTopics,
                     canHideGeneral = ForumIo.canHideGeneral(state.canManageTopics),
+                    canManageTopics = state.canManageTopics,
+                    actionsInFlight = state.topicActionsInFlight,
                     onOpen = component::onOpenTopic,
                     onLoadMore = component::onLoadMoreTopics,
                     onToggleHidden = component::onToggleTopicHidden,
+                    onPinTopic = component::onPinTopic,
+                    onEditTopic = { topic ->
+                        component.onClearTopicActionError()
+                        component.onLoadEmojiCatalog()
+                        editingTopic = topic
+                    },
+                    onDeleteTopic = { topic ->
+                        component.onClearTopicActionError()
+                        deletingTopic = topic
+                    },
+                    onTopicNotifications = { topic ->
+                        component.onClearTopicActionError()
+                        notificationsTopic = topic
+                    },
                 )
             }
+        }
+        if (creatingTopic) {
+            TopicEditorDialog(
+                topic = null,
+                emojiSets = state.emojiSets,
+                emojiLoaded = state.emojiSetsLoaded,
+                saving = 0 in state.topicActionsInFlight,
+                error = state.topicActionError,
+                onDismiss = {
+                    creatingTopic = false
+                    submittedAction = null
+                    sawSubmittedInFlight = false
+                    component.onClearTopicActionError()
+                },
+                onSubmit = { title, iconColor, iconEmojiId ->
+                    submittedAction = 0
+                    sawSubmittedInFlight = false
+                    component.onCreateTopic(title, createRandomId, iconColor, iconEmojiId)
+                },
+            )
+        }
+        editingTopic?.let { topic ->
+            TopicEditorDialog(
+                topic = topic,
+                emojiSets = state.emojiSets,
+                emojiLoaded = state.emojiSetsLoaded,
+                saving = topic.id in state.topicActionsInFlight,
+                error = state.topicActionError,
+                onDismiss = {
+                    editingTopic = null
+                    submittedAction = null
+                    sawSubmittedInFlight = false
+                    component.onClearTopicActionError()
+                },
+                onSubmit = { title, _, iconEmojiId ->
+                    val titleChange = title.takeIf { it != topic.title }
+                    val iconChange = when {
+                        iconEmojiId == topic.iconEmojiId -> null
+                        iconEmojiId == null -> 0L
+                        else -> iconEmojiId
+                    }
+                    if (titleChange == null && iconChange == null) {
+                        editingTopic = null
+                    } else {
+                        submittedAction = topic.id
+                        sawSubmittedInFlight = false
+                        component.onEditTopic(topic.id, titleChange, iconChange)
+                    }
+                },
+            )
+        }
+        deletingTopic?.let { topic ->
+            TopicDeleteDialog(
+                topic = topic,
+                deleting = topic.id in state.topicActionsInFlight,
+                error = state.topicActionError,
+                onDismiss = {
+                    deletingTopic = null
+                    submittedAction = null
+                    sawSubmittedInFlight = false
+                    component.onClearTopicActionError()
+                },
+                onConfirm = {
+                    submittedAction = topic.id
+                    sawSubmittedInFlight = false
+                    component.onDeleteTopic(topic.id)
+                },
+            )
+        }
+        if (reorderingPinned) {
+            TopicReorderDialog(
+                pinnedTopics = ForumIo.sortForumTopics(state.topics)
+                    .filter { it.pinned && !it.hidden },
+                saving = 0 in state.topicActionsInFlight,
+                error = state.topicActionError,
+                onDismiss = {
+                    reorderingPinned = false
+                    submittedAction = null
+                    sawSubmittedInFlight = false
+                    component.onClearTopicActionError()
+                },
+                onSave = { order ->
+                    submittedAction = 0
+                    sawSubmittedInFlight = false
+                    component.onReorderPinnedTopics(order)
+                },
+            )
+        }
+        notificationsTopic?.let { topic ->
+            TopicNotificationsDialog(
+                topic = topic,
+                settings = state.topicNotifySettings[topic.id],
+                loading = topic.id in state.topicNotifyLoading,
+                saving = topic.id in state.topicActionsInFlight,
+                error = state.topicActionError,
+                onDismiss = {
+                    notificationsTopic = null
+                    component.onClearTopicActionError()
+                },
+                onLoad = { component.onLoadTopicNotifications(topic.id) },
+                onSetNotifications = { settings ->
+                    component.onSetTopicNotifications(topic.id, settings)
+                },
+                onSetMute = { muteUntil -> component.onSetTopicMute(topic.id, muteUntil) },
+            )
         }
     }
 }
@@ -169,6 +352,12 @@ internal fun TopicsList(
     onLoadMore: () -> Unit,
     onToggleHidden: (Int, Boolean) -> Unit = { _, _ -> },
     canHideGeneral: Boolean = false,
+    canManageTopics: Boolean = false,
+    actionsInFlight: Set<Int> = emptySet(),
+    onPinTopic: (Int, Boolean) -> Unit = { _, _ -> },
+    onEditTopic: (ForumTopic) -> Unit = {},
+    onDeleteTopic: (ForumTopic) -> Unit = {},
+    onTopicNotifications: (ForumTopic) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -290,11 +479,17 @@ internal fun TopicsList(
                                     TopicRow(
                                         topic = topic,
                                         canHideGeneral = canHideGeneral,
+                                        canManageTopics = canManageTopics,
+                                        actionInFlight = topic.id in actionsInFlight,
                                         onClick = { onOpen(topic) },
                                         onToggleHidden = { id, hidden ->
                                             if (hidden) pullState = ForumIo.ArchivePullState()
                                             onToggleHidden(id, hidden)
                                         },
+                                        onPinTopic = onPinTopic,
+                                        onEditTopic = onEditTopic,
+                                        onDeleteTopic = onDeleteTopic,
+                                        onTopicNotifications = onTopicNotifications,
                                     )
                                 }
                             }
@@ -306,11 +501,17 @@ internal fun TopicsList(
                         modifier = Modifier.animateItem(),
                         topic = topic,
                         canHideGeneral = canHideGeneral,
+                        canManageTopics = canManageTopics,
+                        actionInFlight = topic.id in actionsInFlight,
                         onClick = { onOpen(topic) },
                         onToggleHidden = { id, hidden ->
                             if (hidden) pullState = ForumIo.ArchivePullState()
                             onToggleHidden(id, hidden)
                         },
+                        onPinTopic = onPinTopic,
+                        onEditTopic = onEditTopic,
+                        onDeleteTopic = onDeleteTopic,
+                        onTopicNotifications = onTopicNotifications,
                     )
                 }
             }
@@ -325,6 +526,12 @@ private fun TopicRow(
     onClick: () -> Unit,
     onToggleHidden: (Int, Boolean) -> Unit = { _, _ -> },
     canHideGeneral: Boolean = false,
+    canManageTopics: Boolean = false,
+    actionInFlight: Boolean = false,
+    onPinTopic: (Int, Boolean) -> Unit = { _, _ -> },
+    onEditTopic: (ForumTopic) -> Unit = {},
+    onDeleteTopic: (ForumTopic) -> Unit = {},
+    onTopicNotifications: (ForumTopic) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -351,6 +558,12 @@ private fun TopicRow(
             append(" · ")
             append(stringResource(R.string.dialog_topic_hidden))
         }
+        if (topic.muteUntil != null &&
+            topic.muteUntil > (System.currentTimeMillis() / 1000L).toInt()
+        ) {
+            append(" · ")
+            append(stringResource(R.string.dialog_topic_muted))
+        }
         if (unreadLabel.isNotEmpty()) {
             append(" · ")
             append(unreadLabel)
@@ -363,7 +576,7 @@ private fun TopicRow(
             .heightIn(min = 72.dp)
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = { if (topic.isGeneral && canHideGeneral) menu = true },
+                onLongClick = { menu = true },
             )
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .semantics { contentDescription = description },
@@ -414,6 +627,19 @@ private fun TopicRow(
             }
         }
         Column(horizontalAlignment = Alignment.End) {
+            if (actionInFlight) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp))
+            }
+            if (topic.muteUntil != null &&
+                topic.muteUntil > (System.currentTimeMillis() / 1000L).toInt()
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.NotificationsOff,
+                    contentDescription = stringResource(R.string.dialog_topic_muted),
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (topic.unreadMentionsCount > 0) {
                 Text(
                     text = "@${topic.unreadMentionsCount}",
@@ -425,20 +651,71 @@ private fun TopicRow(
         }
     }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            if (canManageTopics && !topic.isGeneral) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (topic.pinned) {
+                                    R.string.dialog_unpin_message
+                                } else {
+                                    R.string.dialog_pin_message
+                                },
+                            ),
+                        )
+                    },
+                    onClick = {
+                        menu = false
+                        onPinTopic(topic.id, !topic.pinned)
+                    },
+                )
+            }
+            if (canManageTopics) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.dialog_edit)) },
+                    onClick = {
+                        menu = false
+                        onEditTopic(topic)
+                    },
+                )
+            }
             DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (topic.hidden) R.string.dialog_topic_show_general
-                            else R.string.dialog_topic_hide_general,
-                        ),
-                    )
-                },
+                text = { Text(stringResource(R.string.dialog_topic_notifications)) },
                 onClick = {
                     menu = false
-                    onToggleHidden(topic.id, !topic.hidden)
+                    onTopicNotifications(topic)
                 },
             )
+            if (topic.isGeneral && canHideGeneral) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (topic.hidden) R.string.dialog_topic_show_general
+                                else R.string.dialog_topic_hide_general,
+                            ),
+                        )
+                    },
+                    onClick = {
+                        menu = false
+                        onToggleHidden(topic.id, !topic.hidden)
+                    },
+                )
+            }
+            if (canManageTopics && !topic.isGeneral) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.dialog_delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    onClick = {
+                        menu = false
+                        onDeleteTopic(topic)
+                    },
+                )
+            }
         }
     }
 }

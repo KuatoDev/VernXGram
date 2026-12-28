@@ -537,4 +537,13 @@
     <string name="settings_archive_retry">Reintentar</string>
     <string name="settings_archive_loading">Cargando ajustes de archivados…</string>
     <string name="settings_archive_keep_folders">Mantener siempre archivados</string>
+    <string name="settings_privacy_default_reaction">Reacción predeterminada</string>
+    <string name="settings_privacy_default_reaction_sub">Se envía al tocar dos veces un mensaje</string>
+    <string name="settings_privacy_blocked_users">Usuarios bloqueados</string>
+    <string name="settings_privacy_blocked_empty">No hay usuarios bloqueados</string>
+    <string name="settings_privacy_unblock">Desbloquear</string>
+    <string name="settings_privacy_blocked_load_more">Cargar más</string>
+    <string name="settings_privacy_retry">Reintentar</string>
+    <string name="settings_privacy_page_sub">Usuarios bloqueados, reacción predeterminada</string>
+    <string name="settings_privacy_default_reaction_custom">Emoji personalizado</string>
 </resources>

@@ -6,23 +6,33 @@ import uniffi.monogram_mtproto.AiTextToneDto
 import uniffi.monogram_mtproto.ArchiveSettingsDto
 import uniffi.monogram_mtproto.AuthCodeSent
 import uniffi.monogram_mtproto.AuthSignedIn
+import uniffi.monogram_mtproto.BlockedPeersPage
 import uniffi.monogram_mtproto.BotCallbackAnswerDto
 import uniffi.monogram_mtproto.ChatDto
+import uniffi.monogram_mtproto.ChatInviteImportersPageDto
+import uniffi.monogram_mtproto.ChatInviteLinkDto
+import uniffi.monogram_mtproto.ChatInvitesPageDto
 import uniffi.monogram_mtproto.ContactsSearchDto
+import uniffi.monogram_mtproto.CreatedChatDto
 import uniffi.monogram_mtproto.DialogsPageDto
 import uniffi.monogram_mtproto.DiscussionDto
 import uniffi.monogram_mtproto.FolderDto
 import uniffi.monogram_mtproto.ForumTopicsPageDto
 import uniffi.monogram_mtproto.GlobalMessageSearchDto
+import uniffi.monogram_mtproto.GroupAdminRightsDto
+import uniffi.monogram_mtproto.GroupBannedRightsDto
+import uniffi.monogram_mtproto.GroupManagementStateDto
 import uniffi.monogram_mtproto.InitConnectionInfo
 import uniffi.monogram_mtproto.InlineBotResultsDto
 import uniffi.monogram_mtproto.InstantViewDto
+import uniffi.monogram_mtproto.InvitePreviewDto
 import uniffi.monogram_mtproto.MessageDto
 import uniffi.monogram_mtproto.MessagesPageDto
 import uniffi.monogram_mtproto.MtprotoException
 import uniffi.monogram_mtproto.NotifyExceptionDto
 import uniffi.monogram_mtproto.NotifySettingsDto
 import uniffi.monogram_mtproto.OutboxReadDto
+import uniffi.monogram_mtproto.ParticipantRightsDto
 import uniffi.monogram_mtproto.PollVotersDto
 import uniffi.monogram_mtproto.ProfileDto
 import uniffi.monogram_mtproto.ReactionChoiceDto
@@ -30,6 +40,7 @@ import uniffi.monogram_mtproto.ReactionPeersDto
 import uniffi.monogram_mtproto.ReadParticipantsDto
 import uniffi.monogram_mtproto.ReadReceiptConfigDto
 import uniffi.monogram_mtproto.ResolvedPeerDto
+import uniffi.monogram_mtproto.RichMessagePolicyDto
 import uniffi.monogram_mtproto.SavedGifDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.StickerListDto
@@ -44,12 +55,18 @@ import uniffi.monogram_mtproto.UpdatesStateDto
 import uniffi.monogram_mtproto.UploadItemDto
 import uniffi.monogram_mtproto.acceptLoginToken as nativeAcceptLoginToken
 import uniffi.monogram_mtproto.acknowledgeUpdateBatch as nativeAcknowledgeUpdateBatch
+import uniffi.monogram_mtproto.addGroupMember as nativeAddGroupMember
+import uniffi.monogram_mtproto.addContact as nativeAddContact
 import uniffi.monogram_mtproto.animatedEmojiMax as nativeAnimatedEmojiMax
 import uniffi.monogram_mtproto.apiLayer as nativeApiLayer
 import uniffi.monogram_mtproto.appendTodoItems as nativeAppendTodoItems
 import uniffi.monogram_mtproto.archiveChat as nativeArchiveChat
+import uniffi.monogram_mtproto.canManageInvites as nativeCanManageInvites
+import uniffi.monogram_mtproto.blockUser as nativeBlockUser
 import uniffi.monogram_mtproto.canPinMessages as nativeCanPinMessages
+import uniffi.monogram_mtproto.checkChatInvite as nativeCheckChatInvite
 import uniffi.monogram_mtproto.checkPassword as nativeCheckPassword
+import uniffi.monogram_mtproto.checkSharedFolderInvite as nativeCheckSharedFolderInvite
 import uniffi.monogram_mtproto.clearActiveDialog as nativeClearActiveDialog
 import uniffi.monogram_mtproto.clearHistory as nativeClearHistory
 import uniffi.monogram_mtproto.clearProxy as nativeClearProxy
@@ -60,38 +77,54 @@ import uniffi.monogram_mtproto.composeTextWithAi as nativeComposeTextWithAi
 import uniffi.monogram_mtproto.connect as nativeConnect
 import uniffi.monogram_mtproto.contactsSearch as nativeContactsSearch
 import uniffi.monogram_mtproto.createAiTextTone as nativeCreateAiTextTone
+import uniffi.monogram_mtproto.createChannel as nativeCreateChannel
 import uniffi.monogram_mtproto.createEncryptedClient as nativeCreateEncryptedClient
+import uniffi.monogram_mtproto.createGroup as nativeCreateGroup
+import uniffi.monogram_mtproto.createForumTopic as nativeCreateForumTopic
 import uniffi.monogram_mtproto.customEmojiIsFree as nativeCustomEmojiIsFree
+import uniffi.monogram_mtproto.decodeRichDraftMarkdown as nativeDecodeRichDraftMarkdown
 import uniffi.monogram_mtproto.decryptPushPayload as nativeDecryptPushPayload
 import uniffi.monogram_mtproto.deleteAiTextTone as nativeDeleteAiTextTone
 import uniffi.monogram_mtproto.deleteDialog as nativeDeleteDialog
 import uniffi.monogram_mtproto.deleteFolder as nativeDeleteFolder
+import uniffi.monogram_mtproto.deleteForumTopic as nativeDeleteForumTopic
 import uniffi.monogram_mtproto.deleteMessage as nativeDeleteMessage
+import uniffi.monogram_mtproto.deleteSharedFolderInvite as nativeDeleteSharedFolderInvite
 import uniffi.monogram_mtproto.destroyClient as nativeDestroyClient
 import uniffi.monogram_mtproto.downloadCustomEmoji as nativeDownloadCustomEmoji
 import uniffi.monogram_mtproto.downloadMessageMedia as nativeDownloadMessageMedia
 import uniffi.monogram_mtproto.downloadMessageThumb as nativeDownloadMessageThumb
 import uniffi.monogram_mtproto.drainUpdates as nativeDrainUpdates
+import uniffi.monogram_mtproto.editForumTopic as nativeEditForumTopic
 import uniffi.monogram_mtproto.editForumTopicHidden as nativeEditForumTopicHidden
+import uniffi.monogram_mtproto.editSharedFolderInvite as nativeEditSharedFolderInvite
 import uniffi.monogram_mtproto.editTextMessage as nativeEditTextMessage
+import uniffi.monogram_mtproto.exportSharedFolderInvite as nativeExportSharedFolderInvite
+import uniffi.monogram_mtproto.editRichMessage as nativeEditRichMessage
+import uniffi.monogram_mtproto.fetchEditableRichDocument as nativeFetchEditableRichDocument
 import uniffi.monogram_mtproto.forwardMessages as nativeForwardMessages
 import uniffi.monogram_mtproto.getAiTextTone as nativeGetAiTextTone
 import uniffi.monogram_mtproto.getAiTextToneExample as nativeGetAiTextToneExample
 import uniffi.monogram_mtproto.getAiTextTones as nativeGetAiTextTones
 import uniffi.monogram_mtproto.getAllStickers as nativeGetAllStickers
 import uniffi.monogram_mtproto.getArchiveSettings as nativeGetArchiveSettings
+import uniffi.monogram_mtproto.getBlockedPeers as nativeGetBlockedPeers
 import uniffi.monogram_mtproto.getBotCallbackAnswer as nativeGetBotCallbackAnswer
 import uniffi.monogram_mtproto.getChats as nativeGetChats
 import uniffi.monogram_mtproto.getChatsPage as nativeGetChatsPage
 import uniffi.monogram_mtproto.getCommonChats as nativeGetCommonChats
+import uniffi.monogram_mtproto.getDefaultReaction as nativeGetDefaultReaction
 import uniffi.monogram_mtproto.getDeviceSessions as nativeGetDeviceSessions
 import uniffi.monogram_mtproto.getDiscussionMessage as nativeGetDiscussionMessage
 import uniffi.monogram_mtproto.getEmojiStickers as nativeGetEmojiStickers
+import uniffi.monogram_mtproto.getFilteredMessageReactionsPage as nativeGetFilteredMessageReactionsPage
 import uniffi.monogram_mtproto.getFolderDialogs as nativeGetFolderDialogs
 import uniffi.monogram_mtproto.getFolders as nativeGetFolders
 import uniffi.monogram_mtproto.getForumTopics as nativeGetForumTopics
+import uniffi.monogram_mtproto.getForumTopicNotifications as nativeGetForumTopicNotifications
 import uniffi.monogram_mtproto.getForumTopicsById as nativeGetForumTopicsById
 import uniffi.monogram_mtproto.getGroupAdminTags as nativeGetGroupAdminTags
+import uniffi.monogram_mtproto.getGroupManagementState as nativeGetGroupManagementState
 import uniffi.monogram_mtproto.getHistory as nativeGetHistory
 import uniffi.monogram_mtproto.getHistoryPage as nativeGetHistoryPage
 import uniffi.monogram_mtproto.getInlineBotResults as nativeGetInlineBotResults
@@ -100,6 +133,7 @@ import uniffi.monogram_mtproto.getMessageReadParticipants as nativeGetMessageRea
 import uniffi.monogram_mtproto.getNotifyExceptions as nativeGetNotifyExceptions
 import uniffi.monogram_mtproto.getNotifySettings as nativeGetNotifySettings
 import uniffi.monogram_mtproto.getOutboxReadDate as nativeGetOutboxReadDate
+import uniffi.monogram_mtproto.getParticipantRights as nativeGetParticipantRights
 import uniffi.monogram_mtproto.getParticipants as nativeGetParticipants
 import uniffi.monogram_mtproto.getPinnedMessages as nativeGetPinnedMessages
 import uniffi.monogram_mtproto.getPollVotes as nativeGetPollVotes
@@ -107,8 +141,14 @@ import uniffi.monogram_mtproto.getProfile as nativeGetProfile
 import uniffi.monogram_mtproto.getReadReceiptConfig as nativeGetReadReceiptConfig
 import uniffi.monogram_mtproto.getRecentReactions as nativeGetRecentReactions
 import uniffi.monogram_mtproto.getReplies as nativeGetReplies
+import uniffi.monogram_mtproto.getRichMessagePolicy as nativeGetRichMessagePolicy
 import uniffi.monogram_mtproto.getSavedGifs as nativeGetSavedGifs
 import uniffi.monogram_mtproto.getSearchCounters as nativeGetSearchCounters
+import uniffi.monogram_mtproto.getSharedFolderInvites as nativeGetSharedFolderInvites
+import uniffi.monogram_mtproto.getSharedFolderLeaveSuggestions as nativeGetSharedFolderLeaveSuggestions
+import uniffi.monogram_mtproto.getSharedFolderRights as nativeGetSharedFolderRights
+import uniffi.monogram_mtproto.getSharedFolderUpdates as nativeGetSharedFolderUpdates
+import uniffi.monogram_mtproto.getStandardReactions as nativeGetStandardReactions
 import uniffi.monogram_mtproto.getStickerPack as nativeGetStickerPack
 import uniffi.monogram_mtproto.getStickerSet as nativeGetStickerSet
 import uniffi.monogram_mtproto.getStickers as nativeGetStickers
@@ -119,9 +159,14 @@ import uniffi.monogram_mtproto.getUnreadReactions as nativeGetUnreadReactions
 import uniffi.monogram_mtproto.getUpdatesState as nativeGetUpdatesState
 import uniffi.monogram_mtproto.getWebPage as nativeGetWebPage
 import uniffi.monogram_mtproto.getWebPagePreview as nativeGetWebPagePreview
+import uniffi.monogram_mtproto.inviteChannelMembers as nativeInviteChannelMembers
+import uniffi.monogram_mtproto.hideSharedFolderUpdates as nativeHideSharedFolderUpdates
 import uniffi.monogram_mtproto.isAuthorized as nativeIsAuthorized
 import uniffi.monogram_mtproto.joinChat as nativeJoinChat
+import uniffi.monogram_mtproto.joinSharedFolderInvite as nativeJoinSharedFolderInvite
+import uniffi.monogram_mtproto.joinSharedFolderUpdates as nativeJoinSharedFolderUpdates
 import uniffi.monogram_mtproto.leaveChat as nativeLeaveChat
+import uniffi.monogram_mtproto.leaveSharedFolder as nativeLeaveSharedFolder
 import uniffi.monogram_mtproto.libraryVersion as nativeLibraryVersion
 import uniffi.monogram_mtproto.loadMoreChats as nativeLoadMoreChats
 import uniffi.monogram_mtproto.loadMoreChatsPage as nativeLoadMoreChatsPage
@@ -130,7 +175,17 @@ import uniffi.monogram_mtproto.markDialogUnread as nativeMarkDialogUnread
 import uniffi.monogram_mtproto.peekMessageInlineThumb as nativePeekMessageInlineThumb
 import uniffi.monogram_mtproto.peekPeerInlineThumb as nativePeekPeerInlineThumb
 import uniffi.monogram_mtproto.pendingUpdateBatches as nativePendingUpdateBatches
+import uniffi.monogram_mtproto.deleteChatInvite as nativeDeleteChatInvite
+import uniffi.monogram_mtproto.editChatInvite as nativeEditChatInvite
+import uniffi.monogram_mtproto.exportChatInvite as nativeExportChatInvite
+import uniffi.monogram_mtproto.getChatInviteImporters as nativeGetChatInviteImporters
+import uniffi.monogram_mtproto.getChatInvites as nativeGetChatInvites
+import uniffi.monogram_mtproto.joinChatInvite as nativeJoinChatInvite
+import uniffi.monogram_mtproto.pinForumTopic as nativePinForumTopic
+import uniffi.monogram_mtproto.pinChat as nativePinChat
 import uniffi.monogram_mtproto.pinMessage as nativePinMessage
+import uniffi.monogram_mtproto.resolveAllChatJoinRequests as nativeResolveAllChatJoinRequests
+import uniffi.monogram_mtproto.resolveChatJoinRequest as nativeResolveChatJoinRequest
 import uniffi.monogram_mtproto.pingProxy as nativePingProxy
 import uniffi.monogram_mtproto.readDiscussion as nativeReadDiscussion
 import uniffi.monogram_mtproto.readHistory as nativeReadHistory
@@ -138,23 +193,30 @@ import uniffi.monogram_mtproto.readMentions as nativeReadMentions
 import uniffi.monogram_mtproto.readMessageContents as nativeReadMessageContents
 import uniffi.monogram_mtproto.readReactions as nativeReadReactions
 import uniffi.monogram_mtproto.registerDevice as nativeRegisterDevice
+import uniffi.monogram_mtproto.removeGroupMember as nativeRemoveGroupMember
 import uniffi.monogram_mtproto.replaceUploadedMedia as nativeReplaceUploadedMedia
 import uniffi.monogram_mtproto.requestBackgroundUpdateDifference as nativeRequestBackgroundUpdateDifference
 import uniffi.monogram_mtproto.resendAuthCode as nativeResendAuthCode
+import uniffi.monogram_mtproto.reorderPinnedForumTopics as nativeReorderPinnedForumTopics
 import uniffi.monogram_mtproto.resetNotifySettings as nativeResetNotifySettings
 import uniffi.monogram_mtproto.resolveUsername as nativeResolveUsername
 import uniffi.monogram_mtproto.revokeDeviceSession as nativeRevokeDeviceSession
 import uniffi.monogram_mtproto.saveAiTextTone as nativeSaveAiTextTone
+import uniffi.monogram_mtproto.saveRichCloudDraft as nativeSaveRichCloudDraft
+import uniffi.monogram_mtproto.searchGifs as nativeSearchGifs
 import uniffi.monogram_mtproto.searchGlobal as nativeSearchGlobal
+import uniffi.monogram_mtproto.searchGlobalFiltered as nativeSearchGlobalFiltered
 import uniffi.monogram_mtproto.searchMessages as nativeSearchMessages
 import uniffi.monogram_mtproto.searchMessagesFiltered as nativeSearchMessagesFiltered
 import uniffi.monogram_mtproto.searchMessagesPage as nativeSearchMessagesPage
+import uniffi.monogram_mtproto.searchMessagesPageInTopic as nativeSearchMessagesPageInTopic
 import uniffi.monogram_mtproto.sendAuthCode as nativeSendAuthCode
 import uniffi.monogram_mtproto.sendInlineBotResult as nativeSendInlineBotResult
 import uniffi.monogram_mtproto.sendLocation as nativeSendLocation
 import uniffi.monogram_mtproto.sendPhotoMessage as nativeSendPhotoMessage
 import uniffi.monogram_mtproto.sendPollVote as nativeSendPollVote
 import uniffi.monogram_mtproto.sendReaction as nativeSendReaction
+import uniffi.monogram_mtproto.sendRichMessage as nativeSendRichMessage
 import uniffi.monogram_mtproto.sendSavedGif as nativeSendSavedGif
 import uniffi.monogram_mtproto.sendSticker as nativeSendSticker
 import uniffi.monogram_mtproto.sendTextMessage as nativeSendTextMessage
@@ -163,8 +225,21 @@ import uniffi.monogram_mtproto.sendUploadedAlbumWithOptions as nativeSendUploade
 import uniffi.monogram_mtproto.sendUploadedMedia as nativeSendUploadedMedia
 import uniffi.monogram_mtproto.sendUploadedMediaWithOptions as nativeSendUploadedMediaWithOptions
 import uniffi.monogram_mtproto.setArchiveSettings as nativeSetArchiveSettings
+import uniffi.monogram_mtproto.setChannelAdmin as nativeSetChannelAdmin
+import uniffi.monogram_mtproto.setChannelRestrictions as nativeSetChannelRestrictions
 import uniffi.monogram_mtproto.setClientTestDc as nativeSetClientTestDc
 import uniffi.monogram_mtproto.setContactJoinedSilent as nativeSetContactJoinedSilent
+import uniffi.monogram_mtproto.setDefaultRestrictions as nativeSetDefaultRestrictions
+import uniffi.monogram_mtproto.setForumEnabled as nativeSetForumEnabled
+import uniffi.monogram_mtproto.setGroupAbout as nativeSetGroupAbout
+import uniffi.monogram_mtproto.setGroupAdmin as nativeSetGroupAdmin
+import uniffi.monogram_mtproto.setGroupPhoto as nativeSetGroupPhoto
+import uniffi.monogram_mtproto.setGroupTitle as nativeSetGroupTitle
+import uniffi.monogram_mtproto.setGroupUsername as nativeSetGroupUsername
+import uniffi.monogram_mtproto.setForumTopicMute as nativeSetForumTopicMute
+import uniffi.monogram_mtproto.setForumTopicNotifications as nativeSetForumTopicNotifications
+import uniffi.monogram_mtproto.setChatActivity as nativeSetChatActivity
+import uniffi.monogram_mtproto.setDefaultEmojiReaction as nativeSetDefaultEmojiReaction
 import uniffi.monogram_mtproto.setInitConnectionInfo as nativeSetInitConnectionInfo
 import uniffi.monogram_mtproto.setProxy as nativeSetProxy
 import uniffi.monogram_mtproto.setTransportMode as nativeSetTransportMode
@@ -176,6 +251,7 @@ import uniffi.monogram_mtproto.summarizeMessageText as nativeSummarizeMessageTex
 import uniffi.monogram_mtproto.suspendSettledBackgroundUpdates as nativeSuspendSettledBackgroundUpdates
 import uniffi.monogram_mtproto.togglePeerTextTranslations as nativeTogglePeerTextTranslations
 import uniffi.monogram_mtproto.toggleTodoCompleted as nativeToggleTodoCompleted
+import uniffi.monogram_mtproto.transferGroupOwnership as nativeTransferGroupOwnership
 import uniffi.monogram_mtproto.translateMessageTexts as nativeTranslateMessageTexts
 import uniffi.monogram_mtproto.translateTexts as nativeTranslateTexts
 import uniffi.monogram_mtproto.unblockUser as nativeUnblockUser
@@ -598,6 +674,75 @@ object MtprotoNativeUniFfi : MtprotoNative {
         order: List<Int>,
     ) = nativeUpdateFolderOrder(handle.toULong(), order)
 
+    override fun exportSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        title: String,
+        chatIds: List<Long>,
+    ) = nativeExportSharedFolderInvite(handle.toULong(), filterId, title, chatIds)
+
+    override fun editSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        slug: String,
+        title: String?,
+        chatIds: List<Long>?,
+    ) = nativeEditSharedFolderInvite(handle.toULong(), filterId, slug, title, chatIds)
+
+    override fun deleteSharedFolderInvite(
+        handle: Long,
+        filterId: Int,
+        slug: String,
+    ) = nativeDeleteSharedFolderInvite(handle.toULong(), filterId, slug)
+
+    override fun getSharedFolderInvites(
+        handle: Long,
+        filterId: Int,
+    ) = nativeGetSharedFolderInvites(handle.toULong(), filterId)
+
+    override fun checkSharedFolderInvite(
+        handle: Long,
+        slug: String,
+    ) = nativeCheckSharedFolderInvite(handle.toULong(), slug)
+
+    override fun joinSharedFolderInvite(
+        handle: Long,
+        slug: String,
+        chatIds: List<Long>,
+    ) = nativeJoinSharedFolderInvite(handle.toULong(), slug, chatIds)
+
+    override fun getSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+    ) = nativeGetSharedFolderUpdates(handle.toULong(), filterId)
+
+    override fun joinSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+        chatIds: List<Long>,
+    ) = nativeJoinSharedFolderUpdates(handle.toULong(), filterId, chatIds)
+
+    override fun hideSharedFolderUpdates(
+        handle: Long,
+        filterId: Int,
+    ) = nativeHideSharedFolderUpdates(handle.toULong(), filterId)
+
+    override fun getSharedFolderLeaveSuggestions(
+        handle: Long,
+        filterId: Int,
+    ) = nativeGetSharedFolderLeaveSuggestions(handle.toULong(), filterId)
+
+    override fun leaveSharedFolder(
+        handle: Long,
+        filterId: Int,
+        chatIds: List<Long>,
+    ) = nativeLeaveSharedFolder(handle.toULong(), filterId, chatIds)
+
+    override fun getSharedFolderRights(
+        handle: Long,
+        filterId: Int,
+    ) = nativeGetSharedFolderRights(handle.toULong(), filterId)
+
     override fun archiveChat(
         handle: Long,
         chatId: Long,
@@ -679,6 +824,92 @@ object MtprotoNativeUniFfi : MtprotoNative {
         hidden: Boolean,
     ) {
         nativeEditForumTopicHidden(handle.toULong(), chatId, topicId, hidden)
+    }
+
+    override fun createForumTopic(
+        handle: Long,
+        chatId: Long,
+        title: String,
+        randomId: Long,
+        iconColor: Int?,
+        iconEmojiId: Long?,
+    ) {
+        nativeCreateForumTopic(handle.toULong(), chatId, title, randomId, iconColor, iconEmojiId)
+    }
+
+    override fun editForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        title: String?,
+        iconEmojiId: Long?,
+    ) {
+        nativeEditForumTopic(handle.toULong(), chatId, topicId, title, iconEmojiId)
+    }
+
+    override fun pinForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        pinned: Boolean,
+    ) {
+        nativePinForumTopic(handle.toULong(), chatId, topicId, pinned)
+    }
+
+    override fun reorderPinnedForumTopics(
+        handle: Long,
+        chatId: Long,
+        order: List<Int>,
+        force: Boolean,
+    ) {
+        nativeReorderPinnedForumTopics(handle.toULong(), chatId, order, force)
+    }
+
+    override fun deleteForumTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+    ) {
+        nativeDeleteForumTopic(handle.toULong(), chatId, topicId)
+    }
+
+    override fun getForumTopicNotifications(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+    ) = nativeGetForumTopicNotifications(handle.toULong(), chatId, topicId)
+
+    override fun setForumTopicNotifications(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        showPreviews: Boolean?,
+        silent: Boolean?,
+        muteUntil: Int?,
+        storiesMuted: Boolean?,
+        storiesHideSender: Boolean?,
+        sound: String,
+    ) {
+        nativeSetForumTopicNotifications(
+            handle.toULong(),
+            chatId,
+            topicId,
+            showPreviews,
+            silent,
+            muteUntil,
+            storiesMuted,
+            storiesHideSender,
+            sound,
+        )
+    }
+
+    override fun setForumTopicMute(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        muteUntil: Int,
+    ) {
+        nativeSetForumTopicMute(handle.toULong(), chatId, topicId, muteUntil)
     }
 
     override fun loadMoreChats(
@@ -784,6 +1015,111 @@ object MtprotoNativeUniFfi : MtprotoNative {
         handle: Long,
         chatId: Long,
     ): Boolean = nativeCanPinMessages(handle.toULong(), chatId)
+
+    override fun canManageInvites(
+        handle: Long,
+        chatId: Long,
+    ): Boolean = nativeCanManageInvites(handle.toULong(), chatId)
+
+    override fun exportChatInvite(
+        handle: Long,
+        chatId: Long,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean,
+    ): ChatInviteLinkDto = nativeExportChatInvite(
+        handle.toULong(),
+        chatId,
+        title,
+        expireDate,
+        usageLimit,
+        requestNeeded,
+    )
+
+    override fun editChatInvite(
+        handle: Long,
+        chatId: Long,
+        link: String,
+        title: String?,
+        expireDate: Int?,
+        usageLimit: Int?,
+        requestNeeded: Boolean?,
+        revoked: Boolean,
+    ): ChatInviteLinkDto = nativeEditChatInvite(
+        handle.toULong(),
+        chatId,
+        link,
+        title,
+        expireDate,
+        usageLimit,
+        requestNeeded,
+        revoked,
+    )
+
+    override fun getChatInvites(
+        handle: Long,
+        chatId: Long,
+        revoked: Boolean,
+        offsetDate: Int?,
+        offsetLink: String?,
+        limit: Int,
+    ): ChatInvitesPageDto = nativeGetChatInvites(
+        handle.toULong(),
+        chatId,
+        revoked,
+        offsetDate,
+        offsetLink,
+        limit,
+    )
+
+    override fun deleteChatInvite(
+        handle: Long,
+        chatId: Long,
+        link: String,
+    ) = nativeDeleteChatInvite(handle.toULong(), chatId, link)
+
+    override fun checkChatInvite(
+        handle: Long,
+        hash: String,
+    ): InvitePreviewDto = nativeCheckChatInvite(handle.toULong(), hash)
+
+    override fun joinChatInvite(
+        handle: Long,
+        hash: String,
+    ): Long = nativeJoinChatInvite(handle.toULong(), hash)
+
+    override fun getChatInviteImporters(
+        handle: Long,
+        chatId: Long,
+        link: String?,
+        requested: Boolean,
+        offsetDate: Int?,
+        offsetUserId: Long?,
+        limit: Int,
+    ): ChatInviteImportersPageDto = nativeGetChatInviteImporters(
+        handle.toULong(),
+        chatId,
+        link,
+        requested,
+        offsetDate,
+        offsetUserId,
+        limit,
+    )
+
+    override fun resolveChatJoinRequest(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        approved: Boolean,
+    ) = nativeResolveChatJoinRequest(handle.toULong(), chatId, userId, approved)
+
+    override fun resolveAllChatJoinRequests(
+        handle: Long,
+        chatId: Long,
+        link: String?,
+        approved: Boolean,
+    ) = nativeResolveAllChatJoinRequests(handle.toULong(), chatId, link, approved)
 
     override fun getMessageReadParticipants(
         handle: Long,
@@ -1373,6 +1709,117 @@ object MtprotoNativeUniFfi : MtprotoNative {
         item: UploadItemDto,
     ) = nativeUploadSelfPhoto(handle.toULong(), item)
 
+    override fun createGroup(
+        handle: Long,
+        title: String,
+        memberIds: List<Long>,
+    ): CreatedChatDto = nativeCreateGroup(handle.toULong(), title, memberIds)
+
+    override fun createChannel(
+        handle: Long,
+        title: String,
+        about: String,
+        kind: String,
+    ): CreatedChatDto = nativeCreateChannel(handle.toULong(), title, about, kind)
+
+    override fun inviteChannelMembers(
+        handle: Long,
+        chatId: Long,
+        memberIds: List<Long>,
+    ): List<Long> = nativeInviteChannelMembers(handle.toULong(), chatId, memberIds)
+
+    override fun addGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        forwardLimit: Int,
+    ): List<Long> = nativeAddGroupMember(handle.toULong(), chatId, userId, forwardLimit)
+
+    override fun removeGroupMember(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        revokeHistory: Boolean,
+    ) = nativeRemoveGroupMember(handle.toULong(), chatId, userId, revokeHistory)
+
+    override fun setChannelAdmin(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        rights: GroupAdminRightsDto,
+        rank: String?,
+    ) = nativeSetChannelAdmin(handle.toULong(), chatId, userId, rights, rank)
+
+    override fun setGroupAdmin(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        isAdmin: Boolean,
+    ) = nativeSetGroupAdmin(handle.toULong(), chatId, userId, isAdmin)
+
+    override fun setChannelRestrictions(
+        handle: Long,
+        chatId: Long,
+        participantId: Long,
+        rights: GroupBannedRightsDto,
+    ) = nativeSetChannelRestrictions(handle.toULong(), chatId, participantId, rights)
+
+    override fun setGroupTitle(
+        handle: Long,
+        chatId: Long,
+        title: String,
+    ) = nativeSetGroupTitle(handle.toULong(), chatId, title)
+
+    override fun setGroupPhoto(
+        handle: Long,
+        chatId: Long,
+        item: UploadItemDto,
+    ) = nativeSetGroupPhoto(handle.toULong(), chatId, item)
+
+    override fun setGroupAbout(
+        handle: Long,
+        chatId: Long,
+        about: String,
+    ) = nativeSetGroupAbout(handle.toULong(), chatId, about)
+
+    override fun setGroupUsername(
+        handle: Long,
+        chatId: Long,
+        username: String,
+    ) = nativeSetGroupUsername(handle.toULong(), chatId, username)
+
+    override fun setDefaultRestrictions(
+        handle: Long,
+        chatId: Long,
+        rights: GroupBannedRightsDto,
+    ) = nativeSetDefaultRestrictions(handle.toULong(), chatId, rights)
+
+    override fun transferGroupOwnership(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+        password: String,
+    ) = nativeTransferGroupOwnership(handle.toULong(), chatId, userId, password)
+
+    override fun setForumEnabled(
+        handle: Long,
+        chatId: Long,
+        enabled: Boolean,
+        tabs: Boolean,
+    ) = nativeSetForumEnabled(handle.toULong(), chatId, enabled, tabs)
+
+    override fun getGroupManagementState(
+        handle: Long,
+        chatId: Long,
+    ): GroupManagementStateDto = nativeGetGroupManagementState(handle.toULong(), chatId)
+
+
+    override fun getParticipantRights(
+        handle: Long,
+        chatId: Long,
+        userId: Long,
+    ): ParticipantRightsDto = nativeGetParticipantRights(handle.toULong(), chatId, userId)
+
     override fun getGroupAdminTags(
         handle: Long,
         chatId: Long,
@@ -1775,4 +2222,110 @@ object MtprotoNativeUniFfi : MtprotoNative {
         handle: Long,
         key: String,
     ): TextToolTextDto = nativeGetAiTextToneExample(handle.toULong(), key)
+
+    override fun pinChat(handle: Long, chatId: Long, pinned: Boolean) =
+        nativePinChat(handle.toULong(), chatId, pinned)
+
+    override fun blockUser(handle: Long, chatId: Long) =
+        nativeBlockUser(handle.toULong(), chatId)
+
+    override fun getBlockedPeers(handle: Long, offset: Int): BlockedPeersPage =
+        nativeGetBlockedPeers(handle.toULong(), offset)
+
+    override fun addContact(handle: Long, peerId: Long, firstName: String, lastName: String) =
+        nativeAddContact(handle.toULong(), peerId, firstName, lastName)
+
+    override fun searchGifs(
+        handle: Long,
+        chatId: Long,
+        query: String,
+        offset: String,
+    ): InlineBotResultsDto = nativeSearchGifs(handle.toULong(), chatId, query, offset)
+
+    override fun getFilteredMessageReactionsPage(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        offset: String?,
+        filter: ReactionChoiceDto?,
+    ): ReactionPeersDto = nativeGetFilteredMessageReactionsPage(
+        handle.toULong(), chatId, messageId, offset, filter,
+    )
+
+    override fun searchMessagesPageInTopic(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        query: String,
+        filter: String,
+        offsetId: Int,
+        addOffset: Int,
+        limit: Int,
+    ): MessagesPageDto = nativeSearchMessagesPageInTopic(
+        handle.toULong(), chatId, topicId, query, filter, offsetId, addOffset, limit,
+    )
+
+    override fun searchGlobalFiltered(
+        handle: Long,
+        query: String,
+        filter: String,
+        offsetRate: Int,
+        offsetPeerId: Long,
+        offsetId: Int,
+        limit: Int,
+        folderId: Int,
+    ): GlobalMessageSearchDto = nativeSearchGlobalFiltered(
+        handle.toULong(), query, filter, offsetRate, offsetPeerId, offsetId, limit, folderId,
+    )
+
+    override fun setChatActivity(
+        handle: Long,
+        chatId: Long,
+        topicId: Int,
+        action: String,
+        progress: Int,
+    ) = nativeSetChatActivity(handle.toULong(), chatId, topicId, action, progress)
+
+    override fun getDefaultReaction(handle: Long): ReactionChoiceDto? =
+        nativeGetDefaultReaction(handle.toULong())
+
+    override fun getStandardReactions(handle: Long): List<String> =
+        nativeGetStandardReactions(handle.toULong())
+
+    override fun setDefaultEmojiReaction(handle: Long, emoticon: String): Boolean =
+        nativeSetDefaultEmojiReaction(handle.toULong(), emoticon)
+
+    override fun saveRichCloudDraft(
+        handle: Long,
+        draft: uniffi.monogram_mtproto.CloudDraft,
+        markdown: String,
+    ) = nativeSaveRichCloudDraft(handle.toULong(), draft, markdown)
+
+    override fun decodeRichDraftMarkdown(layer: UInt, tl: ByteArray): String? =
+        nativeDecodeRichDraftMarkdown(layer, tl)
+
+    override fun sendRichMessage(
+        handle: Long,
+        chatId: Long,
+        replyToMsgId: Int,
+        topMsgId: Int,
+        clientRandomId: Long,
+        markdown: String,
+        options: uniffi.monogram_mtproto.SendOptions,
+    ): uniffi.monogram_mtproto.OutgoingMessageResult = nativeSendRichMessage(
+        handle.toULong(), chatId, replyToMsgId, topMsgId, clientRandomId, markdown, options,
+    )
+
+    override fun editRichMessage(handle: Long, chatId: Long, messageId: Int, markdown: String) =
+        nativeEditRichMessage(handle.toULong(), chatId, messageId, markdown)
+
+    override fun fetchEditableRichDocument(
+        handle: Long,
+        chatId: Long,
+        messageId: Int,
+        revision: Long,
+    ): String? = nativeFetchEditableRichDocument(handle.toULong(), chatId, messageId, revision)
+
+    override fun getRichMessagePolicy(handle: Long): RichMessagePolicyDto =
+        nativeGetRichMessagePolicy(handle.toULong())
 }

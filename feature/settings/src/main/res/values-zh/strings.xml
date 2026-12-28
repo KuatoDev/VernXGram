@@ -536,4 +536,13 @@
     <string name="settings_archive_retry">重试</string>
     <string name="settings_archive_loading">正在加载归档设置…</string>
     <string name="settings_archive_keep_folders">始终保持归档</string>
+    <string name="settings_privacy_default_reaction">默认回应</string>
+    <string name="settings_privacy_default_reaction_sub">双击消息时发送</string>
+    <string name="settings_privacy_blocked_users">已屏蔽用户</string>
+    <string name="settings_privacy_blocked_empty">没有已屏蔽的用户</string>
+    <string name="settings_privacy_unblock">解除屏蔽</string>
+    <string name="settings_privacy_blocked_load_more">加载更多</string>
+    <string name="settings_privacy_retry">重试</string>
+    <string name="settings_privacy_page_sub">已屏蔽用户、默认回应</string>
+    <string name="settings_privacy_default_reaction_custom">自定义表情</string>
 </resources>

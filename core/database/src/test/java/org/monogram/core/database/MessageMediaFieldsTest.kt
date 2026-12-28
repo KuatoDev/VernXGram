@@ -19,7 +19,7 @@ import org.monogram.core.models.TextEntity
 class MessageMediaFieldsTest {
     @Test
     fun schemaVersionIsCurrent() {
-        assertEquals(14, DatabaseProvider.SCHEMA_VERSION)
+        assertEquals(15, DatabaseProvider.SCHEMA_VERSION)
     }
 
     @Test
@@ -34,6 +34,7 @@ class MessageMediaFieldsTest {
         assertTrue(DatabaseProvider.hasMigrationPath(10, 11))
         assertTrue(DatabaseProvider.hasMigrationPath(11, 12))
         assertTrue(DatabaseProvider.hasMigrationPath(13, 14))
+        assertTrue(DatabaseProvider.hasMigrationPath(14, 15))
         assertFalse(DatabaseProvider.hasMigrationPath(32))
         assertFalse(DatabaseProvider.hasMigrationPath(3, 2))
     }

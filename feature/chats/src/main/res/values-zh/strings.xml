@@ -127,4 +127,27 @@
     <string name="chats_contacts_empty">暂无联系人</string>
     <string name="chats_contacts_loading">正在加载联系人…</string>
     <string name="chats_contacts_load_failed">无法加载联系人</string>
+    <string name="chats_new_group">新建群组</string>
+    <string name="chats_new_channel">新建频道</string>
+    <string name="chats_create_title">标题</string>
+    <string name="chats_create_description">简介</string>
+    <string name="chats_create_members">成员</string>
+    <string name="chats_create_kind_channel">频道</string>
+    <string name="chats_create_kind_supergroup">超级群组</string>
+    <string name="chats_create_kind_forum">带话题的群组</string>
+    <string name="chats_create_action">创建</string>
+    <string name="chats_create_missing_title">部分成员未添加</string>
+    <string name="chats_create_missing_invitees">无法添加：%1$s</string>
+    <string name="chats_create_open">打开</string>
+    <string name="chats_pin_action">置顶聊天</string>
+    <string name="chats_unpin_action">取消置顶</string>
+    <string name="chats_search_filter_all">全部</string>
+    <string name="chats_search_filter_photos">照片</string>
+    <string name="chats_search_filter_videos">视频</string>
+    <string name="chats_search_filter_files">文件</string>
+    <string name="chats_search_filter_links">链接</string>
+    <string name="chats_search_filter_voice">语音</string>
+    <string name="chats_search_filter_music">音乐</string>
+    <string name="chats_search_filter_gifs">GIF</string>
+    <string name="chats_pin_failed">无法置顶聊天</string>
 </resources>

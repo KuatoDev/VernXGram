@@ -43,7 +43,9 @@ import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.markup.NativeMarkupParser
 import org.monogram.core.models.AccountState
 import org.monogram.core.models.AuthSession
+import org.monogram.core.models.InvitePreview
 import org.monogram.core.models.PeerId
+import org.monogram.core.models.SharedFolderPreview
 import org.monogram.core.models.requiresForwardPhotoRight
 import org.monogram.core.ui.DownloadSettings
 import org.monogram.core.ui.ImageCache
@@ -128,6 +130,9 @@ class RootComponent(
             if (loadAccountMenuItems == null || accountUserIds.isEmpty()) emptyList() else null,
         )
     internal val accountMenuItems = accountMenu.asStateFlow()
+
+    private val inviteLink = MutableStateFlow<InviteLinkState?>(null)
+    internal val inviteLinkState = inviteLink.asStateFlow()
     private var accountMenuJob: Job? = null
     private var pendingAdditionalAuthorization: PendingAccountAuthorization? = null
 
@@ -451,6 +456,68 @@ class RootComponent(
         if (stack.value.backStack.isEmpty()) onRootBack() else navigation.pop()
     }
 
+    /** Preview dialog for an opened shared-folder invite link. */
+    data class SharedFolderJoinState(
+        val slug: String,
+        val preview: SharedFolderPreview? = null,
+        val busy: Boolean = true,
+        val error: String? = null,
+    )
+
+    private val sharedFolderJoinState = MutableStateFlow<SharedFolderJoinState?>(null)
+    val sharedFolderJoin: StateFlow<SharedFolderJoinState?> = sharedFolderJoinState.asStateFlow()
+
+    private suspend fun openSharedFolderInvite(slug: String) {
+        sharedFolderJoinState.value = SharedFolderJoinState(slug = slug)
+        when (val result = client.checkSharedFolderInvite(slug)) {
+            is Outcome.Ok -> {
+                sharedFolderJoinState.value = SharedFolderJoinState(
+                    slug = slug,
+                    preview = result.value,
+                    busy = false,
+                )
+            }
+
+            is Outcome.Err -> {
+                sharedFolderJoinState.value = SharedFolderJoinState(
+                    slug = slug,
+                    busy = false,
+                    error = result.telegramError.message,
+                )
+            }
+        }
+    }
+
+    fun onJoinSharedFolder(chatIds: List<PeerId>) {
+        val state = sharedFolderJoinState.value ?: return
+        val preview = state.preview ?: return
+        sharedFolderJoinState.value = state.copy(busy = true, error = null)
+        scope.launch {
+            val result = if (preview.alreadyJoined) {
+                client.joinSharedFolderUpdates(preview.filterId, chatIds)
+            } else {
+                client.joinSharedFolderInvite(state.slug, chatIds)
+            }
+            when (result) {
+                is Outcome.Ok -> {
+                    sharedFolderJoinState.value = null
+                    folders.onRefresh()
+                }
+
+                is Outcome.Err -> {
+                    sharedFolderJoinState.value = state.copy(
+                        busy = false,
+                        error = result.telegramError.message,
+                    )
+                }
+            }
+        }
+    }
+
+    fun onDismissSharedFolderJoin() {
+        sharedFolderJoinState.value = null
+    }
+
     fun openTelegramUri(uri: String): Boolean {
         val link = parseTelegramLink(uri) ?: return false
         if (stack.value.active.configuration.isAuthArea()) {
@@ -481,8 +548,76 @@ class RootComponent(
                 openFromNotification(link.chatId, link.messageId)
             }
 
-            is TelegramLink.Invite, is TelegramLink.Share -> {
+            is TelegramLink.Invite -> showInvitePreview(link.hash)
+
+            is TelegramLink.AddList -> {
+                openSharedFolderInvite(link.slug)
+            }
+
+            is TelegramLink.Share -> {
                 AppLog.api("t.me", "link type ignored")
+            }
+        }
+    }
+
+    private fun showInvitePreview(hash: String) {
+        inviteLink.value = InviteLinkState.Loading(hash)
+        scope.launch {
+            when (val result = client.checkChatInvite(hash)) {
+                is Outcome.Ok -> inviteLink.value =
+                    InviteLinkState.Preview(hash, result.value)
+
+                is Outcome.Err -> inviteLink.value =
+                    InviteLinkState.Failed(hash, result.message, joining = false)
+            }
+        }
+    }
+
+    internal fun retryInvitePreview() {
+        val state = inviteLink.value as? InviteLinkState.Failed ?: return
+        if (state.joining) joinInvite() else showInvitePreview(state.hash)
+    }
+
+    internal fun dismissInviteLink() {
+        inviteLink.value = null
+    }
+
+    internal fun joinInvite() {
+        val state = inviteLink.value ?: return
+        val (hash, preview) = when (state) {
+            is InviteLinkState.Preview -> state.hash to state.preview
+            is InviteLinkState.Failed -> state.hash to state.preview
+            is InviteLinkState.Loading, is InviteLinkState.Joining,
+            is InviteLinkState.RequestSent -> return
+        }
+        if (preview?.alreadyJoined == true && preview.chatId.value != 0L) {
+            inviteLink.value = null
+            openFromNotification(preview.chatId.value)
+            return
+        }
+        inviteLink.value = InviteLinkState.Joining(hash, preview)
+        scope.launch {
+            when (val result = client.joinChatInvite(hash)) {
+                is Outcome.Ok -> {
+                    inviteLink.value = null
+                    val chatId = result.value.value.takeIf { it != 0L }
+                        ?: preview?.chatId?.value?.takeIf { it != 0L }
+                    if (chatId != null) openFromNotification(chatId)
+                }
+
+                is Outcome.Err -> inviteLink.value =
+                    if (result.telegramError.type == "INVITE_REQUEST_SENT") {
+                        // The server reports a sent join request as an RPC error;
+                        // it is the success outcome of a request-needed invite.
+                        InviteLinkState.RequestSent(hash, preview)
+                    } else {
+                        InviteLinkState.Failed(
+                            hash,
+                            result.message,
+                            joining = true,
+                            preview = preview,
+                        )
+                    }
             }
         }
     }
@@ -1419,4 +1554,33 @@ internal class PeerStatusUpdateTracker(
         emojiStatuses[userId] = documentId
         return !handledByActiveDialog
     }
+}
+
+/** Invite-link (`t.me/+…`) preview dialog state, owned by the root. */
+internal sealed interface InviteLinkState {
+    val hash: String
+
+    data class Loading(override val hash: String) : InviteLinkState
+
+    data class Preview(
+        override val hash: String,
+        val preview: InvitePreview,
+    ) : InviteLinkState
+
+    data class Joining(
+        override val hash: String,
+        val preview: InvitePreview?,
+    ) : InviteLinkState
+
+    data class RequestSent(
+        override val hash: String,
+        val preview: InvitePreview?,
+    ) : InviteLinkState
+
+    data class Failed(
+        override val hash: String,
+        val message: String,
+        val joining: Boolean,
+        val preview: InvitePreview? = null,
+    ) : InviteLinkState
 }

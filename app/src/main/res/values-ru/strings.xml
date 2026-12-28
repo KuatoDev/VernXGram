@@ -82,4 +82,20 @@
     <string name="widget_sign_in_first">Сначала войдите и откройте список чатов, затем добавьте виджет снова.</string>
     <string name="widget_yesterday">Вчера</string>
     <string name="shortcut_unavailable">Этот ярлык больше недоступен</string>
+    <string name="invite_preview_title">Ссылка-приглашение</string>
+    <string name="invite_loading">Загрузка приглашения…</string>
+    <string name="invite_join">Вступить</string>
+    <string name="invite_joining">Вступление…</string>
+    <string name="invite_request_to_join">Подать заявку</string>
+    <string name="invite_request_needed">Администратор должен одобрить вашу заявку на вступление.</string>
+    <string name="invite_open">Открыть</string>
+    <string name="invite_cancel">Отмена</string>
+    <string name="invite_members">Участников: %1$d</string>
+    <string name="invite_channel">Канал</string>
+    <string name="invite_group">Группа</string>
+    <string name="invite_verified">Подтверждено</string>
+    <string name="invite_scam">Мошенничество</string>
+    <string name="invite_fake">Фейк</string>
+    <string name="invite_request_sent">Заявка на вступление отправлена. Администратор должен одобрить её, прежде чем вы сможете вступить.</string>
+    <string name="invite_close">Закрыть</string>
 </resources>

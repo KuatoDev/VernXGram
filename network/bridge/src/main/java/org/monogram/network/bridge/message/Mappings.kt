@@ -24,6 +24,7 @@ internal fun MessageDto.toModel(): Message = Message(
     outgoing = outgoing,
     mediaPreviewRestricted = mediaPreviewRestricted != false,
     summaryFromLanguage = summaryFromLanguage,
+    isRich = isRich == true,
     mediaCacheKey = mediaCacheKey,
     mediaKind = mediaKind,
     thumbCacheKey = thumbCacheKey,

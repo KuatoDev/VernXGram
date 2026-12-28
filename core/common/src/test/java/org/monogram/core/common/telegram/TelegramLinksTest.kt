@@ -29,6 +29,13 @@ class TelegramLinksTest {
     }
 
     @Test
+    fun parsesSharedFolderInvite() {
+        val addlist = parseTelegramLink("https://t.me/addlist/AbCdEf123") as TelegramLink.AddList
+        assertEquals("AbCdEf123", addlist.slug)
+        assertNull(parseTelegramLink("https://t.me/addlist"))
+    }
+
+    @Test
     fun parsesTgSchemeAndCustomMePrefix() {
         val tg = parseTelegramLink("tg://resolve?domain=durov&post=7") as TelegramLink.Username
         assertEquals("durov", tg.username)

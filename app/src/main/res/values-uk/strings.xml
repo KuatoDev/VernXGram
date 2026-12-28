@@ -82,4 +82,20 @@
     <string name="widget_sign_in_first">Спочатку увійдіть і відкрийте список чатів, потім додайте віджет знову.</string>
     <string name="widget_yesterday">Вчора</string>
     <string name="shortcut_unavailable">Цей ярлик більше недоступний</string>
+    <string name="invite_preview_title">Запрошувальне посилання</string>
+    <string name="invite_loading">Завантаження запрошення…</string>
+    <string name="invite_join">Приєднатися</string>
+    <string name="invite_joining">Приєднання…</string>
+    <string name="invite_request_to_join">Запит на приєднання</string>
+    <string name="invite_request_needed">Адміністратор має схвалити ваш запит на приєднання.</string>
+    <string name="invite_open">Відкрити</string>
+    <string name="invite_cancel">Скасувати</string>
+    <string name="invite_members">Учасників: %1$d</string>
+    <string name="invite_channel">Канал</string>
+    <string name="invite_group">Група</string>
+    <string name="invite_verified">Підтверджено</string>
+    <string name="invite_scam">Шахрайство</string>
+    <string name="invite_fake">Фейк</string>
+    <string name="invite_request_sent">Запит на приєднання надіслано. Адміністратор має схвалити його, перш ніж ви зможете приєднатися.</string>
+    <string name="invite_close">Закрити</string>
 </resources>

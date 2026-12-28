@@ -87,8 +87,10 @@ import org.monogram.core.ui.components.SettingsGroupCorner
 import org.monogram.core.ui.components.SettingsGroupGap
 import org.monogram.core.ui.components.SettingsTile
 import org.monogram.core.ui.components.listItemMotion
+import org.monogram.feature.folders.FoldersComponent
 import org.monogram.feature.folders.FoldersStore
 import org.monogram.feature.folders.R
+import org.monogram.feature.folders.SharedFolderActions
 
 private val FolderRowIconSize = 40.dp
 private val FolderRowHeight = 64.dp
@@ -424,6 +426,8 @@ fun FoldersEditorScreen(
     onChange: (Folder) -> Unit,
     onDelete: (Folder) -> Unit,
     modifier: Modifier = Modifier,
+    sharedState: FoldersComponent.SharedFolderState? = null,
+    sharedActions: SharedFolderActions? = null,
 ) {
     // Same local per-account icon choice as the folder long-press menu; until the
     // account is known the row stays hidden rather than storing under a wrong account.
@@ -655,6 +659,16 @@ fun FoldersEditorScreen(
                 )
             },
         )
+        if (folder.id > 1 && sharedActions != null) {
+            item(key = "shared-folder") {
+                SharedFolderSection(
+                    folder = folder,
+                    chats = chats,
+                    state = sharedState,
+                    actions = sharedActions,
+                )
+            }
+        }
         if (folder.id > 1) {
             item(key = "delete") {
                 Spacer(Modifier.height(16.dp))

@@ -80,4 +80,20 @@
     <string name="widget_sign_in_first">Sign in and open your chat list first, then add the widget again.</string>
     <string name="widget_yesterday">Yesterday</string>
     <string name="shortcut_unavailable">This shortcut is no longer available</string>
+    <string name="invite_preview_title">Invite link</string>
+    <string name="invite_loading">Loading invite…</string>
+    <string name="invite_join">Join</string>
+    <string name="invite_joining">Joining…</string>
+    <string name="invite_request_to_join">Request to join</string>
+    <string name="invite_request_needed">An admin must approve your request to join.</string>
+    <string name="invite_open">Open</string>
+    <string name="invite_cancel">Cancel</string>
+    <string name="invite_members">%1$d members</string>
+    <string name="invite_channel">Channel</string>
+    <string name="invite_group">Group</string>
+    <string name="invite_verified">Verified</string>
+    <string name="invite_scam">Scam</string>
+    <string name="invite_fake">Fake</string>
+    <string name="invite_request_sent">Join request sent. An admin must approve it before you can join.</string>
+    <string name="invite_close">Close</string>
 </resources>

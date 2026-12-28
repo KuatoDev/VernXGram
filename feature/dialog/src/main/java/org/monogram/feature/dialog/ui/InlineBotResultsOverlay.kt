@@ -278,7 +278,7 @@ private fun InlinePageStatus(
 }
 
 @Composable
-private fun InlineResultThumb(
+internal fun InlineResultThumb(
     item: InlineBotResult,
     mediaRepository: MediaRepository?,
     onClick: () -> Unit,

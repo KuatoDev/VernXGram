@@ -93,16 +93,17 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
             }
             copy(
                 composerRevision = composerRevision + 1,
-                draft = msg.value.text,
+                draft = msg.value.richMarkdown?.takeIf { it.isNotBlank() } ?: msg.value.text,
+                richComposer = !msg.value.richMarkdown.isNullOrBlank(),
                 draftEntities = entities.filterNot { it.kind == "mention_name" && it.url?.toLongOrNull() != null },
                 draftMentions = mentions,
                 draftReplyId = msg.value.replyToMessageId,
                 replyTo = (messages + pinnedMessages + listOfNotNull(replyTo)).firstOrNull {
                     it.id.id == msg.value.replyToMessageId
                 },
-                draftUnsupported = msg.value.hasUnsupportedContent,
+                draftUnsupported = msg.value.hasUnsupportedContent && msg.value.richMarkdown.isNullOrBlank(),
                 linkPreviewHidden = msg.value.noWebpage,
-                draftFormatting = msg.markdown,
+                draftFormatting = msg.markdown && msg.value.richMarkdown.isNullOrBlank(),
                 draftHasMarkdown = draftHasMarkdown && draft == msg.value.text,
                 draftPreview = null,
             )
@@ -357,6 +358,27 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
 
         is Msg.ReactionUsers -> copy(reactionUsers = reactionUsers + (msg.messageId to msg.value))
         is Msg.PollVoters -> copy(pollVoters = pollVoters + (msg.messageId to msg.value))
+        is Msg.FilteredReactionUsers -> copy(
+            filteredReactionUsers = filteredReactionUsers + (msg.key to msg.value),
+        )
+
+        is Msg.FilteredReactionPage -> copy(
+            filteredReactionPages = filteredReactionPages + (msg.key to msg.value),
+        )
+
+        is Msg.GifSearch -> copy(
+            gifSearchQuery = msg.query,
+            gifSearchResults = msg.results,
+            gifSearchLoading = msg.loading,
+            gifSearchError = msg.error,
+        )
+
+        is Msg.RichComposer -> copy(
+            richComposer = msg.enabled,
+            richPolicy = msg.policy ?: richPolicy,
+            richError = msg.error,
+            draftFormatting = if (msg.enabled) false else draftFormatting,
+        )
         is Msg.OutboxRead -> copy(outboxReadStates = outboxReadStates + (msg.messageId to msg.value))
         is Msg.MarkFailed -> copy(
             messages = messages.map {
@@ -411,6 +433,13 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
             failedStickerPackIds = failedStickerPackIds + msg.setId,
         )
 
+        is Msg.StickerSuggestions -> copy(
+            stickerSuggestionsEmoticon = msg.emoticon,
+            stickerSuggestionIds = msg.documentIds,
+            stickerSuggestionsLoading = msg.loading,
+            stickerSuggestionsError = msg.error,
+        )
+
         is Msg.Reactions -> copy(
             messages = messages.map {
                 if (it.id.id == msg.messageId) it.copy(reactionsJson = msg.json) else it
@@ -432,6 +461,26 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
 
         is Msg.LoadingTopics -> copy(loadingTopics = msg.value)
         is Msg.HasMoreTopics -> copy(hasMoreTopics = msg.value)
+        is Msg.TopicActionInFlight -> copy(
+            topicActionsInFlight = if (msg.value) {
+                topicActionsInFlight + msg.topicId
+            } else {
+                topicActionsInFlight - msg.topicId
+            },
+        )
+
+        is Msg.TopicActionError -> copy(topicActionError = msg.value)
+        is Msg.TopicNotifySettings -> copy(
+            topicNotifySettings = topicNotifySettings + (msg.topicId to msg.value),
+        )
+
+        is Msg.TopicNotifyLoading -> copy(
+            topicNotifyLoading = if (msg.value) {
+                topicNotifyLoading + msg.topicId
+            } else {
+                topicNotifyLoading - msg.topicId
+            },
+        )
         is Msg.TopicClosed -> copy(
             topicClosed = msg.value,
             canSendPlain = canSendPlain && !msg.value,

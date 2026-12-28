@@ -42,6 +42,9 @@ private data class CachedForumTopic(
     val short: Boolean = false,
     val deleted: Boolean = false,
     @SerialName("preview") val lastMessagePreview: String? = null,
+    val pinnedOrder: Int = Int.MAX_VALUE,
+    val muteUntil: Int? = null,
+    val hasNotifySettings: Boolean = false,
 ) {
     constructor(topic: ForumTopic) : this(
         id = topic.id,
@@ -60,6 +63,9 @@ private data class CachedForumTopic(
         short = topic.short,
         deleted = topic.deleted,
         lastMessagePreview = topic.lastMessagePreview?.takeIf { it.isNotEmpty() },
+        pinnedOrder = topic.pinnedOrder,
+        muteUntil = topic.muteUntil,
+        hasNotifySettings = topic.hasNotifySettings,
     )
 }
 
@@ -85,6 +91,9 @@ internal fun parseForumTopics(raw: String?): List<ForumTopic> {
             short = obj["short"] == true,
             deleted = obj["deleted"] == true,
             lastMessagePreview = obj["preview"] as? String,
+            pinnedOrder = obj.jsonInt("pinnedOrder") ?: Int.MAX_VALUE,
+            muteUntil = obj.jsonInt("muteUntil"),
+            hasNotifySettings = obj["hasNotifySettings"] == true,
         )
     }
 }

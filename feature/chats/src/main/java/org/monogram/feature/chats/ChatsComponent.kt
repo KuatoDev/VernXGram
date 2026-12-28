@@ -15,6 +15,7 @@ import org.monogram.core.common.push.NotificationLocalStore
 import org.monogram.core.database.OfflineWarmup
 import org.monogram.core.database.SessionMetadataStore
 import org.monogram.core.models.Chat
+import org.monogram.core.models.CreatedChat
 import org.monogram.core.models.Folder
 import org.monogram.core.models.Message
 import org.monogram.core.models.PeerId
@@ -62,11 +63,28 @@ class ChatsComponent(
 
     suspend fun loadContacts(): Outcome<List<SearchPeer>> = client.getContacts()
 
+    suspend fun createGroup(title: String, memberIds: List<PeerId>): Outcome<CreatedChat> =
+        client.createGroup(title, memberIds)
+
+    suspend fun createChannel(
+        title: String,
+        about: String,
+        kind: String,
+    ): Outcome<CreatedChat> = client.createChannel(title, about, kind)
+
     fun onLoadMore() = store.accept(ChatsStore.Intent.LoadMore)
 
     fun onQueryChanged(value: String) = store.accept(ChatsStore.Intent.QueryChanged(value))
 
     fun onRetrySearch() = store.accept(ChatsStore.Intent.RetrySearch)
+
+    fun onSearchFilterChanged(filter: String) =
+        store.accept(ChatsStore.Intent.SearchFilterChanged(filter))
+
+    fun onSetPinned(
+        chatId: PeerId,
+        pinned: Boolean,
+    ) = store.accept(ChatsStore.Intent.SetPinned(chatId, pinned))
 
     fun onMarkRead(chatIds: List<PeerId>) = store.accept(ChatsStore.Intent.MarkRead(chatIds))
 
@@ -86,6 +104,8 @@ class ChatsComponent(
     ) = store.accept(ChatsStore.Intent.DeleteChat(chat, revoke))
 
     fun onDismissDeleteError() = store.accept(ChatsStore.Intent.DismissDeleteError)
+
+    fun onDismissPinError() = store.accept(ChatsStore.Intent.DismissPinError)
 
     fun onFolderSelected(
         folderId: Int?,

@@ -82,4 +82,20 @@
     <string name="widget_sign_in_first">Najprv sa prihláste a otvorte zoznam chatov, potom widget pridajte znova.</string>
     <string name="widget_yesterday">Včera</string>
     <string name="shortcut_unavailable">Táto skratka už nie je dostupná</string>
+    <string name="invite_preview_title">Pozývací odkaz</string>
+    <string name="invite_loading">Načítava sa pozvánka…</string>
+    <string name="invite_join">Pripojiť sa</string>
+    <string name="invite_joining">Pripája sa…</string>
+    <string name="invite_request_to_join">Požiadať o pripojenie</string>
+    <string name="invite_request_needed">Administrátor musí schváliť vašu žiadosť o pripojenie.</string>
+    <string name="invite_open">Otvoriť</string>
+    <string name="invite_cancel">Zrušiť</string>
+    <string name="invite_members">Členov: %1$d</string>
+    <string name="invite_channel">Kanál</string>
+    <string name="invite_group">Skupina</string>
+    <string name="invite_verified">Overené</string>
+    <string name="invite_scam">Podvod</string>
+    <string name="invite_fake">Falošné</string>
+    <string name="invite_request_sent">Žiadosť o pripojenie bola odoslaná. Administrátor ju musí schváliť, kým sa budete môcť pripojiť.</string>
+    <string name="invite_close">Zavrieť</string>
 </resources>

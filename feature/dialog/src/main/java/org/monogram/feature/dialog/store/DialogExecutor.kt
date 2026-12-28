@@ -102,6 +102,7 @@ internal class DialogExecutor(
     internal var searchJob: Job? = null
     internal var typingJob: Job? = null
     internal var inlineJob: Job? = null
+    internal var gifSearchJob: Job? = null
     internal var mentionJob: Job? = null
     internal var mentionMemberOffset: Int = 0
     internal var mentionJumpBusy: Boolean = false
@@ -668,6 +669,10 @@ internal class DialogExecutor(
                 ) {
                     return
                 }
+                if (intent.message.isRich && intent.itemId == null) {
+                    startRichEdit(intent.message)
+                    return
+                }
                 dispatch(Msg.ReplyTo(null))
                 dispatch(Msg.PendingAttach(emptyList()))
                 dispatch(Msg.Editing(intent.message, intent.itemId))
@@ -987,8 +992,40 @@ internal class DialogExecutor(
                 sendSavedGif(intent.documentId)
             }
 
+            is DialogStore.Intent.SearchGifs -> {
+                searchGifs(intent.query)
+            }
+
+            DialogStore.Intent.LoadMoreGifSearch -> {
+                loadMoreGifSearch()
+            }
+
+            is DialogStore.Intent.SendGifSearchResult -> {
+                sendGifSearchResult(intent.resultId)
+            }
+
+            is DialogStore.Intent.SetRichComposer -> {
+                setRichComposer(intent.enabled)
+            }
+
+            DialogStore.Intent.ClearRichError -> {
+                dispatch(Msg.RichComposer(state().richComposer, state().richPolicy))
+            }
+
+            is DialogStore.Intent.LoadFilteredReactionUsers -> {
+                loadFilteredReactionUsers(intent.messageId, intent.emoticon, intent.documentId)
+            }
+
             is DialogStore.Intent.SendSticker -> {
                 sendSticker(intent.pack, intent.documentId)
+            }
+
+            is DialogStore.Intent.LoadStickerSuggestions -> {
+                loadStickerSuggestions(intent.emoticon)
+            }
+
+            is DialogStore.Intent.SendSuggestedSticker -> {
+                sendSuggestedSticker(intent.documentId)
             }
 
             is DialogStore.Intent.React -> {
@@ -1061,6 +1098,48 @@ internal class DialogExecutor(
                     intent.topicId,
                     intent.hidden,
                 )
+            }
+
+            is DialogStore.Intent.CreateTopic -> {
+                createTopic(intent.title, intent.randomId, intent.iconColor, intent.iconEmojiId)
+            }
+
+            is DialogStore.Intent.EditTopic -> {
+                editTopic(intent.topicId, intent.title, intent.iconEmojiId)
+            }
+
+            is DialogStore.Intent.PinTopic -> {
+                pinTopic(intent.topicId, intent.pinned)
+            }
+
+            is DialogStore.Intent.ReorderPinnedTopics -> {
+                reorderPinnedTopics(intent.order)
+            }
+
+            is DialogStore.Intent.DeleteTopic -> {
+                deleteTopic(intent.topicId)
+            }
+
+            is DialogStore.Intent.LoadTopicNotifications -> {
+                loadTopicNotifications(intent.topicId)
+            }
+
+            is DialogStore.Intent.SetTopicNotifications -> {
+                setTopicNotifications(intent.topicId, intent.settings)
+            }
+
+            is DialogStore.Intent.SetTopicMute -> {
+                setTopicMute(intent.topicId, intent.muteUntil)
+            }
+
+            DialogStore.Intent.ClearTopicActionError -> {
+                dispatch(Msg.TopicActionError(null))
+            }
+
+            DialogStore.Intent.LoadEmojiCatalog -> {
+                if (state().emojiSets.isEmpty() || state().emojiSetsError) {
+                    loadStickerCatalog(emoji = true)
+                }
             }
 
             is DialogStore.Intent.SendInlineResult -> {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
+import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.LocationOn
@@ -65,6 +66,8 @@ internal fun AttachDock(
     onCreatePoll: (() -> Unit)? = null,
     onCreateChecklist: (() -> Unit)? = null,
     onSendContact: (() -> Unit)? = null,
+    onToggleRich: (() -> Unit)? = null,
+    richSelected: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val actions = buildList {
@@ -118,6 +121,16 @@ internal fun AttachDock(
                     Icons.Outlined.Person,
                     R.string.dialog_contact_send,
                     it
+                )
+            )
+        }
+        onToggleRich?.let {
+            add(
+                AttachAction(
+                    Icons.Outlined.Article,
+                    R.string.dialog_rich_message,
+                    it,
+                    selected = richSelected,
                 )
             )
         }

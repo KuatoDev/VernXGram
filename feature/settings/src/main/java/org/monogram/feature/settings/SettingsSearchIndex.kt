@@ -36,6 +36,7 @@ internal fun settingsSearchIndex(
     val wallpaper = appearance + R.string.settings_wallpaper
     val premium = home + R.string.settings_premium
     val archive = home + R.string.settings_archive
+    val privacy = home + R.string.settings_privacy
     val notifications = home + R.string.settings_notifications
     val privateChats = notifications + R.string.settings_notifications_private
     val proxy = home + R.string.settings_proxy
@@ -375,6 +376,27 @@ internal fun settingsSearchIndex(
                 R.string.settings_archive_no_unarchive_swipe,
                 R.string.settings_archive_no_unarchive_swipe_sub,
                 archive, SettingsPage.Archive, "unarchive swipe archived chat",
+            ),
+        )
+
+        add(
+            SettingsSearchEntry(
+                R.string.settings_privacy, R.string.settings_privacy_page_sub,
+                home, SettingsPage.Privacy,
+                "privacy blocked users block unblock default reaction quick reaction",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_privacy_blocked_users, null,
+                privacy, SettingsPage.Privacy, "blocked users unblock block list",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_privacy_default_reaction,
+                R.string.settings_privacy_default_reaction_sub,
+                privacy, SettingsPage.Privacy, "default reaction quick reaction double tap emoji",
             ),
         )
 

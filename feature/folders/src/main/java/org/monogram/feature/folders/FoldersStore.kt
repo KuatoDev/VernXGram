@@ -277,6 +277,9 @@ internal class FoldersStoreFactory(
                     chatIds = folder.chatIds.toList(),
                     pinnedChatIds = folder.pinnedChatIds.toList(),
                     excludeChatIds = folder.excludeChatIds.toList(),
+                    // The cache does not store the shared flag; the server
+                    // refresh restores it, so it must not force a cache rewrite.
+                    shared = false,
                 )
             }
 

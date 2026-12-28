@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -101,6 +103,7 @@ import org.monogram.core.common.ChatLock
 import org.monogram.core.common.PerfLog
 import org.monogram.core.models.canSelectAsForwardRecipient
 import org.monogram.core.ui.AppearanceSettings
+import org.monogram.core.ui.components.AppAlertDialog
 import org.monogram.core.ui.collectWhenActive
 import org.monogram.core.ui.components.LocalMediaAnimationEnabled
 import org.monogram.core.ui.media.LocalPictureInPictureActive
@@ -122,6 +125,7 @@ import org.monogram.feature.dialog.ui.DialogContent
 import org.monogram.feature.call.ui.CallScreen
 import org.monogram.feature.profile.ui.ProfileContent
 import org.monogram.feature.settings.ui.ProxySettingsContent
+import org.monogram.feature.folders.ui.SharedFolderJoinDialog
 import org.monogram.feature.settings.ui.SettingsContent
 import org.monogram.push.NotificationPresenter
 import kotlin.math.roundToInt
@@ -133,6 +137,16 @@ fun RootContent(
     modifier: Modifier = Modifier,
 ) {
     val stack by component.stack.subscribeAsState()
+    val sharedFolderJoin by component.sharedFolderJoin.collectAsStateWithLifecycle()
+    sharedFolderJoin?.let { join ->
+        SharedFolderJoinDialog(
+            preview = join.preview,
+            busy = join.busy,
+            error = join.error,
+            onJoin = component::onJoinSharedFolder,
+            onDismiss = component::onDismissSharedFolderJoin,
+        )
+    }
     val chatLock by ChatLock.state.collectAsStateWithLifecycle()
     val rootContext = LocalContext.current
     LaunchedEffect(chatLock.lockedIds) {
@@ -185,6 +199,7 @@ fun RootContent(
             onDismiss = { ChatLock.clearPending() },
         )
     }
+    InviteLinkDialog(component)
     AudioMessagePlaybackScope(
         enabled = !stack.active.instance.isSignedOut(),
     ) { togglePlayback -> RootPlaybackContent(component, stack, modifier, togglePlayback) }
@@ -890,4 +905,134 @@ private fun rememberDelayedHold(active: Boolean): Boolean {
         }
     }
     return held
+}
+
+/** Preview/join dialog for `t.me/+…` invite links. */
+@Composable
+private fun InviteLinkDialog(component: RootComponent) {
+    val state by component.inviteLinkState.collectAsStateWithLifecycle()
+    val current = state ?: return
+    val preview = when (current) {
+        is InviteLinkState.Preview -> current.preview
+        is InviteLinkState.Joining -> current.preview
+        is InviteLinkState.Failed -> current.preview
+        is InviteLinkState.RequestSent -> current.preview
+        is InviteLinkState.Loading -> null
+    }
+    val busy = current is InviteLinkState.Loading || current is InviteLinkState.Joining
+    AppAlertDialog(
+        onDismissRequest = { if (!busy) component.dismissInviteLink() },
+        title = {
+            Text(
+                preview?.title?.takeIf { it.isNotBlank() }
+                    ?: stringResource(R.string.invite_preview_title),
+            )
+        },
+        text = {
+            Column {
+                when (current) {
+                    is InviteLinkState.Loading -> Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.invite_loading))
+                    }
+
+                    is InviteLinkState.Failed -> Text(
+                        text = current.message,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+
+                    is InviteLinkState.RequestSent -> Text(
+                        text = stringResource(R.string.invite_request_sent),
+                    )
+
+                    is InviteLinkState.Preview, is InviteLinkState.Joining -> Unit
+                }
+                preview?.let { invite ->
+                    val kind = stringResource(
+                        when {
+                            invite.isBroadcast -> R.string.invite_channel
+                            invite.isMegagroup || invite.isChannel -> R.string.invite_group
+                            else -> R.string.invite_group
+                        },
+                    )
+                    val meta = listOfNotNull(
+                        kind,
+                        invite.participantsCount.takeIf { it > 0 }?.let { count ->
+                            stringResource(R.string.invite_members, count)
+                        },
+                        stringResource(R.string.invite_verified).takeIf { invite.verified },
+                        stringResource(R.string.invite_scam).takeIf { invite.scam },
+                        stringResource(R.string.invite_fake).takeIf { invite.fake },
+                    ).joinToString(" · ")
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    invite.about?.takeIf { it.isNotBlank() }?.let { about ->
+                        Spacer(Modifier.height(8.dp))
+                        Text(text = about, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (invite.requestNeeded && !invite.alreadyJoined) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.invite_request_needed),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when (current) {
+                is InviteLinkState.Preview -> TextButton(onClick = component::joinInvite) {
+                    Text(
+                        stringResource(
+                            when {
+                                current.preview.alreadyJoined -> R.string.invite_open
+                                current.preview.requestNeeded -> R.string.invite_request_to_join
+                                else -> R.string.invite_join
+                            },
+                        ),
+                    )
+                }
+
+                is InviteLinkState.Joining -> TextButton(onClick = {}, enabled = false) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.invite_joining))
+                }
+
+                is InviteLinkState.Failed -> TextButton(
+                    onClick = component::retryInvitePreview,
+                ) {
+                    Text(stringResource(R.string.recipient_retry))
+                }
+
+                is InviteLinkState.RequestSent -> TextButton(
+                    onClick = component::dismissInviteLink,
+                ) {
+                    Text(stringResource(R.string.invite_close))
+                }
+
+                is InviteLinkState.Loading -> Unit
+            }
+        },
+        dismissButton = if (current is InviteLinkState.RequestSent) {
+            null
+        } else {
+            {
+                TextButton(
+                    onClick = component::dismissInviteLink,
+                    enabled = !busy,
+                ) {
+                    Text(stringResource(R.string.invite_cancel))
+                }
+            }
+        },
+    )
 }

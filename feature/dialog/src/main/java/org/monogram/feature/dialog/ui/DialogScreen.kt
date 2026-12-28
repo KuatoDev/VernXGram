@@ -704,6 +704,12 @@ internal fun DialogScreen(
                                 } else {
                                     null
                                 },
+                                onToggleRich = if (state.canView && state.canSendPlain && !state.sending && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                    { component.onSetRichComposer(!state.richComposer) }
+                                } else {
+                                    null
+                                },
+                                richSelected = state.richComposer,
                                 // The sheet closes itself exactly once; a toggle here would double-dismiss it.
                                 onDismiss = component::onCloseAttachSheet,
                                 requestHide = attachHide,
@@ -825,7 +831,20 @@ internal fun DialogScreen(
                                 )
                             },
                             onSendSticker = component::onSendSticker,
+                            stickerSuggestionsEmoticon = state.stickerSuggestionsEmoticon,
+                            stickerSuggestionIds = state.stickerSuggestionIds,
+                            stickerSuggestionsLoading = state.stickerSuggestionsLoading,
+                            stickerSuggestionsError = state.stickerSuggestionsError,
+                            onLoadStickerSuggestions = component::onLoadStickerSuggestions,
+                            onSendSuggestedSticker = component::onSendSuggestedSticker,
                             onSendSavedGif = component::onSendSavedGif,
+                            gifSearchQuery = state.gifSearchQuery,
+                            gifSearchResults = state.gifSearchResults,
+                            gifSearchLoading = state.gifSearchLoading,
+                            gifSearchError = state.gifSearchError,
+                            onGifSearch = component::onSearchGifs,
+                            onGifSearchMore = component::onLoadMoreGifSearch,
+                            onSendGifSearchResult = component::onSendGifSearchResult,
                             onDismiss = component::onToggleEmojiPanel,
                             onPickerDocumentsVisible = component::onPickerDocumentsVisible,
                             onPickerGifsVisible = component::onPickerGifsVisible,
@@ -854,6 +873,13 @@ internal fun DialogScreen(
                         val viewerPage =
                             (if (peerListKind.value == "poll") state.pollVoterPages else state.reactionPages)[listId]
                         LaunchedEffect(listId, peerListKind.value) {
+                            val initialKey = peerListFilter.value
+                            if (peerListKind.value != "poll" && !initialKey.isNullOrBlank() &&
+                                initialKey != org.monogram.core.models.PEER_LIST_FILTER_ALL
+                            ) {
+                                val (emoticon, documentId) = peerListChipChoice(initialKey)
+                                component.onLoadFilteredReactionUsers(listId, emoticon, documentId)
+                            }
                             if (viewerPage == null) {
                                 if (peerListKind.value == "poll") {
                                     component.onLoadPollVoters(listId)
@@ -877,6 +903,58 @@ internal fun DialogScreen(
                                     component.onLoadPollVoters(listId)
                                 } else {
                                     component.onLoadReactionUsers(listId)
+                                }
+                            },
+                            filteredUsers = if (peerListKind.value == "poll") {
+                                null
+                            } else {
+                                { key ->
+                                    val (emoticon, documentId) = peerListChipChoice(key)
+                                    state.filteredReactionUsers[
+                                        org.monogram.feature.dialog.store.filteredReactionKey(
+                                            listId,
+                                            emoticon,
+                                            documentId,
+                                        ),
+                                    ]
+                                }
+                            },
+                            filteredPage = if (peerListKind.value == "poll") {
+                                null
+                            } else {
+                                { key ->
+                                    val (emoticon, documentId) = peerListChipChoice(key)
+                                    state.filteredReactionPages[
+                                        org.monogram.feature.dialog.store.filteredReactionKey(
+                                            listId,
+                                            emoticon,
+                                            documentId,
+                                        ),
+                                    ]
+                                }
+                            },
+                            onFilterSelected = if (peerListKind.value == "poll") {
+                                null
+                            } else {
+                                { key ->
+                                    val (emoticon, documentId) = peerListChipChoice(key)
+                                    component.onLoadFilteredReactionUsers(
+                                        listId,
+                                        emoticon,
+                                        documentId,
+                                    )
+                                }
+                            },
+                            onLoadMoreFiltered = if (peerListKind.value == "poll") {
+                                null
+                            } else {
+                                { key ->
+                                    val (emoticon, documentId) = peerListChipChoice(key)
+                                    component.onLoadFilteredReactionUsers(
+                                        listId,
+                                        emoticon,
+                                        documentId,
+                                    )
                                 }
                             },
                             mediaRepository = component.mediaRepository,

@@ -1197,3 +1197,236 @@ pub struct ArchiveSettingsDto {
     pub keep_archived_folders: bool,
     pub archive_and_mute_new_noncontact_peers: bool,
 }
+
+/// One exported invite link (`chatInviteExported`); the public-join-requests
+/// pseudo-link carries no link and is flagged instead.
+#[derive(uniffi::Record)]
+pub struct ChatInviteLinkDto {
+    pub link: String,
+    pub title: Option<String>,
+    pub admin_id: i64,
+    pub date: i32,
+    pub expire_date: Option<i32>,
+    pub usage_limit: Option<i32>,
+    pub usage: Option<i32>,
+    pub requested: Option<i32>,
+    pub revoked: bool,
+    pub permanent: bool,
+    pub request_needed: bool,
+    pub public_join_requests: bool,
+}
+
+#[derive(uniffi::Record)]
+pub struct ChatInvitesPageDto {
+    pub count: i32,
+    pub invites: Vec<ChatInviteLinkDto>,
+}
+
+/// `messages.checkChatInvite` preview. `chat_id` is the encoded peer id when
+/// the server names the chat (`chatInviteAlready`/`chatInvitePeek`), else 0.
+#[derive(uniffi::Record)]
+pub struct InvitePreviewDto {
+    pub title: String,
+    pub about: Option<String>,
+    pub participants_count: i32,
+    pub is_channel: bool,
+    pub is_broadcast: bool,
+    pub is_megagroup: bool,
+    pub request_needed: bool,
+    pub verified: bool,
+    pub scam: bool,
+    pub fake: bool,
+    pub already_joined: bool,
+    pub chat_id: i64,
+    pub expires: Option<i32>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ChatInviteImporterDto {
+    pub user_id: i64,
+    pub name: String,
+    pub username: Option<String>,
+    pub date: i32,
+    pub about: Option<String>,
+    pub requested: bool,
+    pub approved_by: Option<i64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct ChatInviteImportersPageDto {
+    pub count: i32,
+    pub importers: Vec<ChatInviteImporterDto>,
+}
+
+/// `chatAdminRights` flags for one administrator.
+#[derive(Debug, Clone, Default, uniffi::Record)]
+pub struct GroupAdminRightsDto {
+    pub change_info: bool,
+    pub post_messages: bool,
+    pub edit_messages: bool,
+    pub delete_messages: bool,
+    pub ban_users: bool,
+    pub invite_users: bool,
+    pub pin_messages: bool,
+    pub add_admins: bool,
+    pub anonymous: bool,
+    pub manage_call: bool,
+    pub other: bool,
+    pub manage_topics: bool,
+    pub post_stories: bool,
+    pub edit_stories: bool,
+    pub delete_stories: bool,
+    pub manage_direct_messages: bool,
+    pub manage_ranks: bool,
+    pub manage_linked_peers: bool,
+    pub manage_welcome_messages: bool,
+}
+
+/// `chatBannedRights` flags; a set flag forbids the action until `until_date`.
+#[derive(Debug, Clone, Default, uniffi::Record)]
+pub struct GroupBannedRightsDto {
+    pub view_messages: bool,
+    pub send_messages: bool,
+    pub send_media: bool,
+    pub send_stickers: bool,
+    pub send_gifs: bool,
+    pub send_games: bool,
+    pub send_inline: bool,
+    pub embed_links: bool,
+    pub send_polls: bool,
+    pub change_info: bool,
+    pub invite_users: bool,
+    pub pin_messages: bool,
+    pub manage_topics: bool,
+    pub send_photos: bool,
+    pub send_videos: bool,
+    pub send_round_videos: bool,
+    pub send_audios: bool,
+    pub send_voices: bool,
+    pub send_docs: bool,
+    pub send_plain: bool,
+    pub edit_rank: bool,
+    pub send_reactions: bool,
+    pub manage_linked_peers: bool,
+    pub until_date: i32,
+}
+
+/// The signed-in account's standing in one group or channel.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GroupManagementStateDto {
+    /// `chat` basic group, `group` megagroup, `channel` broadcast channel.
+    pub kind: String,
+    pub self_id: i64,
+    pub creator: bool,
+    pub left: bool,
+    pub is_admin: bool,
+    pub admin_rights: GroupAdminRightsDto,
+    pub banned_rights: GroupBannedRightsDto,
+    pub default_banned_rights: GroupBannedRightsDto,
+    pub forum: bool,
+    pub forum_tabs: bool,
+    pub can_set_username: bool,
+}
+
+/// A created group/channel and the invitees the server refused to add.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CreatedChatDto {
+    pub chat_id: i64,
+    pub missing_invitee_ids: Vec<i64>,
+}
+
+/// One channel/megagroup participant's current admin and banned rights.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ParticipantRightsDto {
+    pub is_admin: bool,
+    pub admin_rights: GroupAdminRightsDto,
+    pub banned_rights: GroupBannedRightsDto,
+    pub rank: Option<String>,
+}
+
+/// One chat inside a shared-folder invite, update set, or leave suggestion.
+/// `kind` is `user`, `bot`, `group`, or `channel`; `title` is empty when the
+/// server response carried no name for the peer (leave suggestions).
+#[derive(uniffi::Record)]
+pub struct SharedFolderChatDto {
+    pub chat_id: i64,
+    pub title: String,
+    pub kind: String,
+    /// Already a member of this chat (invite preview only).
+    pub already_joined: bool,
+}
+
+/// One exported shared-folder invite link (`exportedChatlistInvite`).
+#[derive(uniffi::Record)]
+pub struct SharedFolderInviteDto {
+    pub title: String,
+    pub url: String,
+    /// Last path segment of `url`; the slug edit/delete calls take.
+    pub slug: String,
+    pub chat_ids: Vec<i64>,
+}
+
+#[derive(uniffi::Record)]
+pub struct SharedFolderInvitesDto {
+    pub invites: Vec<SharedFolderInviteDto>,
+    /// Names for the peers referenced by the invites.
+    pub chats: Vec<SharedFolderChatDto>,
+}
+
+/// Preview of a shared-folder invite link (`chatlists.checkChatlistInvite`).
+#[derive(uniffi::Record)]
+pub struct SharedFolderPreviewDto {
+    /// The folder is already in the account's folder list.
+    pub already_joined: bool,
+    /// Existing folder id when `already_joined`, otherwise 0.
+    pub filter_id: i32,
+    pub title: String,
+    pub emoticon: String,
+    pub chats: Vec<SharedFolderChatDto>,
+}
+
+/// Chats a joined shared folder gained since it was added
+/// (`chatlists.getChatlistUpdates`).
+#[derive(uniffi::Record)]
+pub struct SharedFolderUpdatesDto {
+    pub chats: Vec<SharedFolderChatDto>,
+}
+
+/// Whether this account owns invite links for a folder
+/// (`dialogFilterChatlist.has_my_invites`).
+#[derive(uniffi::Record)]
+pub struct SharedFolderRightsDto {
+    pub shared: bool,
+    pub has_my_invites: bool,
+}
+
+pub type BlockedPeer = mono_proto_client::contacts::BlockedPeer;
+
+#[uniffi::remote(Record)]
+pub struct BlockedPeer {
+    pub id: i64,
+    pub title: String,
+    pub username: Option<String>,
+    pub can_unblock: bool,
+}
+
+pub type BlockedPeersPage = mono_proto_client::contacts::BlockedPeersPage;
+
+#[uniffi::remote(Record)]
+pub struct BlockedPeersPage {
+    pub peers: Vec<BlockedPeer>,
+    pub next_offset: Option<i32>,
+}
+
+/// Server rollout and document limits for rich messages
+/// (`rich_messages::get_policy`). `posting` is `disabled`, `premium`, or
+/// `enabled`.
+#[derive(uniffi::Record)]
+pub struct RichMessagePolicyDto {
+    pub posting: String,
+    pub max_text_length: i32,
+    pub max_blocks: i32,
+    pub max_depth: i32,
+    pub max_media: i32,
+    pub max_table_columns: i32,
+}

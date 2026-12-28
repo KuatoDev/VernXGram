@@ -129,6 +129,14 @@ private fun profilePanelLabel(panel: ProfilePanel, state: ProfileStore.State): S
             stringResource(R.string.profile_tab_common_groups)
         }
     }
+    ProfilePanel.Invites -> {
+        val count = state.joinRequestsCount.takeIf { it > 0 }
+        if (count != null) {
+            "${stringResource(R.string.profile_tab_invites)} $count"
+        } else {
+            stringResource(R.string.profile_tab_invites)
+        }
+    }
     is ProfilePanel.SharedMedia -> {
         val count = state.tabCounts.known(panel.tab)
         val label = profileTabLabel(panel.tab)
@@ -151,12 +159,14 @@ private fun profileTabLabel(tab: ProfileTab): String = stringResource(
 private fun panelKey(panel: ProfilePanel): String = when (panel) {
     ProfilePanel.Members -> "members"
     ProfilePanel.CommonGroups -> "common"
+    ProfilePanel.Invites -> "invites"
     is ProfilePanel.SharedMedia -> panel.tab.wire
 }
 
 internal fun panelIcon(panel: ProfilePanel): ImageVector? = when (panel) {
     ProfilePanel.Members -> Icons.Outlined.Groups
     ProfilePanel.CommonGroups -> Icons.AutoMirrored.Outlined.Chat
+    ProfilePanel.Invites -> Icons.Outlined.Link
     is ProfilePanel.SharedMedia -> when (panel.tab) {
         ProfileTab.MEDIA -> Icons.Outlined.Photo
         ProfileTab.FILES -> Icons.AutoMirrored.Outlined.InsertDriveFile
@@ -171,10 +181,12 @@ internal fun LazyListScope.profilePanelContent(
     state: ProfileStore.State,
     component: ProfileComponent,
     onOpenMedia: (Message) -> Unit,
+    onMemberMenu: (org.monogram.core.models.ProfileMember) -> Unit = {},
 ) {
     when (val panel = state.selectedPanel) {
-        ProfilePanel.Members -> membersPanel(state, component)
+        ProfilePanel.Members -> membersPanel(state, component, onMemberMenu)
         ProfilePanel.CommonGroups -> commonGroupsPanel(state, component)
+        ProfilePanel.Invites -> invitesPanel(state, component)
         is ProfilePanel.SharedMedia -> sharedMediaPanel(panel.tab, state, component, onOpenMedia)
         null -> Unit
     }

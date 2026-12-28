@@ -136,7 +136,14 @@ class MonogramApp : Application() {
                 CloudDraftSync(
                     runtime.warmup,
                     runtime.client::getCloudDrafts,
-                    runtime.client::saveCloudDraft,
+                    { draft ->
+                        val richMarkdown = draft.richMarkdown
+                        if (!richMarkdown.isNullOrBlank()) {
+                            runtime.client.saveRichCloudDraft(draft, richMarkdown)
+                        } else {
+                            runtime.client.saveCloudDraft(draft)
+                        }
+                    },
                 )
             val outgoing =
                 OutgoingTextSync(

@@ -919,7 +919,27 @@ internal fun DialogExecutor.search(query: String) {
                     }
                 }
                 val result =
-                    if (historyTop > 0) {
+                    if (historyTop > 0 && snapshot().isForum) {
+                        when (val page = client.searchMessagesPageInTopic(
+                            chatId,
+                            historyTop,
+                            query,
+                            limit = 100,
+                        )) {
+                            is Outcome.Ok -> {
+                                if (warmup?.usesIoDispatcher == true) {
+                                    withContext(Dispatchers.IO) {
+                                        warmup?.upsertMessages(page.value.messages)
+                                    }
+                                } else {
+                                    warmup?.upsertMessages(page.value.messages)
+                                }
+                                Outcome.Ok(page.value.messages)
+                            }
+
+                            is Outcome.Err -> page
+                        }
+                    } else if (historyTop > 0) {
                         when (val replies = client.getReplies(chatId, historyTop, 100)) {
                             is Outcome.Ok -> {
                                 if (warmup?.usesIoDispatcher == true) {

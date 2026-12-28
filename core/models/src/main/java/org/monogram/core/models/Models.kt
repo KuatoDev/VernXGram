@@ -320,6 +320,7 @@ data class Message(
     val checklist: Checklist? = null,
     val mediaPreviewRestricted: Boolean = true,
     val summaryFromLanguage: String? = null,
+    val isRich: Boolean = false,
 )
 
 /** Last dialog row, so opening a listed chat can paint before history returns. */
@@ -395,6 +396,8 @@ data class Folder(
     val excludeMuted: Boolean = false,
     val excludeRead: Boolean = false,
     val excludeArchived: Boolean = false,
+    /** `dialogFilterChatlist`: a shared folder, joined or owned via invite links. */
+    val shared: Boolean = false,
 ) {
     val chatIdSet: Set<PeerId> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         if (chatIds.isEmpty()) emptySet() else chatIds.toHashSet()
@@ -417,6 +420,47 @@ data class Folder(
     fun excludesChatId(peerId: PeerId): Boolean =
         if (excludeChatIds.size <= SMALL_PEER_LIST_THRESHOLD) excludeChatIds.contains(peerId) else excludeChatIdSet.contains(peerId)
 }
+
+/** One chat inside a shared-folder invite, update set, or leave suggestion. */
+data class SharedFolderChat(
+    val chatId: PeerId,
+    val title: String,
+    /** `user`, `bot`, `group`, or `channel` as reported by the server. */
+    val kind: String,
+    /** Already a member of this chat (invite preview only). */
+    val alreadyJoined: Boolean = false,
+)
+
+/** One exported shared-folder invite link. */
+data class SharedFolderInvite(
+    val title: String,
+    val url: String,
+    val slug: String,
+    val chatIds: List<PeerId>,
+)
+
+data class SharedFolderInvites(
+    val invites: List<SharedFolderInvite>,
+    /** Names for the peers referenced by the invites. */
+    val chats: List<SharedFolderChat>,
+)
+
+/** Preview of a shared-folder invite link before joining. */
+data class SharedFolderPreview(
+    /** The folder is already in the account's folder list. */
+    val alreadyJoined: Boolean,
+    /** Existing folder id when [alreadyJoined], otherwise 0. */
+    val filterId: Int,
+    val title: String,
+    val emoticon: String,
+    val chats: List<SharedFolderChat>,
+)
+
+/** Invite ownership for one folder (`dialogFilterChatlist.has_my_invites`). */
+data class SharedFolderRights(
+    val shared: Boolean,
+    val hasMyInvites: Boolean,
+)
 
 data class AuthSession(
     val userId: PeerId,

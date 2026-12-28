@@ -116,8 +116,14 @@ fun Modifier.mediaMosaicSharedBounds(messageKey: String): Modifier {
         }
     }
     // Retained navigation panes can contain the same message: only one may be a source.
-    if (root.sourceOwners[messageKey]?.firstOrNull() !== owner) return this
-    val visible = root.currentId != messageKey
+    // Non-sources keep the sharedBounds modifier under a private key instead of
+    // dropping it: removing the modifier while a transition is running (owner
+    // pane disposed, viewer open) leaves the overlay drawing a lookahead
+    // delegate that is no longer measured. Owners is null only before the
+    // registration effect runs, when this cell is the prospective source.
+    val owners = root.sourceOwners[messageKey]
+    val isSource = owners == null || owners.firstOrNull() === owner
+    val visible = !isSource || root.currentId != messageKey
     // An independent visibility transition keeps the measured mosaic cell in place on exit.
     val transition = updateTransition(
         if (visible) EnterExitState.Visible else EnterExitState.PostExit,
@@ -128,20 +134,28 @@ fun Modifier.mediaMosaicSharedBounds(messageKey: String): Modifier {
             override val transition = transition
         }
     }
-    return mediaSharedBounds(messageKey, root, visibility)
+    val sharedKey = if (isSource) {
+        mediaSharedBoundsKey(messageKey)
+    } else {
+        mediaSharedBoundsKey(messageKey) + "-duplicate-" + System.identityHashCode(owner)
+    }
+    return mediaSharedBounds(sharedKey, root, visibility)
 }
 
 @Composable
 internal fun Modifier.mediaViewerSharedBounds(messageKey: String, active: Boolean): Modifier {
-    if (!active) return this
     val root = LocalMediaViewerSharedState.current ?: return this
     val visibility = LocalMediaViewerVisibility.current ?: return this
-    return mediaSharedBounds(messageKey, root, visibility)
+    // Inactive pager pages keep the sharedBounds modifier under a private key
+    // instead of dropping it: a page leaving composition after a swipe must
+    // not take its lookahead delegate out from under a running transition.
+    val sharedKey = mediaSharedBoundsKey(messageKey) + if (active) "" else "-inactive"
+    return mediaSharedBounds(sharedKey, root, visibility)
 }
 
 @Composable
 private fun Modifier.mediaSharedBounds(
-    messageKey: String,
+    sharedKey: String,
     root: MediaViewerSharedState,
     visibility: AnimatedVisibilityScope,
 ): Modifier {
@@ -150,7 +164,7 @@ private fun Modifier.mediaSharedBounds(
     val effects = MediaMotion.effects<Float>(motion)
     return with(root.scope) {
         sharedBounds(
-            sharedContentState = rememberSharedContentState(mediaSharedBoundsKey(messageKey)),
+            sharedContentState = rememberSharedContentState(sharedKey),
             animatedVisibilityScope = visibility,
             boundsTransform = BoundsTransform { _, _ -> spatial },
             enter = fadeIn(effects),

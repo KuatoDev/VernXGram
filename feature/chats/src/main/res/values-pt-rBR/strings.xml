@@ -129,4 +129,27 @@
     <string name="chats_contacts_empty">Ainda não há contatos</string>
     <string name="chats_contacts_loading">Carregando contatos…</string>
     <string name="chats_contacts_load_failed">Não foi possível carregar os contatos</string>
+    <string name="chats_new_group">Novo grupo</string>
+    <string name="chats_new_channel">Novo canal</string>
+    <string name="chats_create_title">Título</string>
+    <string name="chats_create_description">Descrição</string>
+    <string name="chats_create_members">Membros</string>
+    <string name="chats_create_kind_channel">Canal</string>
+    <string name="chats_create_kind_supergroup">Supergrupo</string>
+    <string name="chats_create_kind_forum">Grupo com tópicos</string>
+    <string name="chats_create_action">Criar</string>
+    <string name="chats_create_missing_title">Alguns membros não foram adicionados</string>
+    <string name="chats_create_missing_invitees">Não foi possível adicionar: %1$s</string>
+    <string name="chats_create_open">Abrir</string>
+    <string name="chats_pin_action">Fixar conversa</string>
+    <string name="chats_unpin_action">Desafixar conversa</string>
+    <string name="chats_search_filter_all">Tudo</string>
+    <string name="chats_search_filter_photos">Fotos</string>
+    <string name="chats_search_filter_videos">Vídeos</string>
+    <string name="chats_search_filter_files">Arquivos</string>
+    <string name="chats_search_filter_links">Links</string>
+    <string name="chats_search_filter_voice">Voz</string>
+    <string name="chats_search_filter_music">Música</string>
+    <string name="chats_search_filter_gifs">GIFs</string>
+    <string name="chats_pin_failed">Não foi possível fixar a conversa</string>
 </resources>

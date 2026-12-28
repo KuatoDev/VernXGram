@@ -256,6 +256,10 @@ fun SettingsContent(
         SettingsPage.Archive -> {
             stringResource(R.string.settings_archive)
         }
+
+        SettingsPage.Privacy -> {
+            stringResource(R.string.settings_privacy)
+        }
     }
 
     Scaffold(
@@ -718,6 +722,12 @@ fun SettingsContent(
                                 )
                             }
                         }
+
+                        SettingsPage.Privacy -> {
+                            SettingsPageList(innerPadding) {
+                                privacySettingsItems(component)
+                            }
+                        }
                     }
                 }
             }
@@ -888,6 +898,7 @@ private fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.DeviceScanner -> "device-scanner"
     SettingsPage.Folders -> "folders"
     SettingsPage.Archive -> "archive"
+    SettingsPage.Privacy -> "privacy"
     SettingsPage.Data -> "data"
     SettingsPage.Proxy -> "proxy"
     SettingsPage.DebugStats -> "debug-stats"

@@ -15,11 +15,13 @@ import org.monogram.core.models.ForumTopic
 import org.monogram.core.models.InlineBotResults
 import org.monogram.core.models.Message
 import org.monogram.core.models.MessageViewer
+import org.monogram.core.models.NotifySettings
 import org.monogram.core.models.MessageViewers
 import org.monogram.core.models.OutboxReadState
 import org.monogram.core.models.PeerId
 import org.monogram.core.models.Profile
 import org.monogram.core.models.ReactionChoice
+import org.monogram.core.models.RichMessagePolicy
 import org.monogram.core.models.SavedGif
 import org.monogram.core.models.StickerPack
 import org.monogram.core.models.StyledText
@@ -165,6 +167,29 @@ internal sealed interface Msg {
         val value: List<MessageViewer>,
     ) : Msg
 
+    data class FilteredReactionUsers(
+        val key: String,
+        val value: List<MessageViewer>,
+    ) : Msg
+
+    data class FilteredReactionPage(
+        val key: String,
+        val value: ViewerPageState,
+    ) : Msg
+
+    data class GifSearch(
+        val query: String,
+        val results: InlineBotResults?,
+        val loading: Boolean = false,
+        val error: Boolean = false,
+    ) : Msg
+
+    data class RichComposer(
+        val enabled: Boolean,
+        val policy: RichMessagePolicy? = null,
+        val error: String? = null,
+    ) : Msg
+
     data class OutboxRead(val messageId: Int, val value: OutboxReadState) : Msg
     data class MarkFailed(val pendingId: Int) : Msg
     data class Drop(val messageId: Int) : Msg
@@ -185,6 +210,12 @@ internal sealed interface Msg {
     data class StickerPackLoading(val setId: Long) : Msg
     data class StickerPackLoaded(val value: StickerPack) : Msg
     data class StickerPackFailed(val setId: Long) : Msg
+    data class StickerSuggestions(
+        val emoticon: String?,
+        val documentIds: List<Long> = emptyList(),
+        val loading: Boolean = false,
+        val error: Boolean = false,
+    ) : Msg
     data class Reactions(val messageId: Int, val json: String) : Msg
     data class PendingChat(val chatId: PeerId?, val messageId: Int?) : Msg
     data class DiscussionUnread(val value: Int) : Msg
@@ -198,6 +229,10 @@ internal sealed interface Msg {
 
     data class LoadingTopics(val value: Boolean) : Msg
     data class HasMoreTopics(val value: Boolean) : Msg
+    data class TopicActionInFlight(val topicId: Int, val value: Boolean) : Msg
+    data class TopicActionError(val value: TelegramError?) : Msg
+    data class TopicNotifySettings(val topicId: Int, val value: NotifySettings) : Msg
+    data class TopicNotifyLoading(val topicId: Int, val value: Boolean) : Msg
     data class TopicClosed(val value: Boolean) : Msg
     data class TopicHeader(
         val title: String,

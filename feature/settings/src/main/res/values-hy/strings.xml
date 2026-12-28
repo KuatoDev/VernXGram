@@ -537,4 +537,13 @@
     <string name="settings_archive_retry">Կրկնել</string>
     <string name="settings_archive_loading">Արխիվի կարգավորումները բեռնվում են…</string>
     <string name="settings_archive_keep_folders">Միշտ պահել արխիվում</string>
+    <string name="settings_privacy_default_reaction">Լռելյայն ռեակցիա</string>
+    <string name="settings_privacy_default_reaction_sub">Ուղարկվում է հաղորդագրությանը կրկնակի հպելիս</string>
+    <string name="settings_privacy_blocked_users">Բլոկավորված օգտատերեր</string>
+    <string name="settings_privacy_blocked_empty">Բլոկավորված օգտատերեր չկան</string>
+    <string name="settings_privacy_unblock">Ապաբլոկավորել</string>
+    <string name="settings_privacy_blocked_load_more">Բեռնել ավելին</string>
+    <string name="settings_privacy_retry">Կրկնել</string>
+    <string name="settings_privacy_page_sub">Բլոկավորված օգտատերեր, լռելյայն ռեակցիա</string>
+    <string name="settings_privacy_default_reaction_custom">Հատուկ էմոջի</string>
 </resources>

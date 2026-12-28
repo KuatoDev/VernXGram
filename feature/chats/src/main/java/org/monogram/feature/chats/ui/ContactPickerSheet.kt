@@ -96,6 +96,8 @@ internal fun ContactPickerSheet(
     loadContacts: suspend () -> Outcome<List<SearchPeer>>,
     onDismiss: () -> Unit,
     onOpenChat: (PeerId) -> Unit,
+    onCreateGroup: () -> Unit = {},
+    onCreateChannel: () -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
     var retryKey by remember { mutableIntStateOf(0) }
@@ -113,6 +115,26 @@ internal fun ContactPickerSheet(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp),
         )
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onCreateGroup)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.chats_new_group),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onCreateChannel)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.chats_new_channel),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
         SearchField(
             query = query,
             onQueryChanged = { query = it },

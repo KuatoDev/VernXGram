@@ -9,4 +9,5 @@ data class CloudDraft(
     val date: Int = 0,
     val noWebpage: Boolean = false,
     val hasUnsupportedContent: Boolean = false,
+    val richMarkdown: String? = null,
 )

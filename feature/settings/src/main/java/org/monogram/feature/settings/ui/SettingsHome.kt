@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Storage
@@ -203,6 +204,17 @@ internal fun LazyListScope.homeItems(
             iconColor = MaterialTheme.colorScheme.secondary,
             position = ItemPosition.MIDDLE,
             onClick = { onOpen(SettingsPage.Archive) },
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-privacy") {
+        SettingsTile(
+            icon = Icons.Outlined.Lock,
+            title = stringResource(R.string.settings_privacy),
+            subtitle = stringResource(R.string.settings_privacy_page_sub),
+            iconColor = MaterialTheme.colorScheme.primary,
+            position = ItemPosition.MIDDLE,
+            onClick = { onOpen(SettingsPage.Privacy) },
             trailingContent = { Chevron() },
         )
     }
