@@ -630,6 +630,11 @@ fun ChatsContent(
             )
         }
     val showFolderChips = remember(chipItems) { showsFolderChipRow(chipItems.items) }
+    // The last custom folder going away unmounts the tab bar; drop its open
+    // menu with it so it cannot reappear when a folder comes back.
+    LaunchedEffect(showFolderChips) {
+        if (!showFolderChips) folderMenu = null
+    }
     val chipFolderIds = remember(chipItems) { chipItems.items.map { it.id } }
     val allChats = remember { ChatListSnapshot() }
     val shownChats = remember { ChatListSnapshot() }
@@ -873,6 +878,11 @@ fun ChatsContent(
                         onAddAccount = component::addAccount,
                         accountMenuLabel = stringResource(R.string.chats_accounts),
                         addAccountLabel = stringResource(R.string.chats_add_account),
+                        // No custom folder means no floating tab to long-press
+                        // for Archived Chats, so the account menu carries it
+                        // instead; with folders the tab menu keeps that job.
+                        archiveLabel = archiveLabel,
+                        onOpenArchive = if (!showFolderChips && !archive) stableOpenArchive else null,
                         proxyStatus = proxyStatus,
                         proxyStatusLabel = stringResource(R.string.chats_proxy_status),
                     )

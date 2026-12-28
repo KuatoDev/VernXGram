@@ -59,7 +59,7 @@ class FolderChipsTest {
     }
 
     @Test
-    fun tabRowStaysForArchiveAccessWithoutCustomFolders() {
+    fun tabRowHiddenWithoutCustomFolders() {
         val noFolders =
             folderChipItems(
                 chats = emptyList(),
@@ -70,8 +70,35 @@ class FolderChipsTest {
             )
         assertEquals(1, noFolders.size)
         assertTrue(noFolders.single().isAll)
-        assertTrue(showsFolderChipRow(noFolders))
+        assertFalse(showsFolderChipRow(noFolders))
         assertFalse(showsFolderChipRow(emptyList()))
+        // The archive folder alone is not a custom folder either.
+        val archiveOnly =
+            folderChipItems(
+                chats = emptyList(),
+                folders = listOf(archiveFolder("Archive"), Folder(id = 0, title = "All")),
+                allChatsLabel = "All chats",
+                showMutedCounter = false,
+            )
+        assertFalse(showsFolderChipRow(archiveOnly))
+        // One custom folder shows the row with or without the All chats tab.
+        val withAll =
+            folderChipItems(
+                chats = emptyList(),
+                folders = listOf(Folder(id = 7, title = "Work")),
+                allChatsLabel = "All chats",
+                showMutedCounter = false,
+            )
+        assertTrue(showsFolderChipRow(withAll))
+        val withoutAll =
+            folderChipItems(
+                chats = emptyList(),
+                folders = listOf(Folder(id = 7, title = "Work")),
+                allChatsLabel = "All chats",
+                showMutedCounter = false,
+                showAllChats = false,
+            )
+        assertTrue(showsFolderChipRow(withoutAll))
     }
 
     @Test
