@@ -3097,8 +3097,6 @@ interface MtprotoNative {
     fun addSuggestedFolder(handle: Long, title: String): Unit =
         throw MtprotoException.Message("suggested folders require native rebuild")
 
-        throw MtprotoException.Message("auto-delete requires native rebuild")
-
     fun setChatWallpaper(
         handle: Long,
         chatId: Long,

@@ -642,7 +642,7 @@
     <string name="settings_commerce_send_gift">Hediye gönder</string>
     <string name="settings_commerce_upgrade_gift">Koleksiyonluk yap</string>
     <string name="settings_commerce_save_gift">Hediyeyi kaydet</string>
-    <string name="settings_commerce_convert_gift">Stars'a çevir</string>
+    <string name="settings_commerce_convert_gift">Stars\'a çevir</string>
     <string name="settings_commerce_transfer_gift">Hediyeyi aktar</string>
     <string name="settings_commerce_delete_gift">Hediyeyi sil</string>
     <string name="settings_commerce_collections">Koleksiyonlar</string>
