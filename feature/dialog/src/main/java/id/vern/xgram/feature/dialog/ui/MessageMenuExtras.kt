@@ -372,20 +372,26 @@ private fun ReportMessageDialog(
                     null -> if (error == null) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
                     }
-                    is ReportFlow.ChooseOption -> LazyColumn {
-                        items(current.options) { option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(enabled = !busy) {
-                                        step(option.option, "")
-                                    }
-                                    .padding(vertical = 10.dp),
-                            ) {
-                                Text(
-                                    text = option.text,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                )
+                    is ReportFlow.ChooseOption -> {
+                        val listState = rememberLazyListState()
+                        LazyColumn(
+                            modifier = Modifier.verticalFadingEdges(listState),
+                            state = listState,
+                        ) {
+                            items(current.options) { option ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = !busy) {
+                                            step(option.option, "")
+                                        }
+                                        .padding(vertical = 10.dp),
+                                ) {
+                                    Text(
+                                        text = option.text,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
                             }
                         }
                     }
