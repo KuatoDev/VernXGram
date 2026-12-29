@@ -1506,9 +1506,11 @@ class PushCoordinator(
         val chatId = payload.chatId
         var chat =
             chatId?.let { id ->
+                val known = knownChat(id)
+                val cached = if (known == null) notificationCache?.chat(PeerId(id)) else null
                 resolveNotificationChat(
-                    knownChat = knownChat(id),
-                    cachedChat = { notificationCache?.chat(PeerId(id)) },
+                    knownChat = known,
+                    cachedChat = { cached },
                     remember = { rememberChatPhotos(listOf(it)) },
                 )
             }
