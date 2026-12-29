@@ -158,7 +158,7 @@ fun ChatListSkeleton(
         LaunchedEffect(rows, animations) {
             progress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 560, easing = FastOutSlowInEasing)
+                animationSpec = tween<Float>(durationMillis = 560, easing = FastOutSlowInEasing)
                     .ifAnimations(animations),
             )
         }

@@ -11,22 +11,19 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
@@ -89,46 +86,6 @@ fun AppAnimatedVisibility(
     val enabled = animationsEnabled()
     AnimatedVisibility(
         visibleState = visibleState,
-        modifier = modifier,
-        enter = enter.ifAnimations(enabled),
-        exit = exit.ifAnimations(enabled),
-        label = label,
-        content = content,
-    )
-}
-
-@Composable
-fun ColumnScope.AppAnimatedVisibility(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    enter: EnterTransition = fadeIn() + expandVertically(),
-    exit: ExitTransition = fadeOut() + shrinkVertically(),
-    label: String = "AnimatedVisibility",
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
-) {
-    val enabled = animationsEnabled()
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = enter.ifAnimations(enabled),
-        exit = exit.ifAnimations(enabled),
-        label = label,
-        content = content,
-    )
-}
-
-@Composable
-fun RowScope.AppAnimatedVisibility(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    enter: EnterTransition = fadeIn() + expandHorizontally(),
-    exit: ExitTransition = fadeOut() + shrinkHorizontally(),
-    label: String = "AnimatedVisibility",
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
-) {
-    val enabled = animationsEnabled()
-    AnimatedVisibility(
-        visible = visible,
         modifier = modifier,
         enter = enter.ifAnimations(enabled),
         exit = exit.ifAnimations(enabled),

@@ -1,5 +1,9 @@
 package id.vern.xgram.feature.settings.ui
 
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -756,7 +760,11 @@ private fun ChatListPreview(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppAnimatedVisibility(showAvatar) {
+            AppAnimatedVisibility(
+                visible = showAvatar,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally(),
+            ) {
                 Row {
                     Box(
                         modifier = Modifier

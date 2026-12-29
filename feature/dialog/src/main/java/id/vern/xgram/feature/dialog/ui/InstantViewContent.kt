@@ -245,7 +245,7 @@ internal fun InstantViewScreen(
             val from = backProgress
             scope.launch {
                 val anim = Animatable(from)
-                anim.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow).ifAnimations(animations)) {
+                anim.animateTo(0f, spring<Float>(stiffness = Spring.StiffnessMediumLow).ifAnimations(animations)) {
                     backProgress = value
                 }
             }
