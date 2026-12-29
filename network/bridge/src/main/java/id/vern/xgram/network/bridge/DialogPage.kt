@@ -7,6 +7,8 @@ data class DialogPage(
     val chats: List<Chat>,
     val nextOffset: DialogOffset?,
     val terminal: Boolean? = null,
+    /** Unread archived chats reported by the server; null = not reported, never a fake zero. */
+    val archiveUnreadChats: Int? = null,
 )
 
 data class DialogOffset(

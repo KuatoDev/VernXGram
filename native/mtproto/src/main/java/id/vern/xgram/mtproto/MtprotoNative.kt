@@ -1550,6 +1550,7 @@ interface MtprotoNative {
         messageIds: List<Int>,
         toChatId: Long,
         dropAuthor: Boolean,
+        dropMediaCaptions: Boolean,
     ): List<MessageDto>
 
     @Throws(MtprotoException::class)

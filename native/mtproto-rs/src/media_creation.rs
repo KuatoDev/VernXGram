@@ -1422,6 +1422,8 @@ fn upload_sticker_document(
         width: 512,
         height: 512,
         random_id,
+        spoiler: false,
+        ttl_seconds: None,
     };
     check_upload_owner(client, owner)?;
     let staging = stage_items_with_progress(

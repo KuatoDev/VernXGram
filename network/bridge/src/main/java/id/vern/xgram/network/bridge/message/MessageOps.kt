@@ -313,6 +313,7 @@ interface MessageOps {
         messageIds: List<Int>,
         toChatId: PeerId,
         dropAuthor: Boolean,
+        dropMediaCaptions: Boolean = false,
     ): Outcome<List<Message>> = Outcome.Err("unsupported")
 
     suspend fun toggleTodoCompleted(

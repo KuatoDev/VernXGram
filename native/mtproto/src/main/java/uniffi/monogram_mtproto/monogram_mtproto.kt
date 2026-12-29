@@ -2215,7 +2215,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_flush_secret_pending(`handle`: Long,`stateJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_monogram_mtproto_fn_func_forward_messages(`handle`: Long,`fromChatId`: Long,`messageIds`: RustBuffer.ByValue,`toChatId`: Long,`dropAuthor`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_monogram_mtproto_fn_func_forward_messages(`handle`: Long,`fromChatId`: Long,`messageIds`: RustBuffer.ByValue,`toChatId`: Long,`dropAuthor`: Byte,`dropMediaCaptions`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_generate_qr_code(`text`: RustBuffer.ByValue,`size`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -3613,7 +3613,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_flush_secret_pending() and 0xFFFF) != 31013) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_monogram_mtproto_checksum_func_forward_messages() and 0xFFFF) != 63264) {
+    if ((lib.uniffi_monogram_mtproto_checksum_func_forward_messages() and 0xFFFF) != 56615) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_generate_qr_code() and 0xFFFF) != 9821) {
@@ -7799,6 +7799,12 @@ data class DialogsPageDto (
     var `nextCursor`: DialogsCursorDto?
     ,
     var `isSlice`: kotlin.Boolean
+    ,
+    /**
+     * Unread archived chats from the `dialogFolder` entry; `None` means
+     * the server did not report it (never render that as a fake zero).
+     */
+    var `archiveUnreadChats`: kotlin.Int? = null
 
 ){
 
@@ -7819,6 +7825,7 @@ public object FfiConverterTypeDialogsPageDto: FfiConverterRustBuffer<DialogsPage
             FfiConverterInt.read(buf),
             FfiConverterOptionalTypeDialogsCursorDto.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
         )
     }
 
@@ -7826,7 +7833,8 @@ public object FfiConverterTypeDialogsPageDto: FfiConverterRustBuffer<DialogsPage
             FfiConverterSequenceTypeChatDto.allocationSize(value.`chats`) +
             FfiConverterInt.allocationSize(value.`rawCount`) +
             FfiConverterOptionalTypeDialogsCursorDto.allocationSize(value.`nextCursor`) +
-            FfiConverterBoolean.allocationSize(value.`isSlice`)
+            FfiConverterBoolean.allocationSize(value.`isSlice`) +
+            FfiConverterOptionalInt.allocationSize(value.`archiveUnreadChats`)
     )
 
     override fun write(value: DialogsPageDto, buf: ByteBuffer) {
@@ -7834,6 +7842,7 @@ public object FfiConverterTypeDialogsPageDto: FfiConverterRustBuffer<DialogsPage
             FfiConverterInt.write(value.`rawCount`, buf)
             FfiConverterOptionalTypeDialogsCursorDto.write(value.`nextCursor`, buf)
             FfiConverterBoolean.write(value.`isSlice`, buf)
+            FfiConverterOptionalInt.write(value.`archiveUnreadChats`, buf)
     }
 }
 
@@ -8250,6 +8259,12 @@ data class ForumTopicDto (
     ,
     var `topMessage`: kotlin.Int
     ,
+    /**
+     * Date of `top_message` when the response carried it; the forum-topics
+     * pagination cursor needs it (0 when unknown).
+     */
+    var `topMessageDate`: kotlin.Int = 0
+    ,
     var `date`: kotlin.Int
     ,
     var `unreadCount`: kotlin.Int
@@ -8301,6 +8316,7 @@ public object FfiConverterTypeForumTopicDto: FfiConverterRustBuffer<ForumTopicDt
             FfiConverterInt.read(buf),
             FfiConverterInt.read(buf),
             FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
@@ -8318,6 +8334,7 @@ public object FfiConverterTypeForumTopicDto: FfiConverterRustBuffer<ForumTopicDt
             FfiConverterInt.allocationSize(value.`iconColor`) +
             FfiConverterOptionalLong.allocationSize(value.`iconEmojiId`) +
             FfiConverterInt.allocationSize(value.`topMessage`) +
+            FfiConverterInt.allocationSize(value.`topMessageDate`) +
             FfiConverterInt.allocationSize(value.`date`) +
             FfiConverterInt.allocationSize(value.`unreadCount`) +
             FfiConverterInt.allocationSize(value.`unreadMentionsCount`) +
@@ -8339,6 +8356,7 @@ public object FfiConverterTypeForumTopicDto: FfiConverterRustBuffer<ForumTopicDt
             FfiConverterInt.write(value.`iconColor`, buf)
             FfiConverterOptionalLong.write(value.`iconEmojiId`, buf)
             FfiConverterInt.write(value.`topMessage`, buf)
+            FfiConverterInt.write(value.`topMessageDate`, buf)
             FfiConverterInt.write(value.`date`, buf)
             FfiConverterInt.write(value.`unreadCount`, buf)
             FfiConverterInt.write(value.`unreadMentionsCount`, buf)
@@ -15901,6 +15919,16 @@ data class UploadItemDto (
     var `height`: kotlin.Int
     ,
     var `randomId`: kotlin.Long
+    ,
+    /**
+     * Send photo/video media behind a spoiler blur.
+     */
+    var `spoiler`: kotlin.Boolean = false
+    ,
+    /**
+     * Self-destruct timer for photo/video media; `None` keeps it permanent.
+     */
+    var `ttlSeconds`: kotlin.Int? = null
 
 ){
 
@@ -15927,6 +15955,8 @@ public object FfiConverterTypeUploadItemDto: FfiConverterRustBuffer<UploadItemDt
             FfiConverterInt.read(buf),
             FfiConverterInt.read(buf),
             FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalInt.read(buf),
         )
     }
 
@@ -15940,7 +15970,9 @@ public object FfiConverterTypeUploadItemDto: FfiConverterRustBuffer<UploadItemDt
             FfiConverterInt.allocationSize(value.`duration`) +
             FfiConverterInt.allocationSize(value.`width`) +
             FfiConverterInt.allocationSize(value.`height`) +
-            FfiConverterLong.allocationSize(value.`randomId`)
+            FfiConverterLong.allocationSize(value.`randomId`) +
+            FfiConverterBoolean.allocationSize(value.`spoiler`) +
+            FfiConverterOptionalInt.allocationSize(value.`ttlSeconds`)
     )
 
     override fun write(value: UploadItemDto, buf: ByteBuffer) {
@@ -15954,6 +15986,8 @@ public object FfiConverterTypeUploadItemDto: FfiConverterRustBuffer<UploadItemDt
             FfiConverterInt.write(value.`width`, buf)
             FfiConverterInt.write(value.`height`, buf)
             FfiConverterLong.write(value.`randomId`, buf)
+            FfiConverterBoolean.write(value.`spoiler`, buf)
+            FfiConverterOptionalInt.write(value.`ttlSeconds`, buf)
     }
 }
 
@@ -24198,7 +24232,7 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
     }
 
 
-    @Throws(MtprotoException::class) fun `forwardMessages`(`handle`: kotlin.ULong, `fromChatId`: kotlin.Long, `messageIds`: List<kotlin.Int>, `toChatId`: kotlin.Long, `dropAuthor`: kotlin.Boolean): List<MessageDto> {
+    @Throws(MtprotoException::class) fun `forwardMessages`(`handle`: kotlin.ULong, `fromChatId`: kotlin.Long, `messageIds`: List<kotlin.Int>, `toChatId`: kotlin.Long, `dropAuthor`: kotlin.Boolean, `dropMediaCaptions`: kotlin.Boolean): List<MessageDto> {
             return FfiConverterSequenceTypeMessageDto.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
     UniffiLib.uniffi_monogram_mtproto_fn_func_forward_messages(
@@ -24208,7 +24242,8 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
         FfiConverterLong.lower(`fromChatId`),
         FfiConverterSequenceInt.lower(`messageIds`),
         FfiConverterLong.lower(`toChatId`),
-        FfiConverterBoolean.lower(`dropAuthor`),_status)
+        FfiConverterBoolean.lower(`dropAuthor`),
+        FfiConverterBoolean.lower(`dropMediaCaptions`),_status)
 }
     )
     }

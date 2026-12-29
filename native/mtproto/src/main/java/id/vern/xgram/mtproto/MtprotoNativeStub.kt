@@ -384,6 +384,7 @@ object MtprotoNativeStub : MtprotoNative {
         messageIds: List<Int>,
         toChatId: Long,
         dropAuthor: Boolean,
+        dropMediaCaptions: Boolean,
     ): List<MessageDto> {
         nativeUnavailable()
     }

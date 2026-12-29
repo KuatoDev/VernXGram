@@ -478,6 +478,8 @@ pub fn send_story(
         width,
         height,
         random_id: random_id(),
+        spoiler: false,
+        ttl_seconds: None,
     };
     let client = get_client(handle)?;
     let api_id = client.data.lock().api_id;

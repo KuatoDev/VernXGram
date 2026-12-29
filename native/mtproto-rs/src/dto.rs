@@ -384,6 +384,10 @@ pub struct DialogsPageDto {
     /// Absent when there is no advancing Telegram offset.
     pub next_cursor: Option<DialogsCursorDto>,
     pub is_slice: bool,
+    /// Unread archived chats from the `dialogFolder` entry; `None` means
+    /// the server did not report it (never render that as a fake zero).
+    #[uniffi(default = None)]
+    pub archive_unread_chats: Option<i32>,
 }
 
 pub type FolderDto = mono_proto_types::dto::FolderDto;
@@ -589,6 +593,10 @@ pub struct ForumTopicDto {
     pub icon_color: i32,
     pub icon_emoji_id: Option<i64>,
     pub top_message: i32,
+    /// Date of `top_message` when the response carried it; the forum-topics
+    /// pagination cursor needs it (0 when unknown).
+    #[uniffi(default = 0)]
+    pub top_message_date: i32,
     pub date: i32,
     pub unread_count: i32,
     pub unread_mentions_count: i32,
@@ -625,6 +633,7 @@ impl From<mono_proto_types::dto::ForumTopicsPageDto> for ForumTopicsPageDto {
                     icon_color: topic.icon_color,
                     icon_emoji_id: topic.icon_emoji_id,
                     top_message: topic.top_message,
+                    top_message_date: topic.top_message_date,
                     date: topic.date,
                     unread_count: topic.unread_count,
                     unread_mentions_count: topic.unread_mentions_count,
@@ -1079,6 +1088,12 @@ pub struct UploadItemDto {
     pub width: i32,
     pub height: i32,
     pub random_id: i64,
+    /// Send photo/video media behind a spoiler blur.
+    #[uniffi(default = false)]
+    pub spoiler: bool,
+    /// Self-destruct timer for photo/video media; `None` keeps it permanent.
+    #[uniffi(default = None)]
+    pub ttl_seconds: Option<i32>,
 }
 
 pub type JoinChatDto = mono_proto_types::dto::JoinChatDto;

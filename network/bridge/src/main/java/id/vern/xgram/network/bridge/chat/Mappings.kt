@@ -144,6 +144,7 @@ internal fun ForumTopicDto.toModel(pinnedOrder: Int = Int.MAX_VALUE): ForumTopic
     iconColor = iconColor,
     iconEmojiId = iconEmojiId,
     topMessageId = topMessage,
+    topMessageDate = topMessageDate,
     date = date,
     unreadCount = unreadCount,
     unreadMentionsCount = unreadMentionsCount,

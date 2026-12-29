@@ -2681,6 +2681,7 @@ pub fn forward_messages(
     message_ids: Vec<i32>,
     to_chat_id: i64,
     drop_author: bool,
+    drop_media_captions: bool,
 ) -> Result<Vec<MessageDto>, MtprotoError> {
     mono_proto_client::dispatch::forward_messages(
         handle,
@@ -2688,6 +2689,7 @@ pub fn forward_messages(
         message_ids,
         to_chat_id,
         drop_author,
+        drop_media_captions,
     )
 }
 

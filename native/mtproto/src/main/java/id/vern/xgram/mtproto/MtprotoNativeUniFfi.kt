@@ -1982,7 +1982,9 @@ override fun getAllStories(handle: Long, stateToken: String?, hidden: Boolean) =
         messageIds: List<Int>,
         toChatId: Long,
         dropAuthor: Boolean,
-    ): List<MessageDto> = nativeForwardMessages(handle.toULong(), fromChatId, messageIds, toChatId, dropAuthor)
+        dropMediaCaptions: Boolean,
+    ): List<MessageDto> =
+        nativeForwardMessages(handle.toULong(), fromChatId, messageIds, toChatId, dropAuthor, dropMediaCaptions)
 
     override fun deleteMessage(
         handle: Long,

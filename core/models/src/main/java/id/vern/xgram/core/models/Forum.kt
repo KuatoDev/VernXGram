@@ -15,6 +15,8 @@ data class ForumTopic(
     val iconColor: Int = 0,
     val iconEmojiId: Long? = null,
     val topMessageId: Int = 0,
+    /** Date of [topMessageId] when the server carried it; forum pagination cursor date, 0 when unknown. */
+    val topMessageDate: Int = 0,
     val date: Int = 0,
     val unreadCount: Int = 0,
     val unreadMentionsCount: Int = 0,

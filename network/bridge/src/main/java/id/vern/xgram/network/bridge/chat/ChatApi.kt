@@ -99,6 +99,7 @@ internal class ChatApi(
             page.chats.toChatModels(),
             page.nextCursor?.let { DialogOffset(it.offsetDate, it.offsetId, it.offsetPeerId) },
             terminal = !page.isSlice,
+            archiveUnreadChats = page.archiveUnreadChats,
         )
     }
 
