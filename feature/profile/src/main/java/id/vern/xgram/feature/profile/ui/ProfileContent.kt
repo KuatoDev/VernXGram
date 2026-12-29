@@ -240,7 +240,7 @@ fun ProfileContent(
                     if (hasProfile && profile != null) {
                         LazyColumn(
                             state = listState,
-                            modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+                            modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
                             contentPadding = PaddingValues(
                                 start = 16.dp,
                                 end = 16.dp,

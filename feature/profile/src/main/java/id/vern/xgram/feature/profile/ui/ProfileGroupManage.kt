@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -70,7 +69,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
@@ -571,7 +570,7 @@ internal fun GmDialogShell(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 content()
                 if (busy) {
                     Spacer(Modifier.height(12.dp))
@@ -1549,7 +1548,7 @@ internal fun GmScheduleField(
             onDismissRequest = { showPicker = false },
             title = { Text(label) },
             text = {
-                Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                     androidx.compose.material3.DatePicker(state = dateState)
                     androidx.compose.material3.TimeInput(state = timeState)
                 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items as lazyRowItems
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,8 +85,10 @@ internal fun LazyListScope.globalSearchSections(
             "music" to stringResource(R.string.chats_search_filter_music),
             "gif" to stringResource(R.string.chats_search_filter_gifs),
         )
+        val listState = rememberLazyListState()
         LazyRow(
-            modifier = listItemMotion(index = 0).fillMaxWidth().horizontalFadingEdges(),
+            modifier = listItemMotion(index = 0).fillMaxWidth().horizontalFadingEdges(listState),
+            state = listState,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

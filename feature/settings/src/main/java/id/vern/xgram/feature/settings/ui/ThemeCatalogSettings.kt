@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -306,7 +307,8 @@ private fun ThemeEditorDialog(
                     stringResource(R.string.settings_accent),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val listState = rememberLazyListState()
+                LazyRow(modifier = Modifier.horizontalFadingEdges(listState), state = listState, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(EditorAccents) { color ->
                         Box(
                             Modifier

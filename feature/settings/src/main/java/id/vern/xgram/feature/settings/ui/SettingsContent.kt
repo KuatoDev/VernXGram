@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -1023,11 +1024,13 @@ internal fun SettingsPageList(
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
+    val listState = rememberLazyListState()
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
-            .widthIn(max = 720.dp).verticalFadingEdges(),
+            .widthIn(max = 720.dp).verticalFadingEdges(listState),
+        state = listState,
         contentPadding = PaddingValues(
             start = 16.dp,
             top = innerPadding.calculateTopPadding() + 8.dp,

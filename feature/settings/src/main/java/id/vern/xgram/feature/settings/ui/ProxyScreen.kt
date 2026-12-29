@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -83,7 +82,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.ui.components.AppModalSheet
@@ -194,7 +193,7 @@ internal fun ProxyScreen(
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .verticalFadingEdges().verticalScroll(rememberScrollState())
+                .verticalScrollWithFadingEdges()
                 .padding(
                     start = 16.dp,
                     top = inner.calculateTopPadding() + topContentPadding + 8.dp,
@@ -539,7 +538,7 @@ private fun ProxyEditor(
         Modifier
             .fillMaxWidth()
             .heightIn(max = sheetMax)
-            .verticalFadingEdges().verticalScroll(rememberScrollState())
+            .verticalScrollWithFadingEdges()
             .padding(horizontal = 20.dp)
             .padding(bottom = 20.dp),
     ) {

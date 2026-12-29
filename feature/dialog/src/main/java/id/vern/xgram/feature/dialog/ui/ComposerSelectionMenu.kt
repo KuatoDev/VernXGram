@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuDataProvider
 import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
 import androidx.compose.foundation.verticalScroll
@@ -69,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import kotlinx.coroutines.awaitCancellation
 import id.vern.xgram.core.ui.menu.AppMenuDefaults
 import id.vern.xgram.core.ui.menu.AppMenuItem
@@ -211,7 +210,7 @@ internal fun ComposerSelectionMenu(
                     Column(
                         modifier = Modifier
                             .padding(AppMenuDefaults.ContainerPadding)
-                            .verticalFadingEdges().verticalScroll(rememberScrollState()),
+                            .verticalScrollWithFadingEdges(),
                         verticalArrangement = Arrangement.spacedBy(AppMenuDefaults.GroupGap),
                     ) {
                         when (current) {

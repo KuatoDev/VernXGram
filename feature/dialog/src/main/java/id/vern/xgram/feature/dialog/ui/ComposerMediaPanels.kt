@@ -555,7 +555,7 @@ private fun EmojiPreviewRow(
         state = rowState,
         modifier = Modifier
             .fillMaxWidth()
-            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
+            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(rowState),
         contentPadding = PickerChipPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -630,7 +630,7 @@ private fun EmojiPanelGrid(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(PickerMetrics.EmojiCell.dp),
         state = gridState,
-        modifier = modifier.fillMaxSize().verticalFadingEdges(),
+        modifier = modifier.fillMaxSize().verticalFadingEdges(gridState),
         contentPadding = PickerGridPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
@@ -824,7 +824,7 @@ internal fun PackBrowser(
             state = previewState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
+                .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(previewState),
             contentPadding = PickerChipPadding(),
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -856,7 +856,7 @@ internal fun PackBrowser(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(PickerMetrics.StickerCell.dp),
             state = gridState,
-            modifier = Modifier.weight(1f).verticalFadingEdges(),
+            modifier = Modifier.weight(1f).verticalFadingEdges(gridState),
             contentPadding = PickerGridPadding(top = PickerMetrics.GridPadding.dp),
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
@@ -1060,7 +1060,7 @@ internal fun SavedGifBrowser(
         val active = activeStart until activeStart + activeCount
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+            modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -1298,9 +1298,11 @@ internal fun GifSearchBrowser(
         }
 
         else -> {
+            val gridState2 = rememberLazyGridState()
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(88.dp),
-                modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+                state = gridState2,
+                modifier = Modifier.fillMaxSize().verticalFadingEdges(gridState2),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1380,26 +1382,30 @@ private fun StickerSuggestionRow(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             )
 
-            else -> LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(PickerMetrics.StickerCell.dp).horizontalFadingEdges(),
-                contentPadding = PaddingValues(horizontal = PickerMetrics.GridPadding.dp),
-                horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(documentIds, key = { "suggestion:$it" }) { documentId ->
-                    PickerDocumentButton(
-                        documentId = documentId,
-                        cell = PickerMetrics.StickerCell,
-                        playback = chipPlayback(
-                            selected = false,
-                            ready = ready,
-                            animations = animations,
-                            bucket = PanelBucket.KeyboardSticker,
-                        ),
-                        onClick = { onSend(documentId) },
-                    )
+            else -> {
+                val listState2 = rememberLazyListState()
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(PickerMetrics.StickerCell.dp).horizontalFadingEdges(listState2),
+                    state = listState2,
+                    contentPadding = PaddingValues(horizontal = PickerMetrics.GridPadding.dp),
+                    horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(documentIds, key = { "suggestion:$it" }) { documentId ->
+                        PickerDocumentButton(
+                            documentId = documentId,
+                            cell = PickerMetrics.StickerCell,
+                            playback = chipPlayback(
+                                selected = false,
+                                ready = ready,
+                                animations = animations,
+                                bucket = PanelBucket.KeyboardSticker,
+                            ),
+                            onClick = { onSend(documentId) },
+                        )
+                    }
                 }
             }
         }

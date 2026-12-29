@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -57,7 +56,7 @@ import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
 import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.feature.settings.NotificationsStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -849,7 +848,7 @@ internal fun NotificationChatModeDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 modeSwitch(R.string.settings_notifications_preview, mode.preview) { value ->
                     component.onNotification(NotificationsStore.Intent.SetPeerMode(chatId, mode.copy(preview = value)))
                 }

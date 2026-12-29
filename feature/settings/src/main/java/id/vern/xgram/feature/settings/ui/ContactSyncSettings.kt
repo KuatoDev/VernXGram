@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Contacts
@@ -278,8 +279,10 @@ internal fun ContactSyncSettings(component: SettingsComponent, innerPadding: Pad
         )
     }
 
+    val listState = rememberLazyListState()
     LazyColumn(
-        modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+        state = listState,
         contentPadding = PaddingValues(
             start = 24.dp,
             top = innerPadding.calculateTopPadding() + 24.dp,

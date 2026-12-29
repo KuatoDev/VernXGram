@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -26,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppModalSheet
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 /** Auto-delete periods offered by the selector, in seconds; 0 is off. */
@@ -60,7 +59,7 @@ private fun SecretSheetShell(
             } else {
                 Column(
                     Modifier
-                        .verticalFadingEdges().verticalScroll(rememberScrollState())
+                        .verticalScrollWithFadingEdges()
                         .padding(bottom = 16.dp),
                 ) {
                     content()

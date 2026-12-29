@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
@@ -327,10 +328,12 @@ internal fun ContactPickerSheet(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                     )
                 } else {
+                    val listState = rememberLazyListState()
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .fillMaxHeight().verticalFadingEdges(),
+                            .fillMaxHeight().verticalFadingEdges(listState),
+                        state = listState,
                     ) {
                         itemsIndexed(
                             items = contacts,

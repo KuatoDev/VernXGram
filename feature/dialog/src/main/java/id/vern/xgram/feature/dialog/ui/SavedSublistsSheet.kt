@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
@@ -172,47 +173,50 @@ internal fun SavedSublistsSheet(
                         }
                     }
                 }
-                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
-                    items(loaded, key = { it.peerId.value }) { dialog ->
-                        SavedDialogRow(
-                            component = component,
-                            dialog = dialog,
-                            enabled = !busy,
-                            onOpen = { openDialog = dialog },
-                            onTogglePin = {
-                                mutate {
-                                    component.client.toggleSavedDialogPin(
-                                        dialog.peerId,
-                                        !dialog.pinned,
-                                    )
-                                }
-                            },
-                            onMove = { up ->
-                                val pinned = loaded.filter { it.pinned }
-                                val index = pinned.indexOfFirst {
-                                    it.peerId == dialog.peerId
-                                }
-                                val target = if (up) index - 1 else index + 1
-                                if (index >= 0 && target in pinned.indices) {
-                                    val order = pinned.map { it.peerId }.toMutableList()
-                                    val moved = order.removeAt(index)
-                                    order.add(target, moved)
+                else -> {
+                    val listState = rememberLazyListState()
+                    LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges(listState), state = listState) {
+                        items(loaded, key = { it.peerId.value }) { dialog ->
+                            SavedDialogRow(
+                                component = component,
+                                dialog = dialog,
+                                enabled = !busy,
+                                onOpen = { openDialog = dialog },
+                                onTogglePin = {
                                     mutate {
-                                        component.client.reorderPinnedSavedDialogs(order)
+                                        component.client.toggleSavedDialogPin(
+                                            dialog.peerId,
+                                            !dialog.pinned,
+                                        )
                                     }
+                                },
+                                onMove = { up ->
+                                    val pinned = loaded.filter { it.pinned }
+                                    val index = pinned.indexOfFirst {
+                                        it.peerId == dialog.peerId
+                                    }
+                                    val target = if (up) index - 1 else index + 1
+                                    if (index >= 0 && target in pinned.indices) {
+                                        val order = pinned.map { it.peerId }.toMutableList()
+                                        val moved = order.removeAt(index)
+                                        order.add(target, moved)
+                                        mutate {
+                                            component.client.reorderPinnedSavedDialogs(order)
+                                        }
+                                    }
+                                },
+                                onDelete = { confirmingDelete = dialog },
+                            )
+                        }
+                        if (hasNext) {
+                            item(key = "saved-more") {
+                                TextButton(
+                                    onClick = { load(reset = false) },
+                                    enabled = !loading && !busy,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.dialog_saved_sublists_more))
                                 }
-                            },
-                            onDelete = { confirmingDelete = dialog },
-                        )
-                    }
-                    if (hasNext) {
-                        item(key = "saved-more") {
-                            TextButton(
-                                onClick = { load(reset = false) },
-                                enabled = !loading && !busy,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(stringResource(R.string.dialog_saved_sublists_more))
                             }
                         }
                     }
@@ -481,136 +485,140 @@ private fun SavedHistorySheet(
                         }
                     }
                 }
-                else -> LazyColumn(
-                    modifier = Modifier.weight(1f).verticalFadingEdges(),
-                    reverseLayout = true,
-                ) {
-                    items(loaded, key = { it.id.id }) { message ->
-                        val hasMedia = message.mediaKind != null &&
-                            message.mediaCacheKey != null
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    enabled = hasMedia && downloadingId == null,
-                                ) {
-                                    downloadingId = message.id.id
-                                    scope.launch {
-                                        val repo = component.mediaRepository
-                                        val result = if (repo != null) {
-                                            repo.ensureLocalMessageMedia(
-                                                message,
-                                                MediaPriority.USER,
-                                            )
-                                        } else {
-                                            val dest = File(
-                                                File(context.cacheDir, "saved"),
-                                                "saved_${message.id.chatId.value}" +
-                                                    "_${message.id.id}",
-                                            )
-                                            withContext(Dispatchers.IO) {
-                                                dest.parentFile?.mkdirs()
-                                            }
-                                            when (
-                                                val downloaded =
-                                                    component.client
-                                                        .downloadMessageMedia(
-                                                            message.id.chatId,
-                                                            message.id.id,
-                                                            dest.absolutePath,
-                                                        )
-                                            ) {
-                                                is Outcome.Ok ->
-                                                    Outcome.Ok(File(downloaded.value))
-                                                is Outcome.Err -> downloaded
-                                            }
-                                        }
-                                        when (result) {
-                                            is Outcome.Ok -> {
-                                                val file = result.value
-                                                if (message.mediaKind == "photo" ||
-                                                    message.mediaKind == "gif" ||
-                                                    message.mediaKind == "sticker" ||
-                                                    message.mediaKind ==
-                                                    "sticker_animated" ||
-                                                    message.mediaKind == "video"
+                else -> {
+                    val listState2 = rememberLazyListState()
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).verticalFadingEdges(listState2, reverseLayout = true),
+                        state = listState2,
+                        reverseLayout = true,
+                    ) {
+                        items(loaded, key = { it.id.id }) { message ->
+                            val hasMedia = message.mediaKind != null &&
+                                message.mediaCacheKey != null
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        enabled = hasMedia && downloadingId == null,
+                                    ) {
+                                        downloadingId = message.id.id
+                                        scope.launch {
+                                            val repo = component.mediaRepository
+                                            val result = if (repo != null) {
+                                                repo.ensureLocalMessageMedia(
+                                                    message,
+                                                    MediaPriority.USER,
+                                                )
+                                            } else {
+                                                val dest = File(
+                                                    File(context.cacheDir, "saved"),
+                                                    "saved_${message.id.chatId.value}" +
+                                                        "_${message.id.id}",
+                                                )
+                                                withContext(Dispatchers.IO) {
+                                                    dest.parentFile?.mkdirs()
+                                                }
+                                                when (
+                                                    val downloaded =
+                                                        component.client
+                                                            .downloadMessageMedia(
+                                                                message.id.chatId,
+                                                                message.id.id,
+                                                                dest.absolutePath,
+                                                            )
                                                 ) {
-                                                    preview = message to file
-                                                } else if (
-                                                    !openDownloadedFile(
-                                                        context,
-                                                        file,
-                                                        message.fileName
-                                                            ?: file.name,
-                                                    )
-                                                ) {
-                                                    error = context.getString(
-                                                        R.string
-                                                            .dialog_media_open_failed,
-                                                    )
+                                                    is Outcome.Ok ->
+                                                        Outcome.Ok(File(downloaded.value))
+                                                    is Outcome.Err -> downloaded
                                                 }
                                             }
-                                            is Outcome.Err -> error = result.message
+                                            when (result) {
+                                                is Outcome.Ok -> {
+                                                    val file = result.value
+                                                    if (message.mediaKind == "photo" ||
+                                                        message.mediaKind == "gif" ||
+                                                        message.mediaKind == "sticker" ||
+                                                        message.mediaKind ==
+                                                        "sticker_animated" ||
+                                                        message.mediaKind == "video"
+                                                    ) {
+                                                        preview = message to file
+                                                    } else if (
+                                                        !openDownloadedFile(
+                                                            context,
+                                                            file,
+                                                            message.fileName
+                                                                ?: file.name,
+                                                        )
+                                                    ) {
+                                                        error = context.getString(
+                                                            R.string
+                                                                .dialog_media_open_failed,
+                                                        )
+                                                    }
+                                                }
+                                                is Outcome.Err -> error = result.message
+                                            }
+                                            downloadingId = null
                                         }
-                                        downloadingId = null
                                     }
-                                }
-                                .padding(vertical = 6.dp),
-                        ) {
-                            Text(
-                                text = message.text?.takeIf { it.isNotBlank() }
-                                    ?: message.fileName?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(
-                                        R.string.dialog_saved_sublists_media,
-                                    ),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Text(
-                                text = DateFormat.getDateTimeInstance()
-                                    .format(Date(message.date * 1000L)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (downloadingId == message.id.id) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp)
-                                        .padding(top = 4.dp),
-                                )
-                            }
-                            preview?.takeIf { it.first.id.id == message.id.id }
-                                ?.let { (_, file) ->
-                                    if (message.mediaKind == "video") {
-                                        LoopingVideo(
-                                            file = file,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(320.dp)
-                                                .padding(top = 8.dp),
-                                            loop = true,
-                                            muted = false,
-                                        )
-                                    } else {
-                                        AsyncImage(
-                                            model = file,
-                                            contentDescription = message.text,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(320.dp)
-                                                .padding(top = 8.dp),
-                                            contentScale = ContentScale.Fit,
-                                        )
-                                    }
-                                }
-                        }
-                    }
-                    if (hasMore) {
-                        item(key = "saved-history-more") {
-                            TextButton(
-                                onClick = { load(reset = false) },
-                                enabled = !loading,
-                                modifier = Modifier.fillMaxWidth(),
+                                    .padding(vertical = 6.dp),
                             ) {
-                                Text(stringResource(R.string.dialog_saved_sublists_more))
+                                Text(
+                                    text = message.text?.takeIf { it.isNotBlank() }
+                                        ?: message.fileName?.takeIf { it.isNotBlank() }
+                                        ?: stringResource(
+                                            R.string.dialog_saved_sublists_media,
+                                        ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = DateFormat.getDateTimeInstance()
+                                        .format(Date(message.date * 1000L)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (downloadingId == message.id.id) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp)
+                                            .padding(top = 4.dp),
+                                    )
+                                }
+                                preview?.takeIf { it.first.id.id == message.id.id }
+                                    ?.let { (_, file) ->
+                                        if (message.mediaKind == "video") {
+                                            LoopingVideo(
+                                                file = file,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(320.dp)
+                                                    .padding(top = 8.dp),
+                                                loop = true,
+                                                muted = false,
+                                            )
+                                        } else {
+                                            AsyncImage(
+                                                model = file,
+                                                contentDescription = message.text,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(320.dp)
+                                                    .padding(top = 8.dp),
+                                                contentScale = ContentScale.Fit,
+                                            )
+                                        }
+                                    }
+                            }
+                        }
+                        if (hasMore) {
+                            item(key = "saved-history-more") {
+                                TextButton(
+                                    onClick = { load(reset = false) },
+                                    enabled = !loading,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.dialog_saved_sublists_more))
+                                }
                             }
                         }
                     }

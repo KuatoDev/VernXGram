@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -832,10 +833,12 @@ private fun AccentPicker(
     dynamic: Boolean,
     onSelect: (AccentPreset) -> Unit,
 ) {
+    val listState = rememberLazyListState()
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .selectableGroup().horizontalFadingEdges(),
+            .selectableGroup().horizontalFadingEdges(listState),
+        state = listState,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

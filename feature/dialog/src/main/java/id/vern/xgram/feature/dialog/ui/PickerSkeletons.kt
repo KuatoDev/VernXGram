@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -112,10 +114,12 @@ internal fun PickerPlaceholderChips(
     modifier: Modifier = Modifier,
     count: Int = PickerMetrics.PlaceholderChips,
 ) {
+    val listState = rememberLazyListState()
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
+            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(listState),
+        state = listState,
         contentPadding = PickerChipPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -166,9 +170,11 @@ internal fun PickerSkeleton(
         if (spec.packChips) {
             PickerPlaceholderChips()
         }
+        val gridState = rememberLazyGridState()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(spec.cellDp.dp),
-            modifier = Modifier.weight(1f).verticalFadingEdges(),
+            state = gridState,
+            modifier = Modifier.weight(1f).verticalFadingEdges(gridState),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),

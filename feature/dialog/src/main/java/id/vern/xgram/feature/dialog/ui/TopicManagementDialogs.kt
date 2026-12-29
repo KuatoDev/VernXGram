@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,7 +52,7 @@ import id.vern.xgram.core.models.NotifySettings
 import id.vern.xgram.core.models.StickerPack
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.horizontalFadingEdges
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 /** Icon colors Telegram offers for forum topics. */
@@ -114,7 +114,7 @@ internal fun TopicEditorDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -182,32 +182,35 @@ internal fun TopicEditorDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
 
-                        else -> LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item(key = "none") {
-                                FilterChip(
-                                    selected = iconEmojiId == null,
-                                    onClick = { if (!saving) iconEmojiId = null },
-                                    label = { Text(stringResource(R.string.dialog_topic_icon_none)) },
-                                )
-                            }
-                            items(emojiIds, key = { it }) { documentId ->
-                                val selected = iconEmojiId == documentId
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (selected) {
-                                                MaterialTheme.colorScheme.secondaryContainer
-                                            } else {
-                                                Color.Transparent
-                                            },
-                                        )
-                                        .clickable(enabled = !saving) { iconEmojiId = documentId }
-                                        .semantics { this.selected = selected },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CustomEmojiGlyph(documentId = documentId, size = 28.dp)
+                        else -> {
+                            val listState = rememberLazyListState()
+                            LazyRow(modifier = Modifier.horizontalFadingEdges(listState), state = listState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item(key = "none") {
+                                    FilterChip(
+                                        selected = iconEmojiId == null,
+                                        onClick = { if (!saving) iconEmojiId = null },
+                                        label = { Text(stringResource(R.string.dialog_topic_icon_none)) },
+                                    )
+                                }
+                                items(emojiIds, key = { it }) { documentId ->
+                                    val selected = iconEmojiId == documentId
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (selected) {
+                                                    MaterialTheme.colorScheme.secondaryContainer
+                                                } else {
+                                                    Color.Transparent
+                                                },
+                                            )
+                                            .clickable(enabled = !saving) { iconEmojiId = documentId }
+                                            .semantics { this.selected = selected },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        CustomEmojiGlyph(documentId = documentId, size = 28.dp)
+                                    }
                                 }
                             }
                         }
@@ -300,7 +303,7 @@ internal fun TopicReorderDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(stringResource(R.string.dialog_topic_reorder)) },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 order.forEachIndexed { index, topic ->
                     Row(
                         modifier = Modifier
@@ -421,7 +424,7 @@ internal fun TopicNotificationsDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 Text(
                     text = stringResource(R.string.dialog_topic_notifications),
                     style = MaterialTheme.typography.labelLarge,

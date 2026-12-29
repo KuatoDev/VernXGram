@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.MusicNote
@@ -125,7 +126,8 @@ internal fun ProfileMusicAlbumsSection(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(vertical = 6.dp),
             )
-            LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+            val listState = rememberLazyListState()
+            LazyRow(modifier = Modifier.horizontalFadingEdges(listState), state = listState, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                 items(shownAlbums, key = { it.id }) { album ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -335,96 +337,99 @@ private fun StoryAlbumSheet(
                         }
                     }
                 }
-                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
-                    items(loaded, key = { it.storyId }) { story ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = downloadingId == null) {
-                                    if (story.mediaKind != StoryMediaKind.Photo &&
-                                        story.mediaKind != StoryMediaKind.Video
-                                    ) {
-                                        return@clickable
-                                    }
-                                    downloadingId = story.storyId
-                                    scope.launch {
-                                        val ext = if (
-                                            story.mediaKind == StoryMediaKind.Video
+                else -> {
+                    val listState2 = rememberLazyListState()
+                    LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges(listState2), state = listState2) {
+                        items(loaded, key = { it.storyId }) { story ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(enabled = downloadingId == null) {
+                                        if (story.mediaKind != StoryMediaKind.Photo &&
+                                            story.mediaKind != StoryMediaKind.Video
                                         ) {
-                                            "mp4"
-                                        } else {
-                                            "jpg"
+                                            return@clickable
                                         }
-                                        val dest = File(
-                                            File(context.cacheDir, "stories"),
-                                            "album_${peerId.value}_${story.storyId}.$ext",
-                                        )
-                                        val ready = withContext(Dispatchers.IO) {
-                                            dest.parentFile?.mkdirs()
-                                            dest.isFile && dest.length() > 0
-                                        }
-                                        if (ready) {
-                                            preview = story to dest
-                                        } else {
-                                            when (
-                                                val result = client.downloadStoryMedia(
-                                                    peerId,
-                                                    story.storyId,
-                                                    dest.absolutePath,
-                                                )
+                                        downloadingId = story.storyId
+                                        scope.launch {
+                                            val ext = if (
+                                                story.mediaKind == StoryMediaKind.Video
                                             ) {
-                                                is Outcome.Ok ->
-                                                    preview = story to File(result.value)
-                                                is Outcome.Err -> error = result.message
+                                                "mp4"
+                                            } else {
+                                                "jpg"
                                             }
+                                            val dest = File(
+                                                File(context.cacheDir, "stories"),
+                                                "album_${peerId.value}_${story.storyId}.$ext",
+                                            )
+                                            val ready = withContext(Dispatchers.IO) {
+                                                dest.parentFile?.mkdirs()
+                                                dest.isFile && dest.length() > 0
+                                            }
+                                            if (ready) {
+                                                preview = story to dest
+                                            } else {
+                                                when (
+                                                    val result = client.downloadStoryMedia(
+                                                        peerId,
+                                                        story.storyId,
+                                                        dest.absolutePath,
+                                                    )
+                                                ) {
+                                                    is Outcome.Ok ->
+                                                        preview = story to File(result.value)
+                                                    is Outcome.Err -> error = result.message
+                                                }
+                                            }
+                                            downloadingId = null
                                         }
-                                        downloadingId = null
                                     }
-                                }
-                                .padding(vertical = 8.dp),
-                        ) {
-                            Text(
-                                text = story.caption?.takeIf { it.isNotBlank() }
-                                    ?: stringResource(R.string.profile_story_album_story),
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = DateFormat.getDateTimeInstance()
-                                    .format(Date(story.date * 1000L)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (downloadingId == story.storyId) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp).padding(top = 4.dp),
+                                    .padding(vertical = 8.dp),
+                            ) {
+                                Text(
+                                    text = story.caption?.takeIf { it.isNotBlank() }
+                                        ?: stringResource(R.string.profile_story_album_story),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                            }
-                            preview?.takeIf { it.first.storyId == story.storyId }
-                                ?.let { (_, file) ->
-                                    if (story.mediaKind == StoryMediaKind.Photo) {
-                                        AsyncImage(
-                                            model = file,
-                                            contentDescription = story.caption,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(320.dp)
-                                                .padding(top = 8.dp),
-                                            contentScale = ContentScale.Fit,
-                                        )
-                                    } else if (story.mediaKind == StoryMediaKind.Video) {
-                                        LoopingVideo(
-                                            file = file,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(320.dp)
-                                                .padding(top = 8.dp),
-                                            loop = true,
-                                            muted = false,
-                                        )
-                                    }
+                                Text(
+                                    text = DateFormat.getDateTimeInstance()
+                                        .format(Date(story.date * 1000L)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (downloadingId == story.storyId) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp).padding(top = 4.dp),
+                                    )
                                 }
+                                preview?.takeIf { it.first.storyId == story.storyId }
+                                    ?.let { (_, file) ->
+                                        if (story.mediaKind == StoryMediaKind.Photo) {
+                                            AsyncImage(
+                                                model = file,
+                                                contentDescription = story.caption,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(320.dp)
+                                                    .padding(top = 8.dp),
+                                                contentScale = ContentScale.Fit,
+                                            )
+                                        } else if (story.mediaKind == StoryMediaKind.Video) {
+                                            LoopingVideo(
+                                                file = file,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(320.dp)
+                                                    .padding(top = 8.dp),
+                                                loop = true,
+                                                muted = false,
+                                            )
+                                        }
+                                    }
+                            }
                         }
                     }
                 }

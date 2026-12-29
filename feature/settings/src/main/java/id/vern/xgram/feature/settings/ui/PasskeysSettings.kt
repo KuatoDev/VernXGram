@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -188,8 +189,10 @@ internal fun PasskeysSettings(component: SettingsComponent, innerPadding: Paddin
             component.onPasskeys(PasskeysStore.Intent.Created(null, failed = true))
         }
     }
+    val listState = rememberLazyListState()
     LazyColumn(
-        modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+        state = listState,
         contentPadding = PaddingValues(
             start = 24.dp,
             top = innerPadding.calculateTopPadding() + 24.dp,

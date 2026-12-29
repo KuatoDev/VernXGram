@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -242,8 +243,10 @@ fun SharedFolderSection(
                         placeholder = stringResource(R.string.folders_search_chats),
                         closeLabel = stringResource(R.string.folders_clear_search),
                     )
+                    val listState = rememberLazyListState()
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(listState),
+                        state = listState,
                     ) {
                     items(
                         updates.filter { chat ->

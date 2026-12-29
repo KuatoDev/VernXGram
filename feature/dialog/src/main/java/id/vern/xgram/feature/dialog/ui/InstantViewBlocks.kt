@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -50,7 +49,7 @@ import id.vern.xgram.core.models.InstantViewBlock
 import id.vern.xgram.core.models.InstantViewListItem
 import id.vern.xgram.core.models.InstantViewPages
 import id.vern.xgram.core.models.PeerId
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.network.http.MediaRepository
 import id.vern.xgram.core.ui.AppAnimatedVisibility
@@ -509,7 +508,7 @@ private fun InstantViewPreformatted(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(ivCodeBackground())
-            .horizontalFadingEdges().horizontalScroll(rememberScrollState())
+            .horizontalScrollWithFadingEdges()
             .padding(
                 horizontal = IvSpacing.PreHorizontalPadding,
                 vertical = IvSpacing.PreVerticalPadding,

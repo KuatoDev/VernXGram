@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -175,7 +176,7 @@ fun AppMenuSurface(
             modifier =
                 Modifier
                     .padding(AppMenuDefaults.ContainerPadding)
-                    .then(if (scrollState != null) Modifier.verticalFadingEdges().verticalScroll(scrollState) else Modifier),
+                    .then(if (scrollState != null) Modifier.verticalFadingEdges(scrollState).verticalScroll(scrollState) else Modifier),
             verticalArrangement =
                 if (scrollState != null) {
                     Arrangement.Top
@@ -547,7 +548,6 @@ fun AppDropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
             modifier = modifier
-                .heightIn(max = 380.dp)
                 .shadow(
                     elevation = shadowElevation ?: 14.dp,
                     shape = resolvedShape,
@@ -572,12 +572,25 @@ fun AppDropdownMenu(
                 CompositionLocalProvider(
                     LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                 ) {
+                    // The menu list scrolls here, under our own state, so
+                    // its ends fade only while content is hidden there;
+                    // DropdownMenu's internal scroll has no state to read.
+                    // The viewport cap plus the menu's own vertical
+                    // padding keeps the previous 380.dp menu height.
+                    val menuScrollState = rememberScrollState()
                     Column(
                         modifier = Modifier
-                            .padding(horizontal = 6.dp, vertical = 6.dp)
-                            .width(IntrinsicSize.Max),
-                        content = content,
-                    )
+                            .heightIn(max = 364.dp)
+                            .verticalFadingEdges(menuScrollState)
+                            .verticalScroll(menuScrollState),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 6.dp, vertical = 6.dp)
+                                .width(IntrinsicSize.Max),
+                            content = content,
+                        )
+                    }
                 }
             },
         )

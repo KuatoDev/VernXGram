@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -294,10 +295,12 @@ internal fun NearbySheet(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                     )
                 } else {
+                    val listState = rememberLazyListState()
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f).verticalFadingEdges(),
+                            .weight(1f).verticalFadingEdges(listState),
+                        state = listState,
                     ) {
                         if (people.isNotEmpty()) {
                             item(key = "people-header", contentType = "header") {

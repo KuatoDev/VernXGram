@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -86,7 +85,7 @@ import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.components.AppModalBottomSheet
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 
 internal enum class CaptionDetent { COLLAPSED, HALF, EXPANDED }
 
@@ -346,7 +345,7 @@ private fun CaptionContent(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalFadingEdges().verticalScroll(rememberScrollState())
+                .verticalScrollWithFadingEdges()
                 .padding(vertical = 16.dp),
         ) {
             SelectionContainer {
@@ -493,7 +492,7 @@ internal fun MediaInfoSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .verticalFadingEdges().verticalScroll(rememberScrollState())
+                    .verticalScrollWithFadingEdges()
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

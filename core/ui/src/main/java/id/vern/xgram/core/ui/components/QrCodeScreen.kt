@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,7 +51,7 @@ fun QrCodeScreen(
                     Modifier.align(Alignment.TopCenter)
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
-                        .verticalFadingEdges().verticalScroll(rememberScrollState())
+                        .verticalScrollWithFadingEdges()
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

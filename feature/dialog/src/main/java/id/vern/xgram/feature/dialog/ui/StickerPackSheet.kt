@@ -154,7 +154,7 @@ internal fun StickerPackSheet(
                             state = gridState,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 420.dp).verticalFadingEdges(),
+                                .heightIn(max = 420.dp).verticalFadingEdges(gridState),
                         horizontalArrangement = Arrangement.spacedBy(packGap),
                         verticalArrangement = Arrangement.spacedBy(packGap),
                         contentPadding = packPadding,

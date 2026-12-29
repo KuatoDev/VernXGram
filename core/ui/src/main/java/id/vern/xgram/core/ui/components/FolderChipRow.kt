@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,8 +58,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -125,7 +122,6 @@ fun FolderChipRow(
     onManage: (() -> Unit)? = null,
     manageContentDescription: String? = null,
     onLongPress: ((FolderChipItem) -> Unit)? = null,
-    edgeFadeColor: Color = Color.Unspecified,
 ) {
     RecompositionProbe("FolderChipRow")
     val folders = chips.items
@@ -155,7 +151,7 @@ fun FolderChipRow(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .selectableGroup().horizontalFadingEdges(),
+                .selectableGroup().horizontalFadingEdges(listState),
             contentPadding = PaddingValues(start = 16.dp, end = 32.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -184,23 +180,6 @@ fun FolderChipRow(
                     )
                 }
             }
-        }
-        val resolvedEdgeFadeColor = if (edgeFadeColor == Color.Unspecified) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            edgeFadeColor
-        }
-        val edgeFadeBrush = remember(resolvedEdgeFadeColor) {
-            Brush.horizontalGradient(listOf(Color.Transparent, resolvedEdgeFadeColor))
-        }
-        Box(modifier = Modifier.matchParentSize()) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .fillMaxHeight()
-                    .width(20.dp)
-                    .background(edgeFadeBrush),
-            )
         }
     }
 }
@@ -346,7 +325,7 @@ fun FolderFloatingTabBar(
                 Box(
                     modifier = Modifier
                         .onSizeChanged { viewportWidth = it.width }
-                        .horizontalFadingEdges().horizontalScroll(scrollState),
+                        .horizontalFadingEdges(scrollState).horizontalScroll(scrollState),
                 ) {
                     Box {
                         if (indicatorPlaced && selectedBounds != null) {
@@ -390,25 +369,6 @@ fun FolderFloatingTabBar(
                                 )
                             }
                         }
-                    }
-                }
-                if (scrollState.canScrollForward) {
-                    val rtl = layoutDirection == LayoutDirection.Rtl
-                    val edgeFadeBrush = remember(barColor, rtl) {
-                        if (rtl) {
-                            Brush.horizontalGradient(listOf(barColor, Color.Transparent))
-                        } else {
-                            Brush.horizontalGradient(listOf(Color.Transparent, barColor))
-                        }
-                    }
-                    Box(modifier = Modifier.matchParentSize()) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxHeight()
-                                .width(24.dp)
-                                .background(edgeFadeBrush),
-                        )
                     }
                 }
             }

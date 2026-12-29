@@ -13,7 +13,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.WindowInsets
@@ -64,7 +63,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.xgram.core.ui.components.AppAlertDialog
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.models.ForumTopicsView
 import id.vern.xgram.core.models.GeoPlace
@@ -1339,7 +1338,7 @@ private fun BotPaymentDialog(
         },
         text = {
             Column(
-                modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState()),
+                modifier = Modifier.verticalScrollWithFadingEdges(),
             ) {
                 if (payment.description.isNotBlank()) Text(payment.description)
                 payment.prices.forEach { price ->

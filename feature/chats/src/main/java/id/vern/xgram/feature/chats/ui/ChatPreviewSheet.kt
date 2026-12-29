@@ -124,7 +124,7 @@ internal fun ChatPreviewSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 480.dp)
-                        .padding(horizontal = 16.dp).verticalFadingEdges(),
+                        .padding(horizontal = 16.dp).verticalFadingEdges(listState),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(

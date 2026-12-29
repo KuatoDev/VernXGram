@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -77,8 +78,10 @@ private fun PrivacySettingsBody(component: SettingsComponent) {
                         CircularProgressIndicator(modifier = Modifier.padding(16.dp))
                     }
                 } else {
+                    val listState = rememberLazyListState()
                     LazyRow(
-                        modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
+                        modifier = Modifier.fillMaxWidth().horizontalFadingEdges(listState),
+                        state = listState,
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -146,8 +149,10 @@ private fun PrivacySettingsBody(component: SettingsComponent) {
                             placeholder = stringResource(R.string.settings_privacy_picker_search),
                             closeLabel = stringResource(R.string.settings_privacy_picker_search_clear),
                         )
+                        val listState2 = rememberLazyListState()
                         LazyColumn(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(),
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(listState2),
+                            state = listState2,
                         ) {
                         items(
                             state.blocked.filter { peer ->
@@ -663,10 +668,12 @@ private fun PrivacyExceptionsSheet(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
+        val listState3 = rememberLazyListState()
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f).verticalFadingEdges(),
+                .weight(1f).verticalFadingEdges(listState3),
+            state = listState3,
         ) {
             if (shownUsers.isNotEmpty()) {
                 item(key = "exception-users-header") {

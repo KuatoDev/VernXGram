@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Call
@@ -206,71 +207,75 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                     }
                 }
 
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize().verticalFadingEdges(),
-                    contentPadding = PaddingValues(
-                        start = padding.calculateStartPadding(layoutDirection),
-                        top = headerHeight,
-                        end = padding.calculateEndPadding(layoutDirection),
-                        bottom = padding.calculateBottomPadding(),
-                    ),
-                ) {
-                    items(
-                        state.entries,
-                        // Message ids repeat across peers; the row key is
-                        // the (peerId, messageId) pair.
-                        key = { it.peerId.value to it.messageId },
-                    ) { entry ->
-                        val locked = entry.peerId.value in chatLock.lockedIds &&
-                            !chatLock.sessionUnlocked
-                        CallHistoryRow(
-                            entry = entry,
-                            locked = locked,
-                            title = if (locked) {
-                                stringResource(R.string.call_history_locked_peer)
-                            } else {
-                                component.visibleTitle(entry)
-                                    .ifBlank { stringResource(R.string.call_unknown_peer) }
-                            },
-                            onOpenChat = { component.openChat(entry) },
-                            onCallBack = { component.callBack(entry) },
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(start = 84.dp))
-                    }
-                    if (state.error != null) {
-                        item {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = stringResource(R.string.call_history_failed) +
-                                        ": " + state.error?.toUiMessage().orEmpty(),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                OutlinedButton(
-                                    onClick = component::loadMore,
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(stringResource(R.string.call_retry))
-                                }
-                            }
-                        }
-                    } else if (state.hasMore) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (state.loadingMore) {
-                                    CircularProgressIndicator()
+                else -> {
+                    val listState = rememberLazyListState()
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                        state = listState,
+                        contentPadding = PaddingValues(
+                            start = padding.calculateStartPadding(layoutDirection),
+                            top = headerHeight,
+                            end = padding.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding(),
+                        ),
+                    ) {
+                        items(
+                            state.entries,
+                            // Message ids repeat across peers; the row key is
+                            // the (peerId, messageId) pair.
+                            key = { it.peerId.value to it.messageId },
+                        ) { entry ->
+                            val locked = entry.peerId.value in chatLock.lockedIds &&
+                                !chatLock.sessionUnlocked
+                            CallHistoryRow(
+                                entry = entry,
+                                locked = locked,
+                                title = if (locked) {
+                                    stringResource(R.string.call_history_locked_peer)
                                 } else {
+                                    component.visibleTitle(entry)
+                                        .ifBlank { stringResource(R.string.call_unknown_peer) }
+                                },
+                                onOpenChat = { component.openChat(entry) },
+                                onCallBack = { component.callBack(entry) },
+                            )
+                            HorizontalDivider(modifier = Modifier.padding(start = 84.dp))
+                        }
+                        if (state.error != null) {
+                            item {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.call_history_failed) +
+                                            ": " + state.error?.toUiMessage().orEmpty(),
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                    Spacer(Modifier.height(8.dp))
                                     OutlinedButton(
                                         onClick = component::loadMore,
                                         modifier = Modifier.fillMaxWidth(),
                                     ) {
-                                        Text(stringResource(R.string.call_history_load_more))
+                                        Text(stringResource(R.string.call_retry))
+                                    }
+                                }
+                            }
+                        } else if (state.hasMore) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (state.loadingMore) {
+                                        CircularProgressIndicator()
+                                    } else {
+                                        OutlinedButton(
+                                            onClick = component::loadMore,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(stringResource(R.string.call_history_load_more))
+                                        }
                                     }
                                 }
                             }

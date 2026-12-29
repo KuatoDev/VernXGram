@@ -162,7 +162,7 @@ internal fun TopicTabStrip(
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer).horizontalFadingEdges(),
+            .background(MaterialTheme.colorScheme.surfaceContainer).horizontalFadingEdges(listState),
         state = listState,
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),

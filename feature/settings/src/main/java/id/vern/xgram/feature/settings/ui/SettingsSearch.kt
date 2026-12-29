@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Search
@@ -116,8 +117,10 @@ internal fun SettingsSearch(
                 modifier = Modifier.padding(top = headerHeight).padding(horizontal = 20.dp, vertical = 16.dp),
             )
         } else {
+            val listState = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+                modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     top = headerHeight + 8.dp,

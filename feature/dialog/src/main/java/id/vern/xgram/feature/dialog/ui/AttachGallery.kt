@@ -125,7 +125,7 @@ internal fun GalleryBody(
     LazyVerticalGrid(
         columns = GridCells.Fixed(TileColumns),
         state = gridState,
-        modifier = modifier.verticalFadingEdges(),
+        modifier = modifier.verticalFadingEdges(gridState),
         horizontalArrangement = Arrangement.spacedBy(TileGap),
         verticalArrangement = Arrangement.spacedBy(TileGap),
         contentPadding = PaddingValues(bottom = bottomPadding + 12.dp, top = 8.dp),

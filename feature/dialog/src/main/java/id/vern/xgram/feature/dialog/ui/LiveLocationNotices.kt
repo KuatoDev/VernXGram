@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
@@ -40,7 +39,7 @@ import id.vern.xgram.core.models.LiveLocationSession
 import id.vern.xgram.core.models.MessageId
 import id.vern.xgram.core.ui.R as CoreUiR
 import id.vern.xgram.core.ui.components.toUiMessage
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyIconButton
 import id.vern.xgram.feature.dialog.DialogComponent
 import id.vern.xgram.feature.dialog.R
@@ -94,7 +93,7 @@ internal fun LiveLocationNotices(
         Modifier
             .fillMaxWidth()
             .heightIn(max = 160.dp)
-            .verticalFadingEdges().verticalScroll(rememberScrollState())
+            .verticalScrollWithFadingEdges()
     ) {
         visible.forEach { session ->
             key(session.messageId) {

@@ -133,7 +133,7 @@ fun FolderIconPickerSheet(
                     // Shrink while the keyboard is up so the sheet, which the modal
                     // pads above the IME, still fits the screen without clipping.
                     .heightIn(max = if (searchFocused) 200.dp else 360.dp)
-                    .verticalFadingEdges(),
+                    .verticalFadingEdges(gridState),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

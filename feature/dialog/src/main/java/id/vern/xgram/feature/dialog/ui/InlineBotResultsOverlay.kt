@@ -151,7 +151,7 @@ internal fun InlineBotResultsOverlay(
                         state = gridState,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth().verticalFadingEdges(),
+                            .fillMaxWidth().verticalFadingEdges(gridState),
                         contentPadding = PaddingValues(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -197,7 +197,7 @@ internal fun InlineBotResultsOverlay(
                         state = listState,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth().verticalFadingEdges(),
+                            .fillMaxWidth().verticalFadingEdges(listState),
                     ) {
                         items(page.results, key = { it.id }) { item ->
                             ListItem(

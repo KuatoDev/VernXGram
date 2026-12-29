@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -199,8 +200,10 @@ internal fun PeerListSheet(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         )
         if (chips.size > 1) {
+            val listState = rememberLazyListState()
             LazyRow(
-                modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
+                modifier = Modifier.fillMaxWidth().horizontalFadingEdges(listState),
+                state = listState,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -250,10 +253,12 @@ internal fun PeerListSheet(
             }
 
             else -> {
+                val listState2 = rememberLazyListState()
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f).verticalFadingEdges(),
+                        .weight(1f).verticalFadingEdges(listState2),
+                    state = listState2,
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     items(
@@ -509,7 +514,8 @@ private fun ExpandedViewerList(
             )
         }
         AppMenuDivider()
-        LazyColumn(modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges()) {
+        val listState3 = rememberLazyListState()
+        LazyColumn(modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(listState3), state = listState3) {
             items(viewers, key = { it.peerId.value }, contentType = { "viewer" }) { viewer ->
                 PeerPickerRow(
                     title = viewer.title ?: stringResource(R.string.dialog_seen_unknown_member),
