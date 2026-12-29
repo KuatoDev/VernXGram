@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,7 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHost
@@ -141,7 +143,7 @@ fun ProfileContent(
         }
     }
 
-    Scaffold(
+    AppScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -166,37 +168,53 @@ fun ProfileContent(
             )
         },
     ) { inner ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = inner.calculateTopPadding()),
-        ) {
-            AppStatusBanner(
-                sync = AppSyncStatus.Hidden,
-                error = state.error,
-                onRetry = component::onRefresh,
-            )
-            // Invite errors surface here when the invites panel itself is not
-            // shown (for example the rights check failed); the panel header
-            // shows them otherwise.
-            state.inviteError?.takeIf { state.selectedPanel != ProfilePanel.Invites }
-                ?.let { error ->
-                    Row(
+        // The profile list fills the screen and scrolls behind the
+        // frosted top bar; the banner rows stay pinned in the header,
+        // whose measured height plus the list's own 8.dp is its top
+        // content padding, so the resting layout is unchanged.
+        AppTopBarScrollLayout(
+            modifier = Modifier.fillMaxSize(),
+            header = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = inner.calculateTopPadding()),
+                ) {
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .background(MaterialTheme.colorScheme.surface),
                     ) {
-                        Text(
-                            text = error,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
+                        AppStatusBanner(
+                            sync = AppSyncStatus.Hidden,
+                            error = state.error,
+                            onRetry = component::onRefresh,
                         )
-                        TextButton(onClick = component::onClearInviteError) {
-                            Text(stringResource(R.string.profile_edit_cancel))
-                        }
+                        // Invite errors surface here when the invites panel itself is not
+                        // shown (for example the rights check failed); the panel header
+                        // shows them otherwise.
+                        state.inviteError?.takeIf { state.selectedPanel != ProfilePanel.Invites }
+                            ?.let { error ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                ) {
+                                    Text(
+                                        text = error,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(onClick = component::onClearInviteError) {
+                                        Text(stringResource(R.string.profile_edit_cancel))
+                                    }
+                                }
+                            }
                     }
                 }
+            },
+        ) { headerHeight ->
             MonogramRefreshBox(
                 isRefreshing = pullRefreshing,
                 onRefresh = {
@@ -204,6 +222,7 @@ fun ProfileContent(
                     component.onRefresh()
                 },
                 modifier = Modifier.fillMaxSize(),
+                indicatorTopPadding = headerHeight,
             ) {
                 val animations = animationsEnabled()
                 AppAnimatedContent(
@@ -224,7 +243,7 @@ fun ProfileContent(
                             contentPadding = PaddingValues(
                                 start = 16.dp,
                                 end = 16.dp,
-                                top = 8.dp,
+                                top = headerHeight + 8.dp,
                                 bottom = 24.dp,
                             ),
                         ) {
@@ -323,7 +342,13 @@ fun ProfileContent(
                             )
                         }
                     } else if (state.loading) {
-                        ProfileSkeleton()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = headerHeight),
+                        ) {
+                            ProfileSkeleton()
+                        }
                     }
                 }
             }

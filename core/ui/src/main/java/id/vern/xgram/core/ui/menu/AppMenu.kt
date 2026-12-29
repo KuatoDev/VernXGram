@@ -1,5 +1,6 @@
 package id.vern.xgram.core.ui.menu
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.MutableTransitionState
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -35,12 +35,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -48,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -61,17 +66,28 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
+import id.vern.xgram.core.ui.components.AppBlurBackdrop
+import id.vern.xgram.core.ui.components.RegisterBlurOverlayRoot
+import id.vern.xgram.core.ui.components.AppDialogBlurDefaults
 import id.vern.xgram.core.ui.components.ControlMorphContent
 import id.vern.xgram.core.ui.components.ControlMotion
 import id.vern.xgram.core.ui.components.PeerAvatar
 import java.io.File
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.appAnimateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 
 object AppMenuDefaults {
-    val ContainerShape = RoundedCornerShape(16.dp)
-    val ItemShape = RoundedCornerShape(12.dp)
-    val ContainerPadding = 8.dp
+    val ContainerShape = RoundedCornerShape(20.dp)
+    // Aplikasi-HD dropdown item clip: 14.dp rounded bounds.
+    val ItemShape = RoundedCornerShape(14.dp)
+    val ContainerPadding = 6.dp
     val ItemHorizontalPadding = 12.dp
     val ItemMinHeight = 48.dp
     val IconSize = 24.dp
@@ -81,7 +97,7 @@ object AppMenuDefaults {
     val SurfaceGap = 8.dp
     val MinWidth = 112.dp
     val MaxWidth = 280.dp
-    const val ScrimAlpha = 0.32f
+    const val ScrimAlpha = AppDialogBlurDefaults.ScrimAlpha
 }
 
 object AppMenuMotion {
@@ -119,19 +135,41 @@ fun AppMenuSurface(
     scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Aplikasi-HD MD3 dropdown surface, exact: shape 20.dp, background
+    // #1E1E22 (dark) / white (light), 1.dp border #333338 (dark) /
+    // outlineVariant at 0.5 alpha (light), 14.dp shadow with spot black
+    // at 0.65 (dark) / 0.15 (light) alpha, no tonal/shadow elevation.
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val containerColor = if (isDark) Color(0xFF1E1E22) else Color(0xFFFFFFFF)
+    val borderColor = if (isDark) {
+        Color(0xFF333338)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    }
     Surface(
         modifier =
-            modifier.then(
-                if (width != null) {
-                    Modifier.width(width)
-                } else {
-                    Modifier.widthIn(AppMenuDefaults.MinWidth, AppMenuDefaults.MaxWidth)
-                },
-            ),
+            modifier
+                .shadow(
+                    elevation = 14.dp,
+                    shape = AppMenuDefaults.ContainerShape,
+                    spotColor = if (isDark) {
+                        Color.Black.copy(alpha = 0.65f)
+                    } else {
+                        Color.Black.copy(alpha = 0.15f)
+                    },
+                )
+                .border(BorderStroke(1.dp, borderColor), AppMenuDefaults.ContainerShape)
+                .then(
+                    if (width != null) {
+                        Modifier.width(width)
+                    } else {
+                        Modifier.widthIn(AppMenuDefaults.MinWidth, AppMenuDefaults.MaxWidth)
+                    },
+                ),
         shape = AppMenuDefaults.ContainerShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp,
-        shadowElevation = 3.dp,
+        color = containerColor,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier =
@@ -351,18 +389,14 @@ fun AppMenuItem(
 @Composable
 fun AppMenuScrim(
     modifier: Modifier = Modifier,
+    progress: () -> Float = { 1f },
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = AppMenuDefaults.ScrimAlpha))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClick,
-                ),
+    AppBlurBackdrop(
+        modifier = modifier,
+        progress = progress,
+        scrimColor = AppDialogBlurDefaults.ScrimColor,
+        onClick = onClick,
     )
 }
 
@@ -371,9 +405,27 @@ fun AppMenuScrimPopup(
     visible: Boolean,
     onDismiss: () -> Unit,
 ) {
-    val transition = remember { MutableTransitionState(false) }
-    transition.targetState = visible
-    if (transition.isIdle && !transition.currentState && !transition.targetState) return
+    // Blur radius and scrim follow the same spring as the menu; with
+    // Animations off the spec snaps, so the backdrop is simply present.
+    // The backdrop composes in the same pass that opens the menu, before
+    // the menu sibling registers its overlay root, so its fallback
+    // snapshot holds only the overlays below the menu and its popup
+    // window stacks below the menu window. [mounted] only retains the
+    // backdrop while the close animation runs.
+    var mounted by remember { mutableStateOf(visible) }
+    val backdropProgress = remember { Animatable(0f) }
+    val openSpec = AppMenuMotion.OpenSpec
+    val closeSpec = AppMenuMotion.CloseSpec
+    LaunchedEffect(visible) {
+        if (visible) {
+            mounted = true
+            backdropProgress.animateTo(1f, openSpec)
+        } else if (mounted) {
+            backdropProgress.animateTo(0f, closeSpec)
+            mounted = false
+        }
+    }
+    if (!visible && !mounted) return
     androidx.compose.ui.window.Popup(
         popupPositionProvider =
             remember {
@@ -395,13 +447,7 @@ fun AppMenuScrimPopup(
             ),
         onDismissRequest = onDismiss,
     ) {
-        AppAnimatedVisibility(
-            visibleState = transition,
-            enter = fadeIn(AppMenuMotion.OpenSpec).ifAnimations(animationsEnabled()),
-            exit = fadeOut(AppMenuMotion.CloseSpec).ifAnimations(animationsEnabled()),
-        ) {
-            AppMenuScrim(onClick = onDismiss)
-        }
+        AppMenuScrim(progress = { backdropProgress.value }, onClick = onDismiss)
     }
 }
 
@@ -438,6 +484,7 @@ fun AppMenuPopup(
                 clippingEnabled = false,
             ),
     ) {
+        RegisterBlurOverlayRoot()
         val origin =
             TransformOrigin(
                 pivotFractionX = if (alignToAnchorEnd) 1f else 0f,
@@ -462,5 +509,77 @@ fun AppMenuPopup(
         ) {
             content()
         }
+    }
+}
+
+/**
+ * Material 3 dropdown menu over the shared blurred backdrop: the
+ * background behind the menu blurs while the menu itself stays sharp.
+ * Null parameters take the Aplikasi-HD MD3 dropdown surface (see
+ * [AppMenuSurface]); a parameter the caller passes is honored as-is.
+ */
+@Composable
+fun AppDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape? = null,
+    containerColor: Color? = null,
+    tonalElevation: Dp? = null,
+    shadowElevation: Dp? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    AppMenuScrimPopup(visible = expanded, onDismiss = onDismissRequest)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val resolvedShape = shape ?: AppMenuDefaults.ContainerShape
+    val resolvedContainerColor = containerColor
+        ?: if (isDark) Color(0xFF1E1E22) else Color(0xFFFFFFFF)
+    val borderColor = if (isDark) {
+        Color(0xFF333338)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    }
+    MaterialTheme(
+        // Aplikasi-HD dropdown extraSmall shape: 16.dp.
+        shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(16.dp)),
+    ) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier
+                .heightIn(max = 380.dp)
+                .shadow(
+                    elevation = shadowElevation ?: 14.dp,
+                    shape = resolvedShape,
+                    spotColor = if (isDark) {
+                        Color.Black.copy(alpha = 0.65f)
+                    } else {
+                        Color.Black.copy(alpha = 0.15f)
+                    },
+                )
+                .clip(resolvedShape)
+                .background(color = resolvedContainerColor, shape = resolvedShape)
+                .border(BorderStroke(1.dp, borderColor), shape = resolvedShape),
+            offset = DpOffset(0.dp, 6.dp),
+            shape = resolvedShape,
+            containerColor = resolvedContainerColor,
+            tonalElevation = tonalElevation ?: 0.dp,
+            shadowElevation = 0.dp,
+            content = {
+                // Register the dropdown popup root so a nested overlay's
+                // backdrop snapshot captures this menu below it.
+                RegisterBlurOverlayRoot()
+                CompositionLocalProvider(
+                    LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 6.dp, vertical = 6.dp)
+                            .width(IntrinsicSize.Max),
+                        content = content,
+                    )
+                }
+            },
+        )
     }
 }

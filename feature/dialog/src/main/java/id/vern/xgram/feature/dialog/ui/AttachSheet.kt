@@ -38,7 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -81,6 +80,7 @@ import id.vern.xgram.core.ui.AppCrossfade
 import id.vern.xgram.core.ui.components.ControlMotion
 import id.vern.xgram.core.ui.components.RollingNumberText
 import id.vern.xgram.core.ui.components.gatedMotionScheme
+import id.vern.xgram.core.ui.components.AppModalBottomSheet
 
 private val HandleTopPadding = 16.dp
 private val FabSize = 56.dp
@@ -187,7 +187,7 @@ internal fun AttachSheet(
         LocalConfiguration.current.screenWidthDp <= BottomSheetDefaults.SheetMaxWidth.value
 
     MaterialTheme(motionScheme = gatedMotionScheme()) {
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = { leave {} },
         sheetState = sheetState,
         shape = if (dockedToComposer) {

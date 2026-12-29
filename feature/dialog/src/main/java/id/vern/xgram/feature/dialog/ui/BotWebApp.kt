@@ -40,7 +40,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,7 +67,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -83,6 +81,8 @@ import id.vern.xgram.core.ui.qr.QrCode
 import id.vern.xgram.feature.dialog.BotWebAppEvent
 import id.vern.xgram.feature.dialog.BotWebAppSession
 import id.vern.xgram.feature.dialog.R
+import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.AppDialog
 
 private data class WebAppButton(
     val visible: Boolean = false,
@@ -490,7 +490,7 @@ internal fun BotWebAppDialog(
         if (backVisible) sendEvent("back_button_pressed", "{}") else requestClose()
     }
 
-    Dialog(
+    AppDialog(
         onDismissRequest = { requestClose() },
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -753,7 +753,7 @@ internal fun BotWebAppDialog(
     }
 
     popup?.let { current ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 popup = null
                 sendEvent("popup_closed", """{"button_id":null}""")
@@ -795,7 +795,7 @@ internal fun BotWebAppDialog(
     }
 
     if (confirmClose) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClose = false },
             title = { Text(stringResource(R.string.dialog_webapp_closing_title)) },
             text = { Text(stringResource(R.string.dialog_webapp_closing_text)) },
@@ -816,7 +816,7 @@ internal fun BotWebAppDialog(
     }
 
     if (writeAccessConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 writeAccessConfirm = false
                 sendEvent("write_access_requested", """{"status":"cancelled"}""")
@@ -843,7 +843,7 @@ internal fun BotWebAppDialog(
     }
 
     if (emojiAccessConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 emojiAccessConfirm = false
                 sendEvent("emoji_status_access_requested", """{"status":"cancelled"}""")
@@ -873,7 +873,7 @@ internal fun BotWebAppDialog(
     }
 
     pendingEmojiStatus?.let { (documentId, until) ->
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = {
                 pendingEmojiStatus = null
                 sendEvent("emoji_status_failed", """{"error":"USER_DECLINED"}""")
@@ -967,7 +967,7 @@ private fun BotWebAppQrScanner(
         if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
     }
     val onResultState = rememberUpdatedState(onResult)
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

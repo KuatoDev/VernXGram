@@ -40,15 +40,12 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -96,6 +93,8 @@ import id.vern.xgram.network.http.MediaPriority
 import id.vern.xgram.network.http.peerPhotoSmallCacheKey
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.animationsEnabled
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
+import id.vern.xgram.core.ui.components.AppTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,7 +122,7 @@ internal fun DialogTopBar(
         ForumTopicsViewSettings.viewFor(state.chatId.value)
     }
     if (selectedMessageCount > 0) {
-        TopAppBar(
+        AppTopBar(
             windowInsets = WindowInsets.statusBars,
             title = {
                 Text(
@@ -171,9 +170,6 @@ internal fun DialogTopBar(
                     )
                 }
             },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
         )
         return
     }
@@ -187,7 +183,7 @@ internal fun DialogTopBar(
         var showDownloads by remember { mutableStateOf(false) }
         var showSecretChat by remember { mutableStateOf(component.openSecretChatInitially) }
         Column(modifier = Modifier.fillMaxWidth()) {
-            TopAppBar(
+            AppTopBar(
                 windowInsets = WindowInsets.statusBars,
                 title = {
                     Row(
@@ -400,7 +396,7 @@ internal fun DialogTopBar(
                                     )
                                 }
                             }
-                            DropdownMenu(
+                            AppDropdownMenu(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false },
                             ) {
@@ -731,9 +727,6 @@ internal fun DialogTopBar(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
             )
             if (!showSearch) {
                 DialogTranslationMenu(state.textTools, component::onTextTools)

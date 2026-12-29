@@ -47,7 +47,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -86,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
+import id.vern.xgram.core.ui.components.AppModalBottomSheet
 
 internal enum class CaptionDetent { COLLAPSED, HALF, EXPANDED }
 
@@ -274,7 +274,7 @@ internal fun MediaCaptionSheet(
             }
         }
         MaterialTheme(motionScheme = viewerSheetMotion(motion)) {
-            ModalBottomSheet(
+            AppModalBottomSheet(
                 onDismissRequest = onCollapse,
                 sheetState = state,
                 shape = RectangleShape,
@@ -481,7 +481,7 @@ internal fun MediaInfoSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     MaterialTheme(motionScheme = viewerSheetMotion(mediaViewerMotionEnabled())) {
-        ModalBottomSheet(
+        AppModalBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = state,
             containerColor = MaterialTheme.colorScheme.surfaceContainer,

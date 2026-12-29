@@ -28,11 +28,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +53,7 @@ import id.vern.xgram.feature.profile.ProfileExtrasStore
 import id.vern.xgram.feature.profile.R
 import id.vern.xgram.network.http.MediaRepository
 import java.io.File
+import id.vern.xgram.core.ui.components.AppTopBar
 
 /**
  * Full-screen Edit profile, the way Telegram presents it: one card per
@@ -92,12 +91,12 @@ internal fun ProfileEditScreen(
     var copying by remember { mutableStateOf(false) }
     var copyError by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
+    AppScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 windowInsets = WindowInsets.statusBars,
                 title = {
                     Text(
@@ -113,9 +112,6 @@ internal fun ProfileEditScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
             )
         },
         bottomBar = {
@@ -169,12 +165,11 @@ internal fun ProfileEditScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = inner.calculateTopPadding())
                     .imePadding(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
-                    top = 8.dp,
+                    top = inner.calculateTopPadding() + 8.dp,
                     bottom = inner.calculateBottomPadding() + 24.dp,
                 ),
             ) {

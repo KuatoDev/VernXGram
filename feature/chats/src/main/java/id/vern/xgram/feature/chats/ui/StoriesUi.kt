@@ -36,7 +36,6 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -71,7 +70,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import id.vern.xgram.core.ui.components.AppAlertDialog
@@ -107,6 +105,7 @@ import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.feature.chats.ChatsComponent
 import id.vern.xgram.feature.chats.R
 import id.vern.xgram.network.bridge.MtprotoClient
+import id.vern.xgram.core.ui.components.AppDialog
 
 private val storyReactions = listOf("❤️", "🔥", "👏", "😮", "😢", "👍")
 
@@ -547,7 +546,7 @@ private fun StoryViewer(
         }
     }
 
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
@@ -1438,7 +1437,7 @@ private fun StoryArchiveDialog(
 
     LaunchedEffect(client) { load(0) }
 
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

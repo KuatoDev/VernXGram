@@ -50,13 +50,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,6 +98,7 @@ import id.vern.xgram.network.bridge.ProxyType
 import id.vern.xgram.network.bridge.decodeProxySecret
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
+import id.vern.xgram.core.ui.components.AppTopBar
 
 internal object ProxyTestTags {
     const val ROOT = "proxy_root"
@@ -149,6 +148,7 @@ internal fun ProxyScreen(
     showAppBar: Boolean = false,
     loading: Boolean = false,
     modifier: Modifier = Modifier,
+    topContentPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val scope = rememberCoroutineScope()
     var editorOpen by rememberSaveable { mutableStateOf(false) }
@@ -167,7 +167,7 @@ internal fun ProxyScreen(
         editorOpen = true
     }
 
-    Scaffold(
+    AppScaffold(
         modifier = modifier
             .fillMaxSize()
             .then(if (showAppBar) Modifier.testTag(ProxyTestTags.ROOT) else Modifier),
@@ -179,21 +179,27 @@ internal fun ProxyScreen(
     ) { inner ->
         if (loading) {
             Box(
-                Modifier.fillMaxSize().padding(inner),
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = inner.calculateTopPadding() + topContentPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 SettingsCircularLoading(size = 48.dp)
             }
-            return@Scaffold
+            return@AppScaffold
         }
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(inner)
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = navBottom + 16.dp),
+                .padding(
+                    start = 16.dp,
+                    top = inner.calculateTopPadding() + topContentPadding + 8.dp,
+                    end = 16.dp,
+                    bottom = navBottom + 16.dp,
+                ),
         ) {
             ProxyStatus(
                 active = active,
@@ -308,7 +314,7 @@ internal fun ProxyScreen(
 @Composable
 private fun ProxyBackBar(onBack: () -> Unit, busy: Boolean) {
     val backLabel = stringResource(R.string.settings_back)
-    TopAppBar(
+    AppTopBar(
         title = {
             Text(
                 stringResource(R.string.settings_proxy),
@@ -328,9 +334,6 @@ private fun ProxyBackBar(onBack: () -> Unit, busy: Boolean) {
             }
         },
         windowInsets = WindowInsets.statusBars,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
     )
 }
 

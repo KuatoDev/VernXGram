@@ -33,8 +33,8 @@ class MessageBubbleTapTest {
     private var profiles = 0
     private var openedUri: String? = null
 
-    @Test fun incomingTextAndEmptyRowSpaceOpenMenuOnce() = verifyTaps(outgoing = false)
-    @Test fun outgoingTextAndEmptyRowSpaceOpenMenuOnce() = verifyTaps(outgoing = true)
+    @Test fun incomingTextTapOpensMenuAndEmptyRowSpaceDoesNot() = verifyTaps(outgoing = false)
+    @Test fun outgoingTextTapOpensMenuAndEmptyRowSpaceDoesNot() = verifyTaps(outgoing = true)
 
     @Test
     fun senderTapKeepsItsProfileAction() {
@@ -93,9 +93,9 @@ class MessageBubbleTapTest {
         compose.onNodeWithTag("message-row").performTouchInput {
             click(Offset(if (outgoing) 4f else width - 4f, center.y))
         }
-        compose.runOnIdle { assertEquals(2, menus) }
+        compose.runOnIdle { assertEquals(1, menus) }
         compose.onNodeWithText("Hello world").performTouchInput { longClick() }
-        compose.runOnIdle { assertEquals(3, menus) }
+        compose.runOnIdle { assertEquals(2, menus) }
     }
 
     private fun show(

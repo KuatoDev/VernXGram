@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -69,6 +68,7 @@ import id.vern.xgram.feature.dialog.TextToolsAction
 import id.vern.xgram.feature.dialog.performComposerSlot
 import id.vern.xgram.feature.dialog.replaceTextToolSelection
 import id.vern.xgram.core.ui.AppAnimatedVisibility
+import id.vern.xgram.core.ui.components.AppDialog
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -627,7 +627,7 @@ internal fun DialogComposerDock(
     val editorTransition = remember { MutableTransitionState(false) }
     editorTransition.targetState = editorSlot.child != null
     if (editorTransition.currentState || editorTransition.targetState) {
-        Dialog(
+        AppDialog(
             onDismissRequest = component::closeMarkdownEditor,
             properties = DialogProperties(
                 usePlatformDefaultWidth = false,

@@ -2,6 +2,7 @@ package id.vern.xgram.feature.settings.ui
 
 import android.content.Context
 import android.os.SystemClock
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -62,9 +64,9 @@ private data class ProxyConnect(
 @Composable
 internal fun ProxySettings(
     component: SettingsComponent,
-    modifier: Modifier = Modifier,
+    innerPadding: PaddingValues,
 ) {
-    ProxySettingsContent(session = component, modifier = modifier)
+    ProxySettingsContent(session = component, innerPadding = innerPadding)
 }
 
 @Composable
@@ -73,6 +75,7 @@ fun ProxySettingsContent(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     showAppBar: Boolean = false,
+    innerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -159,6 +162,7 @@ fun ProxySettingsContent(
         status = status,
         statusError = statusError,
         modifier = modifier,
+        topContentPadding = innerPadding.calculateTopPadding(),
         onUse = onUse@{ profile ->
             val key = profile.profileKey()
             if (key == refs.activeKey || key in busy) return@onUse

@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -91,6 +90,7 @@ import id.vern.xgram.network.http.MediaPriority
 import id.vern.xgram.network.http.MediaRepository
 import id.vern.xgram.network.http.mediaThumbCacheKey
 import java.io.File
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
 internal fun LazyListScope.stickersGifsItems(component: SettingsComponent) {
     item(key = "stickers-gifs-body") {
@@ -395,7 +395,7 @@ private fun GifCell(
         if (busy) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp))
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = {
                     Text(

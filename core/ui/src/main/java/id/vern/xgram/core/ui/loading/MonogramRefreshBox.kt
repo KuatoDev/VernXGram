@@ -2,6 +2,7 @@ package id.vern.xgram.core.ui.loading
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun MonogramRefreshBox(
@@ -23,6 +25,7 @@ fun MonogramRefreshBox(
     contentAlignment: Alignment = Alignment.TopStart,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     indicatorColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    indicatorTopPadding: Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     PullToRefreshBox(
@@ -36,7 +39,7 @@ fun MonogramRefreshBox(
             PullToRefreshDefaults.Indicator(
                 state = state,
                 isRefreshing = isRefreshing,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = indicatorTopPadding),
                 containerColor = containerColor,
                 color = indicatorColor,
             )

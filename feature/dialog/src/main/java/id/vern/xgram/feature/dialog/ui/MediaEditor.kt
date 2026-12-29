@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -105,6 +104,7 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import id.vern.xgram.core.ui.components.AppDialog
 
 internal enum class EditorTool { Crop, Draw, Text, Sticker, Filter, Trim, Quality }
 
@@ -176,7 +176,7 @@ internal fun MediaEditorDialog(
         if (!isVideo && tool == EditorTool.Trim) tool = EditorTool.Crop
     }
 
-    Dialog(
+    AppDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

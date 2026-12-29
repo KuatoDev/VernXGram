@@ -1,9 +1,13 @@
 package id.vern.xgram.feature.dialog.scheduled
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,11 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +54,8 @@ import id.vern.xgram.core.ui.menu.AppMenuSurface
 import id.vern.xgram.feature.dialog.R
 import java.text.DateFormat
 import java.util.Date
+import id.vern.xgram.core.ui.components.AppTopBar
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 
 @Composable
 fun ScheduledQueueContent(component: ScheduledQueueComponent) {
@@ -140,10 +145,10 @@ internal fun ScheduledQueueScreen(
     val selected = state.messages.firstOrNull { it.message.id.id == actionId }
     LaunchedEffect(selected) { if (selected == null) actionId = null }
     val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-    Scaffold(
+    AppScaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = {
                     Text(
                         stringResource(R.string.dialog_scheduled_messages),
@@ -168,35 +173,63 @@ internal fun ScheduledQueueScreen(
                             Icon(Icons.Outlined.Refresh, stringResource(R.string.dialog_refresh))
                         })
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             )
         },
     ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            AppStatusBanner(
-                sync = when {
-                    state.loading || state.mutatingId != null -> AppSyncStatus.Syncing; state.fromCache -> AppSyncStatus.FromCache; else -> AppSyncStatus.Hidden
-                },
-                error = state.error, onRetry = onRefresh,
-            )
-            if (state.needsRefresh && state.error == null && !state.loading) {
-                TextButton(onClick = onRefresh, modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text(stringResource(R.string.dialog_refresh))
+        val layoutDirection = LocalLayoutDirection.current
+        // The scheduled list fills the screen and scrolls behind the
+        // frosted top bar; the banner rows stay pinned in the header,
+        // whose measured height plus the list's own 8.dp is its top
+        // content padding, so the resting layout is unchanged.
+        AppTopBarScrollLayout(
+            modifier = Modifier.fillMaxSize(),
+            header = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = padding.calculateTopPadding()),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(
+                                start = padding.calculateStartPadding(layoutDirection),
+                                end = padding.calculateEndPadding(layoutDirection),
+                            ),
+                    ) {
+                        AppStatusBanner(
+                            sync = when {
+                                state.loading || state.mutatingId != null -> AppSyncStatus.Syncing; state.fromCache -> AppSyncStatus.FromCache; else -> AppSyncStatus.Hidden
+                            },
+                            error = state.error, onRetry = onRefresh,
+                        )
+                        if (state.needsRefresh && state.error == null && !state.loading) {
+                            TextButton(onClick = onRefresh, modifier = Modifier.padding(horizontal = 16.dp)) {
+                                Text(stringResource(R.string.dialog_refresh))
+                            }
+                        }
+                        if (state.uncertainIds.isNotEmpty()) {
+                            Text(
+                                stringResource(R.string.dialog_scheduled_check_result),
+                                Modifier.padding(horizontal = 16.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
-            }
-            if (state.uncertainIds.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.dialog_scheduled_check_result),
-                    Modifier.padding(horizontal = 16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+            },
+        ) { headerHeight ->
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = padding.calculateStartPadding(layoutDirection),
+                    top = headerHeight + 8.dp,
+                    end = padding.calculateEndPadding(layoutDirection),
+                    bottom = padding.calculateBottomPadding() + 8.dp,
+                ),
+            ) {
                 if (state.messages.isEmpty() && !state.loading && state.error == null) item {
                     Text(
                         stringResource(R.string.dialog_scheduled_empty),

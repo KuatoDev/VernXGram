@@ -1,6 +1,7 @@
 package id.vern.xgram.feature.dialog.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.models.MessageId
@@ -66,6 +67,32 @@ class MessageForwardSelectionTest {
             listOf(4),
             pruneForwardSelection(listOf(4, 8), listOf(message(4))),
         )
+    }
+
+    @Test
+    fun rowTapOutsideSelectionNeverOpensMessageMenu() {
+        val effect = historyMessageGesture(
+            selectedIds = emptyList(),
+            textSelectionId = null,
+            row = listOf(message(7)),
+            gesture = HistoryMessageGesture.Tap,
+        )
+
+        assertFalse(effect.showMenu)
+        assertEquals(emptyList<Int>(), effect.selectedIds)
+    }
+
+    @Test
+    fun rowTapInSelectionTogglesWithoutOpeningMessageMenu() {
+        val effect = historyMessageGesture(
+            selectedIds = listOf(9),
+            textSelectionId = null,
+            row = listOf(message(7)),
+            gesture = HistoryMessageGesture.Tap,
+        )
+
+        assertFalse(effect.showMenu)
+        assertEquals(listOf(7, 9), effect.selectedIds)
     }
 
     private fun message(

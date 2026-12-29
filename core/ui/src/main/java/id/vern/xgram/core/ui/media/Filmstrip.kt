@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import id.vern.xgram.core.ui.R
 import id.vern.xgram.core.ui.components.gatedMotionScheme
 import id.vern.xgram.core.ui.components.mediaTime
 import id.vern.xgram.core.ui.appAnimateFloatAsState
+import id.vern.xgram.core.ui.components.AppModalBottomSheet
 
 /** Filmstrip thumbnails row for browsing album items. */
 @Composable
@@ -140,7 +140,7 @@ internal fun AlbumOverview(
         initialFirstVisibleItemIndex = album.index.coerceIn(0, (items.size - 1).coerceAtLeast(0)),
     )
     MaterialTheme(motionScheme = gatedMotionScheme()) {
-        ModalBottomSheet(onDismissRequest = onDismiss) {
+        AppModalBottomSheet(onDismissRequest = onDismiss) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
                 state = gridState,

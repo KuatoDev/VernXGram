@@ -75,6 +75,8 @@ import id.vern.xgram.core.ui.menu.AppMenuItem
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
+import id.vern.xgram.core.ui.components.RegisterBlurOverlayRoot
+import id.vern.xgram.core.ui.menu.AppMenuScrimPopup
 
 internal class ComposerTextToolbar(
     private val onVisibilityChange: (Boolean) -> Unit,
@@ -138,6 +140,7 @@ internal fun ComposerSelectionMenu(
         if (!visible) page = ComposerMenuPage.Actions
     }
     if (!visibleState.currentState && !visibleState.targetState) return
+    AppMenuScrimPopup(visible = visible, onDismiss = onDismiss)
     val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
     val itemColors = MenuDefaults.itemColors(
         textColor = MaterialTheme.colorScheme.onSurface,
@@ -157,6 +160,9 @@ internal fun ComposerSelectionMenu(
             clippingEnabled = false,
         ),
     ) {
+        // Register the menu popup root so a nested overlay's backdrop
+        // snapshot captures this menu below it.
+        RegisterBlurOverlayRoot()
         AppAnimatedVisibility(
             visibleState = visibleState,
             enter = fadeIn(tween(160)) + scaleIn(

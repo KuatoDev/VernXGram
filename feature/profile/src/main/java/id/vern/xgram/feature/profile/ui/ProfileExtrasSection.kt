@@ -42,7 +42,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -95,6 +94,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import id.vern.xgram.core.ui.components.AppDatePickerDialog
 
 /**
  * The extras half of Edit profile: one card per category, each editor
@@ -527,7 +527,7 @@ private fun BirthdayPickerDialog(
             .toEpochMilli(),
     )
     var includeYear by remember(year) { mutableStateOf(year != null) }
-    DatePickerDialog(
+    AppDatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

@@ -1,5 +1,6 @@
 package id.vern.xgram.feature.dialog.ui
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -75,11 +76,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -112,6 +111,8 @@ import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.ui.AppearanceSettings
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.AppStatusBanner
+import id.vern.xgram.core.ui.components.AppTopBarDefaults
+import id.vern.xgram.core.ui.components.blurRenderEffect
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.loading.MonogramBusyButton
 import id.vern.xgram.core.ui.loading.MonogramLinearProgress
@@ -127,6 +128,7 @@ import id.vern.xgram.network.http.MediaRepository
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.ifAnimations
+import androidx.compose.ui.graphics.luminance
 
 internal val LocalInstantViewMediaOpen = staticCompositionLocalOf<(String) -> Unit> { {} }
 
@@ -267,8 +269,7 @@ internal fun InstantViewScreen(
     }
     val density = LocalDensity.current
     val viewportWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
-    val blurRadiusPx = with(density) { 22.dp.toPx() }
-    val frost = MaterialTheme.colorScheme.surface
+    val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val bleed = !showSearch && page?.blocks?.firstOrNull().let {
@@ -440,7 +441,6 @@ internal fun InstantViewScreen(
                     contentLayer = contentLayer,
                     canBlur = canBlur,
                     blurRadiusPx = blurRadiusPx,
-                    frost = frost,
                     scrimmed = bleed,
                 )
 
@@ -671,13 +671,13 @@ private fun InstantViewScrollToTop(
     }
 }
 
+@SuppressLint("NewApi")
 @Composable
 private fun InstantViewFrostedBackdrop(
     barInset: Dp,
     contentLayer: GraphicsLayer,
     canBlur: Boolean,
     blurRadiusPx: Float,
-    frost: Color,
     scrimmed: Boolean,
 ) {
     Box(
@@ -691,19 +691,31 @@ private fun InstantViewFrostedBackdrop(
                 .matchParentSize()
                 .graphicsLayer {
                     if (canBlur) {
-                        renderEffect = BlurEffect(blurRadiusPx, blurRadiusPx, TileMode.Clamp)
+                        renderEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
                 }
                 .drawWithContent { drawLayer(contentLayer) },
         )
+        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+        val container = if (isDark) {
+            AppTopBarDefaults.ContainerDark
+        } else {
+            AppTopBarDefaults.ContainerLight
+        }
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to frost.copy(alpha = if (canBlur) 0.72f else 0.96f),
-                        1f to frost.copy(alpha = if (canBlur) 0.46f else 0.92f),
+                        if (canBlur) {
+                            listOf(container, container)
+                        } else {
+                            listOf(
+                                container.copy(alpha = if (isDark) 0.60f else 0.65f),
+                                container.copy(alpha = if (isDark) 0.40f else 0.45f),
+                            )
+                        },
                     ),
                 ),
         )
@@ -724,7 +736,7 @@ private fun InstantViewFrostedBackdrop(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                .background(if (isDark) AppTopBarDefaults.LineDark else AppTopBarDefaults.LineLight),
         )
     }
 }

@@ -12,9 +12,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import id.vern.xgram.core.models.LoadingUi
 import id.vern.xgram.core.models.LoadingUi.Companion.Idle
+import id.vern.xgram.core.ui.components.AppTopBar
 
 @Preview(showBackground = true, widthDp = 420, heightDp = 900)
 @Composable
@@ -60,8 +60,8 @@ fun MonogramLoadingHarness() {
         }
     }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("MonogramLoading harness") }) },
+    AppScaffold(
+        topBar = { AppTopBar(title = { Text("MonogramLoading harness") }) },
     ) { padding ->
         Column(
             modifier = Modifier

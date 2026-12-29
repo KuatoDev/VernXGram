@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.xgram.core.models.ReplyMarkupKind
@@ -35,6 +34,7 @@ import id.vern.xgram.feature.dialog.DialogStore
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.feature.dialog.TextToolsAction
 import id.vern.xgram.core.ui.AppAnimatedVisibility
+import id.vern.xgram.core.ui.components.AppDialog
 
 @Composable
 internal fun DialogScreenDialogs(
@@ -357,7 +357,7 @@ internal fun DialogScreenDialogs(
         )
     }
     instantViewUrl?.let { ivUrl ->
-        Dialog(
+        AppDialog(
             onDismissRequest = { instantViewUrl = null },
             properties = DialogProperties(
                 usePlatformDefaultWidth = false, decorFitsSystemWindows = false

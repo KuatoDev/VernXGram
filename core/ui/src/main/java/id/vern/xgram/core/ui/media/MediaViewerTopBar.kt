@@ -1,6 +1,5 @@
 package id.vern.xgram.core.ui.media
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.R
+import id.vern.xgram.core.ui.components.AppTopBarSurface
 
 @Composable
 internal fun MediaTopBar(
@@ -39,10 +39,10 @@ internal fun MediaTopBar(
 ) {
     val hasTitle = title.isNotBlank()
     val hasDate = date.isNotBlank()
+    AppTopBarSurface {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .heightIn(min = 56.dp)
             .padding(start = 14.dp, end = 4.dp),
@@ -97,5 +97,6 @@ internal fun MediaTopBar(
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+    }
     }
 }

@@ -113,7 +113,7 @@ internal fun WallpaperPreview(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier = Modifier) {
+internal fun WallpaperSettings(component: SettingsComponent, innerPadding: PaddingValues) {
     val current by AppearanceSettings.state.collectAsStateWithLifecycle()
     var path by rememberSaveable { mutableStateOf(current.wallpaperPath) }
     var mode by rememberSaveable { mutableStateOf(current.wallpaperMode) }
@@ -164,7 +164,7 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
     // Any change after applying makes the checkmark stale; the apply button
     // must come back so the new selection can be applied.
     LaunchedEffect(previewPath, dim, mode, generatedStyle) { applied = false }
-    Box(modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -172,7 +172,12 @@ internal fun WallpaperSettings(component: SettingsComponent, modifier: Modifier 
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
                 .imePadding(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                top = innerPadding.calculateTopPadding() + 16.dp,
+                end = 16.dp,
+                bottom = 16.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {

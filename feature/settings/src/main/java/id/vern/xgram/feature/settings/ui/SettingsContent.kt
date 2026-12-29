@@ -31,11 +31,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -99,6 +97,7 @@ import id.vern.xgram.feature.settings.confirmedChatClear
 import id.vern.xgram.feature.settings.kindsToClear
 import id.vern.xgram.feature.settings.selectableCacheKinds
 import id.vern.xgram.core.ui.AppAnimatedContent
+import id.vern.xgram.core.ui.components.AppTopBar
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalDecomposeApi::class)
 @Composable
@@ -337,13 +336,13 @@ fun SettingsContent(
         }
     }
 
-    Scaffold(
+    AppScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (page != SettingsPage.DeviceScanner) {
-                TopAppBar(
+                AppTopBar(
                     windowInsets = WindowInsets.statusBars,
                     title = {
                         AppAnimatedContent(
@@ -497,9 +496,6 @@ fun SettingsContent(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
                 )
             }
         },
@@ -528,28 +524,28 @@ fun SettingsContent(
                         SettingsPage.Search -> {
                             SettingsSearch(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 
                         SettingsPage.Passkeys -> {
                             PasskeysSettings(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 
                         SettingsPage.Devices -> {
                             DevicesSettings(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 
                         SettingsPage.Contacts -> {
                             ContactSyncSettings(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 
@@ -651,7 +647,7 @@ fun SettingsContent(
                         SettingsPage.Proxy -> {
                             ProxySettings(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 
@@ -711,7 +707,7 @@ fun SettingsContent(
                                     logKindName = kind?.name?.lowercase() ?: "all"
                                     logShareFailed = false
                                 },
-                                modifier = Modifier.padding(innerPadding),
+                                innerPadding = innerPadding,
                             )
                         }
 
@@ -762,7 +758,7 @@ fun SettingsContent(
                         SettingsPage.TextTools -> {
                             TextToolsSettings(
                                 component = component,
-                                modifier = Modifier.padding(innerPadding),
+                                innerPadding = innerPadding,
                             )
                         }
 
@@ -846,7 +842,7 @@ fun SettingsContent(
                         SettingsPage.Wallpaper -> {
                             WallpaperSettings(
                                 component,
-                                Modifier.padding(innerPadding),
+                                innerPadding,
                             )
                         }
 

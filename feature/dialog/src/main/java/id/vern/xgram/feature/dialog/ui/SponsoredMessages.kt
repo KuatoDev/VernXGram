@@ -66,7 +66,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import java.io.File
@@ -87,6 +86,7 @@ import id.vern.xgram.core.models.SponsoredReportResult
 import id.vern.xgram.core.models.TextEntities
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.network.bridge.MtprotoClient
+import id.vern.xgram.core.ui.components.AppDialog
 
 /**
  * Sponsored messages for a public channel (`messages.getSponsoredMessages`).
@@ -1519,7 +1519,7 @@ private fun SponsoredFullscreenVideo(
     onButtonClick: () -> Unit,
 ) {
     val videoFailed = stringResource(R.string.dialog_sponsored_video_failed)
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

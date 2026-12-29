@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -113,7 +114,7 @@ private suspend fun readDeviceContacts(context: Context): List<DeviceContact> =
     }
 
 @Composable
-internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifier) {
+internal fun ContactSyncSettings(component: SettingsComponent, innerPadding: PaddingValues) {
     val state by component.contactSync.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -277,8 +278,13 @@ internal fun ContactSyncSettings(component: SettingsComponent, modifier: Modifie
     }
 
     LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 24.dp,
+            top = innerPadding.calculateTopPadding() + 24.dp,
+            end = 24.dp,
+            bottom = 24.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "introduction") {

@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import id.vern.xgram.core.common.telegram.TelegramError
@@ -179,6 +180,7 @@ internal fun ChatsLazyList(
     leaveChannelLabel: String = "",
     onDeleteChat: ((Chat) -> Unit)? = null,
     bottomFabClearance: Boolean = false,
+    topContentPadding: Dp = 0.dp,
     secretRows: List<Chat> = emptyList(),
     onOpenSecretChat: (PeerId) -> Unit = {},
 ) {
@@ -285,6 +287,7 @@ internal fun ChatsLazyList(
         modifier = Modifier.fillMaxSize(),
         contentPadding =
             PaddingValues(
+                top = topContentPadding,
                 bottom =
                     8.dp + miniPlayerPad + (if (foldersAtBottom && !archive && !searchOpen) 72.dp else 0.dp) +
                         (if (bottomFabClearance) 72.dp else 0.dp) +

@@ -1,12 +1,16 @@
 package id.vern.xgram.feature.call.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,14 +38,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +57,8 @@ import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.core.ui.components.toUiMessage
 import id.vern.xgram.feature.call.CallHistoryComponent
 import id.vern.xgram.feature.call.R
+import id.vern.xgram.core.ui.components.AppTopBar
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,10 +66,10 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
     val state by component.state.collectAsStateWithLifecycle()
     // Recompose rows when the vault locks/unlocks under this screen.
     val chatLock by component.chatLockState.collectAsStateWithLifecycle()
-    Scaffold(
+    AppScaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = { Text(stringResource(R.string.call_history_title)) },
                 navigationIcon = {
                     IconButton(onClick = component::back) {
@@ -76,57 +82,85 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                HistoryFilterChip(
-                    label = stringResource(R.string.call_history_all),
-                    selected = !state.missedOnly,
-                    onClick = { component.setMissedOnly(false) },
-                )
-                HistoryFilterChip(
-                    label = stringResource(R.string.call_history_missed),
-                    selected = state.missedOnly,
-                    onClick = { component.setMissedOnly(true) },
-                )
-            }
-            if (state.lockedNotice) {
-                Row(
+        val layoutDirection = LocalLayoutDirection.current
+        // The history list fills the screen and scrolls behind the
+        // frosted top bar; the filter chips and locked notice stay
+        // pinned in the header, whose measured height is the list's
+        // top content padding, so the resting layout is unchanged.
+        AppTopBarScrollLayout(
+            modifier = Modifier.fillMaxSize(),
+            header = {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(top = padding.calculateTopPadding()),
                 ) {
-                    Icon(
-                        Icons.Outlined.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.call_history_locked_notice),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = component::dismissLockedNotice) {
-                        Icon(
-                            Icons.Outlined.Close,
-                            contentDescription = stringResource(R.string.call_close),
-                        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(
+                                start = padding.calculateStartPadding(layoutDirection),
+                                end = padding.calculateEndPadding(layoutDirection),
+                            ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            HistoryFilterChip(
+                                label = stringResource(R.string.call_history_all),
+                                selected = !state.missedOnly,
+                                onClick = { component.setMissedOnly(false) },
+                            )
+                            HistoryFilterChip(
+                                label = stringResource(R.string.call_history_missed),
+                                selected = state.missedOnly,
+                                onClick = { component.setMissedOnly(true) },
+                            )
+                        }
+                        if (state.lockedNotice) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Lock,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.call_history_locked_notice),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                IconButton(onClick = component::dismissLockedNotice) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = stringResource(R.string.call_close),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-            }
+            },
+        ) { headerHeight ->
             when {
                 state.loading -> Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start = padding.calculateStartPadding(layoutDirection),
+                            top = headerHeight,
+                            end = padding.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding(),
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
@@ -135,6 +169,12 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                 state.entries.isEmpty() -> Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(
+                            start = padding.calculateStartPadding(layoutDirection),
+                            top = headerHeight,
+                            end = padding.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding(),
+                        )
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -165,7 +205,15 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                     }
                 }
 
-                else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = padding.calculateStartPadding(layoutDirection),
+                        top = headerHeight,
+                        end = padding.calculateEndPadding(layoutDirection),
+                        bottom = padding.calculateBottomPadding(),
+                    ),
+                ) {
                     items(
                         state.entries,
                         // Message ids repeat across peers; the row key is

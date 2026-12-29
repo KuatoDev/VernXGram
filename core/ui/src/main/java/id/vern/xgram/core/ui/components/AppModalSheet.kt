@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
@@ -91,9 +90,7 @@ fun AppModalSheet(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    // design decision (not in M3): M3 modal sheets dim with the scrim at 0.32 alpha; over a light
-    // thread the content behind still read as active, so the sheet scrim is deepened here.
-    scrimColor: Color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
+    scrimColor: Color = AppDialogBlurDefaults.ScrimColor,
     showDragHandle: Boolean = true,
     padNavigationBars: Boolean = true,
     padIme: Boolean = true,
@@ -326,26 +323,20 @@ fun AppModalSheet(
                 .clipToBounds(),
         ) {
             TransparentPopupSystemBars()
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val dragged = if (sheetHeightPx > 0) {
-                            (dragOffsetY / sheetHeightPx).coerceIn(0f, 1f)
-                        } else {
-                            0f
-                        }
-                        alpha = scrimColor.alpha * progress.value.coerceIn(
-                            0f, 1f
-                        ) * (1f - dragged) * (1f - backProgress.coerceIn(0f, 1f))
+            AppBlurBackdrop(
+                progress = {
+                    val dragged = if (sheetHeightPx > 0) {
+                        (dragOffsetY / sheetHeightPx).coerceIn(0f, 1f)
+                    } else {
+                        0f
                     }
-                    .background(scrimColor.copy(alpha = 1f))
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                        onClick = requestDismiss,
-                    ),
+                    progress.value.coerceIn(0f, 1f) * (1f - dragged) *
+                        (1f - backProgress.coerceIn(0f, 1f))
+                },
+                scrimColor = scrimColor,
+                onClick = requestDismiss,
             )
+            RegisterBlurOverlayRoot()
             val capped = maxWidth != Dp.Unspecified
             val sheetShape = if (capped) {
                 RoundedCornerShape(28.dp)

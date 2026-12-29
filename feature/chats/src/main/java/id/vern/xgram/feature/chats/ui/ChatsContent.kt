@@ -13,6 +13,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +66,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -188,6 +190,7 @@ import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateFloatAsState
 import id.vern.xgram.core.ui.appAnimateDpAsState
+import id.vern.xgram.core.ui.components.AppTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -944,13 +947,13 @@ fun ChatsContent(
             label = "newMessageFabBottom",
         )
 
-        Scaffold(
+        AppScaffold(
             modifier = measuredModifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 if (selectingRecipient) {
-                    androidx.compose.material3.TopAppBar(
+                    AppTopBar(
                         title = {
                             Text(
                                 text = stringResource(R.string.chats_share_recipient),
@@ -1062,125 +1065,267 @@ fun ChatsContent(
                 if (selectingRecipient) selectionBottomBar()
             },
         ) { inner ->
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(
-                            top = inner.calculateTopPadding(),
-                            bottom = inner.calculateBottomPadding(),
-                        ),
-            ) {
-                AppAnimatedVisibility(
-                    visible = searchOpen,
-                    enter = (fadeIn(tween(180)) + expandVertically(
-                        spring<IntSize>(dampingRatio = 0.9f, stiffness = 500f),
-                    )).ifAnimations(animations),
-                    exit = (fadeOut(tween(140)) + shrinkVertically(
-                        spring<IntSize>(dampingRatio = 0.9f, stiffness = 500f),
-                    )).ifAnimations(animations),
-                ) {
-                    SearchField(
-                        query = state.query,
-                        onQueryChanged = component::onQueryChanged,
-                        placeholder = stringResource(R.string.chats_search),
-                        closeLabel = stringResource(R.string.chats_search_close),
-                        focusRequester = searchFocus,
-                        autoFocus = searchOpen,
-                        busy = state.searchLoading && !state.searchLoadingMore,
-                        busyLabel = stringResource(R.string.chats_loading),
-                    )
-                }
-                AppStatusBanner(
-                    sync = rememberPagingProgress(state.loadingMore && state.query.isBlank()),
-                    error = if (state.query.isNotBlank()) state.searchError else state.error,
-                    onRetry =
-                        if (state.query.isNotBlank()) {
-                            component::onRetrySearch
-                        } else {
-                            component::onRefresh
-                        },
-                )
-                if (showStories && !archive && !searchOpen && !selectingRecipient) {
-                    StoriesBar(component)
-                }
-                Column(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxSize(),
-                ) {
-                    if (!archive && !searchOpen && !foldersAtBottom && showFolderChips) {
-                        Box {
-                            FolderChipRow(
-                                chips = chipItems,
-                                selectedId = homeFolderId,
-                                onSelect = stableSelectFolder,
-                                onManage = if (selectingRecipient) null else stableOpenFolders,
-                                manageContentDescription = if (selectingRecipient) null else manageFoldersLabel,
-                                onLongPress = if (selectingRecipient) null else stableChipLongPress,
+            // The list viewport fills the screen and scrolls behind the
+            // frosted top bar; the pinned rows stay in the header, whose
+            // measured height is the list's top content padding, so the
+            // resting layout is unchanged. The header background starts
+            // below the bar, masking scrolled rows there while the bar
+            // samples the list itself.
+            AppTopBarScrollLayout(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = inner.calculateBottomPadding()),
+                header = {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = inner.calculateTopPadding()),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface),
+                        ) {
+                            AppAnimatedVisibility(
+                                visible = searchOpen,
+                                enter = (fadeIn(tween(180)) + expandVertically(
+                                    spring<IntSize>(dampingRatio = 0.9f, stiffness = 500f),
+                                )).ifAnimations(animations),
+                                exit = (fadeOut(tween(140)) + shrinkVertically(
+                                    spring<IntSize>(dampingRatio = 0.9f, stiffness = 500f),
+                                )).ifAnimations(animations),
+                            ) {
+                                SearchField(
+                                    query = state.query,
+                                    onQueryChanged = component::onQueryChanged,
+                                    placeholder = stringResource(R.string.chats_search),
+                                    closeLabel = stringResource(R.string.chats_search_close),
+                                    focusRequester = searchFocus,
+                                    autoFocus = searchOpen,
+                                    busy = state.searchLoading && !state.searchLoadingMore,
+                                    busyLabel = stringResource(R.string.chats_loading),
+                                )
+                            }
+                            AppStatusBanner(
+                                sync = rememberPagingProgress(state.loadingMore && state.query.isBlank()),
+                                error = if (state.query.isNotBlank()) state.searchError else state.error,
+                                onRetry =
+                                    if (state.query.isNotBlank()) {
+                                        component::onRetrySearch
+                                    } else {
+                                        component::onRefresh
+                                    },
                             )
-                            if (!selectingRecipient) {
-                                AppMenuPopup(
-                                    expanded = folderMenu != null,
-                                    onDismiss = stableDismissFolderMenu,
-                                ) {
-                                    FolderChipMenu(
-                                        chats = allChats.items(),
-                                        folders = folders,
-                                        folderId = folderMenu?.id,
+                            if (showStories && !archive && !searchOpen && !selectingRecipient) {
+                                StoriesBar(component)
+                            }
+                            if (!archive && !searchOpen && !foldersAtBottom && showFolderChips) {
+                                Box {
+                                    FolderChipRow(
                                         chips = chipItems,
                                         selectedId = homeFolderId,
-                                        archiveLabel = archiveLabel,
-                                        markReadLabel = markReadLabel,
-                                        editLabel = manageFoldersLabel,
-                                        changeIconLabel = changeFolderIconLabel,
-                                        onMarkRead = stableMarkFolderRead,
-                                        onEditFolders = stableEditFolders,
-                                        onChangeIcon = if (accountUserId != null) stableChangeFolderIcon else null,
-                                        onSelectFolder = { id ->
-                                            folderMenu = null
-                                            stableSelectFolder(id)
-                                        },
-                                        onOpenArchive = {
-                                            folderMenu = null
-                                            stableOpenArchive()
-                                        },
+                                        onSelect = stableSelectFolder,
+                                        onManage = if (selectingRecipient) null else stableOpenFolders,
+                                        manageContentDescription = if (selectingRecipient) null else manageFoldersLabel,
+                                        onLongPress = if (selectingRecipient) null else stableChipLongPress,
                                     )
+                                    if (!selectingRecipient) {
+                                        AppMenuPopup(
+                                            expanded = folderMenu != null,
+                                            onDismiss = stableDismissFolderMenu,
+                                        ) {
+                                            FolderChipMenu(
+                                                chats = allChats.items(),
+                                                folders = folders,
+                                                folderId = folderMenu?.id,
+                                                chips = chipItems,
+                                                selectedId = homeFolderId,
+                                                archiveLabel = archiveLabel,
+                                                markReadLabel = markReadLabel,
+                                                editLabel = manageFoldersLabel,
+                                                changeIconLabel = changeFolderIconLabel,
+                                                onMarkRead = stableMarkFolderRead,
+                                                onEditFolders = stableEditFolders,
+                                                onChangeIcon = if (accountUserId != null) stableChangeFolderIcon else null,
+                                                onSelectFolder = { id ->
+                                                    folderMenu = null
+                                                    stableSelectFolder(id)
+                                                },
+                                                onOpenArchive = {
+                                                    folderMenu = null
+                                                    stableOpenArchive()
+                                                },
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxSize(),
+                },
+            ) { headerHeight ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AppAnimatedVisibility(
+                        visible = state.loading && paneEmpty && !folderMoving,
+                        modifier = Modifier.fillMaxSize().padding(top = headerHeight),
+                        enter = fadeIn(animationSpec = tween(180)).ifAnimations(animations),
+                        exit = fadeOut(animationSpec = tween(220)).ifAnimations(animations),
                     ) {
-                        AppAnimatedVisibility(
-                            visible = state.loading && paneEmpty && !folderMoving,
-                            modifier = Modifier.fillMaxSize(),
-                            enter = fadeIn(animationSpec = tween(180)).ifAnimations(animations),
-                            exit = fadeOut(animationSpec = tween(220)).ifAnimations(animations),
-                        ) {
-                            ChatListSkeleton(showAvatar = appearance.showChatAvatars)
-                        }
-                        if (archive) {
+                        ChatListSkeleton(showAvatar = appearance.showChatAvatars)
+                    }
+                    if (archive) {
+                        ChatsLazyList(
+                            topContentPadding = headerHeight,
+                            chats = paneChats,
+                            listState = paneListState,
+                            archive = true,
+                            searchOpen = searchOpen,
+                            query = state.query,
+                            homeFolderId = homeFolderId,
+                            archivedTitles = archivedTitles,
+                            archivedUnmuted = archivedUnmuted,
+                            archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
+                            showArchiveRow = false,
+                            loading = state.loading,
+                            error = state.error,
+                            hasMore = state.hasMore,
+                            loadingMore = state.loadingMore,
+                            selectedChatId = selectedChatId,
+                            selectingRecipient = selectingRecipient,
+                            recipientIds = recipientIds,
+                            recipientSelectionEnabled = recipientSelectionEnabled,
+                            canSelectRecipient = canSelectRecipient,
+                            onToggleRecipient = onToggleRecipient,
+                            selfPeerId = selfPeerId,
+                            showAvatar = showChatAvatars,
+                            showReadStatus = showReadStatus,
+                            hidePhotoPreviews = hidePhotoPreviews,
+                            openAvatarsInProfile = openAvatarsInProfile,
+                            texts = texts,
+                            mediaRepository = component.mediaRepository,
+                            rowMenuId = rowMenu?.id?.value,
+                            onSelectFolder = stableSelectFolder,
+                            onOpenArchive = stableOpenArchive,
+                            onOpenChat = stableOpenChat,
+                            onChatPress = onChatPress,
+                            onOpenAvatar = stableOpenAvatar,
+                            onRowMenu = stableRowMenu,
+                            onDismissRowMenu = stableDismissRowMenu,
+                            onMarkRead = stableMarkReadOne,
+                            onMarkUnread = stableMarkUnread,
+                                onSetArchived = stableSetArchived,
+                                doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
+                                swipeAction = appearance.chatSwipeAction,
+                                onSetPinned = { chatId, pinned ->
+                                    component.onSetPinned(chatId, pinned, folderId = 1)
+                                },
+                                onSetMuted = component::onSetMuted,
+                                onSwipePin = { chatId, pinned ->
+                                    component.onSetPinned(chatId, pinned, folderId = 1)
+                                },
+                                onSwipeReply = swipeReply,
+                                folderTags = folderTagByChat,
+                            onClearSearch = stableQueryChanged,
+                            onLoadMore = stableLoadMore,
+                            enableIdlePaging = listActive,
+                            markReadLabel = markReadLabel,
+                            markUnreadLabel = markUnreadLabel,
+                            previewLabel = previewLabel,
+                            onPreviewChat = stablePreview,
+                            addToHomeLabel = addToHomeLabel,
+                            onAddToHomeScreen = stableAddToHome,
+                            deleteChatLabel = deleteChatLabel,
+                            leaveGroupLabel = leaveGroupLabel,
+                            leaveChannelLabel = leaveChannelLabel,
+                            onDeleteChat = stableDeleteChat,
+                            lockedIds = chatLock.lockedIds,
+                            lockChatLabel = lockChatLabel,
+                            removeLockLabel = removeLockLabel,
+                            onToggleChatLock = stableToggleChatLock,
+                            showLockedRow = false,
+                            lockedSessionUnlocked = chatLock.sessionUnlocked,
+                            onOpenLockedChats = stableOpenLockedChats,
+                            foldersAtBottom = foldersAtBottom && showFolderChips,
+                            searchPeople = visibleSearchPeople,
+                            searchChats = visibleSearchChats,
+                            searchMessages = visibleSearchMessages,
+                            searchLoading = state.searchLoading,
+                            searchLoadingMore = state.searchLoadingMore,
+                            searchHasMore = state.searchHasMore,
+                            searchError = state.searchError,
+                            searchPeopleLabel = searchPeopleLabel,
+                            searchChatsLabel = searchGlobalChatsLabel,
+                            searchMessagesLabel = searchMessagesLabel,
+                            searchRetryLabel = searchRetryLabel,
+                            listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
+                            onOpenSearchMessage = stableOpenSearchMessage,
+                            onRetrySearch = stableRetrySearch,
+                            searchFilter = state.searchFilter,
+                            onSearchFilterChanged = component::onSearchFilterChanged,
+                        )
+                    } else {
+                        FolderTransition(
+                            folderIds = chipFolderIds,
+                            selectedId = homeFolderId,
+                            enabled = !searchOpen && state.query.isBlank(),
+                            onSelect = stableSelectFolder,
+                            motionEnabled = listMotionEnabled() && animations,
+                            onMoving = { folderMoving = it },
+                        ) { folderId, isPrimary ->
+                            val pageChats =
+                                if (folderId == homeFolderId) {
+                                    shownChats
+                                } else {
+                                    val neighborRows =
+                                        remember(
+                                            state.chats,
+                                            folders,
+                                            folderId,
+                                            state.query,
+                                            hiddenLockedIds,
+                                        ) {
+                                            filterChats(
+                                                visibleChats(state.chats, folders, folderId)
+                                                    .withoutLocked(hiddenLockedIds),
+                                                state.query,
+                                            )
+                                        }
+                                    remember(folderId) { ChatListSnapshot() }.also { snapshot ->
+                                        remember(snapshot, neighborRows) {
+                                            snapshot.replace(neighborRows)
+                                        }
+                                    }
+                                }
+                            val restored =
+                                clampFolderScroll(
+                                    folderScroll[folderScrollKey(folderId)],
+                                    pageChats.size,
+                                )
+                            val pageListState =
+                                rememberLazyListState(
+                                    initialFirstVisibleItemIndex = restored.index,
+                                    initialFirstVisibleItemScrollOffset = restored.offset,
+                                )
+                            SideEffect {
+                                if (isPrimary) primaryListState = pageListState
+                            }
+                            val activePage = folderId == homeFolderId
                             ChatsLazyList(
-                                chats = paneChats,
-                                listState = paneListState,
-                                archive = true,
+                                topContentPadding = headerHeight,
+                                chats = pageChats,
+                                listState = pageListState,
+                                archive = false,
                                 searchOpen = searchOpen,
                                 query = state.query,
-                                homeFolderId = homeFolderId,
+                                homeFolderId = folderId,
                                 archivedTitles = archivedTitles,
                                 archivedUnmuted = archivedUnmuted,
                                 archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
-                                showArchiveRow = false,
-                                loading = state.loading,
+                                showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && (archivedCount > 0 || (archiveUnreadChats ?: 0) > 0) && !appearance.hideArchive,
+                                loading = state.loading && activePage,
                                 error = state.error,
-                                hasMore = state.hasMore,
-                                loadingMore = state.loadingMore,
+                                hasMore = state.hasMore && activePage,
+                                loadingMore = state.loadingMore && activePage,
                                 selectedChatId = selectedChatId,
                                 selectingRecipient = selectingRecipient,
                                 recipientIds = recipientIds,
@@ -1204,21 +1349,42 @@ fun ChatsContent(
                                 onDismissRowMenu = stableDismissRowMenu,
                                 onMarkRead = stableMarkReadOne,
                                 onMarkUnread = stableMarkUnread,
-                                    onSetArchived = stableSetArchived,
-                                    doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
-                                    swipeAction = appearance.chatSwipeAction,
-                                    onSetPinned = { chatId, pinned ->
-                                        component.onSetPinned(chatId, pinned, folderId = 1)
-                                    },
-                                    onSetMuted = component::onSetMuted,
-                                    onSwipePin = { chatId, pinned ->
-                                        component.onSetPinned(chatId, pinned, folderId = 1)
-                                    },
-                                    onSwipeReply = swipeReply,
-                                    folderTags = folderTagByChat,
+                                onSetArchived = stableSetArchived,
+                                onSetPinned = { chatId, pinned ->
+                                    component.onSetPinned(
+                                        chatId,
+                                        pinned,
+                                        folderId = folderId ?: 0,
+                                    )
+                                },
+                                doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
+                                swipeAction = appearance.chatSwipeAction,
+                                onSetMuted = component::onSetMuted,
+                                onSwipePin = { chatId, pinned ->
+                                    component.onSetPinned(
+                                        chatId,
+                                        pinned,
+                                        folderId = folderId ?: 0,
+                                    )
+                                },
+                                onSwipeReply = swipeReply,
+                                folderPinnedIds = folders
+                                    .firstOrNull { it.id == folderId }
+                                    ?.pinnedChatIds
+                                    ?.map { it.value }
+                                    ?.toSet(),
+                                folderTags = folderTagByChat,
                                 onClearSearch = stableQueryChanged,
                                 onLoadMore = stableLoadMore,
                                 enableIdlePaging = listActive,
+                                folderDiscoveryPages =
+                                    if (activePage && !state.syncing) {
+                                        folderActivation?.remainingPages
+                                            ?: 0
+                                    } else {
+                                        0
+                                    },
+                                onFolderUnderfilled = component::onFolderUnderfilled,
                                 markReadLabel = markReadLabel,
                                 markUnreadLabel = markUnreadLabel,
                                 previewLabel = previewLabel,
@@ -1233,7 +1399,8 @@ fun ChatsContent(
                                 lockChatLabel = lockChatLabel,
                                 removeLockLabel = removeLockLabel,
                                 onToggleChatLock = stableToggleChatLock,
-                                showLockedRow = false,
+                                showLockedRow = folderId == null && !searchOpen && state.query.isBlank() &&
+                                    !selectingRecipient && chatLock.lockedIds.isNotEmpty(),
                                 lockedSessionUnlocked = chatLock.sessionUnlocked,
                                 onOpenLockedChats = stableOpenLockedChats,
                                 foldersAtBottom = foldersAtBottom && showFolderChips,
@@ -1253,280 +1420,122 @@ fun ChatsContent(
                                 onRetrySearch = stableRetrySearch,
                                 searchFilter = state.searchFilter,
                                 onSearchFilterChanged = component::onSearchFilterChanged,
+                                secretRows = if (
+                                    folderId == null && !searchOpen &&
+                                    state.query.isBlank() && !selectingRecipient
+                                ) {
+                                    secretRows
+                                } else {
+                                    emptyList()
+                                },
+                                onOpenSecretChat = { id ->
+                                    component.onSecretChatClick(id)
+                                },
+                                // Beside the bottom folder bar the FAB needs no
+                                // clearance of its own; the bar's 72.dp covers it.
+                                bottomFabClearance = !selectingRecipient &&
+                                    !(foldersAtBottom && showFolderChips),
+                            )
+                        }
+                    }
+                    if (lockAuthOpen) {
+                        ChatLockAuthDialog(
+                            onUnlocked = { lockAuthOpen = false },
+                            onDismiss = { lockAuthOpen = false },
+                        )
+                    }
+                    lockSetupChat?.let { chat ->
+                        ChatLockSetupDialog(
+                            onCreated = {
+                                ChatLock.lockChat(chat.id.value)
+                                ChatLock.relock()
+                                lockSetupChat = null
+                            },
+                            onDismiss = { lockSetupChat = null },
+                        )
+                    }
+                    AppAnimatedVisibility(
+                        visible = foldersAtBottom && !archive && !searchOpen && showFolderChips,
+                        enter = if (animations) {
+                            fadeIn(tween(200)) + scaleIn(
+                                spring(dampingRatio = 0.8f, stiffness = 450f),
+                                initialScale = 0.92f,
                             )
                         } else {
-                            FolderTransition(
-                                folderIds = chipFolderIds,
-                                selectedId = homeFolderId,
-                                enabled = !searchOpen && state.query.isBlank(),
-                                onSelect = stableSelectFolder,
-                                motionEnabled = listMotionEnabled() && animations,
-                                onMoving = { folderMoving = it },
-                            ) { folderId, isPrimary ->
-                                val pageChats =
-                                    if (folderId == homeFolderId) {
-                                        shownChats
-                                    } else {
-                                        val neighborRows =
-                                            remember(
-                                                state.chats,
-                                                folders,
-                                                folderId,
-                                                state.query,
-                                                hiddenLockedIds,
-                                            ) {
-                                                filterChats(
-                                                    visibleChats(state.chats, folders, folderId)
-                                                        .withoutLocked(hiddenLockedIds),
-                                                    state.query,
-                                                )
-                                            }
-                                        remember(folderId) { ChatListSnapshot() }.also { snapshot ->
-                                            remember(snapshot, neighborRows) {
-                                                snapshot.replace(neighborRows)
-                                            }
-                                        }
-                                    }
-                                val restored =
-                                    clampFolderScroll(
-                                        folderScroll[folderScrollKey(folderId)],
-                                        pageChats.size,
-                                    )
-                                val pageListState =
-                                    rememberLazyListState(
-                                        initialFirstVisibleItemIndex = restored.index,
-                                        initialFirstVisibleItemScrollOffset = restored.offset,
-                                    )
-                                SideEffect {
-                                    if (isPrimary) primaryListState = pageListState
-                                }
-                                val activePage = folderId == homeFolderId
-                                ChatsLazyList(
-                                    chats = pageChats,
-                                    listState = pageListState,
-                                    archive = false,
-                                    searchOpen = searchOpen,
-                                    query = state.query,
-                                    homeFolderId = folderId,
-                                    archivedTitles = archivedTitles,
-                                    archivedUnmuted = archivedUnmuted,
-                                    archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
-                                    showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && (archivedCount > 0 || (archiveUnreadChats ?: 0) > 0) && !appearance.hideArchive,
-                                    loading = state.loading && activePage,
-                                    error = state.error,
-                                    hasMore = state.hasMore && activePage,
-                                    loadingMore = state.loadingMore && activePage,
-                                    selectedChatId = selectedChatId,
-                                    selectingRecipient = selectingRecipient,
-                                    recipientIds = recipientIds,
-                                    recipientSelectionEnabled = recipientSelectionEnabled,
-                                    canSelectRecipient = canSelectRecipient,
-                                    onToggleRecipient = onToggleRecipient,
-                                    selfPeerId = selfPeerId,
-                                    showAvatar = showChatAvatars,
-                                    showReadStatus = showReadStatus,
-                                    hidePhotoPreviews = hidePhotoPreviews,
-                                    openAvatarsInProfile = openAvatarsInProfile,
-                                    texts = texts,
-                                    mediaRepository = component.mediaRepository,
-                                    rowMenuId = rowMenu?.id?.value,
-                                    onSelectFolder = stableSelectFolder,
-                                    onOpenArchive = stableOpenArchive,
-                                    onOpenChat = stableOpenChat,
-                                    onChatPress = onChatPress,
-                                    onOpenAvatar = stableOpenAvatar,
-                                    onRowMenu = stableRowMenu,
-                                    onDismissRowMenu = stableDismissRowMenu,
-                                    onMarkRead = stableMarkReadOne,
-                                    onMarkUnread = stableMarkUnread,
-                                    onSetArchived = stableSetArchived,
-                                    onSetPinned = { chatId, pinned ->
-                                        component.onSetPinned(
-                                            chatId,
-                                            pinned,
-                                            folderId = folderId ?: 0,
-                                        )
-                                    },
-                                    doNotUnarchiveBySwipe = appearance.doNotUnarchiveBySwipe,
-                                    swipeAction = appearance.chatSwipeAction,
-                                    onSetMuted = component::onSetMuted,
-                                    onSwipePin = { chatId, pinned ->
-                                        component.onSetPinned(
-                                            chatId,
-                                            pinned,
-                                            folderId = folderId ?: 0,
-                                        )
-                                    },
-                                    onSwipeReply = swipeReply,
-                                    folderPinnedIds = folders
-                                        .firstOrNull { it.id == folderId }
-                                        ?.pinnedChatIds
-                                        ?.map { it.value }
-                                        ?.toSet(),
-                                    folderTags = folderTagByChat,
-                                    onClearSearch = stableQueryChanged,
-                                    onLoadMore = stableLoadMore,
-                                    enableIdlePaging = listActive,
-                                    folderDiscoveryPages =
-                                        if (activePage && !state.syncing) {
-                                            folderActivation?.remainingPages
-                                                ?: 0
-                                        } else {
-                                            0
-                                        },
-                                    onFolderUnderfilled = component::onFolderUnderfilled,
-                                    markReadLabel = markReadLabel,
-                                    markUnreadLabel = markUnreadLabel,
-                                    previewLabel = previewLabel,
-                                    onPreviewChat = stablePreview,
-                                    addToHomeLabel = addToHomeLabel,
-                                    onAddToHomeScreen = stableAddToHome,
-                                    deleteChatLabel = deleteChatLabel,
-                                    leaveGroupLabel = leaveGroupLabel,
-                                    leaveChannelLabel = leaveChannelLabel,
-                                    onDeleteChat = stableDeleteChat,
-                                    lockedIds = chatLock.lockedIds,
-                                    lockChatLabel = lockChatLabel,
-                                    removeLockLabel = removeLockLabel,
-                                    onToggleChatLock = stableToggleChatLock,
-                                    showLockedRow = folderId == null && !searchOpen && state.query.isBlank() &&
-                                        !selectingRecipient && chatLock.lockedIds.isNotEmpty(),
-                                    lockedSessionUnlocked = chatLock.sessionUnlocked,
-                                    onOpenLockedChats = stableOpenLockedChats,
-                                    foldersAtBottom = foldersAtBottom && showFolderChips,
-                                    searchPeople = visibleSearchPeople,
-                                    searchChats = visibleSearchChats,
-                                    searchMessages = visibleSearchMessages,
-                                    searchLoading = state.searchLoading,
-                                    searchLoadingMore = state.searchLoadingMore,
-                                    searchHasMore = state.searchHasMore,
-                                    searchError = state.searchError,
-                                    searchPeopleLabel = searchPeopleLabel,
-                                    searchChatsLabel = searchGlobalChatsLabel,
-                                    searchMessagesLabel = searchMessagesLabel,
-                                    searchRetryLabel = searchRetryLabel,
-                                    listedChats = if (state.query.isNotBlank()) visibleListedChats else emptyList(),
-                                    onOpenSearchMessage = stableOpenSearchMessage,
-                                    onRetrySearch = stableRetrySearch,
-                                    searchFilter = state.searchFilter,
-                                    onSearchFilterChanged = component::onSearchFilterChanged,
-                                    secretRows = if (
-                                        folderId == null && !searchOpen &&
-                                        state.query.isBlank() && !selectingRecipient
-                                    ) {
-                                        secretRows
-                                    } else {
-                                        emptyList()
-                                    },
-                                    onOpenSecretChat = { id ->
-                                        component.onSecretChatClick(id)
-                                    },
-                                    // Beside the bottom folder bar the FAB needs no
-                                    // clearance of its own; the bar's 72.dp covers it.
-                                    bottomFabClearance = !selectingRecipient &&
-                                        !(foldersAtBottom && showFolderChips),
-                                )
-                            }
-                        }
-                        if (lockAuthOpen) {
-                            ChatLockAuthDialog(
-                                onUnlocked = { lockAuthOpen = false },
-                                onDismiss = { lockAuthOpen = false },
+                            fadeIn(snap())
+                        },
+                        exit = if (animations) {
+                            fadeOut(tween(150)) + scaleOut(
+                                spring(dampingRatio = 0.9f, stiffness = 600f),
+                                targetScale = 0.92f,
                             )
-                        }
-                        lockSetupChat?.let { chat ->
-                            ChatLockSetupDialog(
-                                onCreated = {
-                                    ChatLock.lockChat(chat.id.value)
-                                    ChatLock.relock()
-                                    lockSetupChat = null
-                                },
-                                onDismiss = { lockSetupChat = null },
-                            )
-                        }
-                        AppAnimatedVisibility(
-                            visible = foldersAtBottom && !archive && !searchOpen && showFolderChips,
-                            enter = if (animations) {
-                                fadeIn(tween(200)) + scaleIn(
-                                    spring(dampingRatio = 0.8f, stiffness = 450f),
-                                    initialScale = 0.92f,
-                                )
-                            } else {
-                                fadeIn(snap())
-                            },
-                            exit = if (animations) {
-                                fadeOut(tween(150)) + scaleOut(
-                                    spring(dampingRatio = 0.9f, stiffness = 600f),
-                                    targetScale = 0.92f,
-                                )
-                            } else {
-                                fadeOut(snap())
-                            },
-                            modifier = Modifier.align(Alignment.BottomCenter),
+                        } else {
+                            fadeOut(snap())
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    ) {
+                        FloatingFolderBar(
+                            chips = chipItems,
+                            selectedId = homeFolderId,
+                            allChats = allChats,
+                            folders = folders,
+                            folderMenu = folderMenu,
+                            markReadLabel = markReadLabel,
+                            manageFoldersLabel = manageFoldersLabel,
+                            changeFolderIconLabel = changeFolderIconLabel,
+                            onChangeFolderIcon = if (accountUserId != null) stableChangeFolderIcon else null,
+                            archiveLabel = archiveLabel,
+                            archivedUnread = archivedUnmuted,
+                            archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
+                            onOpenArchive = stableOpenArchive,
+                            onSelectFolder = stableSelectFolder,
+                            onManageFolders = stableOpenFolders,
+                            onFolderLongPress = stableChipLongPress,
+                            onDismissFolderMenu = stableDismissFolderMenu,
+                            onMarkFolderRead = stableMarkFolderRead,
+                            onEditFolders = stableEditFolders,
+                            folderManagementEnabled = !selectingRecipient,
+                            reserveFabSpace = !selectingRecipient,
+                        )
+                    }
+                    AppAnimatedVisibility(
+                        visible = !archive && !searchOpen && !selectingRecipient,
+                        enter = (fadeIn(animationSpec = ControlMotion.effects()) +
+                            scaleIn(animationSpec = ControlMotion.morph(), initialScale = 0.8f))
+                            .ifAnimations(animations),
+                        exit = (fadeOut(animationSpec = ControlMotion.effects()) +
+                            scaleOut(animationSpec = ControlMotion.exit(), targetScale = 0.8f))
+                            .ifAnimations(animations),
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    ) {
+                        FloatingActionButton(
+                            onClick = { contactsOpen = true },
+                            shape = CircleShape,
+                            // Same surface as the floating folder bar/pill
+                            // beside it: same container color and the same
+                            // 6.dp tonal/shadow elevation, so the rendered
+                            // surface matches exactly. The icon takes the
+                            // primary tint the pill's folder icon uses.
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.primary,
+                            elevation = FloatingActionButtonDefaults.elevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 6.dp,
+                                focusedElevation = 6.dp,
+                                hoveredElevation = 6.dp,
+                            ),
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .padding(end = 16.dp, bottom = fabBottom)
+                                // Diameter pinned to the floating bar/pill
+                                // height; the Material3 default is not
+                                // relied on for the shared top/bottom edge.
+                                .size(FolderFloatingTabBarHeight),
                         ) {
-                            FloatingFolderBar(
-                                chips = chipItems,
-                                selectedId = homeFolderId,
-                                allChats = allChats,
-                                folders = folders,
-                                folderMenu = folderMenu,
-                                markReadLabel = markReadLabel,
-                                manageFoldersLabel = manageFoldersLabel,
-                                changeFolderIconLabel = changeFolderIconLabel,
-                                onChangeFolderIcon = if (accountUserId != null) stableChangeFolderIcon else null,
-                                archiveLabel = archiveLabel,
-                                archivedUnread = archivedUnmuted,
-                                archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
-                                onOpenArchive = stableOpenArchive,
-                                onSelectFolder = stableSelectFolder,
-                                onManageFolders = stableOpenFolders,
-                                onFolderLongPress = stableChipLongPress,
-                                onDismissFolderMenu = stableDismissFolderMenu,
-                                onMarkFolderRead = stableMarkFolderRead,
-                                onEditFolders = stableEditFolders,
-                                folderManagementEnabled = !selectingRecipient,
-                                reserveFabSpace = !selectingRecipient,
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = stringResource(R.string.chats_new_message),
                             )
-                        }
-                        AppAnimatedVisibility(
-                            visible = !archive && !searchOpen && !selectingRecipient,
-                            enter = (fadeIn(animationSpec = ControlMotion.effects()) +
-                                scaleIn(animationSpec = ControlMotion.morph(), initialScale = 0.8f))
-                                .ifAnimations(animations),
-                            exit = (fadeOut(animationSpec = ControlMotion.effects()) +
-                                scaleOut(animationSpec = ControlMotion.exit(), targetScale = 0.8f))
-                                .ifAnimations(animations),
-                            modifier = Modifier.align(Alignment.BottomEnd),
-                        ) {
-                            FloatingActionButton(
-                                onClick = { contactsOpen = true },
-                                shape = CircleShape,
-                                // Same surface as the floating folder bar/pill
-                                // beside it: same container color and the same
-                                // 6.dp tonal/shadow elevation, so the rendered
-                                // surface matches exactly. The icon takes the
-                                // primary tint the pill's folder icon uses.
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.primary,
-                                elevation = FloatingActionButtonDefaults.elevation(
-                                    defaultElevation = 6.dp,
-                                    pressedElevation = 6.dp,
-                                    focusedElevation = 6.dp,
-                                    hoveredElevation = 6.dp,
-                                ),
-                                modifier = Modifier
-                                    .navigationBarsPadding()
-                                    .padding(end = 16.dp, bottom = fabBottom)
-                                    // Diameter pinned to the floating bar/pill
-                                    // height; the Material3 default is not
-                                    // relied on for the shared top/bottom edge.
-                                    .size(FolderFloatingTabBarHeight),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = stringResource(R.string.chats_new_message),
-                                )
-                            }
                         }
                     }
                 }

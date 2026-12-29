@@ -34,17 +34,14 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +66,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -87,6 +85,9 @@ import id.vern.xgram.feature.dialog.DialogComponent
 import id.vern.xgram.feature.dialog.DialogStore
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.animationsEnabled
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
+import id.vern.xgram.core.ui.components.AppTopBar
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,12 +137,12 @@ fun TopicsContent(
             state.loadingTopics -> AppSyncStatus.LoadingMore
             else -> AppSyncStatus.Hidden
         }
-        Scaffold(
+        AppScaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                TopAppBar(
+                AppTopBar(
                     windowInsets = WindowInsets.statusBars,
                     title = {
                         Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -183,36 +184,51 @@ fun TopicsContent(
                             ForumTopicsViewSettings.setView(state.chatId.value, selected)
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
                 )
             },
         ) { inner ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = inner.calculateTopPadding()),
-            ) {
-                val topicActionError = state.topicActionError
-                if (topicActionError != null) {
-                    AppStatusBanner(
-                        text = stringResource(
-                            R.string.dialog_topic_action_failed,
-                            topicActionErrorDetail(topicActionError),
-                        ),
-                        failed = true,
-                        progress = false,
-                        onRetry = component::onRefresh,
-                    )
-                } else {
-                    AppStatusBanner(
-                        sync = sync,
-                        error = state.error,
-                        onRetry = component::onRefresh,
-                    )
-                }
+            // The topics list fills the screen and scrolls behind the
+            // frosted top bar; the banner stays pinned in the header,
+            // whose measured height is the list's top content padding,
+            // so the resting layout is unchanged.
+            AppTopBarScrollLayout(
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = inner.calculateTopPadding()),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface),
+                        ) {
+                            val topicActionError = state.topicActionError
+                            if (topicActionError != null) {
+                                AppStatusBanner(
+                                    text = stringResource(
+                                        R.string.dialog_topic_action_failed,
+                                        topicActionErrorDetail(topicActionError),
+                                    ),
+                                    failed = true,
+                                    progress = false,
+                                    onRetry = component::onRefresh,
+                                )
+                            } else {
+                                AppStatusBanner(
+                                    sync = sync,
+                                    error = state.error,
+                                    onRetry = component::onRefresh,
+                                )
+                            }
+                        }
+                    }
+                },
+            ) { headerHeight ->
                 TopicsList(
+                    modifier = Modifier.fillMaxSize(),
+                    topContentPadding = headerHeight,
                     topics = state.topics,
                     loading = state.loadingTopics && state.topics.isEmpty(),
                     empty = !state.loadingTopics && state.topics.isEmpty() && state.error == null,
@@ -366,12 +382,18 @@ internal fun TopicsList(
     onDeleteTopic: (ForumTopic) -> Unit = {},
     onTopicNotifications: (ForumTopic) -> Unit = {},
     modifier: Modifier = Modifier,
+    topContentPadding: Dp = 0.dp,
 ) {
     when {
-        loading -> MessageListSkeleton(modifier = modifier.fillMaxSize())
+        loading -> MessageListSkeleton(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(top = topContentPadding),
+        )
         empty -> Box(
             modifier = modifier
                 .fillMaxSize()
+                .padding(top = topContentPadding)
                 .padding(24.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -472,7 +494,7 @@ internal fun TopicsList(
                     .fillMaxSize()
                     .nestedScroll(pull),
                 state = listState,
-                contentPadding = PaddingValues(bottom = 16.dp),
+                contentPadding = PaddingValues(top = topContentPadding, bottom = 16.dp),
             ) {
                 if (hiddenCount > 0) {
                     item(key = "archive-peek", contentType = "topic-archive") {
@@ -659,7 +681,7 @@ private fun TopicRow(
             UnreadBadge(count = topic.unreadCount, muted = false)
         }
     }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        AppDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (canManageTopics && !topic.isGeneral) {
                 DropdownMenuItem(
                     text = {

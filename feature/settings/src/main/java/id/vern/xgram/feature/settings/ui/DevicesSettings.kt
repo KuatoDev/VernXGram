@@ -3,6 +3,7 @@ package id.vern.xgram.feature.settings.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,7 +56,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-internal fun DevicesSettings(component: SettingsComponent, modifier: Modifier) {
+internal fun DevicesSettings(component: SettingsComponent, innerPadding: PaddingValues) {
     val state by component.devices.collectAsStateWithLifecycle()
     LifecycleResumeEffect(component) {
         component.refreshPasskeysEnabled()
@@ -69,7 +70,7 @@ internal fun DevicesSettings(component: SettingsComponent, modifier: Modifier) {
         onScan = { component.openPage(SettingsPage.DeviceScanner) },
         passkeysEnabled = component.passkeysEnabled.collectAsStateWithLifecycle().value,
         onPasskeys = { component.openPage(SettingsPage.Passkeys) },
-        modifier = modifier,
+        innerPadding = innerPadding,
     )
 }
 
@@ -80,7 +81,7 @@ internal fun DevicesSettingsContent(
     onScan: () -> Unit,
     passkeysEnabled: Boolean = false,
     onPasskeys: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    innerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     var revokeHash by remember { mutableStateOf<Long?>(null) }
     var confirmTerminateAll by remember { mutableStateOf(false) }
@@ -113,11 +114,12 @@ internal fun DevicesSettingsContent(
         }
         onIntent(DevicesStore.Intent.DismissLinked(session.hash))
     }
-    Box(modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "link") {

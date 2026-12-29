@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +56,7 @@ import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.network.http.MediaPriority
 import id.vern.xgram.feature.dialog.DialogComponent
 import id.vern.xgram.feature.dialog.R
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
 /**
  * Saved Messages sublists (`messages.getSavedDialogs`): saved messages
@@ -340,7 +340,7 @@ private fun SavedDialogRow(
                     ),
                 )
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            AppDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = {
                         Text(

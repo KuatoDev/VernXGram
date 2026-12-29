@@ -33,11 +33,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -102,6 +100,7 @@ import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.feature.settings.CommerceStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.network.bridge.MtprotoClient
+import id.vern.xgram.core.ui.components.AppDatePickerDialog
 
 // ---------------------------------------------------------------------------
 // Human UI for Stars, gifts, invoices, Premium and Telegram Business.
@@ -549,7 +548,7 @@ private fun PickerDialog(
         query.isBlank() || it.title.contains(query, ignoreCase = true) ||
             it.subtitle.contains(query, ignoreCase = true)
     }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -614,7 +613,7 @@ private fun ConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(body) },
@@ -640,7 +639,7 @@ private fun TextInputDialog(
     onSubmit: (String) -> Unit,
 ) {
     var value by remember { mutableStateOf(initial) }
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -2243,7 +2242,7 @@ internal fun CommerceSettings(
         var includeUpgrade by remember(row.id) { mutableStateOf(false) }
         val giftTitle = row.title.ifBlank { stringResource(R.string.settings_commerce_star_gift) }
         val upgradeStars = extraMap(row.extra).long("upgrade")
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { sendGiftRow = null },
             title = { Text(stringResource(R.string.settings_commerce_send_gift)) },
             text = {
@@ -2339,7 +2338,7 @@ internal fun CommerceSettings(
                 action(client).andThen { client.getSavedStarGifts(ownerId, "", 50, null) }
             }, apply = { s, v -> s.copy(savedGifts = v as List<CommerceRow>) })
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { savedGiftRow = null },
             title = { Text(gift.title) },
             text = {
@@ -2503,7 +2502,7 @@ internal fun CommerceSettings(
         val ownerId = state.starsPeerId
         val collectionId = row.id.toIntOrNull() ?: 0
         val index = state.collections.indexOf(row)
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { collectionRow = null },
             title = { Text(row.title) },
             text = {
@@ -2622,7 +2621,7 @@ internal fun CommerceSettings(
                     })
             }
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { quickReplyRow = null },
             title = { Text("/${row.title}") },
             text = {
@@ -2765,7 +2764,7 @@ internal fun CommerceSettings(
                     ?.toString() ?: "14",
             )
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { greetingOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_greeting)) },
             text = {
@@ -2865,7 +2864,7 @@ internal fun CommerceSettings(
         var offlineOnly by remember(current?.extra) {
             mutableStateOf(currentExtra.bool("offline_only"))
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { awayOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_away)) },
             text = {
@@ -3027,7 +3026,7 @@ internal fun CommerceSettings(
                 onPick = { timezone = it.key; timezonePick = false },
             )
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { workHoursOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_work_hours)) },
             text = {
@@ -3150,7 +3149,7 @@ internal fun CommerceSettings(
         var longitude by remember(current?.extra) {
             mutableStateOf(extra["long"]?.takeIf { it != "0" && it != "0.0" }.orEmpty())
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { locationOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_location)) },
             text = {
@@ -3220,7 +3219,7 @@ internal fun CommerceSettings(
         var description by remember(current?.subtitle) {
             mutableStateOf(current?.subtitle.orEmpty())
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { introOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_business_intro)) },
             text = {
@@ -3277,7 +3276,7 @@ internal fun CommerceSettings(
 
     rightsBot?.let { (bot, initialRights) ->
         var rights by remember(bot.id) { mutableStateOf(initialRights) }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { rightsBot = null },
             title = {
                 Text(
@@ -3322,7 +3321,7 @@ internal fun CommerceSettings(
 
     exceptionUser?.let { user ->
         var refund by remember(user.id) { mutableStateOf(false) }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { exceptionUser = null },
             title = { Text(stringResource(R.string.settings_commerce_paid_messages_exception)) },
             text = {
@@ -3358,7 +3357,7 @@ internal fun CommerceSettings(
     priceChannel?.let { channel ->
         var price by remember(channel.id) { mutableStateOf("0") }
         var broadcastAllowed by remember(channel.id) { mutableStateOf(false) }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { priceChannel = null },
             title = { Text(stringResource(R.string.settings_commerce_paid_messages_price)) },
             text = {
@@ -3408,7 +3407,7 @@ internal fun CommerceSettings(
         var privacyPeer by remember(chat.id, message.id.id) {
             mutableStateOf<PeerChoice?>(null)
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { reactionTarget = null },
             title = { Text(stringResource(R.string.settings_commerce_paid_reaction)) },
             text = {
@@ -3473,7 +3472,7 @@ internal fun CommerceSettings(
     if (giftCodeOpen) {
         var code by remember { mutableStateOf("") }
         val checked = state.giftCode
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { giftCodeOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_redeem_gift_code)) },
             text = {
@@ -3591,7 +3590,7 @@ private fun CheckoutDialog(
     var password by remember(form?.formId) { mutableStateOf("") }
     var shippingOption by remember(form?.formId) { mutableStateOf<String?>(null) }
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -3824,7 +3823,7 @@ private fun DateTimePickerDialog(
     val dateState = rememberDatePickerState()
     val timeState = rememberTimePickerState()
     if (pickedDate == null) {
-        DatePickerDialog(
+        AppDatePickerDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(onClick = {
@@ -3840,7 +3839,7 @@ private fun DateTimePickerDialog(
             DatePicker(state = dateState)
         }
     } else {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.settings_commerce_choose_time)) },
             text = { TimePicker(state = timeState) },

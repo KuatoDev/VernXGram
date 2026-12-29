@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CancellationException
@@ -64,6 +63,7 @@ import id.vern.xgram.feature.chats.R
 import id.vern.xgram.feature.chats.live.RtmpBroadcastPhase
 import id.vern.xgram.feature.chats.live.RtmpBroadcaster
 import id.vern.xgram.network.bridge.MtprotoClient
+import id.vern.xgram.core.ui.components.AppDialog
 
 /** Signaling for one live story call over the MTProto bridge. */
 internal class LiveCallSignaling(
@@ -416,7 +416,7 @@ internal fun LiveBroadcastDialog(
         (rtmp && broadcastState.phase == RtmpBroadcastPhase.Connecting) ||
         (!rtmp && engineState.mediaState == GroupCallMediaState.Connecting)
 
-    Dialog(
+    AppDialog(
         onDismissRequest = { end() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

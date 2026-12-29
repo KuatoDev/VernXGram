@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -166,7 +167,7 @@ private fun ProviderRequirement(
 }
 
 @Composable
-internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) {
+internal fun PasskeysSettings(component: SettingsComponent, innerPadding: PaddingValues) {
     val state by component.passkeys.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var providerInfoExpanded by rememberSaveable { mutableStateOf(false) }
@@ -187,8 +188,13 @@ internal fun PasskeysSettings(component: SettingsComponent, modifier: Modifier) 
         }
     }
     LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 24.dp,
+            top = innerPadding.calculateTopPadding() + 24.dp,
+            end = 24.dp,
+            bottom = 24.dp,
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "introduction") {

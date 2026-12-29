@@ -1,11 +1,14 @@
 package id.vern.xgram.feature.settings.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.common.DebugLog
 import id.vern.xgram.core.common.DebugStats
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import id.vern.xgram.core.ui.components.ItemPosition
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.components.SettingsTile
@@ -47,7 +51,7 @@ import id.vern.xgram.feature.settings.settingsSearchIndex
 @Composable
 internal fun SettingsSearch(
     component: SettingsComponent,
-    modifier: Modifier = Modifier,
+    innerPadding: PaddingValues,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val entries = remember(component.debugNotifications) {
@@ -67,40 +71,55 @@ internal fun SettingsSearch(
     }
     val results = remember(resolved, query) { filterSettingsSearch(resolved, query) }
     val focusRequester = remember { FocusRequester() }
-    Column(
-        modifier = modifier
+    AppTopBarScrollLayout(
+        modifier = Modifier
             .fillMaxSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = 720.dp),
-    ) {
-        SearchField(
-            query = query,
-            onQueryChanged = { query = it },
-            placeholder = stringResource(R.string.settings_search_hint),
-            closeLabel = stringResource(R.string.settings_logs_search_clear),
-            focusRequester = focusRequester,
-            autoFocus = true,
-        )
+        header = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = innerPadding.calculateTopPadding()),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface),
+                ) {
+                    SearchField(
+                        query = query,
+                        onQueryChanged = { query = it },
+                        placeholder = stringResource(R.string.settings_search_hint),
+                        closeLabel = stringResource(R.string.settings_logs_search_clear),
+                        focusRequester = focusRequester,
+                        autoFocus = true,
+                    )
+                }
+            }
+        },
+    ) { headerHeight ->
+        Box(modifier = Modifier.fillMaxSize()) {
         if (query.isBlank()) {
             Text(
                 text = stringResource(R.string.settings_search_hint_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                modifier = Modifier.padding(top = headerHeight).padding(horizontal = 20.dp, vertical = 16.dp),
             )
         } else if (results.isEmpty()) {
             Text(
                 text = stringResource(R.string.settings_search_no_results, query.trim()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                modifier = Modifier.padding(top = headerHeight).padding(horizontal = 20.dp, vertical = 16.dp),
             )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    top = 8.dp,
+                    top = headerHeight + 8.dp,
                     end = 16.dp,
                     bottom = WindowInsets.navigationBars.asPaddingValues()
                         .calculateBottomPadding() + 16.dp,
@@ -147,6 +166,7 @@ internal fun SettingsSearch(
                     )
                 }
             }
+        }
         }
     }
 }

@@ -44,7 +44,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -54,14 +53,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -90,7 +87,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import id.vern.xgram.core.ui.components.AppAlertDialog
@@ -116,6 +112,10 @@ import id.vern.xgram.feature.dialog.TextToolsAction
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateColorAsState
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
+import id.vern.xgram.core.ui.components.AppModalBottomSheet
+import id.vern.xgram.core.ui.components.AppDialog
+import id.vern.xgram.core.ui.components.AppTopBar
 
 @Composable
 internal fun DialogTranslationMenu(
@@ -205,7 +205,7 @@ private fun TranslationBarActions(
                 IconButton(onClick = { expanded = true }, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.Outlined.MoreVert, stringResource(R.string.dialog_tools_settings), Modifier.size(20.dp))
                 }
-                DropdownMenu(
+                AppDropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                     shape = RoundedCornerShape(20.dp),
@@ -423,7 +423,7 @@ private fun AiWritingSheet(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { keyboard?.hide() }
     MaterialTheme(motionScheme = gatedMotionScheme()) {
-        ModalBottomSheet(
+        AppModalBottomSheet(
             onDismissRequest = {
                 onBack()
                 if (managing) scope.launch { sheetState.show() }
@@ -477,7 +477,7 @@ private fun TextToolsPage(
     BackHandler(onBack = onBack)
     val motion = MaterialTheme.motionScheme
     val visible = remember { MutableTransitionState(false).apply { targetState = true } }
-    Dialog(
+    AppDialog(
         onDismissRequest = onBack,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
@@ -499,7 +499,7 @@ private fun TextToolsPage(
                         .safeDrawingPadding()
                         .imePadding(),
                 ) {
-                    TopAppBar(
+                    AppTopBar(
                         title = { Text(title) },
                         navigationIcon = {
                             IconButton(onClick = onBack) {
@@ -969,7 +969,7 @@ private fun ToneEditor(
     LaunchedEffect(tools.toneBusy, tools.toneError, submitted) {
         if (submitted && !tools.toneBusy && tools.toneError == null) onDismiss()
     }
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

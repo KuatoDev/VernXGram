@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Reorder
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +52,7 @@ import id.vern.xgram.core.models.ForumTopicsView
 import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.components.UnreadBadge
 import id.vern.xgram.feature.dialog.R
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
 /** Overflow menu switching this chat between the topic list and topic tabs. */
 @Composable
@@ -70,7 +70,7 @@ internal fun TopicsViewMenu(
                 contentDescription = stringResource(R.string.dialog_topics_view),
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.dialog_topics_view_list)) },
                 leadingIcon = {

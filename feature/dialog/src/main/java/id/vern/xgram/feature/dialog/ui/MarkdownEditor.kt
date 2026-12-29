@@ -57,7 +57,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -105,6 +104,7 @@ import id.vern.xgram.core.ui.components.SettingsChoiceGroup
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
+import id.vern.xgram.core.ui.components.AppModalBottomSheet
 
 internal fun shouldShowFullScreenEditor(
     text: String,
@@ -610,7 +610,7 @@ internal fun MarkdownEditorScreen(
     }
     if (more) {
         MaterialTheme(motionScheme = gatedMotionScheme()) {
-            ModalBottomSheet(onDismissRequest = { more = false }) {
+            AppModalBottomSheet(onDismissRequest = { more = false }) {
                 Column(
                     Modifier
                         .navigationBarsPadding()

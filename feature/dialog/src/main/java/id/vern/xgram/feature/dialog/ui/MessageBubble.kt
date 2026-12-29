@@ -13,8 +13,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +61,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -93,7 +91,6 @@ import id.vern.xgram.core.ui.components.AppAlertDialog
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withTimeoutOrNull
 import id.vern.xgram.core.common.AccountLocalSettings
 import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.ifAnimations
@@ -152,6 +149,7 @@ fun MessageBubble(
     onLongPress: (() -> Unit)? = null,
     onOpenMenu: ((Offset) -> Unit)? = null,
     passClicks: Boolean = false,
+    isListScrolling: () -> Boolean = { false },
     quoted: Message? = null,
     quotedSender: String? = null,
     album: List<Message> = emptyList(),
@@ -428,31 +426,33 @@ fun MessageBubble(
                             if (!selectable && !passClicks && onOpenMenu != null) {
                                 val openMenu = rememberUpdatedState(onOpenMenu)
                                 val hold = rememberUpdatedState(onLongPress)
+                                val listScrolling = rememberUpdatedState(isListScrolling)
                                 Modifier.onGloballyPositioned {
                                         bubblePosition.value = it.positionInWindow()
                                     }.pointerInput(hasSpoiler) {
-                                        if (hasSpoiler) {
-                                            menuOrHold(
-                                                onTap = {
-                                                    spoilersVisible = !spoilersVisible
-                                                    openMenu.value.invoke(bubblePosition.value)
-                                                },
-                                                onLongPress = {
+                                        var pressWhileScrolling = false
+                                        detectTapGestures(
+                                            onPress = {
+                                                pressWhileScrolling = listScrolling.value.invoke()
+                                            },
+                                            onTap = {
+                                                if (!pressWhileScrolling) {
+                                                    if (hasSpoiler) {
+                                                        spoilersVisible = !spoilersVisible
+                                                        openMenu.value.invoke(bubblePosition.value)
+                                                    } else {
+                                                        openMenu.value.invoke(bubblePosition.value + it)
+                                                    }
+                                                }
+                                            },
+                                            onLongPress = {
+                                                if (!pressWhileScrolling) {
                                                     hold.value?.invoke() ?: openMenu.value.invoke(
                                                         bubblePosition.value,
                                                     )
-                                                },
-                                            )
-                                        } else {
-                                            menuOrHold(
-                                                onTap = { openMenu.value.invoke(bubblePosition.value + it) },
-                                                onLongPress = {
-                                                    hold.value?.invoke() ?: openMenu.value.invoke(
-                                                        bubblePosition.value,
-                                                    )
-                                                },
-                                            )
-                                        }
+                                                }
+                                            },
+                                        )
                                     }
                             } else if (!selectable && !passClicks && (onLongPress != null || hasSpoiler)) {
                                 Modifier.combinedClickable(
@@ -1375,56 +1375,6 @@ private object FillMaxWidthInBubble : LayoutModifier {
         measurable: IntrinsicMeasurable,
         width: Int,
     ): Int = measurable.maxIntrinsicHeight(width)
-}
-
-private suspend fun PointerInputScope.menuOrHold(
-    onTap: (Offset) -> Unit,
-    onLongPress: () -> Unit,
-) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        val slop = viewConfiguration.touchSlop
-        var claimed = false
-        val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis + 48) {
-            var current = down
-            while (current.pressed) {
-                val event = awaitPointerEvent()
-                val change =
-                    event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull false
-                if (change.isConsumed) {
-                    claimed = true
-                    return@withTimeoutOrNull false
-                }
-                val delta = change.position - down.position
-                if (delta.x * delta.x + delta.y * delta.y > slop * slop) {
-                    return@withTimeoutOrNull false
-                }
-                current = change
-            }
-            true
-        }
-        when {
-            released == true -> {
-                down.consume()
-                onTap(down.position)
-            }
-
-            released == false || claimed || down.isConsumed -> {
-                return@awaitEachGesture
-            }
-
-            else -> {
-                onLongPress()
-            }
-        }
-        if (released != null) return@awaitEachGesture
-        while (true) {
-            val event = awaitPointerEvent()
-            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-            if (!change.pressed) break
-            change.consume()
-        }
-    }
 }
 
 @Composable

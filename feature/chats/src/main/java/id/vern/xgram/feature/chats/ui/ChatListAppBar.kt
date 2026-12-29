@@ -34,8 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +67,7 @@ import id.vern.xgram.network.bridge.session.ProxyConnectionStatus
 import id.vern.xgram.network.http.MediaRepository
 import java.io.File
 import id.vern.xgram.core.ui.AppAnimatedContent
-import id.vern.xgram.core.ui.appAnimateColorAsState
+import id.vern.xgram.core.ui.components.AppTopBar
 
 /**
  * One single-row header. At the top of the list it shows the account's display name (with its
@@ -119,22 +117,13 @@ internal fun ChatsTopBar(
     archiveLabel: String,
     onOpenArchive: (() -> Unit)? = null,
 ) {
-    // Pinned single-row bar: it never moves, only its surface tone and content change.
-    val containerColor by appAnimateColorAsState(
-        targetValue = if (atTop) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "appBarContainer",
-    )
+    // Pinned single-row bar: it never moves, only its content changes.
     val subtitleText = if (atTop) null else folderSubtitle
     val subtitleSlot: @Composable () -> Unit = {
         AppBarSubtitle(text = subtitleText)
     }
 
-    TopAppBar(
+    AppTopBar(
         title = {
             AppBarTitle(
                 topTitle = topTitle,
@@ -208,10 +197,6 @@ internal fun ChatsTopBar(
                 onOpenArchive = onOpenArchive,
             )
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
-            scrolledContainerColor = containerColor,
-        ),
     )
 }
 

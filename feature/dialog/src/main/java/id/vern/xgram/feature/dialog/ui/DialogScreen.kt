@@ -10,6 +10,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
@@ -31,7 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -582,7 +583,7 @@ internal fun DialogScreen(
         loadingNewer = state.loadingNewer,
         prefetchingOlder = state.prefetchingOlder,
     )
-    Scaffold(
+    AppScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -662,591 +663,613 @@ internal fun DialogScreen(
                 LocalComposerChrome provides composerChrome,
                 LocalComposerFillsScreen provides composerFillsScreen,
             ) {
-                Column(
+                val sponsoredState = rememberSponsoredState(
+                    client = component.client,
+                    chatId = state.chatId,
+                    isChannel = state.isChannel,
+                )
+                // The history viewport fills the screen and scrolls
+                // behind the frosted top bar; the pinned rows stay in
+                // the header, whose measured height is the history's
+                // top content padding, so the resting layout and the
+                // composer flow are unchanged.
+                AppTopBarScrollLayout(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(top = inner.calculateTopPadding())
                         .imePadding(),
-                ) {
-                    if (topicsView == ForumTopicsView.Tabs && state.inForumTopic) {
-                        TopicTabStrip(
-                            topics = state.topics,
-                            currentTopicId = state.threadTopId,
-                            hasMore = state.hasMoreTopics,
-                            onSelect = component::onSwitchTopic,
-                            onLoadMore = component::onLoadMoreTopics,
-                        )
-                    }
-                    val selectedActions = selectedMessageIds.value.singleOrNull()?.let { id ->
-                        state.messages.firstOrNull { it.id.id == id }
-                            ?.let { messageMenuActions(state, it) }
-                    }
-                    if (selectedActions?.providerRequired == true) TextToolsProviderHint()
-                    AppAnimatedVisibility(
-                        visible = showSearch,
-                        enter = (fadeIn() + expandVertically())
-                            .ifAnimations(animationsEnabled()),
-                        exit = (fadeOut() + shrinkVertically())
-                            .ifAnimations(animationsEnabled()),
-                    ) {
-                        SearchField(
-                            query = state.searchQuery,
-                            onQueryChanged = component::onSearch,
-                            placeholder = stringResource(R.string.dialog_search),
-                            closeLabel = stringResource(R.string.dialog_search_clear),
-                            focusRequester = searchFocus,
-                            autoFocus = showSearch,
-                            busy = state.searching,
-                            busyLabel = stringResource(R.string.dialog_inline_loading),
-                        )
-                    }
-                    val translationFailures = chatTranslationFailures(
-                        state.textTools,
-                        chatBarVisible = !showSearch,
-                        selectedError = selectedActions?.translationError,
-                        onAction = component::onTextTools,
-                    )
-                    val failures = buildList {
-                        state.historyError?.let { add(DialogRequestFailure("history", it, component::onRefresh)) }
-                        state.error?.let { add(DialogRequestFailure("chat", it)) }
-                        addAll(translationFailures)
-                    }
-                    val translationRetrying = state.textTools.chatRetrying ||
-                        (state.textTools.availabilityRetrying &&
-                            ((!showSearch && state.textTools.hasChatTranslationRequestContext) ||
-                                (selectedActions != null && state.textTools.manualEnabled)))
-                    val retrying = state.historyRetrying || translationRetrying
-                    if (failures.isNotEmpty() || retrying) {
-                        DialogRequestNotice(failures, retrying)
-                    } else {
-                        AppSyncProgress(
-                            sync = if (state.messages.isEmpty() && state.loading) AppSyncStatus.Hidden else syncStatus,
-                        )
-                    }
-                    if (archiving) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    val sharedOnline = rememberDisplayUpgradeOnline()
-                    CompositionLocalProvider(
-                        LocalDialogMedia provides component.mediaRepository,
-                        LocalDisplayUpgradeOnline provides sharedOnline,
-                    ) {
-                        if (state.composerPanel == ComposerPanels.ATTACH) {
-                            AttachSheet(
-                                hasGalleryAccess = galleryAccess,
-                                accessDenied = galleryAccessDenied,
-                                canSendPhotos = state.canSendPhotos,
-                                canSendFiles = state.canSendPlain || state.canSendPhotos,
-                                media = deviceMedia,
-                                mediaLoading = deviceMedia.isEmpty() && !deviceMediaFailed,
-                                mediaFailed = deviceMediaFailed,
-                                pickers = AttachSheetPickers(
-                                    gifs = state.savedGifs,
-                                    gifsLoaded = state.savedGifsLoaded,
-                                    gifsError = state.savedGifsError,
-                                    stickerSets = state.stickerSets,
-                                    loadedStickerPacks = state.loadedStickerPacks,
-                                    stickersLoaded = state.stickerSetsLoaded,
-                                    stickersError = state.stickerSetsError,
-                                    mediaRepository = component.mediaRepository,
-                                ),
-                                onRequestAccess = { galleryAccessLauncher.launch(AttachGalleryAccess.required()) },
-                                onRetryMedia = {
-                                    deviceMediaFailed = false
-                                    deviceMediaWanted = deviceMedia.size + AttachMediaStore.PageSize
-                                },
-                                onReloadPickers = component::onReloadPickerContent,
-                                onLoadMoreMedia = {
-                                    if (!deviceMediaComplete) {
+                    header = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = inner.calculateTopPadding()),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surface),
+                            ) {
+                                if (topicsView == ForumTopicsView.Tabs && state.inForumTopic) {
+                                    TopicTabStrip(
+                                        topics = state.topics,
+                                        currentTopicId = state.threadTopId,
+                                        hasMore = state.hasMoreTopics,
+                                        onSelect = component::onSwitchTopic,
+                                        onLoadMore = component::onLoadMoreTopics,
+                                    )
+                                }
+                                val selectedActions = selectedMessageIds.value.singleOrNull()?.let { id ->
+                                    state.messages.firstOrNull { it.id.id == id }
+                                        ?.let { messageMenuActions(state, it) }
+                                }
+                                if (selectedActions?.providerRequired == true) TextToolsProviderHint()
+                                AppAnimatedVisibility(
+                                    visible = showSearch,
+                                    enter = (fadeIn() + expandVertically())
+                                        .ifAnimations(animationsEnabled()),
+                                    exit = (fadeOut() + shrinkVertically())
+                                        .ifAnimations(animationsEnabled()),
+                                ) {
+                                    SearchField(
+                                        query = state.searchQuery,
+                                        onQueryChanged = component::onSearch,
+                                        placeholder = stringResource(R.string.dialog_search),
+                                        closeLabel = stringResource(R.string.dialog_search_clear),
+                                        focusRequester = searchFocus,
+                                        autoFocus = showSearch,
+                                        busy = state.searching,
+                                        busyLabel = stringResource(R.string.dialog_inline_loading),
+                                    )
+                                }
+                                val translationFailures = chatTranslationFailures(
+                                    state.textTools,
+                                    chatBarVisible = !showSearch,
+                                    selectedError = selectedActions?.translationError,
+                                    onAction = component::onTextTools,
+                                )
+                                val failures = buildList {
+                                    state.historyError?.let { add(DialogRequestFailure("history", it, component::onRefresh)) }
+                                    state.error?.let { add(DialogRequestFailure("chat", it)) }
+                                    addAll(translationFailures)
+                                }
+                                val translationRetrying = state.textTools.chatRetrying ||
+                                    (state.textTools.availabilityRetrying &&
+                                        ((!showSearch && state.textTools.hasChatTranslationRequestContext) ||
+                                            (selectedActions != null && state.textTools.manualEnabled)))
+                                val retrying = state.historyRetrying || translationRetrying
+                                if (failures.isNotEmpty() || retrying) {
+                                    DialogRequestNotice(failures, retrying)
+                                } else {
+                                    AppSyncProgress(
+                                        sync = if (state.messages.isEmpty() && state.loading) AppSyncStatus.Hidden else syncStatus,
+                                    )
+                                }
+                                if (archiving) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                SponsoredNotice(sponsoredState)
+                            }
+                        }
+                    },
+                ) { headerHeight ->
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        val sharedOnline = rememberDisplayUpgradeOnline()
+                        CompositionLocalProvider(
+                            LocalDialogMedia provides component.mediaRepository,
+                            LocalDisplayUpgradeOnline provides sharedOnline,
+                        ) {
+                            if (state.composerPanel == ComposerPanels.ATTACH) {
+                                AttachSheet(
+                                    hasGalleryAccess = galleryAccess,
+                                    accessDenied = galleryAccessDenied,
+                                    canSendPhotos = state.canSendPhotos,
+                                    canSendFiles = state.canSendPlain || state.canSendPhotos,
+                                    media = deviceMedia,
+                                    mediaLoading = deviceMedia.isEmpty() && !deviceMediaFailed,
+                                    mediaFailed = deviceMediaFailed,
+                                    pickers = AttachSheetPickers(
+                                        gifs = state.savedGifs,
+                                        gifsLoaded = state.savedGifsLoaded,
+                                        gifsError = state.savedGifsError,
+                                        stickerSets = state.stickerSets,
+                                        loadedStickerPacks = state.loadedStickerPacks,
+                                        stickersLoaded = state.stickerSetsLoaded,
+                                        stickersError = state.stickerSetsError,
+                                        mediaRepository = component.mediaRepository,
+                                    ),
+                                    onRequestAccess = { galleryAccessLauncher.launch(AttachGalleryAccess.required()) },
+                                    onRetryMedia = {
                                         deviceMediaFailed = false
-                                        deviceMediaWanted =
-                                            deviceMedia.size + AttachMediaStore.PageSize
-                                    }
-                                },
-                                onSendMedia = { items ->
-                                    attachScope.launch {
-                                        val picked = items.mapNotNull { item ->
-                                            copyPickedMedia(
-                                                context,
-                                                item.uri,
-                                                item.kind,
-                                                if (item.kind == "video") "mp4" else "jpg",
+                                        deviceMediaWanted = deviceMedia.size + AttachMediaStore.PageSize
+                                    },
+                                    onReloadPickers = component::onReloadPickerContent,
+                                    onLoadMoreMedia = {
+                                        if (!deviceMediaComplete) {
+                                            deviceMediaFailed = false
+                                            deviceMediaWanted =
+                                                deviceMedia.size + AttachMediaStore.PageSize
+                                        }
+                                    },
+                                    onSendMedia = { items ->
+                                        attachScope.launch {
+                                            val picked = items.mapNotNull { item ->
+                                                copyPickedMedia(
+                                                    context,
+                                                    item.uri,
+                                                    item.kind,
+                                                    if (item.kind == "video") "mp4" else "jpg",
+                                                )
+                                            }
+                                            sendPickedMedia(
+                                                component,
+                                                composer,
+                                                picked,
+                                                attachSingle = true,
                                             )
                                         }
-                                        sendPickedMedia(
-                                            component,
-                                            composer,
-                                            picked,
-                                            attachSingle = true,
+                                    },
+                                    onPickPhoto = {
+                                        photoPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
+                                        )
+                                    },
+                                    onPickVideo = {
+                                        videoPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+                                        )
+                                    },
+                                    onPickFile = {
+                                        filePicker.launch(arrayOf("*/*"))
+                                    },
+                                    onPickArchive = if (state.canSendPlain) {
+                                        { archivePicker.launch(arrayOf("*/*")) }
+                                    } else {
+                                        null
+                                    },
+                                    onSendLocation = sendLocation,
+                                    canSendLocation = state.canView && state.canSendPlain,
+                                    onCreatePoll = if (state.canCreatePoll && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                        { pollCreation = true }
+                                    } else {
+                                        null
+                                    },
+                                    onCreateChecklist = if (state.canCreateChecklist && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                        { checklistCreation = true }
+                                    } else {
+                                        null
+                                    },
+                                    onSendContact = if (state.canView && state.canSendPlain && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                        { contactCreation = true }
+                                    } else {
+                                        null
+                                    },
+                                    onToggleRich = if (state.canView && state.canSendPlain && !state.sending && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                        { component.onSetRichComposer(!state.richComposer) }
+                                    } else {
+                                        null
+                                    },
+                                    richSelected = state.richComposer,
+                                    onOpenCamera = if (state.canSendPhotos) {
+                                        {
+                                            component.onMediaCreation(
+                                                id.vern.xgram.feature.dialog.MediaCreationAction.Open(
+                                                    id.vern.xgram.feature.dialog.MediaCreationSurface.Camera,
+                                                ),
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onRecord = if (state.canSendPlain) {
+                                        {
+                                            component.onMediaCreation(
+                                                id.vern.xgram.feature.dialog.MediaCreationAction.Open(
+                                                    id.vern.xgram.feature.dialog.MediaCreationSurface.Recorder,
+                                                ),
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onCreateSticker = {
+                                        component.onMediaCreation(
+                                            id.vern.xgram.feature.dialog.MediaCreationAction.Open(
+                                                id.vern.xgram.feature.dialog.MediaCreationSurface.StickerCreate,
+                                            ),
+                                        )
+                                    },
+                                    // The sheet closes itself exactly once; a toggle here would double-dismiss it.
+                                    onDismiss = component::onCloseAttachSheet,
+                                    requestHide = attachHide,
+                                )
+                            }
+                            if (locationPicker) {
+                                LocationPickerSheet(
+                                    place = locationDraft?.let { GeoPlace(it.first, it.second) },
+                                    locating = locating || liveLocating,
+                                    mapTiles = component.mediaRepository?.mapTiles,
+                                    onSend = {
+                                        val draft = locationDraft ?: return@LocationPickerSheet
+                                        cancelLiveFix()
+                                        component.onSendLocation(draft.first, draft.second)
+                                        locationPicker = false
+                                        locating = false
+                                    },
+                                    onShareLive = if (component.liveLocationControlsAvailable) {
+                                        ({ period ->
+                                            cancelLiveFix()
+                                            val generation = liveLocationGeneration
+                                            liveLocating = true
+                                            liveLocationJob = attachScope.launch {
+                                                try {
+                                                    val fix = currentLocation(
+                                                        context, allowCached = false
+                                                    )
+                                                    val permitted = ContextCompat.checkSelfPermission(
+                                                        context,
+                                                        android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                                    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                                                        context,
+                                                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                                                    ) == PackageManager.PERMISSION_GRANTED
+                                                    if (generation == liveLocationGeneration && locationPicker) {
+                                                        if (fix != null && permitted) {
+                                                            component.onSendLocation(
+                                                                fix.first,
+                                                                fix.second,
+                                                                period,
+                                                            )
+                                                            locationPicker = false
+                                                        } else {
+                                                            snackbarHostState.showSnackbar(
+                                                                context.getString(
+                                                                    if (permitted) R.string.dialog_location_unavailable else R.string.dialog_location_permission_needed,
+                                                                ),
+                                                            )
+                                                        }
+                                                    }
+                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                    throw cancelled
+                                                } catch (_: Exception) {
+                                                    if (generation == liveLocationGeneration && locationPicker) {
+                                                        snackbarHostState.showSnackbar(
+                                                            context.getString(R.string.dialog_location_unavailable),
+                                                        )
+                                                    }
+                                                } finally {
+                                                    if (generation == liveLocationGeneration) {
+                                                        liveLocating = false
+                                                    }
+                                                }
+                                            }
+                                        })
+                                    } else {
+                                        null
+                                    },
+                                    onDismiss = {
+                                        cancelLiveFix()
+                                        locationPicker = false
+                                        locating = false
+                                    },
+                                )
+                            }
+                            EmojiStickerGifPanel(
+                                visible = state.composerPanel == ComposerPanels.EMOJI,
+                                tab = state.emojiTab,
+                                gifs = state.savedGifs,
+                                stickerSets = state.stickerSets,
+                                emojiSets = state.emojiSets,
+                                openPack = state.openStickerPack,
+                                loadedPacks = state.loadedStickerPacks,
+                                loadingPackIds = state.loadingStickerPackIds,
+                                failedPackIds = state.failedStickerPackIds,
+                                mediaRepository = component.mediaRepository,
+                                stickerLoaded = state.stickerSetsLoaded,
+                                stickerError = state.stickerSetsError,
+                                emojiLoaded = state.emojiSetsLoaded,
+                                gifsLoaded = state.savedGifsLoaded,
+                                gifsError = state.savedGifsError,
+                                onTab = component::onSetEmojiTab,
+                                onInsertEmoji = { glyph ->
+                                    composer.value = insertComposerText(composer.value, glyph)
+                                    component.onDraftChanged(composer.value.text)
+                                },
+                                onInsertCustomEmoji = { documentId ->
+                                    val before = composer.value
+                                    val offset = before.selection.min
+                                    val glyph = "🙂"
+                                    composer.value = insertComposerText(before, glyph)
+                                    val entities = remapTextEntities(
+                                        before.text,
+                                        composer.value.text,
+                                        state.draftEntities,
+                                    ) + TextEntity(
+                                        "custom_emoji",
+                                        offset,
+                                        glyph.length,
+                                        documentId.toString(),
+                                    )
+                                    component.onDraftChanged(composer.value.text)
+                                    component.onDraftEntities(entities)
+                                },
+                                onOpenPack = { pack ->
+                                    component.onOpenStickerPack(
+                                        pack.id,
+                                        pack.accessHash,
+                                    )
+                                },
+                                onSendSticker = component::onSendSticker,
+                                stickerSuggestionsEmoticon = state.stickerSuggestionsEmoticon,
+                                stickerSuggestionIds = state.stickerSuggestionIds,
+                                stickerSuggestionsLoading = state.stickerSuggestionsLoading,
+                                stickerSuggestionsError = state.stickerSuggestionsError,
+                                onLoadStickerSuggestions = component::onLoadStickerSuggestions,
+                                onSendSuggestedSticker = component::onSendSuggestedSticker,
+                                onSendSavedGif = component::onSendSavedGif,
+                                gifSearchQuery = state.gifSearchQuery,
+                                gifSearchResults = state.gifSearchResults,
+                                gifSearchLoading = state.gifSearchLoading,
+                                gifSearchError = state.gifSearchError,
+                                onGifSearch = component::onSearchGifs,
+                                onGifSearchMore = component::onLoadMoreGifSearch,
+                                onSendGifSearchResult = component::onSendGifSearchResult,
+                                onDismiss = component::onToggleEmojiPanel,
+                                onPickerDocumentsVisible = component::onPickerDocumentsVisible,
+                                onPickerGifsVisible = component::onPickerGifsVisible,
+                                onPickerClosed = component::onPickerClosed,
+                            )
+                        }
+                        if (state.pinnedListOpen) {
+                            PinnedMessagesSheet(
+                                messages = state.pinnedMessages,
+                                pinnedIndex = state.pinnedIndex,
+                                senders = state.senders,
+                                mediaRepository = component.mediaRepository,
+                                textTools = state.textTools,
+                                onVisible = { component.onTextTools(TextToolsAction.VisiblePreviews(it, pinnedList = true)) },
+                                onJump = component::onJumpToPinned,
+                                onDismiss = component::onClosePinnedList,
+                            )
+                        }
+                        val listId = peerListId.value
+                        if (listId != null) {
+                            val users = if (peerListKind.value == "poll") {
+                                state.pollVoters[listId]
+                            } else {
+                                state.reactionUsers[listId]
+                            }
+                            val viewerPage =
+                                (if (peerListKind.value == "poll") state.pollVoterPages else state.reactionPages)[listId]
+                            LaunchedEffect(listId, peerListKind.value) {
+                                val initialKey = peerListFilter.value
+                                if (peerListKind.value != "poll" && !initialKey.isNullOrBlank() &&
+                                    initialKey != id.vern.xgram.core.models.PEER_LIST_FILTER_ALL
+                                ) {
+                                    val (emoticon, documentId) = peerListChipChoice(initialKey)
+                                    component.onLoadFilteredReactionUsers(listId, emoticon, documentId)
+                                }
+                                if (viewerPage == null) {
+                                    if (peerListKind.value == "poll") {
+                                        component.onLoadPollVoters(listId)
+                                    } else {
+                                        component.onLoadReactionUsers(listId)
+                                    }
+                                }
+                            }
+                            PeerListSheet(
+                                kind = peerListKind.value,
+                                users = users,
+                                poll = if (peerListKind.value == "poll") {
+                                    state.messages.firstOrNull { it.id.id == listId }?.poll
+                                } else {
+                                    null
+                                },
+                                initialFilter = peerListFilter.value,
+                                page = viewerPage,
+                                onLoadMore = {
+                                    if (peerListKind.value == "poll") {
+                                        component.onLoadPollVoters(listId)
+                                    } else {
+                                        component.onLoadReactionUsers(listId)
+                                    }
+                                },
+                                filteredUsers = if (peerListKind.value == "poll") {
+                                    null
+                                } else {
+                                    { key ->
+                                        val (emoticon, documentId) = peerListChipChoice(key)
+                                        state.filteredReactionUsers[
+                                            id.vern.xgram.feature.dialog.store.filteredReactionKey(
+                                                listId,
+                                                emoticon,
+                                                documentId,
+                                            ),
+                                        ]
+                                    }
+                                },
+                                filteredPage = if (peerListKind.value == "poll") {
+                                    null
+                                } else {
+                                    { key ->
+                                        val (emoticon, documentId) = peerListChipChoice(key)
+                                        state.filteredReactionPages[
+                                            id.vern.xgram.feature.dialog.store.filteredReactionKey(
+                                                listId,
+                                                emoticon,
+                                                documentId,
+                                            ),
+                                        ]
+                                    }
+                                },
+                                onFilterSelected = if (peerListKind.value == "poll") {
+                                    null
+                                } else {
+                                    { key ->
+                                        val (emoticon, documentId) = peerListChipChoice(key)
+                                        component.onLoadFilteredReactionUsers(
+                                            listId,
+                                            emoticon,
+                                            documentId,
                                         )
                                     }
                                 },
-                                onPickPhoto = {
+                                onLoadMoreFiltered = if (peerListKind.value == "poll") {
+                                    null
+                                } else {
+                                    { key ->
+                                        val (emoticon, documentId) = peerListChipChoice(key)
+                                        component.onLoadFilteredReactionUsers(
+                                            listId,
+                                            emoticon,
+                                            documentId,
+                                        )
+                                    }
+                                },
+                                mediaRepository = component.mediaRepository,
+                                viewerAvatar = { viewer ->
+                                    viewer.avatarCacheKey?.let {
+                                        component.mediaRepository?.cachedFile(
+                                            it,
+                                        )
+                                    } ?: component.mediaRepository?.cachedAvatar(
+                                        PeerId(viewer.peerId.value),
+                                    )
+                                },
+                                onOpenProfile = { id ->
+                                    peerListId.value = null
+                                    peerListKind.value = null
+                                    peerListFilter.value = null
+                                    component.onOpenPeer(PeerId(id))
+                                },
+                                onDismiss = {
+                                    peerListId.value = null
+                                    peerListKind.value = null
+                                    peerListFilter.value = null
+                                },
+                            )
+                        }
+                        DialogHistoryPane(
+                                component = component,
+                                state = state,
+                                composer = composer,
+                                selectingMessageId = selectingMessageId,
+                                selectedMessageIds = selectedMessageIds,
+                                openedPack = openedPack,
+                                instantViewUrl = instantViewUrl,
+                                instantViewHash = instantViewHash,
+                                pendingDeleteIds = pendingDeleteIds,
+                                taskDraftFor = taskDraftFor,
+                                peerListId = peerListId,
+                                peerListKind = peerListKind,
+                                peerListFilter = peerListFilter,
+                                clipboard = clipboard,
+                                attachScope = attachScope,
+                                sponsoredState = sponsoredState,
+                                modifier = Modifier.weight(1f),
+                                topContentPadding = headerHeight,
+                            )
+                            if (pollCreation || checklistCreation) {
+                                MessageCreationSheet(
+                                    if (checklistCreation) MessageCreationKind.Checklist else MessageCreationKind.Poll,
+                                    if (checklistCreation) state.checklistAdmissionId else state.pollAdmissionId,
+                                    state.sending,
+                                    state.error,
+                                    component::onSendPoll,
+                                    component::onSendChecklist,
+                                    onDismiss = {
+                                        pollCreation = false
+                                        checklistCreation = false
+                                    },
+                                    allowed = (if (checklistCreation) state.canCreateChecklist else state.canCreatePoll) && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
+                                )
+                            }
+                            if (contactCreation) {
+                                ContactSendSheet(
+                                    admissionId = state.contactAdmissionId,
+                                    busy = state.sending,
+                                    error = state.error,
+                                    onSend = component::onSendContacts,
+                                    onDismiss = { contactCreation = false },
+                                    allowed = state.canView && state.canSendPlain && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
+                                )
+                            }
+                            MediaCreationHost(
+                                component = component,
+                                state = state,
+                                composer = composer,
+                            )
+                            DialogScreenDialogs(
+                                component = component,
+                                state = state,
+                                composer = composer,
+                                openedPack = openedPack,
+                                instantViewUrl = instantViewUrl,
+                                instantViewHash = instantViewHash,
+                                pendingDeleteIds = pendingDeleteIds,
+                                taskDraftFor = taskDraftFor,
+                                taskDraft = taskDraft,
+                                onPhotos = {
                                     photoPicker.launch(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
                                     )
                                 },
-                                onPickVideo = {
-                                    videoPicker.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
-                                    )
-                                },
-                                onPickFile = {
-                                    filePicker.launch(arrayOf("*/*"))
-                                },
-                                onPickArchive = if (state.canSendPlain) {
-                                    { archivePicker.launch(arrayOf("*/*")) }
-                                } else {
-                                    null
-                                },
-                                onSendLocation = sendLocation,
-                                canSendLocation = state.canView && state.canSendPlain,
-                                onCreatePoll = if (state.canCreatePoll && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
-                                    { pollCreation = true }
-                                } else {
-                                    null
-                                },
-                                onCreateChecklist = if (state.canCreateChecklist && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
-                                    { checklistCreation = true }
-                                } else {
-                                    null
-                                },
-                                onSendContact = if (state.canView && state.canSendPlain && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
-                                    { contactCreation = true }
-                                } else {
-                                    null
-                                },
-                                onToggleRich = if (state.canView && state.canSendPlain && !state.sending && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
-                                    { component.onSetRichComposer(!state.richComposer) }
-                                } else {
-                                    null
-                                },
-                                richSelected = state.richComposer,
-                                onOpenCamera = if (state.canSendPhotos) {
-                                    {
-                                        component.onMediaCreation(
-                                            id.vern.xgram.feature.dialog.MediaCreationAction.Open(
-                                                id.vern.xgram.feature.dialog.MediaCreationSurface.Camera,
+                                onResumeLiveLocation = { id ->
+                                    val permitted = ContextCompat.checkSelfPermission(
+                                        context,
+                                        android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+                                        context,
+                                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (permitted) {
+                                        component.onResumeLiveLocation(id)
+                                    } else {
+                                        pendingResumeId = id
+                                        pendingResumeKey = component.liveLocationControlKey
+                                        resumePermission.launch(
+                                            arrayOf(
+                                                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                                android.Manifest.permission.ACCESS_COARSE_LOCATION,
                                             ),
                                         )
                                     }
-                                } else {
-                                    null
                                 },
-                                onRecord = if (state.canSendPlain) {
-                                    {
-                                        component.onMediaCreation(
-                                            id.vern.xgram.feature.dialog.MediaCreationAction.Open(
-                                                id.vern.xgram.feature.dialog.MediaCreationSurface.Recorder,
-                                            ),
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
-                                onCreateSticker = {
-                                    component.onMediaCreation(
-                                        id.vern.xgram.feature.dialog.MediaCreationAction.Open(
-                                            id.vern.xgram.feature.dialog.MediaCreationSurface.StickerCreate,
-                                        ),
-                                    )
-                                },
-                                // The sheet closes itself exactly once; a toggle here would double-dismiss it.
-                                onDismiss = component::onCloseAttachSheet,
-                                requestHide = attachHide,
-                            )
-                        }
-                        if (locationPicker) {
-                            LocationPickerSheet(
-                                place = locationDraft?.let { GeoPlace(it.first, it.second) },
-                                locating = locating || liveLocating,
-                                mapTiles = component.mediaRepository?.mapTiles,
-                                onSend = {
-                                    val draft = locationDraft ?: return@LocationPickerSheet
-                                    cancelLiveFix()
-                                    component.onSendLocation(draft.first, draft.second)
-                                    locationPicker = false
-                                    locating = false
-                                },
-                                onShareLive = if (component.liveLocationControlsAvailable) {
-                                    ({ period ->
-                                        cancelLiveFix()
-                                        val generation = liveLocationGeneration
-                                        liveLocating = true
-                                        liveLocationJob = attachScope.launch {
-                                            try {
-                                                val fix = currentLocation(
-                                                    context, allowCached = false
+                                onReplaceAttachment = if (state.editing?.let {
+                                        it.outgoing && !it.pending && it.id.id > 0 && !it.mediaCacheKey.isNullOrBlank() && (it.mediaKind in setOf(
+                                            "photo",
+                                            "video",
+                                        ) && state.canSendPhotos || it.mediaKind == "document" && state.canSendPlain)
+                                    } == true) {
+                                    ({
+                                        val target = component.state.value.editing
+                                        if (target != null && !component.state.value.sending) {
+                                            replacementId = target.id.id
+                                            replacementKey = target.mediaCacheKey.orEmpty()
+                                            replacementKind = target.mediaKind.orEmpty()
+                                            if (replacementKind == "document") {
+                                                replacementFilePicker.launch(
+                                                    arrayOf("*/*"),
                                                 )
-                                                val permitted = ContextCompat.checkSelfPermission(
-                                                    context,
-                                                    android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                                ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
-                                                    context,
-                                                    android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                                                ) == PackageManager.PERMISSION_GRANTED
-                                                if (generation == liveLocationGeneration && locationPicker) {
-                                                    if (fix != null && permitted) {
-                                                        component.onSendLocation(
-                                                            fix.first,
-                                                            fix.second,
-                                                            period,
-                                                        )
-                                                        locationPicker = false
-                                                    } else {
-                                                        snackbarHostState.showSnackbar(
-                                                            context.getString(
-                                                                if (permitted) R.string.dialog_location_unavailable else R.string.dialog_location_permission_needed,
-                                                            ),
-                                                        )
-                                                    }
-                                                }
-                                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                                throw cancelled
-                                            } catch (_: Exception) {
-                                                if (generation == liveLocationGeneration && locationPicker) {
-                                                    snackbarHostState.showSnackbar(
-                                                        context.getString(R.string.dialog_location_unavailable),
-                                                    )
-                                                }
-                                            } finally {
-                                                if (generation == liveLocationGeneration) {
-                                                    liveLocating = false
-                                                }
+                                            } else {
+                                                replacementVisualPicker.launch(
+                                                    PickVisualMediaRequest(
+                                                        if (replacementKind == "video") {
+                                                            ActivityResultContracts.PickVisualMedia.VideoOnly
+                                                        } else {
+                                                            ActivityResultContracts.PickVisualMedia.ImageOnly
+                                                        },
+                                                    ),
+                                                )
                                             }
                                         }
                                     })
                                 } else {
                                     null
                                 },
-                                onDismiss = {
-                                    cancelLiveFix()
-                                    locationPicker = false
-                                    locating = false
+                                onFile = { filePicker.launch(arrayOf("*/*")) },
+                                onLocation = sendLocation,
+                                onCloseAttachAnimated = {
+                                    attachHide.value?.invoke() ?: component.onCloseAttachSheet()
                                 },
                             )
-                        }
-                        EmojiStickerGifPanel(
-                            visible = state.composerPanel == ComposerPanels.EMOJI,
-                            tab = state.emojiTab,
-                            gifs = state.savedGifs,
-                            stickerSets = state.stickerSets,
-                            emojiSets = state.emojiSets,
-                            openPack = state.openStickerPack,
-                            loadedPacks = state.loadedStickerPacks,
-                            loadingPackIds = state.loadingStickerPackIds,
-                            failedPackIds = state.failedStickerPackIds,
-                            mediaRepository = component.mediaRepository,
-                            stickerLoaded = state.stickerSetsLoaded,
-                            stickerError = state.stickerSetsError,
-                            emojiLoaded = state.emojiSetsLoaded,
-                            gifsLoaded = state.savedGifsLoaded,
-                            gifsError = state.savedGifsError,
-                            onTab = component::onSetEmojiTab,
-                            onInsertEmoji = { glyph ->
-                                composer.value = insertComposerText(composer.value, glyph)
-                                component.onDraftChanged(composer.value.text)
-                            },
-                            onInsertCustomEmoji = { documentId ->
-                                val before = composer.value
-                                val offset = before.selection.min
-                                val glyph = "🙂"
-                                composer.value = insertComposerText(before, glyph)
-                                val entities = remapTextEntities(
-                                    before.text,
-                                    composer.value.text,
-                                    state.draftEntities,
-                                ) + TextEntity(
-                                    "custom_emoji",
-                                    offset,
-                                    glyph.length,
-                                    documentId.toString(),
-                                )
-                                component.onDraftChanged(composer.value.text)
-                                component.onDraftEntities(entities)
-                            },
-                            onOpenPack = { pack ->
-                                component.onOpenStickerPack(
-                                    pack.id,
-                                    pack.accessHash,
-                                )
-                            },
-                            onSendSticker = component::onSendSticker,
-                            stickerSuggestionsEmoticon = state.stickerSuggestionsEmoticon,
-                            stickerSuggestionIds = state.stickerSuggestionIds,
-                            stickerSuggestionsLoading = state.stickerSuggestionsLoading,
-                            stickerSuggestionsError = state.stickerSuggestionsError,
-                            onLoadStickerSuggestions = component::onLoadStickerSuggestions,
-                            onSendSuggestedSticker = component::onSendSuggestedSticker,
-                            onSendSavedGif = component::onSendSavedGif,
-                            gifSearchQuery = state.gifSearchQuery,
-                            gifSearchResults = state.gifSearchResults,
-                            gifSearchLoading = state.gifSearchLoading,
-                            gifSearchError = state.gifSearchError,
-                            onGifSearch = component::onSearchGifs,
-                            onGifSearchMore = component::onLoadMoreGifSearch,
-                            onSendGifSearchResult = component::onSendGifSearchResult,
-                            onDismiss = component::onToggleEmojiPanel,
-                            onPickerDocumentsVisible = component::onPickerDocumentsVisible,
-                            onPickerGifsVisible = component::onPickerGifsVisible,
-                            onPickerClosed = component::onPickerClosed,
-                        )
                     }
-                    if (state.pinnedListOpen) {
-                        PinnedMessagesSheet(
-                            messages = state.pinnedMessages,
-                            pinnedIndex = state.pinnedIndex,
-                            senders = state.senders,
-                            mediaRepository = component.mediaRepository,
-                            textTools = state.textTools,
-                            onVisible = { component.onTextTools(TextToolsAction.VisiblePreviews(it, pinnedList = true)) },
-                            onJump = component::onJumpToPinned,
-                            onDismiss = component::onClosePinnedList,
-                        )
-                    }
-                    val listId = peerListId.value
-                    if (listId != null) {
-                        val users = if (peerListKind.value == "poll") {
-                            state.pollVoters[listId]
-                        } else {
-                            state.reactionUsers[listId]
-                        }
-                        val viewerPage =
-                            (if (peerListKind.value == "poll") state.pollVoterPages else state.reactionPages)[listId]
-                        LaunchedEffect(listId, peerListKind.value) {
-                            val initialKey = peerListFilter.value
-                            if (peerListKind.value != "poll" && !initialKey.isNullOrBlank() &&
-                                initialKey != id.vern.xgram.core.models.PEER_LIST_FILTER_ALL
-                            ) {
-                                val (emoticon, documentId) = peerListChipChoice(initialKey)
-                                component.onLoadFilteredReactionUsers(listId, emoticon, documentId)
-                            }
-                            if (viewerPage == null) {
-                                if (peerListKind.value == "poll") {
-                                    component.onLoadPollVoters(listId)
-                                } else {
-                                    component.onLoadReactionUsers(listId)
-                                }
-                            }
-                        }
-                        PeerListSheet(
-                            kind = peerListKind.value,
-                            users = users,
-                            poll = if (peerListKind.value == "poll") {
-                                state.messages.firstOrNull { it.id.id == listId }?.poll
-                            } else {
-                                null
-                            },
-                            initialFilter = peerListFilter.value,
-                            page = viewerPage,
-                            onLoadMore = {
-                                if (peerListKind.value == "poll") {
-                                    component.onLoadPollVoters(listId)
-                                } else {
-                                    component.onLoadReactionUsers(listId)
-                                }
-                            },
-                            filteredUsers = if (peerListKind.value == "poll") {
-                                null
-                            } else {
-                                { key ->
-                                    val (emoticon, documentId) = peerListChipChoice(key)
-                                    state.filteredReactionUsers[
-                                        id.vern.xgram.feature.dialog.store.filteredReactionKey(
-                                            listId,
-                                            emoticon,
-                                            documentId,
-                                        ),
-                                    ]
-                                }
-                            },
-                            filteredPage = if (peerListKind.value == "poll") {
-                                null
-                            } else {
-                                { key ->
-                                    val (emoticon, documentId) = peerListChipChoice(key)
-                                    state.filteredReactionPages[
-                                        id.vern.xgram.feature.dialog.store.filteredReactionKey(
-                                            listId,
-                                            emoticon,
-                                            documentId,
-                                        ),
-                                    ]
-                                }
-                            },
-                            onFilterSelected = if (peerListKind.value == "poll") {
-                                null
-                            } else {
-                                { key ->
-                                    val (emoticon, documentId) = peerListChipChoice(key)
-                                    component.onLoadFilteredReactionUsers(
-                                        listId,
-                                        emoticon,
-                                        documentId,
-                                    )
-                                }
-                            },
-                            onLoadMoreFiltered = if (peerListKind.value == "poll") {
-                                null
-                            } else {
-                                { key ->
-                                    val (emoticon, documentId) = peerListChipChoice(key)
-                                    component.onLoadFilteredReactionUsers(
-                                        listId,
-                                        emoticon,
-                                        documentId,
-                                    )
-                                }
-                            },
-                            mediaRepository = component.mediaRepository,
-                            viewerAvatar = { viewer ->
-                                viewer.avatarCacheKey?.let {
-                                    component.mediaRepository?.cachedFile(
-                                        it,
-                                    )
-                                } ?: component.mediaRepository?.cachedAvatar(
-                                    PeerId(viewer.peerId.value),
-                                )
-                            },
-                            onOpenProfile = { id ->
-                                peerListId.value = null
-                                peerListKind.value = null
-                                peerListFilter.value = null
-                                component.onOpenPeer(PeerId(id))
-                            },
-                            onDismiss = {
-                                peerListId.value = null
-                                peerListKind.value = null
-                                peerListFilter.value = null
-                            },
-                        )
-                    }
-                    val sponsoredState = rememberSponsoredState(
-                        client = component.client,
-                        chatId = state.chatId,
-                        isChannel = state.isChannel,
-                    )
-                    SponsoredNotice(sponsoredState)
-                    DialogHistoryPane(
-                            component = component,
-                            state = state,
-                            composer = composer,
-                            selectingMessageId = selectingMessageId,
-                            selectedMessageIds = selectedMessageIds,
-                            openedPack = openedPack,
-                            instantViewUrl = instantViewUrl,
-                            instantViewHash = instantViewHash,
-                            pendingDeleteIds = pendingDeleteIds,
-                            taskDraftFor = taskDraftFor,
-                            peerListId = peerListId,
-                            peerListKind = peerListKind,
-                            peerListFilter = peerListFilter,
-                            clipboard = clipboard,
-                            attachScope = attachScope,
-                            sponsoredState = sponsoredState,
-                        )
-                        if (pollCreation || checklistCreation) {
-                            MessageCreationSheet(
-                                if (checklistCreation) MessageCreationKind.Checklist else MessageCreationKind.Poll,
-                                if (checklistCreation) state.checklistAdmissionId else state.pollAdmissionId,
-                                state.sending,
-                                state.error,
-                                component::onSendPoll,
-                                component::onSendChecklist,
-                                onDismiss = {
-                                    pollCreation = false
-                                    checklistCreation = false
-                                },
-                                allowed = (if (checklistCreation) state.canCreateChecklist else state.canCreatePoll) && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
-                            )
-                        }
-                        if (contactCreation) {
-                            ContactSendSheet(
-                                admissionId = state.contactAdmissionId,
-                                busy = state.sending,
-                                error = state.error,
-                                onSend = component::onSendContacts,
-                                onDismiss = { contactCreation = false },
-                                allowed = state.canView && state.canSendPlain && !state.draftUnsupported && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null,
-                            )
-                        }
-                        MediaCreationHost(
-                            component = component,
-                            state = state,
-                            composer = composer,
-                        )
-                        DialogScreenDialogs(
-                            component = component,
-                            state = state,
-                            composer = composer,
-                            openedPack = openedPack,
-                            instantViewUrl = instantViewUrl,
-                            instantViewHash = instantViewHash,
-                            pendingDeleteIds = pendingDeleteIds,
-                            taskDraftFor = taskDraftFor,
-                            taskDraft = taskDraft,
-                            onPhotos = {
-                                photoPicker.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
-                                )
-                            },
-                            onResumeLiveLocation = { id ->
-                                val permitted = ContextCompat.checkSelfPermission(
-                                    context,
-                                    android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
-                                    context,
-                                    android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                                ) == PackageManager.PERMISSION_GRANTED
-                                if (permitted) {
-                                    component.onResumeLiveLocation(id)
-                                } else {
-                                    pendingResumeId = id
-                                    pendingResumeKey = component.liveLocationControlKey
-                                    resumePermission.launch(
-                                        arrayOf(
-                                            android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                            android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                                        ),
-                                    )
-                                }
-                            },
-                            onReplaceAttachment = if (state.editing?.let {
-                                    it.outgoing && !it.pending && it.id.id > 0 && !it.mediaCacheKey.isNullOrBlank() && (it.mediaKind in setOf(
-                                        "photo",
-                                        "video",
-                                    ) && state.canSendPhotos || it.mediaKind == "document" && state.canSendPlain)
-                                } == true) {
-                                ({
-                                    val target = component.state.value.editing
-                                    if (target != null && !component.state.value.sending) {
-                                        replacementId = target.id.id
-                                        replacementKey = target.mediaCacheKey.orEmpty()
-                                        replacementKind = target.mediaKind.orEmpty()
-                                        if (replacementKind == "document") {
-                                            replacementFilePicker.launch(
-                                                arrayOf("*/*"),
-                                            )
-                                        } else {
-                                            replacementVisualPicker.launch(
-                                                PickVisualMediaRequest(
-                                                    if (replacementKind == "video") {
-                                                        ActivityResultContracts.PickVisualMedia.VideoOnly
-                                                    } else {
-                                                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                                                    },
-                                                ),
-                                            )
-                                        }
-                                    }
-                                })
-                            } else {
-                                null
-                            },
-                            onFile = { filePicker.launch(arrayOf("*/*")) },
-                            onLocation = sendLocation,
-                            onCloseAttachAnimated = {
-                                attachHide.value?.invoke() ?: component.onCloseAttachSheet()
-                            },
-                        )
                 }
             }
         }
@@ -1304,7 +1327,7 @@ private fun BotPaymentDialog(
         payment.validatedInfo?.shippingOptions.isNullOrEmpty() || shippingId != null
     val cardReady = cardId.isNotBlank() &&
         (!payment.passwordMissing || password.isNotEmpty())
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onCancel,
         title = {
             Text(

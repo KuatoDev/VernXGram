@@ -63,7 +63,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -72,6 +71,7 @@ import kotlinx.coroutines.launch
 import id.vern.xgram.core.models.UploadItem
 import id.vern.xgram.feature.dialog.R
 import java.io.File
+import id.vern.xgram.core.ui.components.AppDialog
 
 internal enum class CameraMode { Photo, Video, VideoNote }
 
@@ -85,7 +85,7 @@ internal fun CameraSheet(
 ) {
     var mode by remember { mutableStateOf(CameraMode.Photo) }
     var recordingActive by remember { mutableStateOf(false) }
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
@@ -141,7 +141,7 @@ internal fun RecorderSheet(
 ) {
     var videoNote by remember { mutableStateOf(false) }
     var recordingActive by remember { mutableStateOf(false) }
-    Dialog(
+    AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {

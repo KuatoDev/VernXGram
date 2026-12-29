@@ -48,7 +48,6 @@ import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.WavingHand
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -90,6 +89,7 @@ import id.vern.xgram.core.ui.components.RollingNumberText
 import id.vern.xgram.feature.profile.ProfileComponent
 import id.vern.xgram.feature.profile.ProfileStore
 import id.vern.xgram.feature.profile.R
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
 internal class GmContext(
     val component: ProfileComponent,
@@ -516,7 +516,7 @@ internal fun <T> GmDropdownRow(
                 modifier = Modifier.size(20.dp),
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { (value, optionLabel) ->
                 DropdownMenuItem(
                     text = { Text(optionLabel) },

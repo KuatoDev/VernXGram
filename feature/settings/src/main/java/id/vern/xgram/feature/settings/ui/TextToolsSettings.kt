@@ -75,7 +75,7 @@ import id.vern.xgram.core.ui.animationsEnabled
 @Composable
 internal fun TextToolsSettings(
     component: SettingsComponent,
-    modifier: Modifier = Modifier,
+    innerPadding: PaddingValues,
 ) {
     val accountId = component.activeAccountUserId
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
@@ -136,7 +136,7 @@ internal fun TextToolsSettings(
         else -> true
     }
 
-    SettingsPageList(innerPadding = PaddingValues(0.dp), modifier = modifier) {
+    SettingsPageList(innerPadding = innerPadding) {
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 Column(

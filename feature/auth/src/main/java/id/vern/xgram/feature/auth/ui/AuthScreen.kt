@@ -12,10 +12,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,12 +40,10 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,6 +76,7 @@ import id.vern.xgram.feature.auth.R
 import id.vern.xgram.feature.auth.normalizePhone
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateDpAsState
+import id.vern.xgram.core.ui.components.AppTopBar
 
 internal fun authStepOf(phase: AuthStore.Phase): Int? = when (phase) {
     AuthStore.Phase.PhoneEntry -> 0
@@ -195,14 +197,14 @@ fun AuthScreen(
         }
     }
 
-    Scaffold(
+    AppScaffold(
         modifier = modifier
             .fillMaxSize()
             .testTag(AuthTestTags.ROOT),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
+            AppTopBar(
                 title = {},
                 navigationIcon = {
                     if (canGoBack) {
@@ -216,9 +218,6 @@ fun AuthScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
                 actions = {
                     if (onOpenProxy != null) {
                         val label = stringResource(R.string.auth_connection)
@@ -248,21 +247,38 @@ fun AuthScreen(
             }
         },
     ) { inner ->
-        Box(
+        // The form viewport fills the screen and scrolls behind the
+        // frosted top bar; the scaffold top/bottom padding moves inside
+        // the scroll content and the column keeps at least the viewport
+        // height with centered arrangement, so the resting layout is
+        // unchanged.
+        val layoutDirection = LocalLayoutDirection.current
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(inner)
+                .padding(
+                    start = inner.calculateStartPadding(layoutDirection),
+                    end = inner.calculateEndPadding(layoutDirection),
+                )
                 .consumeWindowInsets(inner)
                 .imePadding(),
-            contentAlignment = Alignment.Center,
         ) {
+            val viewportHeight = maxHeight
             Column(
                 modifier = Modifier
+                    .align(Alignment.TopCenter)
                     .widthIn(max = AuthFormMaxWidth)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                    .heightIn(min = viewportHeight)
+                    .padding(
+                        start = 24.dp,
+                        top = inner.calculateTopPadding() + 8.dp,
+                        end = 24.dp,
+                        bottom = inner.calculateBottomPadding() + 8.dp,
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 MonogramLinearProgress(
                     visible = state.loadingUi.visible,

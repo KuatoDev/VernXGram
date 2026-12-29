@@ -3,6 +3,7 @@ package id.vern.xgram.feature.settings.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -50,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.xgram.core.common.DebugLog
 import id.vern.xgram.core.common.DebugLogKind
 import id.vern.xgram.core.ui.ExpressiveDefaults
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.feature.settings.R
 import java.io.File
@@ -103,7 +106,7 @@ internal fun SettingsLogs(
     shareFailed: Boolean,
     onQuery: (String) -> Unit,
     onKind: (DebugLogKind?) -> Unit,
-    modifier: Modifier = Modifier,
+    innerPadding: PaddingValues,
 ) {
     val revision by DebugLog.changes.collectAsStateWithLifecycle()
     val events = remember(revision, kind, query) { DebugLog.query(kind, query) }
@@ -137,14 +140,28 @@ internal fun SettingsLogs(
         filterKey = kind to query
     }
 
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
-            SearchField(
-                query = query,
-                onQueryChanged = onQuery,
-                placeholder = stringResource(R.string.settings_logs_search),
-                closeLabel = stringResource(R.string.settings_logs_search_clear),
-            )
+    AppTopBarScrollLayout(
+        modifier = Modifier
+            .fillMaxSize()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 720.dp),
+        header = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = innerPadding.calculateTopPadding()),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface),
+                ) {
+                    SearchField(
+                        query = query,
+                        onQueryChanged = onQuery,
+                        placeholder = stringResource(R.string.settings_logs_search),
+                        closeLabel = stringResource(R.string.settings_logs_search_clear),
+                    )
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -168,8 +185,19 @@ internal fun SettingsLogs(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
+                }
+            }
+        },
+    ) { headerHeight ->
+        Box(modifier = Modifier.fillMaxSize()) {
             if (events.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = headerHeight)
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(
                         text = stringResource(
                             if (bufferEmpty) {
@@ -183,7 +211,11 @@ internal fun SettingsLogs(
                     )
                 }
             } else {
-                LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(top = headerHeight),
+                ) {
                     items(events, key = { it.id }) { event ->
                         val expanded = expandedId == event.id
                         val error = event.kind == DebugLogKind.ERROR

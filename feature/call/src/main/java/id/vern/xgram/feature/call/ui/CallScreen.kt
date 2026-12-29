@@ -48,10 +48,8 @@ import androidx.compose.material.icons.outlined.StopScreenShare
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material.icons.outlined.VolumeUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -101,6 +99,7 @@ import id.vern.xgram.feature.call.SignalingMessage
 import id.vern.xgram.feature.call.isLive
 import org.webrtc.RendererCommon
 import org.webrtc.SurfaceViewRenderer
+import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
 private enum class PendingPermissionAction { StartOutgoing, Accept, EnableVideo, BluetoothRoute }
 
@@ -627,7 +626,7 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
         }
     }
     if (pickerOpen) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { pickerOpen = false },
             title = { Text(stringResource(R.string.call_add_participant)) },
             text = {
@@ -1006,7 +1005,7 @@ private fun AudioRouteButton(route: AudioRoute, onSelect: (AudioRoute) -> Unit) 
             },
             onClick = { expanded = true },
         )
-        DropdownMenu(
+        AppDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             shape = RoundedCornerShape(16.dp),

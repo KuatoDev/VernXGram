@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -110,6 +109,7 @@ import id.vern.xgram.core.ui.components.ChatWallpaper
 import id.vern.xgram.core.ui.components.LocalMediaAnimationEnabled
 import id.vern.xgram.core.ui.components.MediaScrollGate
 import id.vern.xgram.core.ui.components.MessageListSkeleton
+import id.vern.xgram.core.ui.components.RegisterBlurOverlayRoot
 import id.vern.xgram.core.ui.components.UnreadBadge
 import id.vern.xgram.core.ui.components.listItemMotion
 import id.vern.xgram.core.ui.components.toUiMessage
@@ -146,7 +146,7 @@ import id.vern.xgram.core.ui.appAnimateDpAsState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-internal fun ColumnScope.DialogHistoryPane(
+internal fun DialogHistoryPane(
     component: DialogComponent,
     state: DialogStore.State,
     composer: MutableState<TextFieldValue>,
@@ -163,6 +163,8 @@ internal fun ColumnScope.DialogHistoryPane(
     clipboard: androidx.compose.ui.platform.Clipboard,
     attachScope: kotlinx.coroutines.CoroutineScope,
     sponsoredState: SponsoredState? = null,
+    modifier: Modifier = Modifier,
+    topContentPadding: Dp = 0.dp,
 ) {
     val isSearching = state.searchQuery.isNotBlank()
     val displayMessages = remember(
@@ -208,7 +210,7 @@ internal fun ColumnScope.DialogHistoryPane(
     var previousFromCache by rememberSaveable(state.chatId.value) { mutableStateOf(false) }
     var previousCount by rememberSaveable(state.chatId.value) { mutableIntStateOf(0) }
     var previousNewestId by rememberSaveable(state.chatId.value) { mutableStateOf<Int?>(null) }
-    var menuMessageId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var menuMessageId by remember { mutableStateOf<Int?>(null) }
     var extraAction by remember { mutableStateOf<Pair<Message, MessageExtraAction>?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
     val menuVisibility = remember { MutableTransitionState(false) }
@@ -281,8 +283,7 @@ internal fun ColumnScope.DialogHistoryPane(
         label = "pinned-top-padding",
     )
     Box(
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .fillMaxWidth()
             .collapseComposerOnTap({ composer.value.selection.length > 0 }) {
                 composer.value = collapseComposerSelection(composer.value)
@@ -297,12 +298,13 @@ internal fun ColumnScope.DialogHistoryPane(
         )
         if (state.messages.isEmpty()) {
             if (state.loading) {
-                MessageListSkeleton(modifier = Modifier.fillMaxSize())
+                MessageListSkeleton(modifier = Modifier.fillMaxSize().padding(top = topContentPadding))
             } else {
                 Text(
                     text = stringResource(R.string.dialog_empty),
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(top = topContentPadding)
                         .padding(24.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -615,7 +617,7 @@ internal fun ColumnScope.DialogHistoryPane(
                     HistoryMessagesLazyList(
                         slice = slice,
                         listState = listState,
-                        topPadding = topPadding,
+                        topPadding = topContentPadding + topPadding,
                         messageHeads = messageHeads,
                         rowKeys = rowKeys,
                         messageById = messageById,
@@ -707,6 +709,7 @@ internal fun ColumnScope.DialogHistoryPane(
                 listState = listState,
                 messageHeads = messageHeads,
                 showPinned = showPinned,
+                topContentPadding = topContentPadding,
             )
             AppAnimatedVisibility(
                 visible = showPinned,
@@ -717,7 +720,7 @@ internal fun ColumnScope.DialogHistoryPane(
                 },
                 exit = (fadeOut() + slideOutVertically { -it })
                     .ifAnimations(animationsEnabled()),
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = topContentPadding),
             ) {
                 if (pinned != null) {
                     PinnedMessageBar(
@@ -1026,7 +1029,9 @@ private fun HistoryMessagesLazyList(
                         color = selectionColor,
                     )
                     .then(
-                        if (selectableForForwarding && selectingMessageId != message.id.id) {
+                        if (selectableForForwarding && selectingMessageId != message.id.id &&
+                            (multiSelecting || selectingMessageId != null)
+                        ) {
                             hold.onToggle = { local ->
                                 val window = hold.coordinates?.localToWindow(local)
                                 onApplyGesture(album, HistoryMessageGesture.Tap, window, false)
@@ -1191,6 +1196,7 @@ private fun HistoryMessagesLazyList(
                                     { component.onOpenPeer(PeerId(id)) }
                                 },
                                 passClicks = multiSelecting,
+                                isListScrolling = { listState.isScrollInProgress },
                                 onOpenMenu = if (multiSelecting || selectingMessageId != null) {
                                     null
                                 } else {
@@ -1249,6 +1255,10 @@ private fun HistoryMessagesLazyList(
                                 clippingEnabled = false,
                             ),
                         ) {
+                            // Register the menu popup root so a nested
+                            // overlay's backdrop snapshot captures this
+                            // menu below it.
+                            RegisterBlurOverlayRoot()
                             MessageActionMenu(
                                 expanded = menuExpanded,
                                 visibilityState = menuVisibility,
@@ -1485,6 +1495,7 @@ private fun BoxScope.HistoryDateOverlay(
     listState: androidx.compose.foundation.lazy.LazyListState,
     messageHeads: List<Pair<Int, Message>>,
     showPinned: Boolean,
+    topContentPadding: Dp = 0.dp,
 ) {
     var overlayDay by remember { mutableStateOf<Pair<LocalDate, Long>?>(null) }
     var dateOverlayVisible by remember { mutableStateOf(false) }
@@ -1518,7 +1529,7 @@ private fun BoxScope.HistoryDateOverlay(
         exit = fadeOut().ifAnimations(animationsEnabled()),
         modifier = Modifier
             .align(Alignment.TopCenter)
-            .padding(top = if (showPinned) 88.dp else 8.dp),
+            .padding(top = topContentPadding + if (showPinned) 88.dp else 8.dp),
     ) {
         overlayDay?.second?.let { epoch ->
             DialogDateSeparator(epochSeconds = epoch, zone = overlayZone)

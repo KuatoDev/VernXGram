@@ -99,7 +99,7 @@ internal fun historyMessageGesture(
                 showMenu = false,
             )
 
-            else -> HistoryGestureEffect(kept, textSelectionId, showMenu = true)
+            else -> HistoryGestureEffect(kept, textSelectionId, showMenu = false)
         }
 
         HistoryMessageGesture.LongPress -> when {

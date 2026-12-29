@@ -30,7 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +46,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +63,7 @@ import kotlin.math.absoluteValue
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateFloatAsState
+import id.vern.xgram.core.ui.components.LocalTopBarBackdropLayer
 
 /** Chrome auto-hide delay, per the Telegram convention. */
 private const val CHROME_HIDE_MILLIS = 3_000L
@@ -227,6 +232,7 @@ fun MediaViewerShell(
         animationSpec = if (dragging) snap() else MediaMotion.spatial(motion),
         label = "dragSettle",
     )
+    val mediaLayer = rememberGraphicsLayer()
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -241,7 +247,14 @@ fun MediaViewerShell(
             state = pagerState,
             beyondViewportPageCount = 1,
             key = { page -> album.items[page].id },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        mediaLayer.record { this@drawWithContent.drawContent() }
+                    }
+                    drawContent()
+                },
         ) { page ->
             val item = album.items.getOrNull(page) ?: return@HorizontalPager
             val active = page == currentIndex
@@ -316,6 +329,7 @@ fun MediaViewerShell(
             exit = fadeOut(chromeEffects) + slideOutVertically(chromeSpatial) { -it / 6 },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
+            CompositionLocalProvider(LocalTopBarBackdropLayer provides mediaLayer) {
             MediaTopBar(
                 title = headerTitle ?: current.senderName.orEmpty(),
                 date = current.dateLabel.orEmpty(),
@@ -334,6 +348,7 @@ fun MediaViewerShell(
                     )
                 },
             )
+            }
         }
 
         current.ttlSeconds?.let { ttl ->

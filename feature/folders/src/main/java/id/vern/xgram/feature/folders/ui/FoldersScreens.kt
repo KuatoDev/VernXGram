@@ -75,6 +75,7 @@ import id.vern.xgram.core.ui.AppearanceSettings
 import id.vern.xgram.core.ui.FolderIcon
 import id.vern.xgram.core.ui.FolderIconSettings
 import id.vern.xgram.core.ui.components.AppStatusBanner
+import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import id.vern.xgram.core.ui.components.AppSyncStatus
 import id.vern.xgram.core.ui.components.FolderIconPickerSheet
 import id.vern.xgram.core.ui.components.ItemPosition
@@ -113,18 +114,45 @@ fun FoldersListScreen(
     addSuggestedFolder: (suspend (String) -> id.vern.xgram.core.common.Outcome<Unit>)? = null,
 ) {
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
-    Column(modifier.fillMaxSize()) {
-        Spacer(Modifier.height(innerPadding.calculateTopPadding()))
-        AppStatusBanner(sync = AppSyncStatus.Hidden, error = state.error, onRetry = onRetry)
-        val rows = state.reorderableFolders
-        Box(Modifier.weight(1f)) {
+    val rows = state.reorderableFolders
+    AppTopBarScrollLayout(
+        modifier = modifier.fillMaxSize(),
+        header = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = innerPadding.calculateTopPadding()),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface),
+                ) {
+                    AppStatusBanner(sync = AppSyncStatus.Hidden, error = state.error, onRetry = onRetry)
+                }
+            }
+        },
+    ) { headerHeight ->
+        Box(Modifier.fillMaxSize()) {
             when {
                 !state.loaded -> {
-                    FoldersSkeleton()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = headerHeight),
+                    ) {
+                        FoldersSkeleton()
+                    }
                 }
 
                 state.folders.isEmpty() && state.error == null -> {
-                    FoldersEmptyState()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = headerHeight),
+                    ) {
+                        FoldersEmptyState()
+                    }
                 }
 
                 else -> {
@@ -137,7 +165,7 @@ fun FoldersListScreen(
                         contentPadding =
                             PaddingValues(
                                 start = 16.dp,
-                                top = 8.dp,
+                                top = headerHeight + 8.dp,
                                 end = 16.dp,
                                 bottom =
                                     WindowInsets.navigationBars
