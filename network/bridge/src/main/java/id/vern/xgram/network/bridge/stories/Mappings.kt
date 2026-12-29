@@ -10,7 +10,7 @@ import id.vern.xgram.core.models.StoryArchive
 import id.vern.xgram.core.models.StoryMediaKind
 import id.vern.xgram.core.models.StoryPrivacy
 import id.vern.xgram.core.models.StoryViewer
-import StoryViewsList
+import id.vern.xgram.core.models.StoryViewsList
 
 internal fun uniffi.monogram_mtproto.StoryDto.toModel(): Story = Story(
     peerId = PeerId(peerId),
