@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Gif
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -326,6 +327,7 @@ internal fun ChatRow(
     onPress: ((Boolean) -> Unit)? = null,
     folderTagLabel: String? = null,
     folderTagColor: Int? = null,
+    secretChat: Boolean = false,
 ) {
     RecompositionProbe("ChatRow", chat.id.value)
     val time =
@@ -386,7 +388,13 @@ internal fun ChatRow(
                         .size(ChatRowAvatarSize)
                         .navSharedBounds(
                             navChatAvatarKey(chat.id.value) +
-                                if (selectingRecipient) "#recipient" else "",
+                                if (selectingRecipient) {
+                                    "#recipient"
+                                } else if (secretChat) {
+                                    "#secret"
+                                } else {
+                                    ""
+                                },
                         )
                         .then(if (avatarClick != null) Modifier.clickable(onClick = avatarClick) else Modifier),
             ) {
@@ -438,8 +446,23 @@ internal fun ChatRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (secretChat) {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = stringResource(R.string.chats_secret_chat),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .size(ChatMutedMarkSize),
+                    )
+                }
                 Text(
                     text = title,
+                    color = if (secretChat) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        Color.Unspecified
+                    },
                     style =
                         if (loud) {
                             MaterialTheme.typography.titleMediumEmphasized
@@ -453,7 +476,13 @@ internal fun ChatRow(
                             .weight(1f, fill = false)
                             .navSharedBounds(
                                 navChatTitleKey(chat.id.value) +
-                                    if (selectingRecipient) "#recipient" else "",
+                                    if (selectingRecipient) {
+                                        "#recipient"
+                                    } else if (secretChat) {
+                                        "#secret"
+                                    } else {
+                                        ""
+                                    },
                             )
                             .heightIn(min = ChatRowTitleLineHeight),
                 )

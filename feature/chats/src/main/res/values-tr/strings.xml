@@ -258,4 +258,9 @@
     <string name="stories_viewer_unknown">Telegram kullanıcısı</string>
     <string name="chats_new_secret_chat">Yeni Gizli Sohbet</string>
     <string name="chats_new_secret_chat_hint">Gizli sohbet başlatmak için bir kişi seçin</string>
+    <string name="chats_secret_chat">Gizli sohbet</string>
+    <string name="chats_secret_chat_request_preview">Gizli sohbet başlatmak istiyor</string>
+    <string name="chats_secret_chat_waiting_preview">Kabul edilmesi bekleniyor</string>
+    <string name="chats_secret_chat_active_preview">Gizli sohbet başlatıldı</string>
+    <string name="chats_folder_menu">Klasör menüsü</string>
 </resources>

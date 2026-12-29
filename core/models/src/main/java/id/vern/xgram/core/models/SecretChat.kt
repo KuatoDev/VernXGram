@@ -134,6 +134,10 @@ data class SecretChatThread(
     val ttlSeconds: Int,
     val messages: List<SecretThreadMessage>,
     val lastError: String?,
+    /** Incoming messages/request not yet seen in the secret chatroom. */
+    val unreadCount: Int = 0,
+    /** Epoch seconds of the last request/message, for the chat-list row. */
+    val lastActivityDate: Long = 0,
 )
 
 data class SecretThreadMessage(

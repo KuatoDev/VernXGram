@@ -179,6 +179,8 @@ internal fun ChatsLazyList(
     leaveChannelLabel: String = "",
     onDeleteChat: ((Chat) -> Unit)? = null,
     bottomFabClearance: Boolean = false,
+    secretRows: List<Chat> = emptyList(),
+    onOpenSecretChat: (PeerId) -> Unit = {},
 ) {
     RecompositionProbe("ChatsLazyList")
     val context = LocalContext.current
@@ -205,7 +207,8 @@ internal fun ChatsLazyList(
         } else {
             0
         }
-    val leading = (if (showArchiveRow) 1 else 0) + (if (showLockedRow) 1 else 0)
+    val leading = (if (showArchiveRow) 1 else 0) + (if (showLockedRow) 1 else 0) +
+        secretRows.size
     LaunchedEffect(
         listState,
         paneIds.size,
@@ -313,7 +316,7 @@ internal fun ChatsLazyList(
         val searchBusy = searching && (searchLoading || searchLoadingMore)
         val searchHasRows =
             searchPeople.isNotEmpty() || searchChats.isNotEmpty() || searchMessages.isNotEmpty()
-        if (!loading && paneIds.isEmpty() && error == null && !searchBusy && !searchHasRows && (searchError == null || !searching)) {
+        if (!loading && paneIds.isEmpty() && secretRows.isEmpty() && error == null && !searchBusy && !searchHasRows && (searchError == null || !searching)) {
             item(key = "empty-state", contentType = "chat-chrome") {
                 Box(modifier = listItemMotion(index = 0)) {
                 FolderEmptyState(
@@ -326,6 +329,29 @@ internal fun ChatsLazyList(
                 )
                 }
             }
+        }
+        itemsIndexed(
+            items = secretRows,
+            key = { _, row -> "secret-${row.id.value}" },
+            contentType = { _, _ -> "secret-chat-row" },
+        ) { index, row ->
+            ChatRow(
+                chat = row,
+                selected = false,
+                savedMessages = false,
+                mediaRepository = mediaRepository,
+                showAvatar = showAvatar,
+                showReadStatus = showReadStatus,
+                hidePhotoPreviews = hidePhotoPreviews,
+                texts = texts,
+                secretChat = true,
+                onClick = { onOpenSecretChat(row.id) },
+                onAvatarClick = { onOpenSecretChat(row.id) },
+                modifier = chatListItemMotion(
+                    index = (if (showArchiveRow) 1 else 0) +
+                        (if (showLockedRow) 1 else 0) + index,
+                ),
+            )
         }
         itemsIndexed(
             items = paneIds,

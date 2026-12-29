@@ -111,4 +111,7 @@
     <string name="passcode_unlock">Unlock</string>
     <string name="passcode_use_device">Use fingerprint or device PIN</string>
     <string name="passcode_wrong">Wrong passcode</string>
+    <string name="push_secret_chat_title">Secret chat</string>
+    <string name="push_secret_chat_request">You have a secret chat request</string>
+    <string name="push_secret_chat_message">You have a new secret message</string>
 </resources>

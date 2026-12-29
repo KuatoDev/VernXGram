@@ -386,4 +386,31 @@ class SecretChatManagerTest {
         mediaDir.deleteRecursively()
         Unit
     }
+
+    @Test
+    fun incomingRequestIsUnreadNotifiesOnceAndMarkReadClears() = runBlocking {
+        val storage = FakeStorage()
+        val fake = FakeClient(storage)
+        val notices = mutableListOf<Pair<Long, Boolean>>()
+        val manager = SecretChatManager(
+            fake.client(),
+            storage,
+            onIncoming = { peer, requested -> notices += peer to requested },
+        )
+        val request = MtprotoUpdate.SecretChatChanged(chat("requested", adminId = 42L))
+        assertTrue(manager.onUpdate(request))
+        // A replayed update neither re-notifies nor double-counts unread.
+        assertTrue(manager.onUpdate(request))
+        val thread = manager.threads.value.single()
+        assertEquals("requested", thread.status)
+        assertEquals(1, thread.unreadCount)
+        assertTrue(thread.lastActivityDate > 0L)
+        assertEquals(listOf(42L to true), notices)
+
+        // Unread survives a reload from the durable blob.
+        val reloaded = SecretChatManager(fake.client(), storage)
+        assertEquals(1, reloaded.threads.value.single().unreadCount)
+        assertTrue(reloaded.markRead(7) is Outcome.Ok)
+        assertEquals(0, reloaded.threads.value.single().unreadCount)
+    }
 }

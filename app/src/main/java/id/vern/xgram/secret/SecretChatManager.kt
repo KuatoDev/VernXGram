@@ -35,6 +35,7 @@ import id.vern.xgram.core.models.SecretSentDate
 import id.vern.xgram.core.models.SecretThreadMessage
 import id.vern.xgram.network.bridge.MtprotoClient
 import id.vern.xgram.network.bridge.MtprotoUpdate
+import id.vern.xgram.push.NotificationPresenter
 
 /** Durable blob behind [SecretChatManager]; plaintext never leaves it unencrypted. */
 internal interface SecretChatStorage {
@@ -54,11 +55,20 @@ class SecretChatManager internal constructor(
     client: MtprotoClient,
     private val storage: SecretChatStorage,
     private val mediaDir: File? = null,
+    private val onIncoming: ((peerUserId: Long, requested: Boolean) -> Unit)? = null,
 ) : SecretChatGateway {
     constructor(context: Context, client: MtprotoClient, accountKey: String) : this(
         client,
         AndroidSecretChatStorage(context, accountKey),
         File(context.filesDir, "secret_media_$accountKey"),
+        onIncoming = { peerUserId, requested ->
+            NotificationPresenter.showSecretChat(
+                context = context.applicationContext,
+                peerUserId = peerUserId,
+                accountUserId = accountKey.toLongOrNull(),
+                requested = requested,
+            )
+        },
     )
 
     /** Refreshed by [obtain] when the account client is recreated. */
@@ -82,6 +92,8 @@ class SecretChatManager internal constructor(
         var ttlSeconds: Int,
         var pendingChat: SecretChatInfo?,
         var lastError: String?,
+        var unreadCount: Int = 0,
+        var lastActivityDate: Long = 0,
         val messages: MutableList<SecretThreadMessage> = mutableListOf(),
         val pendingMessages: MutableList<SecretIncomingMessage> = mutableListOf(),
     )
@@ -122,6 +134,8 @@ class SecretChatManager internal constructor(
                 ttlSeconds = record.ttlSeconds,
                 pendingChat = record.pendingChat,
                 lastError = record.lastError,
+                unreadCount = record.unreadCount,
+                lastActivityDate = record.lastActivityDate,
                 messages = record.messages.toMutableList(),
                 pendingMessages = record.pendingMessages.toMutableList(),
             )
@@ -318,6 +332,8 @@ class SecretChatManager internal constructor(
                         ttlSeconds = 0,
                         pendingChat = null,
                         lastError = null,
+                        lastActivityDate = transition.chat.date.toLong()
+                            .takeIf { it > 0 } ?: System.currentTimeMillis() / 1000,
                     )
                     records[record.chatId]?.pendingMessages?.let { queued ->
                         record.pendingMessages.addAll(queued)
@@ -371,7 +387,10 @@ class SecretChatManager internal constructor(
                 record.stateJson = result.value.stateJson
                 record.status = result.value.chat.state
                 record.fingerprintHex = result.value.fingerprintHex
-                if (result.value.error.isEmpty()) record.pendingChat = null
+                if (result.value.error.isEmpty()) {
+                    record.pendingChat = null
+                    record.unreadCount = 0
+                }
                 record.lastError = result.value.error.ifEmpty { null }
                 if (!persist()) {
                     storageError()
@@ -401,6 +420,7 @@ class SecretChatManager internal constructor(
                 }
                 is Outcome.Ok -> {
                     record.status = "discarded"
+                    record.unreadCount = 0
                     record.pendingChat = null
                     record.messages.forEach { deleteLocalFile(it.localPath) }
                     record.messages.clear()
@@ -415,6 +435,7 @@ class SecretChatManager internal constructor(
             is Outcome.Ok -> {
                 record.stateJson = result.value.stateJson
                 record.status = "discarded"
+                record.unreadCount = 0
                 record.messages.forEach { deleteLocalFile(it.localPath) }
                 record.messages.clear()
                 record.pendingMessages.clear()
@@ -463,6 +484,7 @@ class SecretChatManager internal constructor(
                     expiresAt = 0L,
                 )
                 record.messages += message
+                record.lastActivityDate = System.currentTimeMillis() / 1000
                 record.lastError = null
                 if (!persist()) {
                     // Nothing was transmitted yet; the rollback cannot
@@ -521,6 +543,7 @@ class SecretChatManager internal constructor(
                     media = result.value.media ?: media,
                     localPath = localCopy.absolutePath,
                 )
+                record.lastActivityDate = System.currentTimeMillis() / 1000
                 record.lastError = null
                 if (!persist()) {
                     storageError()
@@ -570,6 +593,7 @@ class SecretChatManager internal constructor(
                     expiresAt = 0L,
                     media = result.value.media,
                 )
+                record.lastActivityDate = System.currentTimeMillis() / 1000
                 record.lastError = null
                 if (!persist()) {
                     storageError()
@@ -721,8 +745,11 @@ class SecretChatManager internal constructor(
         val record = records[chatId]
             ?: return Outcome.Err("SECRET_CHAT_FAILED:unknown_chat")
         if (record.status != "active" || record.stateJson.isEmpty()) {
-            return Outcome.Ok(Unit)
+            if (record.unreadCount == 0) return Outcome.Ok(Unit)
+            record.unreadCount = 0
+            return if (persist()) Outcome.Ok(Unit) else storageError()
         }
+        record.unreadCount = 0
         if (!flushPending(record)) {
             return Outcome.Err(record.lastError ?: "SECRET_CHAT_FAILED:flush_failed")
         }
@@ -806,6 +833,7 @@ class SecretChatManager internal constructor(
                         ttlSeconds = 0,
                         pendingChat = null,
                         lastError = result.value.error.ifEmpty { null },
+                        lastActivityDate = chat.date.toLong(),
                     )
                     records[record.chatId]?.pendingMessages?.let { queued ->
                         record.pendingMessages.addAll(queued)
@@ -835,8 +863,13 @@ class SecretChatManager internal constructor(
                     ttlSeconds = 0,
                     pendingChat = chat,
                     lastError = null,
+                    unreadCount = 1,
+                    lastActivityDate = chat.date.toLong()
+                        .takeIf { it > 0 } ?: System.currentTimeMillis() / 1000,
                 )
-                return persist()
+                val saved = persist()
+                if (saved) onIncoming?.invoke(chat.adminId, true)
+                return saved
             }
             if (chat.state == "discarded") return true
             // Unknown waiting/active chat: keep a named record so the
@@ -851,18 +884,23 @@ class SecretChatManager internal constructor(
                 ttlSeconds = 0,
                 pendingChat = chat,
                 lastError = "SECRET_CHAT_FAILED:handshake_state_missing",
+                lastActivityDate = chat.date.toLong(),
             )
             return persist()
         }
         if (existing.stateJson.isEmpty()) {
+            val newlyRequested = chat.state == "requested" && existing.status != "requested"
             when (chat.state) {
                 "requested" -> {
                     existing.pendingChat = chat
                     existing.status = "requested"
                     if (existing.peerUserId == 0L) existing.peerUserId = chat.adminId
+                    if (newlyRequested) existing.unreadCount += 1
+                    if (chat.date > 0) existing.lastActivityDate = chat.date.toLong()
                 }
                 "discarded" -> {
                     existing.status = "discarded"
+                    existing.unreadCount = 0
                     existing.pendingChat = null
                     existing.pendingMessages.clear()
                 }
@@ -870,9 +908,14 @@ class SecretChatManager internal constructor(
                     existing.status = chat.state
                     existing.pendingChat = chat
                     existing.lastError = "SECRET_CHAT_FAILED:handshake_state_missing"
+                    if (chat.date > 0) existing.lastActivityDate = chat.date.toLong()
                 }
             }
-            return persist()
+            val saved = persist()
+            if (saved && newlyRequested && existing.peerUserId > 0) {
+                onIncoming?.invoke(existing.peerUserId, true)
+            }
+            return saved
         }
         when (val result = client.applySecretChatUpdate(existing.stateJson, chat)) {
             is Outcome.Err -> {
@@ -888,6 +931,7 @@ class SecretChatManager internal constructor(
                     existing.fingerprintHex = result.value.fingerprintHex
                 }
                 if (existing.status == "discarded") {
+                    existing.unreadCount = 0
                     existing.messages.forEach { deleteLocalFile(it.localPath) }
                     existing.messages.clear()
                     existing.pendingMessages.clear()
@@ -904,7 +948,8 @@ class SecretChatManager internal constructor(
         return drainPendingMessages(existing)
     }
 
-    private fun applyProcessResult(record: Record, outcome: SecretProcessOutcome) {
+    private fun applyProcessResult(record: Record, outcome: SecretProcessOutcome): Int {
+        var added = 0
         record.stateJson = outcome.stateJson
         if (outcome.fingerprintHex.isNotEmpty()) {
             record.fingerprintHex = outcome.fingerprintHex
@@ -918,6 +963,11 @@ class SecretChatManager internal constructor(
                 (plain.text.isNotEmpty() || plain.media != null) &&
                 record.messages.none { it.randomId == plain.randomId }
             ) {
+                added += 1
+                record.unreadCount += 1
+                if (plain.date.toLong() > record.lastActivityDate) {
+                    record.lastActivityDate = plain.date.toLong()
+                }
                 record.messages += SecretThreadMessage(
                     randomId = plain.randomId,
                     text = plain.text.ifEmpty { plain.media?.caption ?: "" },
@@ -935,6 +985,7 @@ class SecretChatManager internal constructor(
                 )
             }
         }
+        return added
     }
 
     /** Replay messages queued before the chat became active. */
@@ -972,6 +1023,7 @@ class SecretChatManager internal constructor(
                 ttlSeconds = 0,
                 pendingChat = null,
                 lastError = "SECRET_CHAT_FAILED:message_before_accept",
+                lastActivityDate = update.message.date.toLong(),
                 pendingMessages = mutableListOf(update.message),
             )
             return persist()
@@ -982,8 +1034,12 @@ class SecretChatManager internal constructor(
                 record.pendingMessages += update.message
             }
             record.lastError = "SECRET_CHAT_FAILED:message_before_accept"
+            if (update.message.date.toLong() > record.lastActivityDate) {
+                record.lastActivityDate = update.message.date.toLong()
+            }
             return persist()
         }
+        var added = 0
         when (val result = client.processSecretMessage(record.stateJson, update.message)) {
             is Outcome.Err -> {
                 record.lastError = result.message
@@ -991,9 +1047,12 @@ class SecretChatManager internal constructor(
                 persist()
                 return false
             }
-            is Outcome.Ok -> applyProcessResult(record, result.value)
+            is Outcome.Ok -> added = applyProcessResult(record, result.value)
         }
         if (!persist()) return false
+        if (added > 0 && record.peerUserId > 0) {
+            onIncoming?.invoke(record.peerUserId, false)
+        }
         return flushPending(record)
     }
 
@@ -1014,6 +1073,11 @@ class SecretChatManager internal constructor(
                     ttlSeconds = record.ttlSeconds,
                     messages = record.messages.filter { it.expiresAt !in 1..now },
                     lastError = record.lastError,
+                    unreadCount = record.unreadCount,
+                    lastActivityDate = maxOf(
+                        record.lastActivityDate,
+                        record.messages.maxOfOrNull { it.date } ?: 0L,
+                    ),
                 )
             }
     }
@@ -1084,6 +1148,8 @@ class SecretChatManager internal constructor(
                     .put("ttlSeconds", record.ttlSeconds)
                     .put("pendingChat", pending ?: JSONObject.NULL)
                     .put("lastError", record.lastError ?: JSONObject.NULL)
+                    .put("unreadCount", record.unreadCount)
+                    .put("lastActivityDate", record.lastActivityDate)
                     .put("messages", messages)
                     .put("pendingMessages", pendingMessages),
             )
@@ -1192,6 +1258,17 @@ class SecretChatManager internal constructor(
                     ttlSeconds = item.optInt("ttlSeconds"),
                     pendingChat = pending,
                     lastError = item.optString("lastError").ifEmpty { null },
+                    unreadCount = if (item.has("unreadCount")) {
+                        item.optInt("unreadCount")
+                    } else if (item.optString("status") == "requested") {
+                        1
+                    } else {
+                        0
+                    },
+                    lastActivityDate = item.optLong("lastActivityDate").takeIf { it > 0 }
+                        ?: messages.maxOfOrNull { it.date }
+                        ?: pending?.date?.toLong()
+                        ?: 0L,
                     messages = messages,
                     pendingMessages = pendingMessages,
                 )

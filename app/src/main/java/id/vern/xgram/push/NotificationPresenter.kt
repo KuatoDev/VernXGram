@@ -127,6 +127,7 @@ object NotificationPresenter {
     const val EXTRA_TOPIC_ID = "monogram_topic_id"
     const val EXTRA_MAX_ID = "max_id"
     const val EXTRA_ACCOUNT_USER_ID = "account_user_id"
+    const val EXTRA_SECRET_CHAT = "monogram_secret_chat"
     const val KEY_TEXT_REPLY = "push_reply_text"
 
     const val GROUP_KEY = NotificationConversation.GROUP_KEY
@@ -2836,6 +2837,84 @@ object NotificationPresenter {
                 context.getString(R.string.push_notification_settings),
                 pending,
             ).build()
+    }
+
+    /**
+     * Secret-chat request/message notice. The body never carries message
+     * content or the peer name (a fresh request may not have one resolved
+     * yet); tapping opens that peer's secret chatroom, where Accept and
+     * Discard live. Locked chats stay out of the shade entirely.
+     */
+    fun showSecretChat(
+        context: Context,
+        peerUserId: Long,
+        accountUserId: Long?,
+        requested: Boolean,
+    ) {
+        if (peerUserId <= 0) return
+        val local = NotificationLocalStore(context, accountUserId)
+        if (!local.notificationsEnabled || !notificationsEnabled(context)) return
+        if (!mayPostNotifications(
+                Build.VERSION.SDK_INT,
+                ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS,
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED,
+            )
+        ) {
+            return
+        }
+        if (ChatLock.isLocked(context, peerUserId)) return
+        val channel =
+            NotificationChannels.channelFor(
+                context = context,
+                kind = PushChannelKind.Private,
+                folderId = null,
+                chatId = peerUserId,
+                chatTitle = "",
+                custom = false,
+                sound = true,
+                popup = true,
+                store = local,
+            )
+        if (!channelEnabled(context, channel)) return
+        // Chat notification ids are non-negative and the group summary is
+        // Int.MIN_VALUE; secret notices live in between, never replacing
+        // the plain chat's notification for the same peer.
+        val id = -(("secret:${accountUserId ?: 0L}:$peerUserId".hashCode() and Int.MAX_VALUE) %
+            (Int.MAX_VALUE - 1) + 2)
+        val intent =
+            openChatIntent(context, peerUserId, 0, accountUserId)
+                .putExtra(EXTRA_SECRET_CHAT, true)
+        val notification =
+            NotificationCompat
+                .Builder(context, channel)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(NOTIFICATION_COLOR)
+                .setContentTitle(context.getString(R.string.push_secret_chat_title))
+                .setContentText(
+                    context.getString(
+                        if (requested) {
+                            R.string.push_secret_chat_request
+                        } else {
+                            R.string.push_secret_chat_message
+                        },
+                    ),
+                )
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(pendingActivity(context, id, intent))
+                .apply {
+                    accountUserId?.let { extras.putLong(EXTRA_ACCOUNT_USER_ID, it) }
+                    extras.putLong(EXTRA_CHAT_ID, peerUserId)
+                    extras.putBoolean(EXTRA_SECRET_CHAT, true)
+                }
+                .build()
+        runCatching {
+            NotificationManagerCompat.from(context).notify(id, notification)
+        }.onFailure { AppLog.warn("notify", "secret chat notification failed") }
     }
 
     fun showNotSent(

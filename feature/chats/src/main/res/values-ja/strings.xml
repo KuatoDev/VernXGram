@@ -254,4 +254,9 @@
     <string name="stories_viewer_unknown">Telegram ユーザー</string>
     <string name="chats_new_secret_chat">新しいシークレットチャット</string>
     <string name="chats_new_secret_chat_hint">シークレットチャットを開始する連絡先を選択</string>
+    <string name="chats_secret_chat">シークレットチャット</string>
+    <string name="chats_secret_chat_request_preview">シークレットチャットを開始したいそうです</string>
+    <string name="chats_secret_chat_waiting_preview">承認を待っています</string>
+    <string name="chats_secret_chat_active_preview">シークレットチャットを開始しました</string>
+    <string name="chats_folder_menu">フォルダーメニュー</string>
 </resources>

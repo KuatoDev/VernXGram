@@ -258,4 +258,9 @@
     <string name="stories_viewer_unknown">Usuário do Telegram</string>
     <string name="chats_new_secret_chat">Novo chat secreto</string>
     <string name="chats_new_secret_chat_hint">Escolha um contato para iniciar um chat secreto</string>
+    <string name="chats_secret_chat">Chat secreto</string>
+    <string name="chats_secret_chat_request_preview">Quer iniciar um chat secreto</string>
+    <string name="chats_secret_chat_waiting_preview">Aguardando aceitação</string>
+    <string name="chats_secret_chat_active_preview">Chat secreto iniciado</string>
+    <string name="chats_folder_menu">Menu da pasta</string>
 </resources>

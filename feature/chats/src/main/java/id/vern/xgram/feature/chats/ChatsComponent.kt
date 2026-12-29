@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import id.vern.xgram.core.common.Outcome
+import id.vern.xgram.core.common.SecretChatGateway
 import id.vern.xgram.core.common.push.NotificationLocalStore
 import id.vern.xgram.core.database.OfflineWarmup
 import id.vern.xgram.core.database.SessionMetadataStore
@@ -38,6 +39,7 @@ class ChatsComponent(
     private val onWarmChat: (PeerId, Boolean) -> Unit = { _, _ -> },
     private val onOpenProfile: (PeerId) -> Unit = {},
     private val onOpenSecretChat: (PeerId) -> Unit = {},
+    val secretChatGateway: () -> SecretChatGateway? = { null },
     private val onOpenSelfProfile: () -> Unit = {},
     private val onOpenSettings: () -> Unit = {},
     private val onOpenCalls: () -> Unit = {},

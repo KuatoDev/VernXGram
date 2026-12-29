@@ -113,4 +113,7 @@
     <string name="passcode_unlock">Разблокировать</string>
     <string name="passcode_use_device">Использовать отпечаток или PIN устройства</string>
     <string name="passcode_wrong">Неверный код-пароль</string>
+    <string name="push_secret_chat_title">Секретный чат</string>
+    <string name="push_secret_chat_request">У вас запрос секретного чата</string>
+    <string name="push_secret_chat_message">У вас новое секретное сообщение</string>
 </resources>

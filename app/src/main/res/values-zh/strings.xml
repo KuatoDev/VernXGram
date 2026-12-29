@@ -110,4 +110,7 @@
     <string name="passcode_unlock">解锁</string>
     <string name="passcode_use_device">使用指纹或设备 PIN</string>
     <string name="passcode_wrong">密码错误</string>
+    <string name="push_secret_chat_title">秘密聊天</string>
+    <string name="push_secret_chat_request">您有一个秘密聊天请求</string>
+    <string name="push_secret_chat_message">您有一条新的秘密消息</string>
 </resources>

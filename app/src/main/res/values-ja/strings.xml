@@ -110,4 +110,7 @@
     <string name="passcode_unlock">ロック解除</string>
     <string name="passcode_use_device">指紋またはデバイスPINを使用</string>
     <string name="passcode_wrong">パスコードが違います</string>
+    <string name="push_secret_chat_title">シークレットチャット</string>
+    <string name="push_secret_chat_request">シークレットチャットのリクエストがあります</string>
+    <string name="push_secret_chat_message">新しいシークレットメッセージがあります</string>
 </resources>

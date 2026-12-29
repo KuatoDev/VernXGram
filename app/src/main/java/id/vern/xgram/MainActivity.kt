@@ -614,7 +614,10 @@ open class MainActivity : ComponentActivity() {
             val chatId = intent.getLongExtra(NotificationPresenter.EXTRA_CHAT_ID, 0L)
             val messageId = intent.getIntExtra(NotificationPresenter.EXTRA_MESSAGE_ID, 0)
             val topicId = intent.getIntExtra(NotificationPresenter.EXTRA_TOPIC_ID, 0)
-            if (chatId != 0L) root.openFromNotification(chatId, messageId, topicId)
+            val secretChat = intent.getBooleanExtra(NotificationPresenter.EXTRA_SECRET_CHAT, false)
+            if (chatId != 0L) {
+                root.openFromNotification(chatId, messageId, topicId, openSecretChat = secretChat)
+            }
             return
         }
         if (intent.action == NotificationPresenter.ACTION_OPEN_NOTIFICATIONS) {

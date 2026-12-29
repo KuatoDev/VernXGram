@@ -111,4 +111,7 @@
     <string name="passcode_unlock">Kilidi aç</string>
     <string name="passcode_use_device">Parmak izi veya cihaz PIN\'i kullan</string>
     <string name="passcode_wrong">Yanlış parola</string>
+    <string name="push_secret_chat_title">Gizli sohbet</string>
+    <string name="push_secret_chat_request">Gizli sohbet isteğiniz var</string>
+    <string name="push_secret_chat_message">Yeni gizli mesajınız var</string>
 </resources>

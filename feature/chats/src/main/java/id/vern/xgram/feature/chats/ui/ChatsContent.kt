@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
@@ -589,6 +590,89 @@ fun ChatsContent(
                 .distinctBy { it.id }
                 .withoutLocked(hiddenLockedIds)
         }
+    // Secret chats are their own dialogs in Telegram's list, beside the
+    // plain chat with the same peer: lock icon, contact name, last secret
+    // message preview, time, and unread. An incoming request is a row
+    // here (plus the shade notification), never hidden behind the plain
+    // chat's menu. One row per peer, matching the chatroom the tap opens.
+    val secretGateway = remember(component) { component.secretChatGateway() }
+    val emptySecretThreads =
+        remember { kotlinx.coroutines.flow.MutableStateFlow(emptyList<id.vern.xgram.core.models.SecretChatThread>()) }
+    val secretThreads by (secretGateway?.threads ?: emptySecretThreads)
+        .collectAsStateWithLifecycle()
+    val secretChatLabel = stringResource(R.string.chats_secret_chat)
+    val secretRequestPreview = stringResource(R.string.chats_secret_chat_request_preview)
+    val secretWaitingPreview = stringResource(R.string.chats_secret_chat_waiting_preview)
+    val secretActivePreview = stringResource(R.string.chats_secret_chat_active_preview)
+    val secretRows: List<Chat> =
+        remember(
+            secretThreads,
+            knownChatRows,
+            hiddenLockedIds,
+            secretChatLabel,
+            secretRequestPreview,
+            secretWaitingPreview,
+            secretActivePreview,
+        ) {
+            secretThreads
+                .filter {
+                    it.status != "discarded" && it.peerUserId > 0 &&
+                        it.peerUserId !in hiddenLockedIds
+                }
+                .groupBy { it.peerUserId }
+                .values
+                .map { peerThreads ->
+                    peerThreads.maxWith(
+                        compareBy({ it.lastActivityDate }, { it.chatId }),
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<id.vern.xgram.core.models.SecretChatThread> {
+                        it.lastActivityDate
+                    }.thenByDescending { it.unreadCount },
+                )
+                .map { thread ->
+                    val known = knownChatRows.firstOrNull { it.id.value == thread.peerUserId }
+                    val last = thread.messages.lastOrNull()
+                    val mediaKind = last?.media?.let { media ->
+                        when {
+                            media.voice -> "voice"
+                            media.kind == "external_document" -> "sticker"
+                            media.kind in listOf("photo", "video", "document", "audio") ->
+                                media.kind
+                            else -> "document"
+                        }
+                    }
+                    Chat(
+                        id = PeerId(thread.peerUserId),
+                        title = known?.title?.takeIf { it.isNotBlank() }
+                            ?: thread.peerTitle.takeIf {
+                                it.isNotBlank() && it.toLongOrNull() == null
+                            }
+                            ?: secretChatLabel,
+                        unreadCount = if (thread.status == "requested") {
+                            maxOf(1, thread.unreadCount)
+                        } else {
+                            thread.unreadCount
+                        },
+                        lastMessagePreview = when {
+                            thread.status == "requested" -> secretRequestPreview
+                            last != null -> last.text.takeIf { it.isNotBlank() }
+                            thread.status == "waiting" -> secretWaitingPreview
+                            else -> secretActivePreview
+                        },
+                        lastMessageOutgoing = last?.outgoing ?: false,
+                        lastMessageMediaKind = if (last?.text.isNullOrBlank()) mediaKind else null,
+                        lastMessageDate = thread.lastActivityDate.takeIf { it > 0 },
+                        photoCacheKey = known?.photoCacheKey,
+                        peerStatus = known?.peerStatus,
+                        peerStatusAt = known?.peerStatusAt,
+                        isContact = known?.isContact ?: false,
+                        photoKnown = known?.photoKnown ?: false,
+                    )
+                }
+        }
+    val secretUnread = secretRows.sumOf { it.unreadCount }
     val folderTagByChat: Map<Long, Pair<String, Int?>> =
         remember(folders, folderTagsState, knownChatRows) {
             val tags = folderTagsState
@@ -813,7 +897,8 @@ fun ChatsContent(
                 paneListState.firstVisibleItemIndex == 0 && paneListState.firstVisibleItemScrollOffset <= AtTopTolerance
             }
         }
-        val unreadChats = paneChats.unmutedUnread
+        val unreadChats = paneChats.unmutedUnread +
+            if (!archive && homeFolderId == null) secretUnread else 0
         val overlayTitle =
             when (state.connectionStatus) {
                 ConnectionStatus.Idle, ConnectionStatus.Connected -> null
@@ -1320,6 +1405,17 @@ fun ChatsContent(
                                     onRetrySearch = stableRetrySearch,
                                     searchFilter = state.searchFilter,
                                     onSearchFilterChanged = component::onSearchFilterChanged,
+                                    secretRows = if (
+                                        folderId == null && !searchOpen &&
+                                        state.query.isBlank() && !selectingRecipient
+                                    ) {
+                                        secretRows
+                                    } else {
+                                        emptyList()
+                                    },
+                                    onOpenSecretChat = { id ->
+                                        component.onSecretChatClick(id)
+                                    },
                                     // Beside the bottom folder bar the FAB needs no
                                     // clearance of its own; the bar's 72.dp covers it.
                                     bottomFabClearance = !selectingRecipient &&
@@ -2017,6 +2113,15 @@ private fun FloatingFolderBar(
                             pickerOpen = false
                             onManageFolders()
                         },
+                        onFolderMenu = if (folderManagementEnabled) {
+                            { folder ->
+                                pickerOpen = false
+                                onFolderLongPress(folder)
+                            }
+                        } else {
+                            null
+                        },
+                        folderMenuLabel = stringResource(R.string.chats_folder_menu),
                     )
                 }
             }
@@ -2138,6 +2243,8 @@ private fun FolderPickerMenu(
     onSelectFolder: (Int?) -> Unit,
     onOpenArchive: () -> Unit,
     onManageFolders: () -> Unit,
+    onFolderMenu: ((FolderChipItem) -> Unit)? = null,
+    folderMenuLabel: String = "",
 ) {
     AppMenuSurface(scrollState = androidx.compose.foundation.rememberScrollState()) {
         AppMenuGroup {
@@ -2146,18 +2253,34 @@ private fun FolderPickerMenu(
                     text = folder.label,
                     icon = folder.icon.imageVector,
                     selected = folder.id == selectedId,
-                    trailing = if (folder.showsBadge &&
-                        (folder.unread > 0 || folder.mutedUnread > 0)
-                    ) {
-                        {
-                            UnreadCountRow(
-                                unmuted = folder.unread,
-                                muted = folder.mutedUnread,
-                                compact = true,
-                            )
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (folder.showsBadge &&
+                                (folder.unread > 0 || folder.mutedUnread > 0)
+                            ) {
+                                UnreadCountRow(
+                                    unmuted = folder.unread,
+                                    muted = folder.mutedUnread,
+                                    compact = true,
+                                )
+                            }
+                            // The compact pill's hold opens this panel, so
+                            // mark-read and change-icon need their door
+                            // here: this button opens the same folder menu
+                            // a long-press on a tab opens.
+                            if (onFolderMenu != null) {
+                                androidx.compose.material3.IconButton(
+                                    onClick = { onFolderMenu(folder) },
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.MoreVert,
+                                        contentDescription = folderMenuLabel,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
                         }
-                    } else {
-                        null
                     },
                     onClick = { onSelectFolder(folder.id) },
                 )
@@ -2214,11 +2337,7 @@ internal fun FolderChipMenu(
 ) {
     val unread =
         remember(folderId, chats, folders) {
-            if (folderId == null) {
-                emptyList()
-            } else {
-                visibleChats(chats, folders, folderId).filter { it.unreadCount > 0 }.map { it.id }
-            }
+            visibleChats(chats, folders, folderId).filter { it.unreadCount > 0 }.map { it.id }
         }
     AppMenuSurface {
         AppMenuGroup {

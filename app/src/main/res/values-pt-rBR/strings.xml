@@ -111,4 +111,7 @@
     <string name="passcode_unlock">Desbloquear</string>
     <string name="passcode_use_device">Usar impressão digital ou PIN do dispositivo</string>
     <string name="passcode_wrong">Código incorreto</string>
+    <string name="push_secret_chat_title">Chat secreto</string>
+    <string name="push_secret_chat_request">Você tem uma solicitação de chat secreto</string>
+    <string name="push_secret_chat_message">Você tem uma nova mensagem secreta</string>
 </resources>

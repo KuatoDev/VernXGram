@@ -111,4 +111,7 @@
     <string name="passcode_unlock">Բացել</string>
     <string name="passcode_use_device">Օգտագործել մատնահետք կամ սարքի PIN</string>
     <string name="passcode_wrong">Սխալ գաղտնաբառ</string>
+    <string name="push_secret_chat_title">Գաղտնի չաթ</string>
+    <string name="push_secret_chat_request">Դուք ունեք գաղտնի չաթի հարցում</string>
+    <string name="push_secret_chat_message">Դուք ունեք նոր գաղտնի հաղորդագրություն</string>
 </resources>

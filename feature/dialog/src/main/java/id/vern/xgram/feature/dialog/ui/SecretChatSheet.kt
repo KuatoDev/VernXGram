@@ -98,7 +98,9 @@ internal fun SecretChatSheet(
     val openChatId = thread?.chatId
     val latestIncomingId = thread?.messages?.lastOrNull { !it.outgoing }?.randomId
     LaunchedEffect(openChatId, latestIncomingId) {
-        if (openChatId != null && thread?.status == "active") {
+        // Opening the chatroom is seeing it: a pending request clears its
+        // chat-list unread here too, not only after Accept.
+        if (openChatId != null) {
             gateway.markRead(openChatId)
         }
     }

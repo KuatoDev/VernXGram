@@ -266,4 +266,9 @@
     <string name="stories_viewer_unknown">Používateľ Telegramu</string>
     <string name="chats_new_secret_chat">Nový tajný chat</string>
     <string name="chats_new_secret_chat_hint">Vyberte kontakt na začatie tajného chatu</string>
+    <string name="chats_secret_chat">Tajný chat</string>
+    <string name="chats_secret_chat_request_preview">Chce začať tajný chat</string>
+    <string name="chats_secret_chat_waiting_preview">Čaká sa na prijatie</string>
+    <string name="chats_secret_chat_active_preview">Tajný chat začal</string>
+    <string name="chats_folder_menu">Menu priečinka</string>
 </resources>

@@ -34,6 +34,7 @@ import id.vern.xgram.MonogramApp.PendingAccountAuthorization
 import id.vern.xgram.core.common.AppLog
 import id.vern.xgram.core.common.ChatLock
 import id.vern.xgram.core.common.Outcome
+import id.vern.xgram.core.common.SecretChatGateway
 import id.vern.xgram.secret.SecretChatManager
 import id.vern.xgram.core.common.push.NotificationLocalStore
 import id.vern.xgram.core.common.push.PushRegistration
@@ -200,6 +201,7 @@ class RootComponent(
         chatId: Long,
         messageId: Int = 0,
         threadTopMsgId: Int = 0,
+        openSecretChat: Boolean = false,
     ) {
         if (stack.value.active.configuration.isAuthArea()) {
             return
@@ -218,13 +220,24 @@ class RootComponent(
                 // A topic id only exists on forums; seed it so the dialog does
                 // not flash the topic list while forum state resolves.
                 isForum = true.takeIf { threadTopMsgId > 0 },
+                openSecretChat = openSecretChat,
             )
         if (bubbleChatId != null) {
             navigation.replaceAll(destination)
             return
         }
         navigation.navigate { configurations ->
-            chatSelectionStack(configurations, destination, listDetailVisible)
+            // A secret-chat notice must land in the secret chatroom even
+            // when the plain dialog for the peer is already in the stack.
+            val base =
+                if (openSecretChat) {
+                    configurations.filterNot {
+                        it is Config.Dialog && it.chatId == chatId
+                    }
+                } else {
+                    configurations
+                }
+            chatSelectionStack(base, destination, listDetailVisible)
         }
     }
 
@@ -1113,6 +1126,7 @@ class RootComponent(
                         onOpenChat = ::openChatFromList,
                         onOpenProfile = ::openProfile,
                         onOpenSecretChat = ::openSecretChat,
+                        secretChatGateway = { secretChatManager },
                         onOpenSettings = { openSettings() },
                         onOpenCalls = ::openCallHistory,
                         onOpenProxy = { openSettings(openProxy = true) },
@@ -1593,6 +1607,7 @@ class HomeComponent(
     onOpenChat: (PeerId, Boolean, Int, Int, Int) -> Unit,
     onOpenProfile: (PeerId) -> Unit,
     onOpenSecretChat: (PeerId) -> Unit = {},
+    secretChatGateway: () -> SecretChatGateway? = { null },
     onOpenSettings: () -> Unit,
     onOpenCalls: () -> Unit = {},
     onOpenProxy: () -> Unit = {},
@@ -1638,6 +1653,7 @@ class HomeComponent(
         },
         onOpenProfile = onOpenProfile,
         onOpenSecretChat = onOpenSecretChat,
+        secretChatGateway = secretChatGateway,
         onOpenSelfProfile = { onOpenProfile(PeerId(0L)) },
         onOpenSettings = onOpenSettings,
         onOpenCalls = onOpenCalls,

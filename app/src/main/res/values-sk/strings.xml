@@ -113,4 +113,7 @@
     <string name="passcode_unlock">Odomknúť</string>
     <string name="passcode_use_device">Použiť odtlačok alebo PIN zariadenia</string>
     <string name="passcode_wrong">Nesprávny kód</string>
+    <string name="push_secret_chat_title">Tajný chat</string>
+    <string name="push_secret_chat_request">Máte žiadosť o tajný chat</string>
+    <string name="push_secret_chat_message">Máte novú tajnú správu</string>
 </resources>
