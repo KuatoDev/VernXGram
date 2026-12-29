@@ -8,7 +8,7 @@
     <string name="settings_wallpaper_telegram">Telegram wallpapers</string>
     <string name="settings_wallpaper_catalog_error">Could not refresh wallpapers. Check your connection and try again</string>
     <string name="settings_wallpaper_item">Wallpaper %1$d</string>
-    <string name="settings_wallpaper_reset">VernXgram (default)</string>
+    <string name="settings_wallpaper_reset">Zetagram (default)</string>
     <string name="settings_wallpaper_none">No wallpaper</string>
     <string name="settings_wallpaper_generated">Generated background</string>
     <string name="settings_wallpaper_generated_gradient">Gradient</string>
@@ -197,7 +197,7 @@
     <string name="settings_ask">Ask a question</string>
     <string name="settings_theme">Color theme</string>
     <string name="settings_accent">Color accent</string>
-    <string name="settings_accent_monogram">VernXgram</string>
+    <string name="settings_accent_monogram">Zetagram</string>
     <string name="settings_accent_sakura">Sakura</string>
     <string name="settings_accent_ocean">Ocean</string>
     <string name="settings_accent_forest">Forest</string>
@@ -418,12 +418,12 @@
     <string name="settings_passkeys_error">Could not load or update passkeys</string>
     <string name="settings_passkeys_retry">Retry</string>
     <string name="settings_passkeys_unsupported">Passkeys require Android 9 or newer</string>
-    <string name="settings_passkeys_provider_error">Check that your credential provider supports Telegram and trusts this app. In KeePassDX, enable VernXgram under Settings → Form filling → Passkeys settings → Privileged apps, then retry</string>
+    <string name="settings_passkeys_provider_error">Check that your credential provider supports Telegram and trusts this app. In KeePassDX, enable Zetagram under Settings → Form filling → Passkeys settings → Privileged apps, then retry</string>
     <string name="settings_passkeys_unavailable_hint">Sign in with a fingerprint instead of an SMS code</string>
     <string name="settings_passkeys_help_show">Why passkeys need a provider</string>
     <string name="settings_passkeys_help_hide">Hide passkey details</string>
     <string name="settings_passkeys_help_title">Google doesn\'t allow passkeys for unofficial clients</string>
-    <string name="settings_passkeys_help_text">VernXgram doesn\'t use Telegram\'s signing key, so Google Password Manager refuses Telegram passkeys and you can\'t add one yet. Google is the only passkey provider built into your phone, so switch to a custom passkey provider such as KeePassDX. It\'s a bit technical to set up, but once it\'s done you can add passkeys here and sign in with a fingerprint instead of an SMS code</string>
+    <string name="settings_passkeys_help_text">Zetagram doesn\'t use Telegram\'s signing key, so Google Password Manager refuses Telegram passkeys and you can\'t add one yet. Google is the only passkey provider built into your phone, so switch to a custom passkey provider such as KeePassDX. It\'s a bit technical to set up, but once it\'s done you can add passkeys here and sign in with a fingerprint instead of an SMS code</string>
     <string name="settings_passkeys_help_open">Open passkey settings</string>
     <string name="settings_passkeys_provider_open">Open KeePassDX</string>
     <string name="settings_devices_current_title">This device</string>
@@ -434,7 +434,7 @@
     <string name="settings_contacts_sync">Sync contacts</string>
     <string name="settings_contacts_explanation">Names and phone numbers from this device are sent to Telegram servers to find people you know. Matches are added to your Telegram contacts. Nothing is read or sent while this is off. Turning it off stops future syncs, but contacts already imported stay in your Telegram account.</string>
     <string name="settings_contacts_continue">Continue</string>
-    <string name="settings_contacts_permission_denied">Contacts permission is off, so VernXgram cannot read or sync your device contacts. Allow it in app settings to sync.</string>
+    <string name="settings_contacts_permission_denied">Contacts permission is off, so Zetagram cannot read or sync your device contacts. Allow it in app settings to sync.</string>
     <string name="settings_contacts_sync_now">Sync now</string>
     <string name="settings_contacts_syncing">Syncing contacts…</string>
     <string name="settings_contacts_never">Not synced yet</string>
@@ -487,7 +487,7 @@
     <string name="settings_premium_inactive">Free account, Premium is not active</string>
     <string name="settings_premium_unknown">Premium status not loaded yet</string>
     <string name="settings_premium_limits">Account limits</string>
-    <string name="settings_premium_note">Telegram\'s servers enforce these limits. VernXgram shows them for this account and cannot raise them; a higher limit applies only with an active Premium subscription.</string>
+    <string name="settings_premium_note">Telegram\'s servers enforce these limits. Zetagram shows them for this account and cannot raise them; a higher limit applies only with an active Premium subscription.</string>
     <string name="settings_premium_all_limits">All Telegram limits</string>
     <string name="settings_premium_limit_file">File upload size</string>
     <string name="settings_premium_limit_message">Message length (characters)</string>

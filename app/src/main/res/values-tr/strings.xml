@@ -9,7 +9,7 @@
     <string name="recipient_error">Tamamlanamadı. Devam etmek için tekrar deneyin</string>
     <string name="recipient_retry">Tekrar dene</string>
     <string name="recipient_interrupted">Gönderme işlemi kesildi. Tekrar göndermeden önce hedef sohbetleri kontrol edin</string>
-    <string name="app_name">VernXgram</string>
+    <string name="app_name">Zetagram</string>
     <string name="app_description">Resmi olmayan Telegram istemcisi</string>
     <string name="home_tab_chats">Sohbetler</string>
     <string name="home_tab_folders">Klasörler</string>
@@ -42,15 +42,15 @@
         <item quantity="other">%1$d yeni mesaj</item>
     </plurals>
     <string name="crash_title">Bir şeyler ters gitti</string>
-    <string name="crash_subtitle">VernXgram beklenmeyen bir hatayla karşılaştı. Aşağıdaki rapor düzeltmeye yardımcı olur</string>
+    <string name="crash_subtitle">Zetagram beklenmeyen bir hatayla karşılaştı. Aşağıdaki rapor düzeltmeye yardımcı olur</string>
     <string name="crash_log_label">Çökme kaydı</string>
     <string name="crash_copy">Ayrıntıları kopyala</string>
     <string name="crash_copied">Çökme ayrıntıları kopyalandı</string>
     <string name="crash_share">Paylaş</string>
     <string name="crash_share_title">Çökme raporunu paylaş</string>
-    <string name="crash_restart">VernXgram\'ı yeniden başlat</string>
-    <string name="onboarding_welcome_title">VernXgram\'a hoş geldiniz</string>
-    <string name="onboarding_welcome_body">VernXgram resmi olmayan bir Telegram istemcisidir. Sohbetlerinizi görmek için telefon numaranızla veya QR koduyla giriş yapın.</string>
+    <string name="crash_restart">Zetagram\'ı yeniden başlat</string>
+    <string name="onboarding_welcome_title">Zetagram\'a hoş geldiniz</string>
+    <string name="onboarding_welcome_body">Zetagram resmi olmayan bir Telegram istemcisidir. Sohbetlerinizi görmek için telefon numaranızla veya QR koduyla giriş yapın.</string>
     <string name="onboarding_welcome_sign_in_title">Sırada giriş var</string>
     <string name="onboarding_welcome_sign_in_body">Mevcut Telegram hesabınız burada çalışır. Yeni bir şey kaydetmeniz gerekmez.</string>
     <string name="onboarding_welcome_optional_title">İzinler isteğe bağlıdır</string>
@@ -59,7 +59,7 @@
     <string name="onboarding_skip">Atla</string>
     <string name="onboarding_get_started">Başla</string>
     <string name="onboarding_permissions_title">Başlamadan önce</string>
-    <string name="onboarding_permissions_body">Bunlar VernXgram\'ın iyi çalışmasına yardımcı olur. Hiçbiri giriş yapmak için gerekli değildir.</string>
+    <string name="onboarding_permissions_body">Bunlar Zetagram\'ın iyi çalışmasına yardımcı olur. Hiçbiri giriş yapmak için gerekli değildir.</string>
     <string name="onboarding_notifications_title">Bildirimler</string>
     <string name="onboarding_notifications_body">Yeni mesajlardan haberdar olun. Sohbetleri sessize alabilir ve bunu daha sonra değiştirebilirsiniz.</string>
     <string name="onboarding_media_title">Fotoğraflar ve videolar</string>

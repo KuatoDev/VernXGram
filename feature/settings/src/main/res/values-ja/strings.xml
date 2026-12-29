@@ -8,7 +8,7 @@
     <string name="settings_wallpaper_telegram">Telegram の壁紙</string>
     <string name="settings_wallpaper_catalog_error">壁紙を更新できませんでした。接続を確認して再試行してください</string>
     <string name="settings_wallpaper_item">壁紙 %1$d</string>
-    <string name="settings_wallpaper_reset">VernXgram（デフォルト）</string>
+    <string name="settings_wallpaper_reset">Zetagram（デフォルト）</string>
     <string name="settings_wallpaper_none">壁紙なし</string>
     <string name="settings_wallpaper_generated">生成された背景</string>
     <string name="settings_wallpaper_generated_gradient">グラデーション</string>
@@ -197,7 +197,7 @@
     <string name="settings_ask">質問する</string>
     <string name="settings_theme">カラーテーマ</string>
     <string name="settings_accent">アクセントカラー</string>
-    <string name="settings_accent_monogram">VernXgram</string>
+    <string name="settings_accent_monogram">Zetagram</string>
     <string name="settings_accent_sakura">桜</string>
     <string name="settings_accent_ocean">オーシャン</string>
     <string name="settings_accent_forest">フォレスト</string>
@@ -418,12 +418,12 @@
     <string name="settings_passkeys_error">パスキーを読み込むか更新できませんでした</string>
     <string name="settings_passkeys_retry">再試行</string>
     <string name="settings_passkeys_unsupported">パスキーにはAndroid 9以降が必要です</string>
-    <string name="settings_passkeys_provider_error">認証情報プロバイダがTelegramに対応し、このアプリを信頼していることを確認してください。KeePassDXでは、設定 → フォーム入力 → パスキー設定 → 特権アプリでVernXgramを有効にして再試行してください</string>
+    <string name="settings_passkeys_provider_error">認証情報プロバイダがTelegramに対応し、このアプリを信頼していることを確認してください。KeePassDXでは、設定 → フォーム入力 → パスキー設定 → 特権アプリでZetagramを有効にして再試行してください</string>
     <string name="settings_passkeys_unavailable_hint">SMSコードの代わりに指紋でログインできます</string>
     <string name="settings_passkeys_help_show">プロバイダーが必要な理由</string>
     <string name="settings_passkeys_help_hide">詳細を隠す</string>
     <string name="settings_passkeys_help_title">Googleは非公式クライアントのパスキーを許可していません</string>
-    <string name="settings_passkeys_help_text">VernXgramはTelegramの署名キーを使用していないため、GoogleパスワードマネージャーはTelegramのパスキーを拒否し、まだ追加できません。端末に組み込まれているパスキープロバイダーはGoogleだけなので、KeePassDXなどの独自プロバイダーに切り替えてください。設定には少し専門知識が必要ですが、完了すればここでパスキーを追加し、SMSコードの代わりに指紋でログインできます</string>
+    <string name="settings_passkeys_help_text">ZetagramはTelegramの署名キーを使用していないため、GoogleパスワードマネージャーはTelegramのパスキーを拒否し、まだ追加できません。端末に組み込まれているパスキープロバイダーはGoogleだけなので、KeePassDXなどの独自プロバイダーに切り替えてください。設定には少し専門知識が必要ですが、完了すればここでパスキーを追加し、SMSコードの代わりに指紋でログインできます</string>
     <string name="settings_passkeys_help_open">パスキー設定を開く</string>
     <string name="settings_passkeys_provider_open">KeePassDXを開く</string>
     <string name="settings_devices_current_title">このデバイス</string>
@@ -434,7 +434,7 @@
     <string name="settings_contacts_sync">連絡先を同期</string>
     <string name="settings_contacts_explanation">この端末の名前と電話番号がTelegramのサーバーに送信され、知り合いを探します。一致した人はTelegramの連絡先に追加されます。オフの間は何も読み取られず、送信もされません。オフにすると今後の同期は止まりますが、すでにインポートされた連絡先はTelegramアカウントに残ります。</string>
     <string name="settings_contacts_continue">続行</string>
-    <string name="settings_contacts_permission_denied">連絡先の権限がオフのため、VernXgramは端末の連絡先を読み取ったり同期したりできません。同期するにはアプリの設定で許可してください。</string>
+    <string name="settings_contacts_permission_denied">連絡先の権限がオフのため、Zetagramは端末の連絡先を読み取ったり同期したりできません。同期するにはアプリの設定で許可してください。</string>
     <string name="settings_contacts_sync_now">今すぐ同期</string>
     <string name="settings_contacts_syncing">連絡先を同期中…</string>
     <string name="settings_contacts_never">まだ同期されていません</string>
@@ -486,7 +486,7 @@
     <string name="settings_premium_inactive">無料アカウントです。Premiumは有効ではありません</string>
     <string name="settings_premium_unknown">Premiumの状態はまだ読み込まれていません</string>
     <string name="settings_premium_limits">アカウントの制限</string>
-    <string name="settings_premium_note">これらの制限はTelegramのサーバーが適用します。VernXgramはこのアカウントの制限を表示するだけで、引き上げることはできません。より高い制限はPremiumの有効な購読でのみ適用されます。</string>
+    <string name="settings_premium_note">これらの制限はTelegramのサーバーが適用します。Zetagramはこのアカウントの制限を表示するだけで、引き上げることはできません。より高い制限はPremiumの有効な購読でのみ適用されます。</string>
     <string name="settings_premium_all_limits">Telegramのすべての制限</string>
     <string name="settings_premium_limit_file">アップロードするファイルのサイズ</string>
     <string name="settings_premium_limit_message">メッセージの長さ（文字）</string>

@@ -9,7 +9,7 @@
     <string name="recipient_error">No se pudo completar. Inténtalo de nuevo para continuar</string>
     <string name="recipient_retry">Reintentar</string>
     <string name="recipient_interrupted">El envío se interrumpió. Comprueba los chats de destino antes de volver a enviar</string>
-    <string name="app_name">VernXgram</string>
+    <string name="app_name">Zetagram</string>
     <string name="app_description">Cliente no oficial de Telegram</string>
     <string name="home_tab_chats">Chats</string>
     <string name="home_tab_folders">Carpetas</string>
@@ -42,15 +42,15 @@
         <item quantity="other">%1$d mensajes nuevos</item>
     </plurals>
     <string name="crash_title">Algo salió mal</string>
-    <string name="crash_subtitle">VernXgram encontró un error inesperado. El informe de abajo ayuda a corregirlo</string>
+    <string name="crash_subtitle">Zetagram encontró un error inesperado. El informe de abajo ayuda a corregirlo</string>
     <string name="crash_log_label">Registro del fallo</string>
     <string name="crash_copy">Copiar detalles</string>
     <string name="crash_copied">Detalles del fallo copiados</string>
     <string name="crash_share">Compartir</string>
     <string name="crash_share_title">Compartir informe del fallo</string>
-    <string name="crash_restart">Reiniciar VernXgram</string>
-    <string name="onboarding_welcome_title">Bienvenido a VernXgram</string>
-    <string name="onboarding_welcome_body">VernXgram es un cliente no oficial de Telegram. Inicia sesión con tu número de teléfono o un código QR para ver tus chats.</string>
+    <string name="crash_restart">Reiniciar Zetagram</string>
+    <string name="onboarding_welcome_title">Bienvenido a Zetagram</string>
+    <string name="onboarding_welcome_body">Zetagram es un cliente no oficial de Telegram. Inicia sesión con tu número de teléfono o un código QR para ver tus chats.</string>
     <string name="onboarding_welcome_sign_in_title">Inicia sesión a continuación</string>
     <string name="onboarding_welcome_sign_in_body">Tu cuenta de Telegram existente funciona aquí. No hay nada nuevo que registrar.</string>
     <string name="onboarding_welcome_optional_title">Los permisos son opcionales</string>
@@ -59,7 +59,7 @@
     <string name="onboarding_skip">Omitir</string>
     <string name="onboarding_get_started">Empezar</string>
     <string name="onboarding_permissions_title">Antes de empezar</string>
-    <string name="onboarding_permissions_body">Estos permisos ayudan a que VernXgram funcione bien. Ninguno es necesario para iniciar sesión.</string>
+    <string name="onboarding_permissions_body">Estos permisos ayudan a que Zetagram funcione bien. Ninguno es necesario para iniciar sesión.</string>
     <string name="onboarding_notifications_title">Notificaciones</string>
     <string name="onboarding_notifications_body">Recibe avisos de mensajes nuevos. Puedes silenciar chats y cambiar esto después.</string>
     <string name="onboarding_media_title">Fotos y videos</string>

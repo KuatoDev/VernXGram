@@ -8,7 +8,7 @@
     <string name="settings_wallpaper_telegram">Telegram 壁纸</string>
     <string name="settings_wallpaper_catalog_error">无法刷新壁纸。请检查网络并重试</string>
     <string name="settings_wallpaper_item">壁纸 %1$d</string>
-    <string name="settings_wallpaper_reset">VernXgram（默认）</string>
+    <string name="settings_wallpaper_reset">Zetagram（默认）</string>
     <string name="settings_wallpaper_none">无壁纸</string>
     <string name="settings_wallpaper_generated">生成的背景</string>
     <string name="settings_wallpaper_generated_gradient">渐变</string>
@@ -197,7 +197,7 @@
     <string name="settings_ask">提问</string>
     <string name="settings_theme">颜色主题</string>
     <string name="settings_accent">强调色</string>
-    <string name="settings_accent_monogram">VernXgram</string>
+    <string name="settings_accent_monogram">Zetagram</string>
     <string name="settings_accent_sakura">樱花</string>
     <string name="settings_accent_ocean">海洋</string>
     <string name="settings_accent_forest">森林</string>
@@ -418,12 +418,12 @@
     <string name="settings_passkeys_error">无法加载或更新通行密钥</string>
     <string name="settings_passkeys_retry">重试</string>
     <string name="settings_passkeys_unsupported">通行密钥需要 Android 9 或更高版本</string>
-    <string name="settings_passkeys_provider_error">请确认凭据提供程序支持 Telegram 并信任此应用。在 KeePassDX 的设置 → 表单填充 → 通行密钥设置 → 特权应用中启用 VernXgram，然后重试</string>
+    <string name="settings_passkeys_provider_error">请确认凭据提供程序支持 Telegram 并信任此应用。在 KeePassDX 的设置 → 表单填充 → 通行密钥设置 → 特权应用中启用 Zetagram，然后重试</string>
     <string name="settings_passkeys_unavailable_hint">用指纹登录，无需短信验证码</string>
     <string name="settings_passkeys_help_show">为什么需要通行密钥提供程序</string>
     <string name="settings_passkeys_help_hide">隐藏详情</string>
     <string name="settings_passkeys_help_title">Google 不允许非官方客户端使用通行密钥</string>
-    <string name="settings_passkeys_help_text">VernXgram 未使用 Telegram 的签名密钥，因此 Google 密码管理工具会拒绝 Telegram 通行密钥，你暂时无法添加。Google 是手机中唯一内置的通行密钥提供程序，请切换到 KeePassDX 等自定义提供程序。设置需要一些技术知识，但完成后即可在此添加通行密钥，并用指纹代替短信验证码登录</string>
+    <string name="settings_passkeys_help_text">Zetagram 未使用 Telegram 的签名密钥，因此 Google 密码管理工具会拒绝 Telegram 通行密钥，你暂时无法添加。Google 是手机中唯一内置的通行密钥提供程序，请切换到 KeePassDX 等自定义提供程序。设置需要一些技术知识，但完成后即可在此添加通行密钥，并用指纹代替短信验证码登录</string>
     <string name="settings_passkeys_help_open">打开通行密钥设置</string>
     <string name="settings_passkeys_provider_open">打开 KeePassDX</string>
     <string name="settings_devices_current_title">此设备</string>
@@ -434,7 +434,7 @@
     <string name="settings_contacts_sync">同步联系人</string>
     <string name="settings_contacts_explanation">此设备上的姓名和电话号码会发送到 Telegram 服务器，以查找您认识的人。匹配的人会添加到您的 Telegram 联系人中。关闭时不会读取或发送任何内容。关闭会停止今后的同步，但已导入的联系人仍保留在您的 Telegram 账户中。</string>
     <string name="settings_contacts_continue">继续</string>
-    <string name="settings_contacts_permission_denied">联系人权限已关闭，因此 VernXgram 无法读取或同步您的设备联系人。请在应用设置中允许该权限以进行同步。</string>
+    <string name="settings_contacts_permission_denied">联系人权限已关闭，因此 Zetagram 无法读取或同步您的设备联系人。请在应用设置中允许该权限以进行同步。</string>
     <string name="settings_contacts_sync_now">立即同步</string>
     <string name="settings_contacts_syncing">正在同步联系人…</string>
     <string name="settings_contacts_never">尚未同步</string>
@@ -486,7 +486,7 @@
     <string name="settings_premium_inactive">免费账号，Premium 未启用</string>
     <string name="settings_premium_unknown">Premium 状态尚未加载</string>
     <string name="settings_premium_limits">账号限制</string>
-    <string name="settings_premium_note">这些限制由 Telegram 服务器执行。VernXgram 仅为此账号显示这些限制，无法提高它们；更高的限制仅在 Premium 订阅有效时适用。</string>
+    <string name="settings_premium_note">这些限制由 Telegram 服务器执行。Zetagram 仅为此账号显示这些限制，无法提高它们；更高的限制仅在 Premium 订阅有效时适用。</string>
     <string name="settings_premium_all_limits">Telegram 的全部限制</string>
     <string name="settings_premium_limit_file">上传文件大小</string>
     <string name="settings_premium_limit_message">消息长度（字符）</string>

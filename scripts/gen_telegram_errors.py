@@ -32,7 +32,7 @@ def main() -> int:
             seen.add(pattern)
 
     lines = [
-        "package id.vern.xgram.core.common.telegram",
+        "package id.vern.zetagram.core.common.telegram",
         "",
         "/**",
         f" * Compact ingest of https://core.telegram.org/api/errors.json (layer {layer}).",

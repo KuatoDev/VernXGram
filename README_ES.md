@@ -1,6 +1,6 @@
 <h1 align="center">
-  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/vernxgram.png" /></a>
-  <br />VernXGram
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="Zetagram" src="./documents/zetagram.png" /></a>
+  <br />Zetagram
 </h1>
 
 <p align="center">
@@ -13,12 +13,12 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_KOR.md">한국어</a> · <a href="README_UR.md">اُردو</a> · <a href="README_ES.md">Español</a></p>
 
-> **VernXGram** es un fork personal de Vern de [Monogram](https://github.com/monogram-android/monogram), de monogram-android. Todo el crédito por el proyecto original corresponde a Monogram y a sus colaboradores. VernXGram no es una versión oficial de Monogram; Vern mantiene este fork para uso personal. Se distribuye bajo la misma licencia GPLv3 y se conserva la atribución al proyecto original (upstream).
+> **Zetagram** es un fork personal de Vern de [Monogram](https://github.com/monogram-android/monogram), de monogram-android. Todo el crédito por el proyecto original corresponde a Monogram y a sus colaboradores. Zetagram no es una versión oficial de Monogram; Vern mantiene este fork para uso personal. Se distribuye bajo la misma licencia GPLv3 y se conserva la atribución al proyecto original (upstream).
 
-<p align="center"><strong>VernXGram</strong> es un cliente de Telegram rapidísimo y completamente nativo para Android 7.0 y versiones posteriores. Desarrollado con <strong>Kotlin</strong>, <strong>Jetpack Compose</strong> y <strong>Material 3</strong>, combina una interfaz Android moderna con la biblioteca independiente <a href="https://github.com/monogram-android/mono-rs">mono-rs para MTProto</a>.</p>
+<p align="center"><strong>Zetagram</strong> es un cliente de Telegram rapidísimo y completamente nativo para Android 7.0 y versiones posteriores. Desarrollado con <strong>Kotlin</strong>, <strong>Jetpack Compose</strong> y <strong>Material 3</strong>, combina una interfaz Android moderna con la biblioteca independiente <a href="https://github.com/monogram-android/mono-rs">mono-rs para MTProto</a>.</p>
 
 > [!IMPORTANT]
-> VernXGram está en **desarrollo activo**. Las funciones y la arquitectura siguen evolucionando; puede haber errores y funciones incompletas.
+> Zetagram está en **desarrollo activo**. Las funciones y la arquitectura siguen evolucionando; puede haber errores y funciones incompletas.
 
 Apoya el proyecto original Monogram (upstream) en [Boosty](https://boosty.to/monogram)
 
@@ -28,7 +28,7 @@ Apoya el proyecto original Monogram (upstream) en [Boosty](https://boosty.to/mon
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="./documents/1.png" width="180" alt="VernXGram 1" /> | <img src="./documents/2.png" width="180" alt="VernXGram 2" /> | <img src="./documents/3.png" width="180" alt="VernXGram 3" /> | <img src="./documents/4.png" width="180" alt="VernXGram 4" /> |
+| <img src="./documents/1.png" width="180" alt="Zetagram 1" /> | <img src="./documents/2.png" width="180" alt="Zetagram 2" /> | <img src="./documents/3.png" width="180" alt="Zetagram 3" /> | <img src="./documents/4.png" width="180" alt="Zetagram 4" /> |
 
 </div>
 
@@ -38,7 +38,7 @@ Apoya el proyecto original Monogram (upstream) en [Boosty](https://boosty.to/mon
 - **A tu medida** — Diseños Material 3 que se adaptan a teléfonos, tabletas y pantallas grandes
 - **Multimedia en tus chats** — Fotos, vídeos y stickers animados en tus conversaciones
 - **Rapidísimo gracias a Rust** — Nuestra propia implementación nativa del protocolo MTProto de Telegram 🚀
-- **Sin NFT ni criptomonedas** — VernXGram no incluirá promociones de NFT, regalos ni otras funciones de Telegram que consideremos ajenas a una aplicación de mensajería
+- **Sin NFT ni criptomonedas** — Zetagram no incluirá promociones de NFT, regalos ni otras funciones de Telegram que consideremos ajenas a una aplicación de mensajería
 
 ## Compilar desde el código fuente
 
@@ -95,7 +95,7 @@ Sin `RELEASE_STORE_FILE`, las compilaciones release y beta utilizan la clave de 
 
 ### 4. Configurar notificaciones push (opcional)
 
-- **FCM:** Registra una aplicación Android en Firebase con `id.vern.xgram` (el mismo identificador para debug, release y beta). Coloca la configuración en `app/google-services.json`; Gradle aplica el plugin Google Services solo si existe ese archivo. Las dependencias de Firebase siguen incluidas incluso sin él.
+- **FCM:** Registra una aplicación Android en Firebase con `id.vern.zetagram` (el mismo identificador para debug, release y beta). Coloca la configuración en `app/google-services.json`; Gradle aplica el plugin Google Services solo si existe ese archivo. Las dependencias de Firebase siguen incluidas incluso sin él.
 - Registra las credenciales FCM correspondientes para tu Telegram API ID en [my.telegram.org/apps](https://my.telegram.org/apps). Mantén `google-services.json` y cualquier JSON de `firebase-adminsdk` fuera del control de versiones; nunca incluyas una clave de cuenta de servicio en el APK.
 - Las pruebas FCM requieren Google Play services; utiliza una imagen de emulador con Google Play
 - **UnifiedPush:** Instala y configura un distribuidor compatible en el dispositivo. La aplicación admite el registro de UnifiedPush.
@@ -184,4 +184,4 @@ Los textos de la interfaz están en `core/ui/src/main/res/values/strings.xml` y 
 
 ## Licencia
 
-VernXGram, como fork de Monogram, se distribuye bajo la [GNU General Public License v3.0](LICENSE), conservando la atribución al proyecto original (upstream). Los componentes de terceros y los crates nativos conservan las licencias declaradas en sus respectivos directorios de código fuente.
+Zetagram, como fork de Monogram, se distribuye bajo la [GNU General Public License v3.0](LICENSE), conservando la atribución al proyecto original (upstream). Los componentes de terceros y los crates nativos conservan las licencias declaradas en sus respectivos directorios de código fuente.

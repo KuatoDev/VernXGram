@@ -2,7 +2,7 @@
 
 This module generates Baseline/Startup Profiles and exercises cold startup and
 opening/closing the empty Connection settings screen. It targets a separately
-installed, non-debuggable, release-derived `id.vern.xgram.benchmark` app. The
+installed, non-debuggable, release-derived `id.vern.zetagram.benchmark` app. The
 benchmark manifest removes Internet and notification permissions and overrides any local Telegram
 credentials with synthetic values (`1`, `benchmark-offline`). No login, account,
 proxy creation, message send, upload, or production app data is used.
@@ -16,17 +16,17 @@ On a dedicated English (US) emulator, from the repo root (use `gradlew.bat`
 on Windows), run the same phases as CI:
 
 ```sh
-./gradlew :app:generateBaselineProfile -PtargetAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=id.vern.xgram.benchmark.BaselineProfileGenerator
+./gradlew :app:generateBaselineProfile -PtargetAbi=x86_64 -Pandroid.testInstrumentationRunnerArguments.class=id.vern.zetagram.benchmark.BaselineProfileGenerator
 test -s app/src/main/generated/baselineProfiles/baseline-prof.txt
-./gradlew :benchmark:connectedBenchmarkPerformanceAndroidTest -PtargetAbi=x86_64 -PskipNativeBuild=true -Pandroid.testInstrumentationRunnerArguments.class=id.vern.xgram.benchmark.StartupBenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+./gradlew :benchmark:connectedBenchmarkPerformanceAndroidTest -PtargetAbi=x86_64 -PskipNativeBuild=true -Pandroid.testInstrumentationRunnerArguments.class=id.vern.zetagram.benchmark.StartupBenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
 ```
 
 In PowerShell, pass each `-Pandroid.testInstrumentationRunnerArguments...`
 argument in single quotes and check the profile length with `Get-Item`. CI uses
 a fresh emulator. UTP can uninstall the target after generation.
-For a manual installation, first check `adb shell pm path id.vern.xgram.benchmark`.
+For a manual installation, first check `adb shell pm path id.vern.zetagram.benchmark`.
 Only if that reports an installed package, clear it before local generation with
-`adb shell pm clear id.vern.xgram.benchmark`.
+`adb shell pm clear id.vern.zetagram.benchmark`.
 
 Explicit class filters keep the two generation tests separate from the three
 measurement tests. The target omits notification permission so a first-launch

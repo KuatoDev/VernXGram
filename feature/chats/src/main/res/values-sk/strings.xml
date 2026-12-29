@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Označiť všetko ako prečítané</string>
     <string name="chats_mark_unread">Označiť ako neprečítané</string>
     <string name="chats_add_to_home_screen">Pridať na domovskú obrazovku</string>
-    <string name="chats_add_to_home_screen_unsupported">Tento spúšťač nepodporuje pripnuté skratky. Pridajte widget chatu VernXgram.</string>
+    <string name="chats_add_to_home_screen_unsupported">Tento spúšťač nepodporuje pripnuté skratky. Pridajte widget chatu Zetagram.</string>
     <string name="chats_marked_unread">Označené ako neprečítané</string>
     <string name="chats_back">Späť</string>
     <string name="chats_archive_empty">Žiadne archivované chaty</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Skúsiť znova</string>
     <string name="chats_muted">Stlmené</string>
     <string name="chats_pinned">Pripnuté</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Čaká sa na sieť</string>
     <string name="chats_connecting_to_proxy">Pripája sa k proxy serveru…</string>
     <string name="chats_yesterday">Včera</string>

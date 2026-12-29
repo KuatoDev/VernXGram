@@ -16,7 +16,7 @@ val selectedAbis = if (!targetAbiProp.isNullOrBlank()) {
 }
 
 android {
-    namespace = "id.vern.xgram.mtproto"
+    namespace = "id.vern.zetagram.mtproto"
     compileSdk {
         version = release(37)
     }

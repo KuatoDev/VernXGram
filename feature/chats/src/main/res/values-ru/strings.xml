@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Прочитать все</string>
     <string name="chats_mark_unread">Пометить непрочитанным</string>
     <string name="chats_add_to_home_screen">Добавить на главный экран</string>
-    <string name="chats_add_to_home_screen_unsupported">Этот лаунчер не поддерживает закреплённые ярлыки. Добавьте виджет чата VernXgram.</string>
+    <string name="chats_add_to_home_screen_unsupported">Этот лаунчер не поддерживает закреплённые ярлыки. Добавьте виджет чата Zetagram.</string>
     <string name="chats_marked_unread">Отмечено непрочитанным</string>
     <string name="chats_back">Назад</string>
     <string name="chats_archive_empty">Архив пуст</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Повторить</string>
     <string name="chats_muted">Без уведомлений</string>
     <string name="chats_pinned">Закреплённые</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Ожидание сети</string>
     <string name="chats_connecting_to_proxy">Подключение к прокси…</string>
     <string name="chats_yesterday">Вчера</string>

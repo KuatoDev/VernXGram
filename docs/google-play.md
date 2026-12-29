@@ -7,7 +7,7 @@ at the bottom; nothing here claims the app is on Google Play.
 ## Play build variant
 
 The `play` build type derives from `release` (same R8 optimization, same
-signing config resolution, same `applicationId` `id.vern.xgram`, same
+signing config resolution, same `applicationId` `id.vern.zetagram`, same
 versionName/versionCode as every other variant). The app has no in-app
 updater and declares no package-install permission in any variant, so
 updates for Play installs come from Google Play only.
@@ -28,7 +28,7 @@ upload key requires a reset request to Google, so back it up before the
 first upload.
 
 Push: the bundle includes Firebase Cloud Messaging and UnifiedPush. A
-`google-services.json` for package `id.vern.xgram` must be present at build
+`google-services.json` for package `id.vern.zetagram` must be present at build
 time for FCM to work in the Play build (the google-services Gradle plugin is
 only applied when that file exists).
 
@@ -113,11 +113,11 @@ the listing and in the app if Play review asks.
 
 1. A Google Play developer account (registration fee, identity
    verification) — only the owner can create and own it.
-2. Decision: publish under `applicationId` `id.vern.xgram` (permanent once
+2. Decision: publish under `applicationId` `id.vern.zetagram` (permanent once
    published) or a different id.
 3. Upload key: confirm the existing release keystore becomes the Play
    upload key, enroll in Play App Signing, back the key up.
-4. `google-services.json` for `id.vern.xgram` in the Play build, or accept
+4. `google-services.json` for `id.vern.zetagram` in the Play build, or accept
    FCM being absent there.
 5. Privacy policy URL (write + host) and an account-deletion path/URL.
 6. First Play versionCode decision, then a versionCode bump per upload

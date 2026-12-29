@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "id.vern.xgram.macrobenchmark"
+    namespace = "id.vern.zetagram.macrobenchmark"
     compileSdk { version = release(37) }
     targetProjectPath = ":app"
     defaultConfig {

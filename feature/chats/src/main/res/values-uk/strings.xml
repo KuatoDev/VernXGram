@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Прочитати всі</string>
     <string name="chats_mark_unread">Позначити непрочитаним</string>
     <string name="chats_add_to_home_screen">Додати на головний екран</string>
-    <string name="chats_add_to_home_screen_unsupported">Цей лаунчер не підтримує закріплені ярлики. Додайте віджет чату VernXgram.</string>
+    <string name="chats_add_to_home_screen_unsupported">Цей лаунчер не підтримує закріплені ярлики. Додайте віджет чату Zetagram.</string>
     <string name="chats_marked_unread">Позначено непрочитаним</string>
     <string name="chats_back">Назад</string>
     <string name="chats_archive_empty">Архів порожній</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Повторити</string>
     <string name="chats_muted">Без звуку</string>
     <string name="chats_pinned">Закріплені</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Очікування мережі</string>
     <string name="chats_connecting_to_proxy">Підключення до проксі…</string>
     <string name="chats_yesterday">Вчора</string>

@@ -1,6 +1,6 @@
 <h1 align="center">
-  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/vernxgram.png" /></a>
-  <br />VernXGram
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="Zetagram" src="./documents/zetagram.png" /></a>
+  <br />Zetagram
 </h1>
 
 <p align="center">
@@ -10,9 +10,9 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_KOR.md">한국어</a> · <a href="README_UR.md">اُردو</a> · <a href="README_ES.md">Español</a></p>
 
-> **VernXGram** is Vern's personal fork of [Monogram](https://github.com/monogram-android/monogram) by monogram-android. Full credit for the original project goes to Monogram and its contributors. VernXGram is not an official Monogram release; Vern maintains this fork for personal use. It is licensed under the same GPLv3 license, and upstream attribution is retained.
+> **Zetagram** is Vern's personal fork of [Monogram](https://github.com/monogram-android/monogram) by monogram-android. Full credit for the original project goes to Monogram and its contributors. Zetagram is not an official Monogram release; Vern maintains this fork for personal use. It is licensed under the same GPLv3 license, and upstream attribution is retained.
 
-**VernXGram** is a fully native Telegram client for Android 7.0 and newer, built with **Kotlin**, **Jetpack Compose**, and **Material 3**, using the independent [mono-rs MTProto library](https://github.com/monogram-android/mono-rs). It is in **active development**, so bugs and incomplete behavior are possible. Support the upstream Monogram project on [Boosty](https://boosty.to/monogram).
+**Zetagram** is a fully native Telegram client for Android 7.0 and newer, built with **Kotlin**, **Jetpack Compose**, and **Material 3**, using the independent [mono-rs MTProto library](https://github.com/monogram-android/mono-rs). It is in **active development**, so bugs and incomplete behavior are possible. Support the upstream Monogram project on [Boosty](https://boosty.to/monogram).
 
 ## Screenshots
 
@@ -20,7 +20,7 @@
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="./documents/1.png" width="180" alt="VernXGram 1" /> | <img src="./documents/2.png" width="180" alt="VernXGram 2" /> | <img src="./documents/3.png" width="180" alt="VernXGram 3" /> | <img src="./documents/4.png" width="180" alt="VernXGram 4" /> |
+| <img src="./documents/1.png" width="180" alt="Zetagram 1" /> | <img src="./documents/2.png" width="180" alt="Zetagram 2" /> | <img src="./documents/3.png" width="180" alt="Zetagram 3" /> | <img src="./documents/4.png" width="180" alt="Zetagram 4" /> |
 
 </div>
 
@@ -58,7 +58,7 @@ In `local.properties`, set `sdk.dir`, `API_ID`, and `API_HASH` (from [my.telegra
 
 For your own release signing key, also set `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD`. Without `RELEASE_STORE_FILE`, release and beta builds use the debug signing key; `-Punsigned=true` disables that fallback.
 
-Push notifications are optional: for **FCM**, register a Firebase Android app for `id.vern.xgram`, place its configuration at `app/google-services.json` (the Google Services plugin applies only when this file exists), and register the FCM credentials for your Telegram API ID at [my.telegram.org/apps](https://my.telegram.org/apps). **UnifiedPush** registration support is included; install a compatible distributor on the device.
+Push notifications are optional: for **FCM**, register a Firebase Android app for `id.vern.zetagram`, place its configuration at `app/google-services.json` (the Google Services plugin applies only when this file exists), and register the FCM credentials for your Telegram API ID at [my.telegram.org/apps](https://my.telegram.org/apps). **UnifiedPush** registration support is included; install a compatible distributor on the device.
 
 ### Build and run
 
@@ -89,4 +89,4 @@ UI strings live in `core/ui/src/main/res/values/strings.xml` and `feature/*/src/
 
 ## License
 
-VernXGram, as a fork of Monogram, is licensed under the [GNU General Public License v3.0](LICENSE), with upstream attribution retained. Third-party components and native crates retain the licenses declared in their respective source directories.
+Zetagram, as a fork of Monogram, is licensed under the [GNU General Public License v3.0](LICENSE), with upstream attribution retained. Third-party components and native crates retain the licenses declared in their respective source directories.

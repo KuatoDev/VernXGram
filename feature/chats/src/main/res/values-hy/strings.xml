@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Նշել բոլորը որպես կարդացված</string>
     <string name="chats_mark_unread">Նշել որպես չկարդացված</string>
     <string name="chats_add_to_home_screen">Ավելացնել գլխավոր էկրանին</string>
-    <string name="chats_add_to_home_screen_unsupported">Այս գործարկիչը չի աջակցում ամրացված դյուրանցումներին։ Ավելացրեք VernXgram-ի զրույցի վիջեթը։</string>
+    <string name="chats_add_to_home_screen_unsupported">Այս գործարկիչը չի աջակցում ամրացված դյուրանցումներին։ Ավելացրեք Zetagram-ի զրույցի վիջեթը։</string>
     <string name="chats_marked_unread">Նշված է որպես չկարդացված</string>
     <string name="chats_back">Հետ</string>
     <string name="chats_archive_empty">Արխիվում զրույցներ չկան</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Կրկնել կրկին</string>
     <string name="chats_muted">Անձայն</string>
     <string name="chats_pinned">Ամրացված</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Ցանցի սպասում</string>
     <string name="chats_connecting_to_proxy">Միացում պրոքսիին…</string>
     <string name="chats_yesterday">Երեկ</string>

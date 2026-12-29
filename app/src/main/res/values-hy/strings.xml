@@ -9,7 +9,7 @@
     <string name="recipient_error">Չհաջողվեց ավարտել: Փորձեք նորից՝ շարունակելու համար</string>
     <string name="recipient_retry">Կրկնել</string>
     <string name="recipient_interrupted">Ուղարկումն ընդհատվել է: Կրկին ուղարկելուց առաջ ստուգեք նպատակային չաթերը</string>
-    <string name="app_name">VernXgram</string>
+    <string name="app_name">Zetagram</string>
     <string name="app_description">Telegram-ի ոչ պաշտոնական հավելված</string>
     <string name="home_tab_chats">Զրույցներ</string>
     <string name="home_tab_folders">Թղթապանակներ</string>
@@ -42,15 +42,15 @@
         <item quantity="other">%1$d նոր հաղորդագրություն</item>
     </plurals>
     <string name="crash_title">Ինչ-որ բան սխալ գնաց</string>
-    <string name="crash_subtitle">VernXgram-ում տեղի ունեցավ անսպասելի սխալ։ Ստորև զեկույցը կօգնի այն շտկել</string>
+    <string name="crash_subtitle">Zetagram-ում տեղի ունեցավ անսպասելի սխալ։ Ստորև զեկույցը կօգնի այն շտկել</string>
     <string name="crash_log_label">Սխալի մատյան</string>
     <string name="crash_copy">Պատճենել մանրամասները</string>
     <string name="crash_copied">Սխալի մանրամասները պատճենվեցին</string>
     <string name="crash_share">Կիսվել</string>
     <string name="crash_share_title">Կիսվել սխալի զեկույցով</string>
-    <string name="crash_restart">Վերագործարկել VernXgram-ը</string>
-    <string name="onboarding_welcome_title">Բարի գալուստ VernXgram</string>
-    <string name="onboarding_welcome_body">VernXgram-ը Telegram-ի ոչ պաշտոնական հաճախորդ է։ Մուտք գործեք ձեր հեռախոսահամարով կամ QR կոդով՝ ձեր զրույցները տեսնելու համար։</string>
+    <string name="crash_restart">Վերագործարկել Zetagram-ը</string>
+    <string name="onboarding_welcome_title">Բարի գալուստ Zetagram</string>
+    <string name="onboarding_welcome_body">Zetagram-ը Telegram-ի ոչ պաշտոնական հաճախորդ է։ Մուտք գործեք ձեր հեռախոսահամարով կամ QR կոդով՝ ձեր զրույցները տեսնելու համար։</string>
     <string name="onboarding_welcome_sign_in_title">Հաջորդը՝ մուտք</string>
     <string name="onboarding_welcome_sign_in_body">Ձեր գոյություն ունեցող Telegram հաշիվն աշխատում է այստեղ։ Նոր բան գրանցելու կարիք չկա։</string>
     <string name="onboarding_welcome_optional_title">Թույլտվությունները պարտադիր չեն</string>
@@ -59,7 +59,7 @@
     <string name="onboarding_skip">Բաց թողնել</string>
     <string name="onboarding_get_started">Սկսել</string>
     <string name="onboarding_permissions_title">Նախքան սկսելը</string>
-    <string name="onboarding_permissions_body">Սրանք օգնում են VernXgram-ին լավ աշխատել։ Դրանցից ոչ մեկը պարտադիր չէ մուտք գործելու համար։</string>
+    <string name="onboarding_permissions_body">Սրանք օգնում են Zetagram-ին լավ աշխատել։ Դրանցից ոչ մեկը պարտադիր չէ մուտք գործելու համար։</string>
     <string name="onboarding_notifications_title">Ծանուցումներ</string>
     <string name="onboarding_notifications_body">Ստացեք ծանուցումներ նոր հաղորդագրությունների մասին։ Կարող եք լռեցնել զրույցները և փոխել սա ավելի ուշ։</string>
     <string name="onboarding_media_title">Լուսանկարներ և տեսանյութեր</string>

@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Tümünü okundu işaretle</string>
     <string name="chats_mark_unread">Okunmadı olarak işaretle</string>
     <string name="chats_add_to_home_screen">Ana ekrana ekle</string>
-    <string name="chats_add_to_home_screen_unsupported">Bu başlatıcı sabitlenmiş kısayolları desteklemiyor. Bunun yerine VernXgram sohbet widget\'ını ekleyin.</string>
+    <string name="chats_add_to_home_screen_unsupported">Bu başlatıcı sabitlenmiş kısayolları desteklemiyor. Bunun yerine Zetagram sohbet widget\'ını ekleyin.</string>
     <string name="chats_marked_unread">Okunmadı olarak işaretlendi</string>
     <string name="chats_back">Geri</string>
     <string name="chats_archive_empty">Arşivlenmiş sohbet yok</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Yeniden dene</string>
     <string name="chats_muted">Sessize alındı</string>
     <string name="chats_pinned">Sabitlendi</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Ağ bekleniyor</string>
     <string name="chats_connecting_to_proxy">Proxy sunucusuna bağlanılıyor…</string>
     <string name="chats_yesterday">Dün</string>

@@ -15,7 +15,7 @@ val selectedAbis = if (!targetAbiProp.isNullOrBlank()) {
 }
 
 android {
-    namespace = "id.vern.xgram.markup"
+    namespace = "id.vern.zetagram.markup"
     compileSdk {
         version = release(37)
     }

@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Marcar tudo como lido</string>
     <string name="chats_mark_unread">Marcar como não lida</string>
     <string name="chats_add_to_home_screen">Adicionar à tela inicial</string>
-    <string name="chats_add_to_home_screen_unsupported">Este iniciador não suporta atalhos fixados. Adicione o widget de conversa do VernXgram.</string>
+    <string name="chats_add_to_home_screen_unsupported">Este iniciador não suporta atalhos fixados. Adicione o widget de conversa do Zetagram.</string>
     <string name="chats_marked_unread">Marcada como não lida</string>
     <string name="chats_back">Voltar</string>
     <string name="chats_archive_empty">Nenhuma conversa arquivada</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Tentar de novo</string>
     <string name="chats_muted">Silenciada</string>
     <string name="chats_pinned">Fixadas</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Aguardando rede</string>
     <string name="chats_connecting_to_proxy">Conectando ao proxy…</string>
     <string name="chats_yesterday">Ontem</string>

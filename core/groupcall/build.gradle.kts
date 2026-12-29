@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "id.vern.xgram.core.groupcall"
+    namespace = "id.vern.zetagram.core.groupcall"
     compileSdk {
         version = release(37)
     }

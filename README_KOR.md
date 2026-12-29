@@ -1,6 +1,6 @@
 <h1 align="center">
-  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="VernXGram" src="./documents/vernxgram.png" /></a>
-  <br />VernXGram
+  <a href="https://github.com/KuatoDev/monogram"><img width="130" height="130" alt="Zetagram" src="./documents/zetagram.png" /></a>
+  <br />Zetagram
 </h1>
 
 <p align="center">
@@ -13,12 +13,12 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a> · <a href="README_TR.md">Türkçe</a> · <a href="README_KOR.md">한국어</a> · <a href="README_UR.md">اُردو</a> · <a href="README_ES.md">Español</a></p>
 
-> **VernXGram**은 monogram-android의 [Monogram](https://github.com/monogram-android/monogram)을 Vern이 개인적으로 포크한 프로젝트입니다. 원본 프로젝트에 대한 모든 공로는 Monogram과 그 기여자들에게 있습니다. VernXGram은 Monogram의 공식 릴리스가 아니며, Vern이 개인 사용을 위해 유지 관리합니다. 동일한 GPLv3 라이선스가 적용되며, upstream 출처 표기는 그대로 유지됩니다.
+> **Zetagram**은 monogram-android의 [Monogram](https://github.com/monogram-android/monogram)을 Vern이 개인적으로 포크한 프로젝트입니다. 원본 프로젝트에 대한 모든 공로는 Monogram과 그 기여자들에게 있습니다. Zetagram은 Monogram의 공식 릴리스가 아니며, Vern이 개인 사용을 위해 유지 관리합니다. 동일한 GPLv3 라이선스가 적용되며, upstream 출처 표기는 그대로 유지됩니다.
 
-<p align="center"><strong>VernXGram</strong>은 Android 7.0 이상을 위한 매우 빠른 완전 네이티브 Telegram 클라이언트입니다. <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>, <strong>Material 3</strong>로 만든 현대적인 Android 인터페이스에서 독립 <a href="https://github.com/monogram-android/mono-rs">mono-rs MTProto 라이브러리</a>를 사용합니다.</p>
+<p align="center"><strong>Zetagram</strong>은 Android 7.0 이상을 위한 매우 빠른 완전 네이티브 Telegram 클라이언트입니다. <strong>Kotlin</strong>, <strong>Jetpack Compose</strong>, <strong>Material 3</strong>로 만든 현대적인 Android 인터페이스에서 독립 <a href="https://github.com/monogram-android/mono-rs">mono-rs MTProto 라이브러리</a>를 사용합니다.</p>
 
 > [!IMPORTANT]
-> VernXGram은 **활발히 개발 중**입니다. 기능과 아키텍처가 계속 바뀌고 있으며, 버그나 미완성 기능이 있을 수 있습니다.
+> Zetagram은 **활발히 개발 중**입니다. 기능과 아키텍처가 계속 바뀌고 있으며, 버그나 미완성 기능이 있을 수 있습니다.
 
 [Boosty](https://boosty.to/monogram)에서 upstream Monogram 프로젝트를 후원할 수 있습니다.
 
@@ -28,7 +28,7 @@
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="./documents/1.png" width="180" alt="VernXGram 1" /> | <img src="./documents/2.png" width="180" alt="VernXGram 2" /> | <img src="./documents/3.png" width="180" alt="VernXGram 3" /> | <img src="./documents/4.png" width="180" alt="VernXGram 4" /> |
+| <img src="./documents/1.png" width="180" alt="Zetagram 1" /> | <img src="./documents/2.png" width="180" alt="Zetagram 2" /> | <img src="./documents/3.png" width="180" alt="Zetagram 3" /> | <img src="./documents/4.png" width="180" alt="Zetagram 4" /> |
 
 </div>
 
@@ -38,7 +38,7 @@
 - **화면에 맞는 디자인** — 휴대전화, 태블릿, 큰 화면에 맞춰 조정되는 Material 3 레이아웃
 - **채팅 속 미디어** — 대화에서 즐기는 사진, 동영상, 움직이는 스티커
 - **Rust로 구현한 놀라운 속도** — Telegram의 MTProto 프로토콜을 자체 네이티브 코드로 구현 🚀
-- **NFT 및 암호화폐 제외** — VernXGram에는 NFT 홍보, 선물 및 메시징 앱의 범위를 벗어난다고 판단하는 Telegram 기능을 포함하지 않습니다
+- **NFT 및 암호화폐 제외** — Zetagram에는 NFT 홍보, 선물 및 메시징 앱의 범위를 벗어난다고 판단하는 Telegram 기능을 포함하지 않습니다
 
 ## 소스에서 빌드하기
 
@@ -95,7 +95,7 @@ RELEASE_KEY_PASSWORD=your_key_password
 
 ### 4. 푸시 알림 설정 (선택 사항)
 
-- **FCM:** Firebase에 `id.vern.xgram`을 사용하는 Android 앱을 등록하세요(debug, release, beta 모두 같은 애플리케이션 ID 사용). 설정 파일을 `app/google-services.json`에 넣으세요. Gradle은 이 파일이 있을 때만 Google Services 플러그인을 적용합니다. 설정 파일이 없어도 Firebase 의존성은 앱에 포함됩니다.
+- **FCM:** Firebase에 `id.vern.zetagram`을 사용하는 Android 앱을 등록하세요(debug, release, beta 모두 같은 애플리케이션 ID 사용). 설정 파일을 `app/google-services.json`에 넣으세요. Gradle은 이 파일이 있을 때만 Google Services 플러그인을 적용합니다. 설정 파일이 없어도 Firebase 의존성은 앱에 포함됩니다.
 - [my.telegram.org/apps](https://my.telegram.org/apps)에서 Telegram API ID에 해당 FCM 자격 증명을 등록하세요. `google-services.json`과 모든 `firebase-adminsdk` JSON 파일은 버전 관리에서 제외하고, 서비스 계정 키를 APK에 절대 포함하지 마세요.
 - FCM 테스트에는 Google Play 서비스가 필요합니다. 에뮬레이터에서는 Google Play 이미지를 사용하세요.
 - **UnifiedPush:** 기기에 호환되는 배포자 앱을 설치하고 설정하세요. 앱은 UnifiedPush 등록을 지원합니다.
@@ -184,4 +184,4 @@ UI 문자열은 `core/ui/src/main/res/values/strings.xml` 및 `feature/*/src/mai
 
 ## 라이선스
 
-VernXGram은 Monogram의 fork로서 upstream 출처 표기를 유지한 채 [GNU General Public License v3.0](LICENSE)으로 배포됩니다. 외부 구성 요소와 네이티브 크레이트에는 각 소스 디렉터리에 명시된 라이선스가 적용됩니다.
+Zetagram은 Monogram의 fork로서 upstream 출처 표기를 유지한 채 [GNU General Public License v3.0](LICENSE)으로 배포됩니다. 외부 구성 요소와 네이티브 크레이트에는 각 소스 디렉터리에 명시된 라이선스가 적용됩니다.

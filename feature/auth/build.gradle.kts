@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "id.vern.xgram.feature.auth"
+    namespace = "id.vern.zetagram.feature.auth"
     compileSdk {
         version = release(37)
     }

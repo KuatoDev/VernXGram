@@ -29,7 +29,7 @@
     <string name="chats_mark_all_read">Read all messages</string>
     <string name="chats_mark_unread">Mark as Unread</string>
     <string name="chats_add_to_home_screen">Add to Home Screen</string>
-    <string name="chats_add_to_home_screen_unsupported">This launcher does not support pinned shortcuts. Add the VernXgram chat widget instead.</string>
+    <string name="chats_add_to_home_screen_unsupported">This launcher does not support pinned shortcuts. Add the Zetagram chat widget instead.</string>
     <string name="chats_marked_unread">Marked as unread</string>
     <string name="chats_back">Back</string>
     <string name="chats_archive_empty">No archived chats</string>
@@ -47,7 +47,7 @@
     <string name="chats_search_retry">Retry</string>
     <string name="chats_muted">Muted</string>
     <string name="chats_pinned">Pinned</string>
-    <string name="chats_brand">VernXgram</string>
+    <string name="chats_brand">Zetagram</string>
     <string name="chats_waiting_network">Waiting for network</string>
     <string name="chats_connecting_to_proxy">Connecting to proxy…</string>
     <string name="chats_yesterday">Yesterday</string>

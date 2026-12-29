@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "id.vern.xgram.network.http"
+    namespace = "id.vern.zetagram.network.http"
     compileSdk {
         version = release(37)
     }

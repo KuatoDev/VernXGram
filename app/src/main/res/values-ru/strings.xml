@@ -9,7 +9,7 @@
     <string name="recipient_error">Не удалось завершить. Повторите, чтобы продолжить</string>
     <string name="recipient_retry">Повторить</string>
     <string name="recipient_interrupted">Отправка прервана. Проверьте выбранные чаты перед повторной отправкой</string>
-    <string name="app_name">VernXgram</string>
+    <string name="app_name">Zetagram</string>
     <string name="app_description">Неофициальный клиент Telegram</string>
     <string name="home_tab_chats">Чаты</string>
     <string name="home_tab_folders">Папки</string>
@@ -44,15 +44,15 @@
         <item quantity="other">%1$d новых сообщений</item>
     </plurals>
     <string name="crash_title">Что-то пошло не так</string>
-    <string name="crash_subtitle">В VernXgram произошла непредвиденная ошибка. Отчёт ниже поможет её исправить</string>
+    <string name="crash_subtitle">В Zetagram произошла непредвиденная ошибка. Отчёт ниже поможет её исправить</string>
     <string name="crash_log_label">Журнал сбоя</string>
     <string name="crash_copy">Скопировать детали</string>
     <string name="crash_copied">Детали сбоя скопированы</string>
     <string name="crash_share">Поделиться</string>
     <string name="crash_share_title">Отправить отчёт о сбое</string>
-    <string name="crash_restart">Перезапустить VernXgram</string>
-    <string name="onboarding_welcome_title">Добро пожаловать в VernXgram</string>
-    <string name="onboarding_welcome_body">VernXgram — неофициальный клиент Telegram. Войдите по номеру телефона или QR-коду, чтобы увидеть свои чаты.</string>
+    <string name="crash_restart">Перезапустить Zetagram</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Zetagram</string>
+    <string name="onboarding_welcome_body">Zetagram — неофициальный клиент Telegram. Войдите по номеру телефона или QR-коду, чтобы увидеть свои чаты.</string>
     <string name="onboarding_welcome_sign_in_title">Далее — вход</string>
     <string name="onboarding_welcome_sign_in_body">Ваш существующий аккаунт Telegram работает здесь. Ничего нового регистрировать не нужно.</string>
     <string name="onboarding_welcome_optional_title">Разрешения необязательны</string>
@@ -61,7 +61,7 @@
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_get_started">Начать</string>
     <string name="onboarding_permissions_title">Перед началом</string>
-    <string name="onboarding_permissions_body">Эти разрешения помогают VernXgram работать хорошо. Ни одно из них не требуется для входа.</string>
+    <string name="onboarding_permissions_body">Эти разрешения помогают Zetagram работать хорошо. Ни одно из них не требуется для входа.</string>
     <string name="onboarding_notifications_title">Уведомления</string>
     <string name="onboarding_notifications_body">Получайте уведомления о новых сообщениях. Чаты можно заглушить, а эту настройку изменить позже.</string>
     <string name="onboarding_media_title">Фото и видео</string>

@@ -51,13 +51,13 @@ val appVersionName = "0.6.0"
 
 
 android {
-    namespace = "id.vern.xgram"
+    namespace = "id.vern.zetagram"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "id.vern.xgram"
+        applicationId = "id.vern.zetagram"
         minSdk = 24
         targetSdk = 37
         versionCode = appVersionCode
@@ -211,7 +211,7 @@ androidComponents {
                     ?.identifier
                     ?: targetAbiProp?.takeIf { it.isNotBlank() }
                     ?: "universal"
-            output.outputFileName.set("vernxgram-$abi-$appVersionName-$buildType.apk")
+            output.outputFileName.set("zetagram-$abi-$appVersionName-$buildType.apk")
         }
     }
 }

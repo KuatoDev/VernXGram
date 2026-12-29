@@ -2,7 +2,7 @@ use crate::{UpdateBatchDto, UpdateDrainDto};
 
 #[cfg(target_os = "android")]
 #[allow(unsafe_code)]
-#[jni::jni_mangle("id.vern.xgram.mtproto.MtprotoNativeLoader")]
+#[jni::jni_mangle("id.vern.zetagram.mtproto.MtprotoNativeLoader")]
 pub extern "system" fn init_platform_verifier<'caller>(
     mut unowned_env: jni::EnvUnowned<'caller>,
     _this: jni::objects::JObject<'caller>,

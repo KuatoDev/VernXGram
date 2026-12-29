@@ -8,7 +8,7 @@
     <string name="settings_wallpaper_telegram">Papéis de parede do Telegram</string>
     <string name="settings_wallpaper_catalog_error">Não foi possível atualizar os papéis de parede. Verifique a conexão e tente de novo</string>
     <string name="settings_wallpaper_item">Papel de parede %1$d</string>
-    <string name="settings_wallpaper_reset">VernXgram (padrão)</string>
+    <string name="settings_wallpaper_reset">Zetagram (padrão)</string>
     <string name="settings_wallpaper_none">Sem papel de parede</string>
     <string name="settings_wallpaper_generated">Plano de fundo gerado</string>
     <string name="settings_wallpaper_generated_gradient">Gradiente</string>
@@ -197,7 +197,7 @@
     <string name="settings_ask">Fazer uma pergunta</string>
     <string name="settings_theme">Tema de cores</string>
     <string name="settings_accent">Cor de destaque</string>
-    <string name="settings_accent_monogram">VernXgram</string>
+    <string name="settings_accent_monogram">Zetagram</string>
     <string name="settings_accent_sakura">Sakura</string>
     <string name="settings_accent_ocean">Oceano</string>
     <string name="settings_accent_forest">Floresta</string>
@@ -418,12 +418,12 @@
     <string name="settings_passkeys_error">Não foi possível carregar ou atualizar as chaves de acesso</string>
     <string name="settings_passkeys_retry">Tentar novamente</string>
     <string name="settings_passkeys_unsupported">As chaves de acesso exigem Android 9 ou superior</string>
-    <string name="settings_passkeys_provider_error">Verifique se o provedor aceita Telegram e confia neste aplicativo. No KeePassDX, ative VernXgram em Configurações → Preenchimento de formulários → Configurações de chaves de acesso → Aplicativos privilegiados e tente novamente</string>
+    <string name="settings_passkeys_provider_error">Verifique se o provedor aceita Telegram e confia neste aplicativo. No KeePassDX, ative Zetagram em Configurações → Preenchimento de formulários → Configurações de chaves de acesso → Aplicativos privilegiados e tente novamente</string>
     <string name="settings_passkeys_unavailable_hint">Entre com sua digital em vez de um código SMS</string>
     <string name="settings_passkeys_help_show">Por que é preciso um provedor</string>
     <string name="settings_passkeys_help_hide">Ocultar detalhes</string>
     <string name="settings_passkeys_help_title">O Google não permite chaves de acesso em clientes não oficiais</string>
-    <string name="settings_passkeys_help_text">O VernXgram não usa a chave de assinatura do Telegram, então o Gerenciador de senhas do Google recusa as chaves de acesso do Telegram e você ainda não pode adicionar uma. O Google é o único provedor de chaves de acesso integrado ao seu celular, então mude para um provedor próprio, como o KeePassDX. A configuração exige um pouco de conhecimento técnico, mas depois disso você poderá adicionar chaves de acesso aqui e entrar com sua digital em vez do código SMS</string>
+    <string name="settings_passkeys_help_text">O Zetagram não usa a chave de assinatura do Telegram, então o Gerenciador de senhas do Google recusa as chaves de acesso do Telegram e você ainda não pode adicionar uma. O Google é o único provedor de chaves de acesso integrado ao seu celular, então mude para um provedor próprio, como o KeePassDX. A configuração exige um pouco de conhecimento técnico, mas depois disso você poderá adicionar chaves de acesso aqui e entrar com sua digital em vez do código SMS</string>
     <string name="settings_passkeys_help_open">Abrir ajustes de chaves de acesso</string>
     <string name="settings_passkeys_provider_open">Abrir o KeePassDX</string>
     <string name="settings_devices_current_title">Este dispositivo</string>
@@ -434,7 +434,7 @@
     <string name="settings_contacts_sync">Sincronizar contatos</string>
     <string name="settings_contacts_explanation">Os nomes e números de telefone deste dispositivo são enviados aos servidores do Telegram para encontrar pessoas que você conhece. As correspondências são adicionadas aos seus contatos do Telegram. Nada é lido ou enviado enquanto isso estiver desativado. Desativar interrompe sincronizações futuras, mas os contatos já importados permanecem na sua conta do Telegram.</string>
     <string name="settings_contacts_continue">Continuar</string>
-    <string name="settings_contacts_permission_denied">A permissão de contatos está desativada, então o VernXgram não pode ler nem sincronizar os contatos do seu dispositivo. Permita nas configurações do aplicativo para sincronizar.</string>
+    <string name="settings_contacts_permission_denied">A permissão de contatos está desativada, então o Zetagram não pode ler nem sincronizar os contatos do seu dispositivo. Permita nas configurações do aplicativo para sincronizar.</string>
     <string name="settings_contacts_sync_now">Sincronizar agora</string>
     <string name="settings_contacts_syncing">Sincronizando contatos…</string>
     <string name="settings_contacts_never">Ainda não sincronizado</string>
@@ -487,7 +487,7 @@
     <string name="settings_premium_inactive">Conta gratuita, o Premium não está ativo</string>
     <string name="settings_premium_unknown">O status do Premium ainda não foi carregado</string>
     <string name="settings_premium_limits">Limites da conta</string>
-    <string name="settings_premium_note">Os servidores do Telegram aplicam estes limites. O VernXgram os mostra para esta conta e não pode aumentá-los; um limite maior só vale com uma assinatura Premium ativa.</string>
+    <string name="settings_premium_note">Os servidores do Telegram aplicam estes limites. O Zetagram os mostra para esta conta e não pode aumentá-los; um limite maior só vale com uma assinatura Premium ativa.</string>
     <string name="settings_premium_all_limits">Todos os limites do Telegram</string>
     <string name="settings_premium_limit_file">Tamanho do arquivo enviado</string>
     <string name="settings_premium_limit_message">Comprimento da mensagem (caracteres)</string>
