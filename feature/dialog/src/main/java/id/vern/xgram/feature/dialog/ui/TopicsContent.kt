@@ -493,7 +493,7 @@ internal fun TopicsList(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .nestedScroll(pull).verticalFadingEdges(listState),
+                    .nestedScroll(pull).verticalFadingEdges(listState, topInset = topContentPadding),
                 state = listState,
                 contentPadding = PaddingValues(top = topContentPadding, bottom = 16.dp),
             ) {

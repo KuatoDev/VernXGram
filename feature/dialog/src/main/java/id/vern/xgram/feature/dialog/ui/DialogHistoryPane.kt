@@ -935,7 +935,7 @@ private fun HistoryMessagesLazyList(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .clipToBounds().verticalFadingEdges(listState, reverseLayout = true),
+            .clipToBounds().verticalFadingEdges(listState, reverseLayout = true, topInset = topPadding),
         state = listState,
         contentPadding = PaddingValues(
             top = topPadding,

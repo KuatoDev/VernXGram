@@ -262,5 +262,4 @@
     <string name="chats_secret_chat_request_preview">Ցանկանում է սկսել գաղտնի չաթ</string>
     <string name="chats_secret_chat_waiting_preview">Սպասում է հաստատման</string>
     <string name="chats_secret_chat_active_preview">Գաղտնի չաթը սկսվել է</string>
-    <string name="chats_folder_menu">Թղթապանակի մենյու</string>
 </resources>

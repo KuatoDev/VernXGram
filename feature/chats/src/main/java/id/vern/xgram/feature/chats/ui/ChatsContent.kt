@@ -52,7 +52,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MarkChatRead
 import androidx.compose.material.icons.outlined.MarkChatUnread
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
@@ -2148,15 +2147,6 @@ private fun FloatingFolderBar(
                                 pendingPickerAction = onManageFolders
                                 pickerOpen = false
                             },
-                            onFolderMenu = if (folderManagementEnabled) {
-                                { folder ->
-                                    pendingPickerAction = { onFolderLongPress(folder) }
-                                    pickerOpen = false
-                                }
-                            } else {
-                                null
-                            },
-                            folderMenuLabel = stringResource(R.string.chats_folder_menu),
                         )
                     }
                 }
@@ -2269,7 +2259,6 @@ private data class FolderPickerTile(
     val unread: Int,
     val mutedUnread: Int,
     val onClick: () -> Unit,
-    val onFolderMenu: (() -> Unit)? = null,
 )
 
 /**
@@ -2290,8 +2279,6 @@ private fun FolderPickerMenu(
     onSelectFolder: (Int?) -> Unit,
     onOpenArchive: () -> Unit,
     onManageFolders: () -> Unit,
-    onFolderMenu: ((FolderChipItem) -> Unit)? = null,
-    folderMenuLabel: String = "",
 ) {
     val selected = chips.items.firstOrNull { it.id == selectedId }
         ?: chips.items.firstOrNull() ?: return
@@ -2305,7 +2292,6 @@ private fun FolderPickerMenu(
                     unread = if (folder.showsBadge) folder.unread else 0,
                     mutedUnread = if (folder.showsBadge) folder.mutedUnread else 0,
                     onClick = { onSelectFolder(folder.id) },
-                    onFolderMenu = onFolderMenu?.let { menu -> { menu(folder) } },
                 ),
             )
         }
@@ -2340,8 +2326,6 @@ private fun FolderPickerMenu(
             mutedUnread = if (selected.showsBadge) selected.mutedUnread else 0,
             selected = true,
             onClick = { onSelectFolder(selected.id) },
-            onFolderMenu = onFolderMenu?.let { menu -> { menu(selected) } },
-            folderMenuLabel = folderMenuLabel,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
@@ -2366,8 +2350,6 @@ private fun FolderPickerMenu(
                     mutedUnread = tile.mutedUnread,
                     selected = false,
                     onClick = tile.onClick,
-                    onFolderMenu = tile.onFolderMenu,
-                    folderMenuLabel = folderMenuLabel,
                 )
             }
         }
@@ -2383,8 +2365,6 @@ private fun FolderPickerTileRow(
     mutedUnread: Int,
     selected: Boolean,
     onClick: () -> Unit,
-    onFolderMenu: (() -> Unit)? = null,
-    folderMenuLabel: String = "",
     modifier: Modifier = Modifier,
 ) {
     val containerColor = if (selected) {
@@ -2411,52 +2391,46 @@ private fun FolderPickerTileRow(
         shape = RoundedCornerShape(20.dp),
         color = containerColor,
     ) {
+        // One fixed height for every tile in the panel, the full-width
+        // selected folder included, so all buttons stay symmetric however
+        // long a name runs over its two lines.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .padding(start = 14.dp, end = if (onFolderMenu != null) 4.dp else 14.dp),
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = contentColor,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (unread > 0 || mutedUnread > 0) {
+            // The unread bubble takes the icon's place instead of squeezing
+            // the folder name from the other side.
+            Box(
+                modifier = Modifier.widthIn(min = 22.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (unread == 0 && mutedUnread == 0) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        tint = contentColor,
+                    )
+                }
                 UnreadCountRow(
                     unmuted = unread,
                     muted = mutedUnread,
                     compact = true,
                 )
             }
-            // The compact pill's hold opens this panel, so mark-read and
-            // change-icon need their door here: this button opens the same
-            // folder menu a long-press on a tab opens.
-            if (onFolderMenu != null) {
-                androidx.compose.material3.IconButton(
-                    onClick = onFolderMenu,
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.MoreVert,
-                        contentDescription = folderMenuLabel,
-                        modifier = Modifier.size(20.dp),
-                        tint = contentColor,
-                    )
-                }
-            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

@@ -281,7 +281,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, innerPadding: Pad
 
     val listState = rememberLazyListState()
     LazyColumn(
-        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = innerPadding.calculateTopPadding()),
         state = listState,
         contentPadding = PaddingValues(
             start = 24.dp,

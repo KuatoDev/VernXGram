@@ -25,13 +25,23 @@ import androidx.compose.ui.unit.dp
  * the list itself. Apply to the list, or before `verticalScroll` on a
  * scrollable column so the fade stays pinned to the viewport instead of
  * scrolling away with the content. Pass [reverseLayout] when the list
- * lays out in reverse, so the fade follows the visual ends.
+ * lays out in reverse, so the fade follows the visual ends. Pass
+ * [topInset] when the list runs under a header (its top content padding
+ * is the header height): the top fade then sits at the header's bottom
+ * edge instead of at the covered top of the list, where it never shows.
  */
 fun Modifier.verticalFadingEdges(
     state: ScrollableState,
     reverseLayout: Boolean = false,
     length: Dp = 24.dp,
-): Modifier = fadingEdges(state = state, vertical = true, reverseLayout = reverseLayout, length = length)
+    topInset: Dp = 0.dp,
+): Modifier = fadingEdges(
+    state = state,
+    vertical = true,
+    reverseLayout = reverseLayout,
+    length = length,
+    firstEdgeInset = topInset,
+)
 
 /**
  * Fades the start and end of a horizontally scrolling list into whatever
@@ -47,16 +57,23 @@ fun Modifier.horizontalFadingEdges(
     state: ScrollableState,
     reverseLayout: Boolean = false,
     length: Dp = 24.dp,
-): Modifier = fadingEdges(state = state, vertical = false, reverseLayout = reverseLayout, length = length)
+): Modifier = fadingEdges(
+    state = state,
+    vertical = false,
+    reverseLayout = reverseLayout,
+    length = length,
+    firstEdgeInset = 0.dp,
+)
 
 /**
  * `verticalScroll` with [verticalFadingEdges] sharing one remembered
  * [ScrollState], for scrollable content whose state nothing else reads.
+ * [topInset] is as in [verticalFadingEdges].
  */
 @Composable
-fun Modifier.verticalScrollWithFadingEdges(): Modifier {
+fun Modifier.verticalScrollWithFadingEdges(topInset: Dp = 0.dp): Modifier {
     val state = rememberScrollState()
-    return verticalFadingEdges(state).verticalScroll(state)
+    return verticalFadingEdges(state, topInset = topInset).verticalScroll(state)
 }
 
 /**
@@ -80,6 +97,7 @@ private fun Modifier.fadingEdges(
     vertical: Boolean,
     reverseLayout: Boolean,
     length: Dp,
+    firstEdgeInset: Dp,
 ): Modifier =
     graphicsLayer {
         // The offscreen layer the mask needs is paid only while an end
@@ -96,6 +114,19 @@ private fun Modifier.fadingEdges(
         } else {
             0f
         }
+        // The first visual edge can sit below the list's own top when a
+        // header covers it; the fade straddles that edge, transparent a
+        // fade length above it and opaque a fade length below it, so it
+        // is visible under the header instead of hidden behind it. With
+        // no inset this is the plain edge fade.
+        val insetFraction = if (extent > 0f) {
+            (firstEdgeInset.toPx() / extent).coerceIn(0f, 0.5f)
+        } else {
+            0f
+        }
+        val firstFadeStart = (insetFraction - fraction).coerceAtLeast(0f)
+        val firstFadeEnd = (insetFraction + fraction).coerceAtMost(1f - fraction)
+            .coerceAtLeast(firstFadeStart)
         // One brush per combination of faded visual ends, built once per
         // size; the draw phase picks between them as the ends are reached.
         val brushes = if (fraction <= 0f) {
@@ -106,7 +137,8 @@ private fun Modifier.fadingEdges(
                 val fadeSecond = combination and 2 != 0
                 val stops = arrayOf(
                     0f to if (fadeFirst) Color.Transparent else Color.Black,
-                    fraction to Color.Black,
+                    firstFadeStart to if (fadeFirst) Color.Transparent else Color.Black,
+                    firstFadeEnd to Color.Black,
                     1f - fraction to Color.Black,
                     1f to if (fadeSecond) Color.Transparent else Color.Black,
                 )

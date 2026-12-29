@@ -270,5 +270,4 @@
     <string name="chats_secret_chat_request_preview">Chce začať tajný chat</string>
     <string name="chats_secret_chat_waiting_preview">Čaká sa na prijatie</string>
     <string name="chats_secret_chat_active_preview">Tajný chat začal</string>
-    <string name="chats_folder_menu">Menu priečinka</string>
 </resources>

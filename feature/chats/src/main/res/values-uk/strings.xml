@@ -270,5 +270,4 @@
     <string name="chats_secret_chat_request_preview">Хоче розпочати секретний чат</string>
     <string name="chats_secret_chat_waiting_preview">Очікування підтвердження</string>
     <string name="chats_secret_chat_active_preview">Секретний чат розпочато</string>
-    <string name="chats_folder_menu">Меню папки</string>
 </resources>

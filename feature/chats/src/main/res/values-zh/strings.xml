@@ -258,5 +258,4 @@
     <string name="chats_secret_chat_request_preview">想开始秘密聊天</string>
     <string name="chats_secret_chat_waiting_preview">等待接受</string>
     <string name="chats_secret_chat_active_preview">秘密聊天已开始</string>
-    <string name="chats_folder_menu">文件夹菜单</string>
 </resources>

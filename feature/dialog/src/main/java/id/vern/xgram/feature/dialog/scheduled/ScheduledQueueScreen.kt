@@ -225,7 +225,7 @@ internal fun ScheduledQueueScreen(
         ) { headerHeight ->
             val listState = rememberLazyListState()
             LazyColumn(
-                Modifier.fillMaxSize().verticalFadingEdges(listState),
+                Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = headerHeight),
                 state = listState,
                 contentPadding = PaddingValues(
                     start = padding.calculateStartPadding(layoutDirection),

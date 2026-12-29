@@ -1029,7 +1029,7 @@ internal fun SettingsPageList(
         modifier = modifier
             .fillMaxSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
-            .widthIn(max = 720.dp).verticalFadingEdges(listState),
+            .widthIn(max = 720.dp).verticalFadingEdges(listState, topInset = innerPadding.calculateTopPadding()),
         state = listState,
         contentPadding = PaddingValues(
             start = 16.dp,

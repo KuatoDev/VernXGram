@@ -121,7 +121,7 @@ internal fun DevicesSettingsContent(
         LazyColumn(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp).verticalFadingEdges(listState),
+                .padding(horizontal = 16.dp).verticalFadingEdges(listState, topInset = innerPadding.calculateTopPadding()),
             state = listState,
             contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),

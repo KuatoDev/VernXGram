@@ -164,7 +164,7 @@ fun FoldersListScreen(
                             Modifier
                                 .fillMaxSize()
                                 .wrapContentWidth(Alignment.CenterHorizontally)
-                                .widthIn(max = 720.dp).verticalFadingEdges(listState),
+                                .widthIn(max = 720.dp).verticalFadingEdges(listState, topInset = headerHeight),
                         state = listState,
                         contentPadding =
                             PaddingValues(
@@ -535,7 +535,7 @@ fun FoldersEditorScreen(
             modifier
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = 720.dp).verticalFadingEdges(listState2),
+                .widthIn(max = 720.dp).verticalFadingEdges(listState2, topInset = innerPadding.calculateTopPadding()),
         state = listState2,
         contentPadding =
             PaddingValues(

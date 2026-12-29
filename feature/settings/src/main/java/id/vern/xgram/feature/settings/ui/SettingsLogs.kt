@@ -217,7 +217,7 @@ internal fun SettingsLogs(
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                    modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = headerHeight),
                     contentPadding = PaddingValues(top = headerHeight),
                 ) {
                     items(events, key = { it.id }) { event ->

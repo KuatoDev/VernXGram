@@ -210,7 +210,7 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                 else -> {
                     val listState = rememberLazyListState()
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = headerHeight),
                         state = listState,
                         contentPadding = PaddingValues(
                             start = padding.calculateStartPadding(layoutDirection),

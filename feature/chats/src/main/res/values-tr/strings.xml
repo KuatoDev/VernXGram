@@ -262,5 +262,4 @@
     <string name="chats_secret_chat_request_preview">Gizli sohbet başlatmak istiyor</string>
     <string name="chats_secret_chat_waiting_preview">Kabul edilmesi bekleniyor</string>
     <string name="chats_secret_chat_active_preview">Gizli sohbet başlatıldı</string>
-    <string name="chats_folder_menu">Klasör menüsü</string>
 </resources>

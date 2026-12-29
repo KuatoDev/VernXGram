@@ -352,7 +352,7 @@ internal fun InstantViewScreen(
                                 val highlight = state.currentMatch
                                 LazyColumn(
                                     state = listState,
-                                    modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                                    modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = barInset),
                                     contentPadding = PaddingValues(
                                         top = if (showSearch || bleed) 0.dp else barInset,
                                         bottom = 96.dp,

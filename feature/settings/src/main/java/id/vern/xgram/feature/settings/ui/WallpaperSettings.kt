@@ -175,7 +175,7 @@ internal fun WallpaperSettings(component: SettingsComponent, innerPadding: Paddi
                 .weight(1f)
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .imePadding().verticalFadingEdges(listState),
+                .imePadding().verticalFadingEdges(listState, topInset = innerPadding.calculateTopPadding()),
             state = listState,
             contentPadding = PaddingValues(
                 start = 16.dp,

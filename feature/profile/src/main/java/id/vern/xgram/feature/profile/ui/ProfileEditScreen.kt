@@ -169,7 +169,7 @@ internal fun ProfileEditScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .imePadding().verticalFadingEdges(listState),
+                    .imePadding().verticalFadingEdges(listState, topInset = inner.calculateTopPadding()),
                 state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,

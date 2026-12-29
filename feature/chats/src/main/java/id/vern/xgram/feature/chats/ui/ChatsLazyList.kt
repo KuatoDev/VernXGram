@@ -285,7 +285,7 @@ internal fun ChatsLazyList(
     }
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = topContentPadding),
         contentPadding =
             PaddingValues(
                 top = topContentPadding,

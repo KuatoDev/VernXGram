@@ -269,7 +269,7 @@ fun AuthScreen(
                     .align(Alignment.TopCenter)
                     .widthIn(max = AuthFormMaxWidth)
                     .fillMaxWidth()
-                    .verticalScrollWithFadingEdges()
+                    .verticalScrollWithFadingEdges(topInset = inner.calculateTopPadding())
                     .heightIn(min = viewportHeight)
                     .padding(
                         start = 24.dp,

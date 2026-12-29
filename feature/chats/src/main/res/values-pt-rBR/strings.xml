@@ -262,5 +262,4 @@
     <string name="chats_secret_chat_request_preview">Quer iniciar um chat secreto</string>
     <string name="chats_secret_chat_waiting_preview">Aguardando aceitação</string>
     <string name="chats_secret_chat_active_preview">Chat secreto iniciado</string>
-    <string name="chats_folder_menu">Menu da pasta</string>
 </resources>

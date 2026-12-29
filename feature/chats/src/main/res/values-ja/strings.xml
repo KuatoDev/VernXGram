@@ -258,5 +258,4 @@
     <string name="chats_secret_chat_request_preview">シークレットチャットを開始したいそうです</string>
     <string name="chats_secret_chat_waiting_preview">承認を待っています</string>
     <string name="chats_secret_chat_active_preview">シークレットチャットを開始しました</string>
-    <string name="chats_folder_menu">フォルダーメニュー</string>
 </resources>

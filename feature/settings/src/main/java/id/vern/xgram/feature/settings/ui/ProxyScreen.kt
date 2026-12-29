@@ -193,7 +193,7 @@ internal fun ProxyScreen(
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .verticalScrollWithFadingEdges()
+                .verticalScrollWithFadingEdges(topInset = inner.calculateTopPadding() + topContentPadding)
                 .padding(
                     start = 16.dp,
                     top = inner.calculateTopPadding() + topContentPadding + 8.dp,

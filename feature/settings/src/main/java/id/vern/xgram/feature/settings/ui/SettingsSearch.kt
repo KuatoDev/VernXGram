@@ -119,7 +119,7 @@ internal fun SettingsSearch(
         } else {
             val listState = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
+                modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = headerHeight),
                 state = listState,
                 contentPadding = PaddingValues(
                     start = 16.dp,
