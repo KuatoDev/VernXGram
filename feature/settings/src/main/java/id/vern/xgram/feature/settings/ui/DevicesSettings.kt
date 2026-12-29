@@ -121,7 +121,7 @@ internal fun DevicesSettingsContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "link") {
-                Box(listItemMotion(index = 0)) {
+                Box(listItemMotion(animateAppearance = false, index = 0)) {
                     SettingsTile(
                         icon = Icons.Outlined.QrCodeScanner,
                         iconColor = MaterialTheme.colorScheme.primary,
@@ -132,7 +132,7 @@ internal fun DevicesSettingsContent(
                 }
             }
             item(key = "passkeys") {
-                Box(listItemMotion(index = 1)) {
+                Box(listItemMotion(animateAppearance = false, index = 1)) {
                     SettingsTile(
                         icon = Icons.Outlined.VpnKey,
                         iconColor = MaterialTheme.colorScheme.secondary,
@@ -150,7 +150,7 @@ internal fun DevicesSettingsContent(
                 }
             }
             if (state.loading) item(key = "loading") {
-                SettingsCircularLoading(modifier = listItemMotion(index = loadingIndex), centered = true)
+                SettingsCircularLoading(modifier = listItemMotion(animateAppearance = false, index = loadingIndex), centered = true)
             }
             state.error?.let { error ->
                 item(key = "error") {
@@ -158,7 +158,7 @@ internal fun DevicesSettingsContent(
                         sync = AppSyncStatus.Hidden,
                         error = error,
                         onRetry = { onIntent(DevicesStore.Intent.Refresh) },
-                        modifier = listItemMotion(index = errorIndex),
+                        modifier = listItemMotion(animateAppearance = false, index = errorIndex),
                     )
                 }
             }
@@ -176,7 +176,7 @@ internal fun DevicesSettingsContent(
                             }
                         ),
                         color = MaterialTheme.colorScheme.error,
-                        modifier = listItemMotion(index = tokenFailureIndex),
+                        modifier = listItemMotion(animateAppearance = false, index = tokenFailureIndex),
                     )
                 }
             }
@@ -186,14 +186,14 @@ internal fun DevicesSettingsContent(
                         text = stringResource(R.string.settings_devices_current_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = listItemMotion(index = currentHeadingIndex).padding(top = 12.dp, bottom = 4.dp),
+                        modifier = listItemMotion(animateAppearance = false, index = currentHeadingIndex).padding(top = 12.dp, bottom = 4.dp),
                     )
                 }
                 itemsIndexed(current, key = { _, session -> session.hash }) { index, session ->
                     DeviceCard(
                         session = session,
                         loading = state.loading,
-                        modifier = listItemMotion(index = currentRowIndex + index),
+                        modifier = listItemMotion(animateAppearance = false, index = currentRowIndex + index),
                         onRevoke = { revokeHash = session.hash },
                     )
                 }
@@ -204,21 +204,21 @@ internal fun DevicesSettingsContent(
                         text = stringResource(R.string.settings_devices_other_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = listItemMotion(index = otherHeadingIndex).padding(top = 12.dp, bottom = 4.dp),
+                        modifier = listItemMotion(animateAppearance = false, index = otherHeadingIndex).padding(top = 12.dp, bottom = 4.dp),
                     )
                 }
                 itemsIndexed(others, key = { _, session -> session.hash }) { index, session ->
                     DeviceCard(
                         session = session,
                         loading = state.loading,
-                        modifier = listItemMotion(index = otherRowIndex + index),
+                        modifier = listItemMotion(animateAppearance = false, index = otherRowIndex + index),
                         onRevoke = { revokeHash = session.hash },
                     )
                 }
             }
             if (others.isNotEmpty()) {
                 item(key = "terminate-all") {
-                    Box(listItemMotion(index = terminateAllIndex)) {
+                    Box(listItemMotion(animateAppearance = false, index = terminateAllIndex)) {
                         SettingsTile(
                             icon = Icons.AutoMirrored.Outlined.Logout,
                             iconColor = MaterialTheme.colorScheme.error,
@@ -234,7 +234,7 @@ internal fun DevicesSettingsContent(
                 item(key = "empty") {
                     Text(
                         text = stringResource(R.string.settings_devices_empty),
-                        modifier = listItemMotion(index = statusEndIndex),
+                        modifier = listItemMotion(animateAppearance = false, index = statusEndIndex),
                     )
                 }
         }

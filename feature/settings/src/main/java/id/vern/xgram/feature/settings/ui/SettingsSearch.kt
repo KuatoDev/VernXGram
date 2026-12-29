@@ -115,7 +115,7 @@ internal fun SettingsSearch(
                     },
                 ) { index, result ->
                     SettingsTile(
-                        modifier = listItemMotion(index = index),
+                        modifier = listItemMotion(animateAppearance = false, index = index),
                         icon = Icons.Outlined.Search,
                         title = result.title,
                         subtitle = (result.path + result.title).joinToString(" → "),

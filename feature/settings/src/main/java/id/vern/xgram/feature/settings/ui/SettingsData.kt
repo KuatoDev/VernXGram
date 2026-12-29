@@ -78,6 +78,7 @@ import id.vern.xgram.core.ui.components.SettingsGroupCorner
 import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.loading.MonogramBusyButton
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
+import id.vern.xgram.core.ui.components.settingsStagger
 import id.vern.xgram.core.ui.components.SettingsCircularLoading
 import id.vern.xgram.core.ui.rememberCacheGeneration
 import id.vern.xgram.core.ui.rememberEnsuredFile
@@ -240,6 +241,7 @@ internal fun LazyListScope.dataItems(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .settingsStagger()
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(24.dp),

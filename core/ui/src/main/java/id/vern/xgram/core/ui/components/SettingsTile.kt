@@ -1,13 +1,18 @@
 package id.vern.xgram.core.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,12 +38,16 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +57,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.appAnimateColorAsState
+import id.vern.xgram.core.ui.appAnimateFloatAsState
+import kotlinx.coroutines.delay
 
 val SettingsGroupCorner: Dp = 24.dp
 val SettingsGroupGap: Dp = 8.dp
@@ -118,6 +129,65 @@ fun SettingsCircularLoading(
     }
 }
 
+/**
+ * Settings list stagger (Aplikasi-HD animation rules): cards and section
+ * headers inside a settings page morph in one after another on a spring,
+ * rising 28dp and growing from 96%. Alpha is never touched, so every item
+ * stays opaque for the whole entrance; the old lazy-list fade-in started
+ * each item transparent over the page background, which flashed on page
+ * open and again on back when the revealed page recomposed. Only items
+ * first composed within the page-entry window stagger, so scrolling a
+ * long page and opening a dialog later never replay it. The caller marks
+ * each page key once it has been shown and passes animateEntrance=false
+ * after that, so a page revealed by back composes at rest instead of
+ * staggering again. Animations off composes every item at rest. Pages
+ * outside a scope (chat, profile, folders sheets) are untouched.
+ */
+class SettingsStaggerState(val animateEntrance: Boolean) {
+    var nextIndex: Int = 0
+    val startNanos: Long = System.nanoTime()
+}
+
+val LocalSettingsStagger = compositionLocalOf<SettingsStaggerState?> { null }
+
+@Composable
+fun SettingsStaggerScope(
+    animateEntrance: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    // Captured on first composition: the caller marks the page shown
+    // right after this entry, and that must not cancel the running
+    // stagger of the page that is entering now.
+    val state = remember { SettingsStaggerState(animateEntrance) }
+    CompositionLocalProvider(LocalSettingsStagger provides state) { content() }
+}
+
+@Composable
+fun Modifier.settingsStagger(): Modifier {
+    val scope = LocalSettingsStagger.current ?: return this
+    val animations = animationsEnabled()
+    val index = remember(scope) { scope.nextIndex++ }
+    val animate = remember(scope) {
+        scope.animateEntrance && animations &&
+            (System.nanoTime() - scope.startNanos) / 1_000_000L < 700L
+    }
+    if (!animate) return this
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(scope) {
+        // 30ms steps for the first screenful; delay plus the spring
+        // settle stays inside the 50-600ms budget.
+        delay(if (index in 0..7) index * 30L else 0L)
+        progress.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 420f))
+    }
+    return graphicsLayer {
+        val value = progress.value
+        translationY = (1f - value) * 28.dp.toPx()
+        val scale = 0.96f + 0.04f * value
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
 /** The one settings card chrome. Every group in settings is this, and nothing else. */
 @Composable
 fun SettingsCard(
@@ -159,6 +229,25 @@ fun SettingsCard(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    // Press morph: a tappable card springs to 98% while pressed and back
+    // on release, inside Settings only. SettingsCard is also used on
+    // profile and folders surfaces, where no stagger scope is provided
+    // and the card must behave exactly as before. Animations off snaps
+    // through ControlMotion.
+    val inSettings = LocalSettingsStagger.current != null
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by appAnimateFloatAsState(
+        targetValue = if (inSettings && pressed && enabled &&
+            (onClick != null || onLongClick != null)
+        ) {
+            0.98f
+        } else {
+            1f
+        },
+        animationSpec = ControlMotion.morph(),
+        label = "settingsCardPress",
+    )
     Surface(
         color = container,
         contentColor = contentColor,
@@ -167,6 +256,11 @@ fun SettingsCard(
         shadowElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
+            .settingsStagger()
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .controlSelectedScale(selected == true, selectedScale = 1.015f)
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
@@ -174,6 +268,8 @@ fun SettingsCard(
                 when {
                     onLongClick != null && enabled -> {
                         Modifier.combinedClickable(
+                            interactionSource = interactionSource,
+                            indication = LocalIndication.current,
                             onClick = { onClick?.invoke() },
                             onLongClick = onLongClick,
                             onLongClickLabel = onLongClickLabel,
@@ -181,7 +277,11 @@ fun SettingsCard(
                     }
 
                     onClick != null && enabled -> {
-                        Modifier.clickable(onClick = onClick)
+                        Modifier.clickable(
+                            interactionSource = interactionSource,
+                            indication = LocalIndication.current,
+                            onClick = onClick,
+                        )
                     }
 
                     else -> {
@@ -291,7 +391,7 @@ fun SettingsCardRow(
                 // fixed per call site, so the modifier is never added or
                 // removed while a transition is running.
                 modifier = if (sharedKey != null) {
-                    Modifier.navSharedBounds(sharedKey)
+                    Modifier.navSharedBounds(sharedKey, crossFade = false)
                 } else {
                     Modifier
                 },

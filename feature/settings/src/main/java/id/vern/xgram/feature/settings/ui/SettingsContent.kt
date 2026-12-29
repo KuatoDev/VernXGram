@@ -1,10 +1,10 @@
 package id.vern.xgram.feature.settings.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -82,6 +82,7 @@ import id.vern.xgram.core.ui.components.AppStatusBanner
 import id.vern.xgram.core.ui.components.AppSyncStatus
 import id.vern.xgram.core.ui.components.LocalNavSharedActive
 import id.vern.xgram.core.ui.components.LocalNavSharedDepth
+import id.vern.xgram.core.ui.components.SettingsStaggerScope
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
 import id.vern.xgram.core.ui.components.navSharedBounds
 import id.vern.xgram.core.ui.components.navSpringSpec
@@ -145,16 +146,19 @@ fun SettingsContent(
         // the predictive-back gesture moves nothing.
         val spec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
             if (motion) navSpringSpec() else snap()
-        // Same opaque morph as the root stack: both pages stay opaque,
-        // the front page slides and grows from 94% with rounded corners
-        // over the back page, which only parallaxes. The old fade+slide
-        // faded both pages at once, so the background showed through
-        // mid-transition and every page change flashed.
+        // Same opaque morph as the root stack: the back page stays
+        // static, opaque and full-size, and only the front page morphs
+        // (slide, grow from 94%, rounded corners, shadow) over it.
+        // Parallaxing and shrinking the back page opened a band of plain
+        // Scaffold background between the pages mid-transition: the
+        // flash on opening a sub-page and on going back.
         val pageSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
             content(
                 Modifier.graphicsLayer {
                     val width = size.width
-                    val morph = factor.coerceIn(0f, 1f)
+                    // Spring overshoot pushes factor below 0 on settle;
+                    // the morph follows its magnitude so no gap opens.
+                    val morph = kotlin.math.abs(factor).coerceIn(0f, 1f)
                     when (animDirection) {
                         Direction.ENTER_FRONT, Direction.EXIT_FRONT -> {
                             translationX = direction * width * factor
@@ -163,16 +167,11 @@ fun SettingsContent(
                             scaleY = scale
                             shape = RoundedCornerShape((28f * morph).dp)
                             clip = morph > 0f
+                            shadowElevation = 24f * morph
                         }
 
-                        Direction.ENTER_BACK, Direction.EXIT_BACK -> {
-                            translationX = -direction * width * 0.25f * factor
-                            val scale = 1f - 0.03f * morph
-                            scaleX = scale
-                            scaleY = scale
-                            shape = RoundedCornerShape((28f * morph).dp)
-                            clip = morph > 0f
-                        }
+                        // Static, opaque, full-size: no transform at all.
+                        Direction.ENTER_BACK, Direction.EXIT_BACK -> Unit
                     }
                 },
             )
@@ -196,23 +195,13 @@ fun SettingsContent(
                                 scaleY = scale
                                 shape = RoundedCornerShape((28f * progress).dp)
                                 clip = true
+                                shadowElevation = 24f * progress
                             }
                         }
                     },
-                    enterModifier = { progress, _ ->
-                        if (!motion) {
-                            Modifier
-                        } else {
-                            Modifier.graphicsLayer {
-                                translationX = -size.width * 0.25f * (1f - progress) * direction
-                                val scale = 0.97f + 0.03f * progress
-                                scaleX = scale
-                                scaleY = scale
-                                shape = RoundedCornerShape((28f * (1f - progress)).dp)
-                                clip = progress < 1f
-                            }
-                        }
-                    },
+                    // Revealed page static, opaque, full-size, exactly
+                    // as in the fallback animation above.
+                    enterModifier = { _, _ -> Modifier },
                 )
             },
             onBack = component::popPage,
@@ -225,6 +214,10 @@ fun SettingsContent(
     val pageForward = pageDepth >= previousPageDepth
     SideEffect { previousPageDepth = pageDepth }
     val pageStates = rememberSaveableStateHolder()
+    // Page keys that have already staggered in this Settings session.
+    // A page revealed by back recomposes from scratch; without this it
+    // staggered again on every return instead of resting in place.
+    val staggeredPages = remember { mutableSetOf<String>() }
     val profile = state.profile
     val title = when (page) {
         SettingsPage.Home -> {
@@ -359,11 +352,21 @@ fun SettingsContent(
                                 page == SettingsPage.Home,
                                 settingsPageKey(page),
                             ),
+                            // The new title enters opaque, morphing by
+                            // scale on the navigation spring while the
+                            // shared bounds carry it between tile and
+                            // top bar; it never dips invisible. The old
+                            // title fades out fast instead of staying
+                            // opaque under the new one and popping away
+                            // when the spring settles.
                             transitionSpec = {
                                 if (motion) {
-                                    fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                                    scaleIn(navSpringSpec(), initialScale = 0.85f) togetherWith
+                                        fadeOut(tween(90)) +
+                                        scaleOut(navSpringSpec(), targetScale = 0.85f)
                                 } else {
-                                    fadeIn(snap()) togetherWith fadeOut(snap())
+                                    scaleIn(snap(), initialScale = 1f) togetherWith
+                                        scaleOut(snap(), targetScale = 1f)
                                 }
                             },
                             label = "settingsTitle",
@@ -390,6 +393,7 @@ fun SettingsContent(
                                         modifier = Modifier.navSharedBounds(
                                             navSettingsTitleKey(pageKey),
                                             enterFromShared = pageForward,
+                                            crossFade = false,
                                         ),
                                     )
                                 }
@@ -452,8 +456,18 @@ fun SettingsContent(
                         if (page == SettingsPage.Folders && folders != null) {
                             AppAnimatedContent(
                                 targetState = folders.isEditing,
+                                // Same rule as the title: new actions
+                                // opaque, old actions fade out fast so
+                                // nothing pops at the end.
                                 transitionSpec = {
-                                    fadeIn(tween(if (motion) 180 else 0)) togetherWith fadeOut(tween(if (motion) 120 else 0))
+                                    if (motion) {
+                                        scaleIn(navSpringSpec(), initialScale = 0.7f) togetherWith
+                                            fadeOut(tween(90)) +
+                                            scaleOut(navSpringSpec(), targetScale = 0.7f)
+                                    } else {
+                                        scaleIn(snap(), initialScale = 1f) togetherWith
+                                            scaleOut(snap(), targetScale = 1f)
+                                    }
                                 },
                                 label = "foldersActions",
                             ) { editing ->
@@ -506,6 +520,10 @@ fun SettingsContent(
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
+                SettingsStaggerScope(
+                    animateEntrance = settingsPageKey(child.instance) !in staggeredPages,
+                ) {
+                    SideEffect { staggeredPages.add(settingsPageKey(child.instance)) }
                     when (val visiblePage = child.instance) {
                         SettingsPage.Search -> {
                             SettingsSearch(
@@ -872,6 +890,7 @@ fun SettingsContent(
                             )
                         }
                     }
+                }
                 }
             }
             }

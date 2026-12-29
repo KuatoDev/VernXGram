@@ -265,7 +265,7 @@
     <string name="stories_viewers_empty">Пока нет зрителей</string>
     <string name="stories_viewer_unknown">Пользователь Telegram</string>
     <string name="chats_new_secret_chat">Новый секретный чат</string>
-    <string name="chats_new_secret_chat_hint">Выберите контакт, чтобы начать секретный чат</string>
+    <string name="chats_new_secret_chat_hint">Вкл.: выберите контакт для секретного чата. Выкл.: обычный чат.</string>
     <string name="chats_secret_chat">Секретный чат</string>
     <string name="chats_secret_chat_request_preview">Хочет начать секретный чат</string>
     <string name="chats_secret_chat_waiting_preview">Ожидание подтверждения</string>

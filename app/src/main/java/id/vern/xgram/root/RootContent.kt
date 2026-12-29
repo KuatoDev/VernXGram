@@ -269,21 +269,24 @@ private fun RootPlaybackContent(
         // Animations toggle off snaps.
         val spec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
             if (motion) navSpringSpec() else snap()
-        // Both screens stay opaque for the whole transition. Fading the
-        // front screen in from 0.35 while the back screen faded out and
-        // slid away let the plain container background show through
-        // mid-animation: a visible flash on every screen change. The
-        // front screen morphs (slide, grow from 94%, rounded corners)
-        // over the back screen, which only parallaxes a quarter width
-        // and shrinks slightly, so no background ever shows between them.
+        // Both screens stay opaque and full-size for the whole transition.
+        // The back screen never moves or shrinks: parallaxing it a quarter
+        // width while the front screen slid in opened a band of plain
+        // container background between the two screens, and shrinking it
+        // exposed that background around every edge. That band was the
+        // flash on opening Settings, opening a page inside it, and going
+        // back. Only the front screen morphs (slide, grow from 94%,
+        // rounded corners, shadow) over the static back screen, so what
+        // shows around it is always the other screen, never background.
         val screenSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
             content(
                 Modifier.graphicsLayer {
                     val width = size.width
                     // Spring overshoot can push factor slightly below 0;
-                    // translation keeps it for the settle, scale and
-                    // corner radius must not go negative.
-                    val morph = factor.coerceIn(0f, 1f)
+                    // translation keeps it for the settle, and the morph
+                    // follows its magnitude so the front screen shrinks a
+                    // touch on overshoot instead of leaving a gap.
+                    val morph = kotlin.math.abs(factor).coerceIn(0f, 1f)
                     when (animDirection) {
                         Direction.ENTER_FRONT, Direction.EXIT_FRONT -> {
                             translationX = direction * width * factor
@@ -292,16 +295,11 @@ private fun RootPlaybackContent(
                             scaleY = scale
                             shape = RoundedCornerShape((28f * morph).dp)
                             clip = morph > 0f
+                            shadowElevation = 24f * morph
                         }
 
-                        Direction.ENTER_BACK, Direction.EXIT_BACK -> {
-                            translationX = -direction * width * 0.25f * factor
-                            val scale = 1f - 0.03f * morph
-                            scaleX = scale
-                            scaleY = scale
-                            shape = RoundedCornerShape((28f * morph).dp)
-                            clip = morph > 0f
-                        }
+                        // Static, opaque, full-size: no transform at all.
+                        Direction.ENTER_BACK, Direction.EXIT_BACK -> Unit
                     }
                 },
             )
@@ -328,23 +326,15 @@ private fun RootPlaybackContent(
                                 scaleY = scale
                                 shape = RoundedCornerShape((28f * progress).dp)
                                 clip = true
+                                shadowElevation = 24f * progress
                             }
                         }
                     },
-                    enterModifier = { progress, _ ->
-                        if (!motion) {
-                            Modifier
-                        } else {
-                            Modifier.graphicsLayer {
-                                translationX = -size.width * 0.25f * (1f - progress) * direction
-                                val scale = 0.97f + 0.03f * progress
-                                scaleX = scale
-                                scaleY = scale
-                                shape = RoundedCornerShape((28f * (1f - progress)).dp)
-                                clip = progress < 1f
-                            }
-                        }
-                    },
+                    // The revealed screen stays static, opaque and
+                    // full-size under the finger-dragged front screen;
+                    // parallaxing and shrinking it exposed the container
+                    // background around its edges during the gesture.
+                    enterModifier = { _, _ -> Modifier },
                 )
             },
             onBack = component::onBack,

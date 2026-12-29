@@ -14,7 +14,7 @@ fun SectionHeader(
 ) {
     Text(
         text = text,
-        modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier.settingsStagger().padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 8.dp),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

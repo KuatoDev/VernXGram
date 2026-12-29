@@ -26,16 +26,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,6 +72,7 @@ import id.vern.xgram.core.ui.components.rememberPeerStatusNow
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.components.toUiMessage
 import id.vern.xgram.core.ui.components.animationsEnabled
+import id.vern.xgram.core.ui.components.appearanceSwitchColors
 import id.vern.xgram.core.ui.components.listItemMotion
 import id.vern.xgram.feature.chats.R
 import id.vern.xgram.network.http.MediaRepository
@@ -168,62 +174,8 @@ internal fun ContactPickerSheet(
                 .fillMaxWidth()
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
         )
-        // Top actions as a symmetric icon grid, like Telegram; the contact
-        // list below stays a list.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            NewMessageGridAction(
-                icon = Icons.Outlined.Groups,
-                label = stringResource(R.string.chats_new_group),
-                onClick = onCreateGroup,
-                modifier = Modifier.weight(1f),
-            )
-            NewMessageGridAction(
-                icon = Icons.Outlined.Campaign,
-                label = stringResource(R.string.chats_new_channel),
-                onClick = onCreateChannel,
-                modifier = Modifier.weight(1f),
-            )
-            NewMessageGridAction(
-                icon = Icons.Outlined.NearMe,
-                label = stringResource(R.string.chats_people_nearby),
-                onClick = onOpenNearby,
-                modifier = Modifier.weight(1f),
-            )
-            if (loadInviteText != null) {
-                val context = inviteContext
-                val scope = inviteScope
-                val inviteTitle = stringResource(R.string.chats_invite_friends)
-                NewMessageGridAction(
-                    icon = Icons.Outlined.PersonAdd,
-                    label = inviteTitle,
-                    onClick = {
-                        scope.launch {
-                            when (val result = loadInviteText()) {
-                                is Outcome.Ok -> {
-                                    val send = android.content.Intent(
-                                        android.content.Intent.ACTION_SEND,
-                                    ).apply {
-                                        type = "text/plain"
-                                        putExtra(android.content.Intent.EXTRA_TEXT, result.value)
-                                    }
-                                    context.startActivity(
-                                        android.content.Intent.createChooser(send, inviteTitle),
-                                    )
-                                }
-                                is Outcome.Err -> inviteError = result.telegramError
-                            }
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
+        // Secret mode is a switch: on, picking a contact opens a secret
+        // chat; off, it opens the regular chat. The whole row toggles.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -236,9 +188,10 @@ internal fun ContactPickerSheet(
                         MaterialTheme.colorScheme.surfaceContainerLow
                     },
                 )
-                .clickable(
-                    onClick = { secretMode = !secretMode },
-                    onClickLabel = stringResource(R.string.chats_new_secret_chat),
+                .toggleable(
+                    value = secretMode,
+                    role = Role.Switch,
+                    onValueChange = { secretMode = it },
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -258,7 +211,7 @@ internal fun ContactPickerSheet(
                     modifier = Modifier.size(24.dp),
                 )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.chats_new_secret_chat),
                     style = MaterialTheme.typography.titleSmall,
@@ -269,17 +222,27 @@ internal fun ContactPickerSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Switch(
+                checked = secretMode,
+                onCheckedChange = null,
+                colors = appearanceSwitchColors(),
+                thumbContent = if (secretMode) {
+                    {
+                        Icon(
+                            imageVector = Icons.Outlined.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                        )
+                    }
+                } else {
+                    null
+                },
+            )
         }
         Spacer(Modifier.height(8.dp))
-        SearchField(
-            modifier = Modifier.padding(horizontal = 4.dp),
-            query = query,
-            onQueryChanged = { query = it },
-            placeholder = stringResource(R.string.chats_contacts_search),
-            closeLabel = stringResource(R.string.chats_search_close),
-        )
         val animations = animationsEnabled()
         AppAnimatedContent(
+            modifier = Modifier.weight(1f),
             targetState = loadState,
             contentKey = { state ->
                 when (state) {
@@ -366,7 +329,7 @@ internal fun ContactPickerSheet(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .fillMaxHeight(),
                     ) {
                         itemsIndexed(
                             items = contacts,
@@ -393,6 +356,69 @@ internal fun ContactPickerSheet(
                 }
             }
         }
+        }
+        SearchField(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            query = query,
+            onQueryChanged = { query = it },
+            placeholder = stringResource(R.string.chats_contacts_search),
+            closeLabel = stringResource(R.string.chats_search_close),
+        )
+        Spacer(Modifier.height(8.dp))
+        // Bottom actions as a symmetric icon grid, like Telegram; the
+        // contact list above the search field stays a list.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            NewMessageGridAction(
+                icon = Icons.Outlined.Groups,
+                label = stringResource(R.string.chats_new_group),
+                onClick = onCreateGroup,
+                modifier = Modifier.weight(1f),
+            )
+            NewMessageGridAction(
+                icon = Icons.Outlined.Campaign,
+                label = stringResource(R.string.chats_new_channel),
+                onClick = onCreateChannel,
+                modifier = Modifier.weight(1f),
+            )
+            NewMessageGridAction(
+                icon = Icons.Outlined.NearMe,
+                label = stringResource(R.string.chats_people_nearby),
+                onClick = onOpenNearby,
+                modifier = Modifier.weight(1f),
+            )
+            if (loadInviteText != null) {
+                val context = inviteContext
+                val scope = inviteScope
+                val inviteTitle = stringResource(R.string.chats_invite_friends)
+                NewMessageGridAction(
+                    icon = Icons.Outlined.PersonAdd,
+                    label = inviteTitle,
+                    onClick = {
+                        scope.launch {
+                            when (val result = loadInviteText()) {
+                                is Outcome.Ok -> {
+                                    val send = android.content.Intent(
+                                        android.content.Intent.ACTION_SEND,
+                                    ).apply {
+                                        type = "text/plain"
+                                        putExtra(android.content.Intent.EXTRA_TEXT, result.value)
+                                    }
+                                    context.startActivity(
+                                        android.content.Intent.createChooser(send, inviteTitle),
+                                    )
+                                }
+                                is Outcome.Err -> inviteError = result.telegramError
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         Spacer(Modifier.height(12.dp))
     }

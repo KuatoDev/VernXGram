@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -372,25 +371,18 @@ private fun GiftGrid(
                         }
                         shown = true
                     }
-                    // Animations off: the cell is simply there, alpha 1 and
-                    // scale 1 from the first frame, with no delay or fade.
+                    // Animations off: the cell is simply there, at rest
+                    // from the first frame, with no delay or morph.
                     val cellShown = shown || !animations
-                    // Stagger animates alpha/scale only: the cell keeps its
+                    // Stagger morphs scale and rise only, never alpha:
+                    // fading cells in from transparent over the page
+                    // background flashed on page open. The cell keeps its
                     // full layout size from the first frame, so rows below
                     // never shift while the delay runs.
-                    val cellAlpha by animateFloatAsState(
+                    val cellProgress by animateFloatAsState(
                         targetValue = if (cellShown) 1f else 0f,
-                        animationSpec = if (animations) {
-                            tween(durationMillis = 300)
-                        } else {
-                            snap()
-                        },
-                        label = "giftCellAlpha",
-                    )
-                    val cellScale by animateFloatAsState(
-                        targetValue = if (cellShown) 1f else 0.85f,
                         animationSpec = if (animations) ControlMotion.morph() else snap(),
-                        label = "giftCellScale",
+                        label = "giftCellProgress",
                     )
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         val clickable = enabled(row)
@@ -401,9 +393,10 @@ private fun GiftGrid(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth().fillMaxHeight()
                                 .graphicsLayer {
-                                    alpha = cellAlpha
-                                    scaleX = cellScale
-                                    scaleY = cellScale
+                                    val scale = 0.9f + 0.1f * cellProgress
+                                    scaleX = scale
+                                    scaleY = scale
+                                    translationY = (1f - cellProgress) * 16.dp.toPx()
                                 }
                                 .alpha(if (clickable) 1f else 0.5f),
                         ) {
@@ -1199,12 +1192,12 @@ internal fun CommerceSettings(
 
         // ---------------- Stars ----------------
         item(key = "stars-header") {
-            Box(listItemMotion(index = 0)) {
+            Box(listItemMotion(animateAppearance = false, index = 0)) {
                 SectionHeader(stringResource(R.string.settings_commerce_stars))
             }
         }
         item(key = "stars-balance") {
-            Column(listItemMotion(index = 1)) {
+            Column(listItemMotion(animateAppearance = false, index = 1)) {
                 SectionLoading(state, "stars", "ton")
                 SectionError(state, "stars", "ton")
                 val owner = state.starsPeerTitle.ifBlank { selfTitle }
@@ -1358,7 +1351,7 @@ internal fun CommerceSettings(
             SectionHeader(stringResource(R.string.settings_commerce_gift_catalog))
         }
         item(key = "gifts-catalog") {
-            Column(listItemMotion(index = 2)) {
+            Column(listItemMotion(animateAppearance = false, index = 2)) {
                 SectionLoading(state, "catalog")
                 SectionError(state, "catalog")
                 if (state.giftCatalog.isEmpty() && !state.isBusy("catalog")) {

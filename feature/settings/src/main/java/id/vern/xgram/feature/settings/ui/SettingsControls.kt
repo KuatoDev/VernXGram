@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.ControlMorphContent
 import id.vern.xgram.core.ui.components.ItemPosition
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
@@ -207,14 +208,19 @@ internal fun SettingsDropdownPlainRow(
 @Composable
 private fun DropdownValueLabel(value: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 160.dp),
-        )
+        // The chosen value morphs (scale and size on springs) when the
+        // selection changes instead of swapping in one frame. Animations
+        // off snaps through the shared control-motion gate.
+        ControlMorphContent(state = value, label = "settingsDropdownValue") { chosen ->
+            Text(
+                text = chosen,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
+        }
         Icon(
             Icons.Outlined.KeyboardArrowDown,
             contentDescription = null,

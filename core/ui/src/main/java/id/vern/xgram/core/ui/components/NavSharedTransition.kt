@@ -3,6 +3,8 @@ package id.vern.xgram.core.ui.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -95,6 +97,11 @@ fun Modifier.navSharedBounds(
     key: String,
     enterFromShared: Boolean = false,
     depth: Int? = null,
+    // Settings titles morph by bounds alone: the enter/exit fade dipped
+    // the title to invisible while the bounds were still travelling,
+    // which read as a flash on every sub-page open and back. Chat
+    // avatar/title keep the fade (the default).
+    crossFade: Boolean = true,
 ): Modifier {
     val state = LocalNavSharedState.current ?: return this
     val active = LocalNavSharedActive.current
@@ -163,8 +170,8 @@ fun Modifier.navSharedBounds(
             sharedContentState = rememberSharedContentState(sharedKey),
             animatedVisibilityScope = visibility,
             boundsTransform = BoundsTransform { _, _ -> spatial },
-            enter = fadeIn(effects),
-            exit = fadeOut(effects),
+            enter = if (crossFade) fadeIn(effects) else EnterTransition.None,
+            exit = if (crossFade) fadeOut(effects) else ExitTransition.None,
             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
             zIndexInOverlay = 2f,
         )
