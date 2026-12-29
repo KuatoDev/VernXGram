@@ -550,7 +550,7 @@ fun AppDatePickerDialog(
     tonalElevation: Dp = DatePickerDefaults.TonalElevation,
     colors: DatePickerColors = DatePickerDefaults.colors(),
     properties: DialogProperties = DialogProperties(),
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     AppDialogBackdropPopup(
         onClick = if (properties.dismissOnClickOutside) onDismissRequest else null,
