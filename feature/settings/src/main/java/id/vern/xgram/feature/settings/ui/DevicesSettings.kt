@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.QrCodeScanner
@@ -116,10 +117,12 @@ internal fun DevicesSettingsContent(
         onIntent(DevicesStore.Intent.DismissLinked(session.hash))
     }
     Box(Modifier.fillMaxSize()) {
+        val listState = rememberLazyListState()
         LazyColumn(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp).verticalFadingEdges(),
+                .padding(horizontal = 16.dp).verticalFadingEdges(listState),
+            state = listState,
             contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

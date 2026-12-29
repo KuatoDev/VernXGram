@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -73,8 +74,10 @@ internal fun SendAsPickerSheet(
                         modifier = Modifier.padding(24.dp),
                     )
                 } else {
+                    val listState = rememberLazyListState()
                     LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(),
+                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(listState),
+                        state = listState,
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(
@@ -183,8 +186,10 @@ internal fun BotRequestPeerSheet(
                             modifier = Modifier.padding(24.dp),
                         )
                     } else {
+                        val listState2 = rememberLazyListState()
                         LazyColumn(
-                            modifier = Modifier.heightIn(max = 380.dp).verticalFadingEdges(),
+                            modifier = Modifier.heightIn(max = 380.dp).verticalFadingEdges(listState2),
+                            state = listState2,
                             contentPadding = PaddingValues(vertical = 4.dp),
                         ) {
                             items(
@@ -302,8 +307,10 @@ internal fun BotShareSheet(
                         modifier = Modifier.padding(24.dp),
                     )
                 } else {
+                    val listState3 = rememberLazyListState()
                     LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(),
+                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(listState3),
+                        state = listState3,
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(

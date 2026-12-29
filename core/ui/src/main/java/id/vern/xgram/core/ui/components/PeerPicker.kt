@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -179,7 +180,8 @@ fun PeerPickerSheet(
                     closeLabel = searchCloseLabel,
                 )
             }
-            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges()) {
+            val listState = rememberLazyListState()
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges(listState), state = listState) {
                 content()
             }
             footer?.invoke()

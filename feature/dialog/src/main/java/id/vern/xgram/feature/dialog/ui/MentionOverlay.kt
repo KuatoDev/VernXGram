@@ -179,7 +179,7 @@ internal fun MentionOverlay(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = composerPanelHeight() - 48.dp).verticalFadingEdges(),
+                                .heightIn(max = composerPanelHeight() - 48.dp).verticalFadingEdges(listState),
                     ) {
                         itemsIndexed(
                             candidates,

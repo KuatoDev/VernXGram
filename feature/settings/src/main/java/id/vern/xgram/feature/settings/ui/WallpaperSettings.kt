@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -167,12 +169,14 @@ internal fun WallpaperSettings(component: SettingsComponent, innerPadding: Paddi
     LaunchedEffect(previewPath, dim, mode, generatedStyle) { applied = false }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
+        val listState = rememberLazyListState()
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .imePadding().verticalFadingEdges(),
+                .imePadding().verticalFadingEdges(listState),
+            state = listState,
             contentPadding = PaddingValues(
                 start = 16.dp,
                 top = innerPadding.calculateTopPadding() + 16.dp,
@@ -383,7 +387,8 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
             if (!state.loading && !state.error && state.wallpapers.isEmpty()) {
                 Text(stringResource(R.string.settings_wallpaper_empty), Modifier.padding(vertical = 24.dp))
             }
-            LazyVerticalGrid(columns = GridCells.Adaptive(104.dp), modifier = Modifier.weight(1f).verticalFadingEdges(),
+            val gridState = rememberLazyGridState()
+            LazyVerticalGrid(columns = GridCells.Adaptive(104.dp), state = gridState, modifier = Modifier.weight(1f).verticalFadingEdges(gridState),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)) {
                 itemsIndexed(state.wallpapers, key = { _, wallpaper -> wallpaper.id }) { index, wallpaper ->

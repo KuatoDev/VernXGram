@@ -29,7 +29,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,7 +120,7 @@ private fun StickersGifsBody(component: SettingsComponent) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalFadingEdges().horizontalScroll(rememberScrollState()),
+                .horizontalScrollWithFadingEdges(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TabChip(
@@ -254,11 +254,13 @@ private fun GifGrid(
     onToggle: (SavedGif) -> Unit,
 ) {
     val animations = animationsEnabled()
+    val gridState = rememberLazyGridState()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 96.dp),
+        state = gridState,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 420.dp).verticalFadingEdges(),
+            .heightIn(max = 420.dp).verticalFadingEdges(gridState),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(vertical = 4.dp),
@@ -683,11 +685,13 @@ private fun StickerGrid(
     favorite: Boolean,
     onToggle: (FavoriteSticker) -> Unit,
 ) {
+    val gridState2 = rememberLazyGridState()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 80.dp),
+        state = gridState2,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 420.dp).verticalFadingEdges(),
+            .heightIn(max = 420.dp).verticalFadingEdges(gridState2),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(vertical = 4.dp),

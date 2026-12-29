@@ -127,8 +127,8 @@ import id.vern.xgram.core.ui.ComposerSlotAction
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.canSend
 import id.vern.xgram.core.ui.components.ChatComposerLayout
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.core.ui.theme.MonogramTheme
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.feature.dialog.ReadOnlyBarAction
@@ -765,7 +765,7 @@ private fun LinkPreviewWriteBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalFadingEdges().horizontalScroll(rememberScrollState())
+                        .horizontalScrollWithFadingEdges()
                         .padding(start = 8.dp, end = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -1203,7 +1203,7 @@ private fun ComposerSendPreview(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(max = 120.dp)
-            .verticalFadingEdges().verticalScroll(rememberScrollState())
+            .verticalScrollWithFadingEdges()
             .padding(horizontal = 8.dp),
     )
 }

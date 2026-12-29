@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,7 +34,7 @@ import id.vern.xgram.core.models.MessageReaction
 import id.vern.xgram.core.models.ReactionChoice
 import id.vern.xgram.core.models.parseReactionsJson
 import id.vern.xgram.core.models.reactionPickerChoices
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 private val ReactionGlyphSize = 18.dp
@@ -53,7 +52,7 @@ internal fun ReactionBar(
     val reactions = remember(message.reactionsJson) { parseReactionsJson(message.reactionsJson) }
     if (reactions.isEmpty()) return
     Row(
-        modifier = modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
+        modifier = modifier.horizontalScrollWithFadingEdges(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -102,7 +101,7 @@ internal fun ReactionPickerStrip(
     ) {
         Row(
             modifier = Modifier
-                .horizontalFadingEdges().horizontalScroll(rememberScrollState())
+                .horizontalScrollWithFadingEdges()
                 .padding(
                     horizontal = if (compact) 4.dp else 8.dp,
                     vertical = if (compact) 2.dp else 6.dp,

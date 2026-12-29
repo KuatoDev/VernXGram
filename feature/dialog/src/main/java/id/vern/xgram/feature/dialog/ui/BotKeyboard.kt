@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
@@ -33,7 +32,7 @@ import id.vern.xgram.core.models.ReplyButtonType
 import id.vern.xgram.core.models.ReplyMarkup
 import id.vern.xgram.core.models.ReplyMarkupKind
 import id.vern.xgram.core.ui.animationsEnabled
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 
 @Composable
 internal fun BotKeyboardGrid(
@@ -104,7 +103,7 @@ internal fun BotCommandMenu(
         Column(
             modifier = Modifier
                 .heightIn(max = 320.dp)
-                .verticalFadingEdges().verticalScroll(rememberScrollState()),
+                .verticalScrollWithFadingEdges(),
         ) {
             commands.forEachIndexed { index, command ->
                 if (index > 0) {

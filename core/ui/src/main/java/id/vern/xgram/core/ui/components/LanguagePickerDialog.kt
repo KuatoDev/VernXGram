@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -198,37 +199,41 @@ private fun LanguagePickerContent(
                     onSelect = onSelect,
                 )
             }
-        } else LazyColumn(
-            Modifier
-                .weight(1f, fill = false)
-                .heightIn(max = 360.dp)
-                .then(inset).verticalFadingEdges(),
-        ) {
-            items(filtered, key = { code -> code }) { code ->
-                val checked = code in selected
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (checked) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                Color.Transparent
-                            },
-                        )
-                        .selectable(
-                            selected = checked,
-                            role = Role.Checkbox,
-                            onClick = { onSelect(code) },
-                        )
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Checkbox(checked = checked, onCheckedChange = null)
-                    Text(languageDisplayName(code, locale))
+        } else {
+            val listState = rememberLazyListState()
+            LazyColumn(
+                Modifier
+                    .weight(1f, fill = false)
+                    .heightIn(max = 360.dp)
+                    .then(inset).verticalFadingEdges(listState),
+                state = listState,
+            ) {
+                items(filtered, key = { code -> code }) { code ->
+                    val checked = code in selected
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (checked) {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    Color.Transparent
+                                },
+                            )
+                            .selectable(
+                                selected = checked,
+                                role = Role.Checkbox,
+                                onClick = { onSelect(code) },
+                            )
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null)
+                        Text(languageDisplayName(code, locale))
+                    }
                 }
             }
         }

@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +48,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -379,32 +380,36 @@ private fun EffectPickerSheet(
                     style = MaterialTheme.typography.bodyMedium,
                 )
 
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
-                    modifier = Modifier.heightIn(max = 360.dp).verticalFadingEdges(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(creation.effects, key = { it.id }) { effect ->
-                        val locked = effect.premiumRequired && !premium
-                        Column(
-                            modifier = Modifier
-                                .clickable(enabled = !locked) { onPick(effect.id) }
-                                .padding(8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = effect.emoticon,
-                                style = MaterialTheme.typography.headlineMedium,
-                            )
-                            if (locked) {
+                else -> {
+                    val gridState = rememberLazyGridState()
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        state = gridState,
+                        modifier = Modifier.heightIn(max = 360.dp).verticalFadingEdges(gridState),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(creation.effects, key = { it.id }) { effect ->
+                            val locked = effect.premiumRequired && !premium
+                            Column(
+                                modifier = Modifier
+                                    .clickable(enabled = !locked) { onPick(effect.id) }
+                                    .padding(8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
                                 Text(
-                                    text = stringResource(
-                                        R.string.dialog_mc_effects_premium_required,
-                                    ),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    text = effect.emoticon,
+                                    style = MaterialTheme.typography.headlineMedium,
                                 )
+                                if (locked) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.dialog_mc_effects_premium_required,
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
@@ -430,7 +435,7 @@ private fun TranscriptionSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalFadingEdges().verticalScroll(rememberScrollState())
+                .verticalScrollWithFadingEdges()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -564,7 +569,7 @@ private fun StickerCreateSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalFadingEdges().verticalScroll(rememberScrollState())
+                .verticalScrollWithFadingEdges()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

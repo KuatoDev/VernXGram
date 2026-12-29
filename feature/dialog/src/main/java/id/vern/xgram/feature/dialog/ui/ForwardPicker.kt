@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -120,8 +121,10 @@ fun ForwardPickerSheet(
                         modifier = Modifier.padding(24.dp),
                     )
                 } else {
+                    val listState = rememberLazyListState()
                     LazyColumn(
-                        modifier = Modifier.weight(1f).verticalFadingEdges(),
+                        modifier = Modifier.weight(1f).verticalFadingEdges(listState),
+                        state = listState,
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(

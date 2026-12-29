@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -64,7 +63,7 @@ import id.vern.xgram.core.models.PollSendSpec
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.animationsEnabled
@@ -137,7 +136,7 @@ internal fun MessageCreationSheet(
             Column(
                 Modifier
                     .weight(1f)
-                    .verticalFadingEdges().verticalScroll(rememberScrollState())
+                    .verticalScrollWithFadingEdges()
                     .padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 TextField(

@@ -218,7 +218,7 @@ internal fun PinnedMessagesSheet(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 560.dp).verticalFadingEdges(),
+                .heightIn(max = 560.dp).verticalFadingEdges(listState),
             contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
         ) {
             itemsIndexed(

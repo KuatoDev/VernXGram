@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -235,8 +236,10 @@ private fun CountryPicker(
                 if (matches.isNotEmpty()) {
                     HorizontalDivider()
                 }
+                val listState = rememberLazyListState()
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 360.dp).verticalFadingEdges(),
+                    modifier = Modifier.heightIn(max = 360.dp).verticalFadingEdges(listState),
+                    state = listState,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(matches, key = { it.pickerKey }) { item ->

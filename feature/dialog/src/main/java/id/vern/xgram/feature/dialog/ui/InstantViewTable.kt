@@ -5,7 +5,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.vern.xgram.core.models.InstantViewBlock
 import id.vern.xgram.core.models.InstantViewPages
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
 
 @Composable
 internal fun InstantViewTable(
@@ -32,7 +31,7 @@ internal fun InstantViewTable(
     val surface = MaterialTheme.colorScheme.surface
     val density = LocalDensity.current
     val placed = remember(block.rows) { InstantViewPages.placeTable(block.rows) }
-    Column(Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState())) {
+    Column(Modifier.horizontalScrollWithFadingEdges()) {
         block.title?.let { InstantViewRich(it, scale, query, onOpenUrl) }
         SubcomposeLayout { _ ->
             val colW = density.run { 120.dp.roundToPx() }

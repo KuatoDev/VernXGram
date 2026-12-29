@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,7 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import id.vern.xgram.core.ui.ExpressiveDefaults
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 
 internal const val ONBOARDING_VERSION = 1
 
@@ -161,7 +160,7 @@ internal fun OnboardingScreen(
                     .weight(1f)
                     .widthIn(max = 440.dp)
                     .fillMaxWidth()
-                    .verticalFadingEdges().verticalScroll(rememberScrollState()),
+                    .verticalScrollWithFadingEdges(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(24.dp))

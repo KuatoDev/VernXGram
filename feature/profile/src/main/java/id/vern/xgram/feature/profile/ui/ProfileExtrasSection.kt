@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -293,11 +295,13 @@ private fun EmojiStatusEditor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
+                val gridState = rememberLazyGridState()
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(6),
+                    state = gridState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 264.dp).verticalFadingEdges(),
+                        .heightIn(max = 264.dp).verticalFadingEdges(gridState),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -658,10 +662,12 @@ private fun PersonalChannelEditor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            val listState = rememberLazyListState()
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 320.dp).verticalFadingEdges(),
+                    .heightIn(max = 320.dp).verticalFadingEdges(listState),
+                state = listState,
             ) {
                 if (query.isBlank()) {
                     item(key = "personal-channel-none", contentType = "personal-channel") {
@@ -985,11 +991,13 @@ private fun ColorEditor(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    val gridState2 = rememberLazyGridState()
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(6),
+                        state = gridState2,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 192.dp).verticalFadingEdges(),
+                            .heightIn(max = 192.dp).verticalFadingEdges(gridState2),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

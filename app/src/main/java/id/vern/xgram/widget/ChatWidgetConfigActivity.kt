@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -199,7 +200,8 @@ private fun ChatWidgetPicker(
                         placeholder = stringResource(CoreR.string.search_open),
                         closeLabel = stringResource(CoreR.string.search_close),
                     )
-                    LazyColumn(modifier = Modifier.fillMaxWidth().verticalFadingEdges()) {
+                    val listState = rememberLazyListState()
+                    LazyColumn(modifier = Modifier.fillMaxWidth().verticalFadingEdges(listState), state = listState) {
                         items(
                             chats.filter { chat ->
                                 query.isBlank() ||

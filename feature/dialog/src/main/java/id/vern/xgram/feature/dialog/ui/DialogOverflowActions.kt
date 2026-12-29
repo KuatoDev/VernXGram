@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.core.ui.renderWallpaper
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -212,7 +213,7 @@ internal fun ReportActionDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 if (sent) {
                     Text(stringResource(R.string.dialog_report_sent))
                 } else {
@@ -477,9 +478,11 @@ private fun ChatWallpaperDialog(
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
                 }
                 loaded != null -> {
+                    val gridState = rememberLazyGridState()
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(104.dp),
-                        modifier = Modifier.weight(1f).verticalFadingEdges(),
+                        state = gridState,
+                        modifier = Modifier.weight(1f).verticalFadingEdges(gridState),
                         horizontalArrangement =
                             Arrangement.spacedBy(8.dp),
                         verticalArrangement =
@@ -1082,7 +1085,7 @@ private fun SavedTagsDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.dialog_saved_tags_title)) },
         text = {
-            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                 Text(stringResource(R.string.dialog_saved_tags_body))
                 Spacer(Modifier.size(8.dp))
                 val loaded = tags
@@ -1184,7 +1187,7 @@ private fun SavedTagsDialog(
                 )
             },
             text = {
-                Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
                     val messages = openMessages
                     when {
                         messages == null && error == null ->

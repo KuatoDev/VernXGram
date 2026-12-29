@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -65,7 +64,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -451,7 +450,7 @@ private fun CodeBlockView(
                     fontFamily = FontFamily.Monospace,
                 ),
                 color = contentColor,
-                modifier = Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.horizontalScrollWithFadingEdges(),
             )
         }
         Box(
@@ -707,7 +706,7 @@ private fun TableView(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { viewportPx = it.width }
-                .horizontalFadingEdges().horizontalScroll(rememberScrollState())
+                .horizontalScrollWithFadingEdges()
                 .padding(1.dp),
         ) {
             TableGrid(

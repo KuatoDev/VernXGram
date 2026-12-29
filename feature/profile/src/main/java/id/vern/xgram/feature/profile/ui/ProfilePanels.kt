@@ -1,20 +1,18 @@
 package id.vern.xgram.feature.profile.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
@@ -34,10 +32,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -56,43 +52,34 @@ import id.vern.xgram.feature.profile.R
 @Composable
 internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePanel) -> Unit) {
     if (state.panels.isEmpty()) return
-    val edge = MaterialTheme.colorScheme.surface
-    val edgeFadeBrush = remember(edge) { Brush.horizontalGradient(listOf(edge.copy(alpha = 0f), edge)) }
-    Box(modifier = Modifier.fillMaxWidth()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(start = 4.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
-        ) {
-            items(
-                items = state.panels,
-                key = { panel -> panelKey(panel) },
-            ) { panel ->
-                val selected = panel == state.selectedPanel
-                FilterChip(
-                    selected = selected,
-                    onClick = { onSelect(panel) },
-                    label = { Text(profilePanelLabel(panel, state)) },
-                    leadingIcon = panelIcon(panel)?.let { icon ->
-                        {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
-                        }
-                    },
-                    shapes = FilterChipDefaults.shapes(),
-                )
-            }
+    val listState = rememberLazyListState()
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().horizontalFadingEdges(listState),
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = 4.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
+    ) {
+        items(
+            items = state.panels,
+            key = { panel -> panelKey(panel) },
+        ) { panel ->
+            val selected = panel == state.selectedPanel
+            FilterChip(
+                selected = selected,
+                onClick = { onSelect(panel) },
+                label = { Text(profilePanelLabel(panel, state)) },
+                leadingIcon = panelIcon(panel)?.let { icon ->
+                    {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    }
+                },
+                shapes = FilterChipDefaults.shapes(),
+            )
         }
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(24.dp)
-                .fillMaxHeight()
-                .background(edgeFadeBrush),
-        )
     }
 }
 

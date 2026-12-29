@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -157,12 +158,14 @@ fun FoldersListScreen(
                 }
 
                 else -> {
+                    val listState = rememberLazyListState()
                     LazyColumn(
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .wrapContentWidth(Alignment.CenterHorizontally)
-                                .widthIn(max = 720.dp).verticalFadingEdges(),
+                                .widthIn(max = 720.dp).verticalFadingEdges(listState),
+                        state = listState,
                         contentPadding =
                             PaddingValues(
                                 start = 16.dp,
@@ -526,12 +529,14 @@ fun FoldersEditorScreen(
                 onToggle = { onChange(folder.copy(includeBots = !folder.includeBots)) },
             ),
         )
+    val listState2 = rememberLazyListState()
     LazyColumn(
         modifier =
             modifier
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = 720.dp).verticalFadingEdges(),
+                .widthIn(max = 720.dp).verticalFadingEdges(listState2),
+        state = listState2,
         contentPadding =
             PaddingValues(
                 start = 16.dp,

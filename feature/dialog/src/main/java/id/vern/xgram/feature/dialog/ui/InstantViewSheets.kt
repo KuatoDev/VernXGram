@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -59,6 +58,7 @@ import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.SheetPanelHost
 import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 @Composable
@@ -227,12 +227,13 @@ internal fun InstantViewOutlineSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    val listState = rememberLazyListState()
                     LazyColumn(
-                        state = rememberLazyListState(),
+                        state = listState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 420.dp)
-                            .padding(horizontal = 12.dp, vertical = 4.dp).verticalFadingEdges(),
+                            .padding(horizontal = 12.dp, vertical = 4.dp).verticalFadingEdges(listState),
                     ) {
                         item(key = "iv-outline-top") {
                             OutlineRow(
@@ -337,7 +338,7 @@ internal fun InstantViewArticleTextSheet(
                         .heightIn(min = 180.dp, max = 380.dp)
                         .clip(RoundedCornerShape(IvSpacing.CardCorner))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .verticalFadingEdges().verticalScroll(rememberScrollState())
+                        .verticalScrollWithFadingEdges()
                         .padding(16.dp),
                 ) {
                     BasicTextField(

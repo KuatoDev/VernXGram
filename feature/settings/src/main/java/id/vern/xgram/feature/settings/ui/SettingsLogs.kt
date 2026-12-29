@@ -164,7 +164,9 @@ internal fun SettingsLogs(
                         placeholder = stringResource(R.string.settings_logs_search),
                         closeLabel = stringResource(R.string.settings_logs_search_clear),
                     )
-            LazyRow(modifier = Modifier.horizontalFadingEdges(),
+            val listState2 = rememberLazyListState()
+            LazyRow(modifier = Modifier.horizontalFadingEdges(listState2),
+                state = listState2,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +217,7 @@ internal fun SettingsLogs(
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().verticalFadingEdges(),
+                    modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
                     contentPadding = PaddingValues(top = headerHeight),
                 ) {
                     items(events, key = { it.id }) { event ->

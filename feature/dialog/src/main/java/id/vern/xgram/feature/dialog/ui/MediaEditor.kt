@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -92,8 +91,8 @@ import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
-import id.vern.xgram.core.ui.components.horizontalFadingEdges
-import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.horizontalScrollWithFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -317,7 +316,7 @@ internal fun MediaEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 120.dp, max = 240.dp)
-                        .verticalFadingEdges().verticalScroll(rememberScrollState())
+                        .verticalScrollWithFadingEdges()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     EditorToolPanel(item = item, state = state, tool = effectiveTool)
@@ -833,7 +832,7 @@ private fun EditorToolPanel(item: UploadItem, state: ItemEditState, tool: Editor
 
         EditorTool.Sticker -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                modifier = Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.horizontalScrollWithFadingEdges(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 stickerChoices.forEach { emoji ->

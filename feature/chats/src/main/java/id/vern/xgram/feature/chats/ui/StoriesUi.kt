@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -76,6 +76,7 @@ import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.gatedMotionScheme
 import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.core.ui.components.verticalFadingEdges
+import id.vern.xgram.core.ui.components.verticalScrollWithFadingEdges
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -256,8 +257,10 @@ internal fun StoriesBar(component: ChatsComponent) {
     LaunchedEffect(client) { load(false) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        val listState = rememberLazyListState()
         LazyRow(
-            modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
+            modifier = Modifier.fillMaxWidth().horizontalFadingEdges(listState),
+            state = listState,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = 12.dp,
                 vertical = 8.dp,
@@ -1100,8 +1103,10 @@ private fun StoryPostSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.fillMaxHeight(0.92f),
     ) {
+        val listState2 = rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges(),
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges(listState2),
+            state = listState2,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = 20.dp,
                 vertical = 8.dp,
@@ -1471,7 +1476,7 @@ private fun StoryArchiveDialog(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalFadingEdges().verticalScroll(rememberScrollState()),
+                    .verticalScrollWithFadingEdges(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 stories.forEach { story ->
@@ -1753,28 +1758,31 @@ private fun StoryViewersDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
-                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
-                    items(viewers, key = { it.userId.value }) { viewer ->
-                        StoryViewerRow(viewer, mediaRepository)
-                    }
-                    if (nextOffset != null) {
-                        item(key = "viewers-more") {
-                            TextButton(
-                                onClick = { load(reset = false) },
-                                enabled = !loading,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(stringResource(R.string.stories_load_more))
+                else -> {
+                    val listState3 = rememberLazyListState()
+                    LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges(listState3), state = listState3) {
+                        items(viewers, key = { it.userId.value }) { viewer ->
+                            StoryViewerRow(viewer, mediaRepository)
+                        }
+                        if (nextOffset != null) {
+                            item(key = "viewers-more") {
+                                TextButton(
+                                    onClick = { load(reset = false) },
+                                    enabled = !loading,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(R.string.stories_load_more))
+                                }
                             }
                         }
-                    }
-                    error?.let { failure ->
-                        item(key = "viewers-error") {
-                            Text(
-                                text = failure.toUiMessage(),
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(vertical = 8.dp),
-                            )
+                        error?.let { failure ->
+                            item(key = "viewers-error") {
+                                Text(
+                                    text = failure.toUiMessage(),
+                                    color = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                )
+                            }
                         }
                     }
                 }

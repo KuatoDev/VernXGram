@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -1435,7 +1436,8 @@ internal fun ChatThemeDialog(
                         stringResource(R.string.settings_chat_theme_pick),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val listState = rememberLazyListState()
+                    LazyRow(modifier = Modifier.horizontalFadingEdges(listState), state = listState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             Text(
                                 stringResource(R.string.settings_chat_theme_default),
@@ -1485,7 +1487,8 @@ internal fun ChatThemeDialog(
                         stringResource(R.string.settings_chat_wallpaper_pick),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val listState2 = rememberLazyListState()
+                    LazyRow(modifier = Modifier.horizontalFadingEdges(listState2), state = listState2, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             Text(
                                 stringResource(R.string.settings_chat_theme_default),

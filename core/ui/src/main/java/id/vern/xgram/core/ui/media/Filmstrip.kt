@@ -81,7 +81,7 @@ internal fun Filmstrip(
     }
     LazyRow(
         state = listState,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).horizontalFadingEdges(),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).horizontalFadingEdges(listState),
         contentPadding = PaddingValues(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -146,7 +146,7 @@ internal fun AlbumOverview(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
                 state = gridState,
-                modifier = Modifier.fillMaxWidth().verticalFadingEdges(),
+                modifier = Modifier.fillMaxWidth().verticalFadingEdges(gridState),
                 contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
