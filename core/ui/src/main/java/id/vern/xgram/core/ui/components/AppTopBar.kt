@@ -226,8 +226,8 @@ private fun lensRenderEffect(
  * forced the render pipeline to rebuild the effect each frame.
  */
 private class TopBarEffectCache {
-    var widthPx: Int = -1
-    var heightPx: Int = -1
+    var widthPx: Float = -1f
+    var heightPx: Float = -1f
     var blurRadiusPx: Float = Float.NaN
     var paddingPx: Float = Float.NaN
     var refractionHeightPx: Float = Float.NaN
@@ -331,8 +331,8 @@ fun AppTopBarSurface(
                                 lensRenderEffect(
                                     inner = blurEffect,
                                     shader = lensShader,
-                                    widthPx = widthPx.toFloat(),
-                                    heightPx = heightPx.toFloat(),
+                                    widthPx = widthPx,
+                                    heightPx = heightPx,
                                     paddingPx = effectPaddingPx,
                                     refractionHeightPx = refractionHeightPx,
                                     refractionAmountPx = refractionAmountPx,
