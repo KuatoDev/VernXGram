@@ -1327,41 +1327,7 @@ private fun StoryPostSheet(
                     text = it,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.stories_live_rtmp),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(checked = rtmp, onCheckedChange = { rtmp = it }, enabled = false)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.stories_live_messages),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = liveMessages,
-                        onCheckedChange = { liveMessages = it },
-                        enabled = false,
-                    )
-                }
-                OutlinedButton(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.stories_live_start))
-                }
-                error?.let {
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
             }
             telegramError?.let {
                 Text(
