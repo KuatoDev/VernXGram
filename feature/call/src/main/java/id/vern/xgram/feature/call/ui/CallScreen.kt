@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Hearing
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.ScreenShare
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.outlined.StopScreenShare
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.VideocamOff
 import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -822,6 +824,7 @@ private fun CallControls(
     screenSharing: Boolean,
     audioRoute: AudioRoute,
     onToggleScreenShare: () -> Unit,
+    onAddParticipant: () -> Unit,
     onAccept: () -> Unit,
     onEnableVideo: () -> Unit,
     onSelectRoute: (AudioRoute) -> Unit,
@@ -963,6 +966,14 @@ private fun CallControls(
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         onClick = onToggleScreenShare,
+                        size = 52.dp,
+                    )
+                    CallActionButton(
+                        icon = Icons.Outlined.PersonAdd,
+                        description = stringResource(R.string.call_add_participant),
+                        container = MaterialTheme.colorScheme.surfaceVariant,
+                        content = MaterialTheme.colorScheme.onSurfaceVariant,
+                        onClick = onAddParticipant,
                         size = 52.dp,
                     )
                 }
