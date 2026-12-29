@@ -43,7 +43,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -94,6 +93,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.AppDatePickerDialog
 
 /**
@@ -123,23 +123,45 @@ internal fun ProfileExtrasSection(
             }
         }
         state.error?.let { error ->
-            Spacer(Modifier.height(12.dp))
             val actionKey = state.errorActionKey
-            EditErrorCard(
-                title = stringResource(
-                    if (actionKey == null) {
-                        R.string.profile_panel_error
-                    } else {
-                        R.string.profile_extras_error_action_title
-                    },
-                ),
-                message = error,
-                premiumAction = actionKey?.let { extrasActionLabel(it) },
-                action = if (actionKey == null) {
+            AppAlertDialog(
+                onDismissRequest = {
+                    onIntent(ProfileExtrasStore.Intent.ClearError)
+                },
+                title = {
+                    Text(
+                        stringResource(
+                            if (actionKey == null) {
+                                R.string.profile_panel_error
+                            } else {
+                                R.string.profile_extras_error_action_title
+                            },
+                        ),
+                    )
+                },
+                text = {
+                    Text(
+                        editErrorBody(
+                            message = error,
+                            premiumAction = actionKey?.let { extrasActionLabel(it) },
+                        ),
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onIntent(ProfileExtrasStore.Intent.ClearError)
+                        },
+                    ) {
+                        Text(stringResource(android.R.string.ok))
+                    }
+                },
+                dismissButton = if (actionKey == null) {
                     {
-                        FilledTonalButton(
-                            onClick = { onIntent(ProfileExtrasStore.Intent.Refresh) },
-                            modifier = Modifier.fillMaxWidth(),
+                        TextButton(
+                            onClick = {
+                                onIntent(ProfileExtrasStore.Intent.Refresh)
+                            },
                         ) {
                             Text(stringResource(R.string.profile_extras_retry))
                         }

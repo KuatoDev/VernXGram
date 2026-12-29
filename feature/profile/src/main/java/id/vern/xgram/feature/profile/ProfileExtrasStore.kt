@@ -42,7 +42,7 @@ interface ProfileExtrasStore :
         val busyKey: String? = null,
         val error: String? = null,
         // Which editor action failed, in busyKey terms; null means the
-        // error came from loading, so the card can title itself by context.
+        // error came from loading, so the popup can title itself by context.
         val errorActionKey: String? = null,
         val loaded: Boolean = false,
     )

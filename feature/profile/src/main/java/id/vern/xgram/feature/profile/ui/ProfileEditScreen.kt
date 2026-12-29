@@ -320,12 +320,27 @@ internal fun isPremiumRequiredMessage(message: String): Boolean {
 }
 
 /**
+ * The server's own message word for word, with one exception: a
+ * Premium-required line reads as the plain fact that the action needs
+ * Telegram Premium instead of the raw server wording; [premiumAction]
+ * names that action when it is known.
+ */
+@Composable
+internal fun editErrorBody(message: String, premiumAction: String?): String {
+    val premiumText = if (premiumAction != null) {
+        stringResource(R.string.profile_extras_error_premium_required, premiumAction)
+    } else {
+        stringResource(R.string.profile_error_premium_required)
+    }
+    return message.lines().joinToString("\n") { line ->
+        if (isPremiumRequiredMessage(line)) premiumText else line
+    }
+}
+
+/**
  * A failure shown as a person reads it: a headed error card titled for
- * what actually failed (saving, an editor action, copying media, loading),
- * holding the server's own message word for word, never a bare red line.
- * The one exception is a Premium-required message, which reads as the
- * plain fact that the action needs Telegram Premium instead of the raw
- * server wording; [premiumAction] names that action when it is known.
+ * what actually failed (saving, copying media), holding [editErrorBody],
+ * never a bare red line.
  */
 @Composable
 internal fun EditErrorCard(
@@ -335,14 +350,7 @@ internal fun EditErrorCard(
     premiumAction: String? = null,
     action: @Composable (() -> Unit)? = null,
 ) {
-    val premiumText = if (premiumAction != null) {
-        stringResource(R.string.profile_extras_error_premium_required, premiumAction)
-    } else {
-        stringResource(R.string.profile_error_premium_required)
-    }
-    val body = message.lines().joinToString("\n") { line ->
-        if (isPremiumRequiredMessage(line)) premiumText else line
-    }
+    val body = editErrorBody(message, premiumAction)
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
