@@ -3,6 +3,7 @@ package id.vern.xgram.core.ui.components
 import android.annotation.SuppressLint
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect as AndroidRenderEffect
+import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -23,16 +24,22 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.asAndroidRenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -40,15 +47,21 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
  * Frosted top bar, exactly the Aplikasi-HD Material Design 3
- * AppTopBarSurface values: 16.dp blur radius with vibrancy (saturation
- * 1.5) over a container of white at 0.22 alpha (light) or #141414 at
- * 0.25 alpha (dark), a 1.dp bottom line of black at 0.06 alpha (light)
+ * AppTopBarSurface values: vibrancy (saturation 1.5), then 16.dp blur,
+ * then the refractive lens (refraction height 23 x 0.25, refraction
+ * amount 128 x 0.3, depth effect on, API 33+) over a container of
+ * white at 0.22 alpha (light) or black at 0.25 alpha (dark), a 1.dp
+ * bottom line of black at 0.06 alpha (light)
  * or white at 0.10 alpha (dark), and the no-backdrop fallback gradient
  * of the same container at 0.65 -> 0.45 alpha (light) or 0.60 -> 0.40
  * alpha (dark).
@@ -58,19 +71,28 @@ import androidx.compose.ui.unit.dp
  * the bar, under the container color. Content that extends behind the
  * bar (scroll viewports using top content padding, see
  * [AppTopBarScrollLayout]) shows through frosted. Below API 31 there is
- * no RenderEffect blur, so the Aplikasi-HD fallback gradient is used,
- * without the bottom line: the line belongs to the backdrop branch.
+ * no RenderEffect blur, so the Aplikasi-HD fallback gradient is used.
  */
 object AppTopBarDefaults {
     val BlurRadius = 16.dp
     const val VibrancySaturation: Float = 1.5f
     val ContainerLight: Color = Color.White.copy(alpha = 0.22f)
-    val ContainerDark: Color = Color(0xFF141414).copy(alpha = 0.25f)
+    val ContainerDark: Color = Color.Black.copy(alpha = 0.25f)
     val LineLight: Color = Color.Black.copy(alpha = 0.06f)
     val LineDark: Color = Color.White.copy(alpha = 0.10f)
+    const val RefractionHeight: Float = 23f
+    const val RefractionAmount: Float = 128f
 }
 
 val LocalTopBarBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
+
+internal class TopBarBackdropState {
+    val generation = mutableIntStateOf(0)
+    val contentPosition = mutableStateOf(Offset.Zero)
+}
+
+internal val LocalTopBarBackdropState =
+    staticCompositionLocalOf<TopBarBackdropState?> { null }
 
 private fun vibrancyColorMatrix(): FloatArray {
     val saturation = AppTopBarDefaults.VibrancySaturation
@@ -96,6 +118,90 @@ fun AppTopBarDefaults.blurRenderEffect(radiusPx: Float): RenderEffect {
     return AndroidRenderEffect.createChainEffect(blur, vibrancy).asComposeRenderEffect()
 }
 
+private const val TopBarRefractionShader = """
+uniform shader content;
+
+uniform float2 size;
+uniform float2 offset;
+uniform float4 cornerRadii;
+uniform float refractionHeight;
+uniform float refractionAmount;
+uniform float depthEffect;
+
+float radiusAt(float2 coord, float4 radii) {
+    if (coord.x >= 0.0) {
+        if (coord.y <= 0.0) return radii.y;
+        else return radii.z;
+    } else {
+        if (coord.y <= 0.0) return radii.x;
+        else return radii.w;
+    }
+}
+
+float sdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    float outside = length(max(cornerCoord, 0.0)) - radius;
+    float inside = min(max(cornerCoord.x, cornerCoord.y), 0.0);
+    return outside + inside;
+}
+
+float2 gradSdRoundedRect(float2 coord, float2 halfSize, float radius) {
+    float2 cornerCoord = abs(coord) - (halfSize - float2(radius));
+    if (cornerCoord.x >= 0.0 || cornerCoord.y >= 0.0) {
+        return sign(coord) * normalize(max(cornerCoord, 0.0));
+    } else {
+        float gradX = step(cornerCoord.y, cornerCoord.x);
+        return sign(coord) * float2(gradX, 1.0 - gradX);
+    }
+}
+
+float circleMap(float x) {
+    return 1.0 - sqrt(1.0 - x * x);
+}
+
+half4 main(float2 coord) {
+    float2 halfSize = size * 0.5;
+    float2 centeredCoord = (coord + offset) - halfSize;
+    float radius = radiusAt(coord, cornerRadii);
+
+    float sd = sdRoundedRect(centeredCoord, halfSize, radius);
+    if (-sd >= refractionHeight) {
+        return content.eval(coord);
+    }
+    sd = min(sd, 0.0);
+
+    float d = circleMap(1.0 - -sd / refractionHeight) * refractionAmount;
+    float gradRadius = min(radius * 1.5, min(halfSize.x, halfSize.y));
+    float2 grad = normalize(gradSdRoundedRect(centeredCoord, halfSize, gradRadius) + depthEffect * normalize(centeredCoord));
+
+    float2 refractedCoord = coord + d * grad;
+    return content.eval(refractedCoord);
+}
+"""
+
+/** Refractive lens after vibrancy and blur, the Aplikasi-HD order. API 33+. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun lensRenderEffect(
+    inner: RenderEffect,
+    shader: RuntimeShader,
+    widthPx: Float,
+    heightPx: Float,
+    paddingPx: Float,
+    refractionHeightPx: Float,
+    refractionAmountPx: Float,
+    depthEffect: Boolean,
+): RenderEffect {
+    shader.setFloatUniform("size", widthPx, heightPx)
+    shader.setFloatUniform("offset", -paddingPx, -paddingPx)
+    shader.setFloatUniform("cornerRadii", 0f, 0f, 0f, 0f)
+    shader.setFloatUniform("refractionHeight", refractionHeightPx)
+    shader.setFloatUniform("refractionAmount", -refractionAmountPx)
+    shader.setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
+    val lens = AndroidRenderEffect.createRuntimeShaderEffect(shader, "content")
+    return AndroidRenderEffect.createChainEffect(lens, inner.asAndroidRenderEffect())
+        .asComposeRenderEffect()
+}
+
 @SuppressLint("NewApi")
 @Composable
 fun AppTopBarSurface(
@@ -109,23 +215,88 @@ fun AppTopBarSurface(
         AppTopBarDefaults.ContainerLight
     }
     val backdropLayer = LocalTopBarBackdropLayer.current
+    val backdropState = LocalTopBarBackdropState.current
     val canBlur = backdropLayer != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val density = LocalDensity.current
     val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
+    val refractionHeightPx = with(density) {
+        (AppTopBarDefaults.RefractionHeight * 0.25f).dp.toPx()
+    }
+    val refractionAmountPx = with(density) {
+        (AppTopBarDefaults.RefractionAmount * 0.3f).dp.toPx()
+    }
+    val lensShader = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            AppTopBarDefaults.RefractionHeight > 0f &&
+            AppTopBarDefaults.RefractionAmount > 0f
+        ) {
+            RuntimeShader(TopBarRefractionShader)
+        } else {
+            null
+        }
+    }
+    val effectPaddingPx = if (lensShader != null) {
+        (blurRadiusPx - refractionHeightPx).coerceAtLeast(0f)
+    } else {
+        blurRadiusPx
+    }
+    val blurPaddingPx = effectPaddingPx.toInt()
+    val surfacePosition = remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clipToBounds(),
+            .clipToBounds()
+            .onGloballyPositioned { surfacePosition.value = it.positionInWindow() },
     ) {
         if (canBlur && backdropLayer != null) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(
+                            Constraints.fixed(
+                                constraints.maxWidth + blurPaddingPx * 2,
+                                constraints.maxHeight + blurPaddingPx * 2,
+                            ),
+                        )
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            placeable.place(-blurPaddingPx, -blurPaddingPx)
+                        }
+                    }
                     .graphicsLayer {
-                        renderEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
+                        val blurEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
+                        renderEffect = if (lensShader != null) {
+                            lensRenderEffect(
+                                inner = blurEffect,
+                                shader = lensShader,
+                                widthPx = (size.width - blurPaddingPx * 2).toFloat(),
+                                heightPx = (size.height - blurPaddingPx * 2).toFloat(),
+                                paddingPx = effectPaddingPx,
+                                refractionHeightPx = refractionHeightPx,
+                                refractionAmountPx = refractionAmountPx,
+                                depthEffect = true,
+                            )
+                        } else {
+                            blurEffect
+                        }
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
-                    .drawWithContent { drawLayer(backdropLayer) },
+                    .drawWithContent {
+                        backdropState?.generation?.intValue
+                        val offset = if (backdropState != null) {
+                            backdropState.contentPosition.value - surfacePosition.value
+                        } else {
+                            Offset.Zero
+                        }
+                        withTransform({
+                            translate(
+                                offset.x + effectPaddingPx,
+                                offset.y + effectPaddingPx,
+                            )
+                        }) {
+                            drawLayer(backdropLayer)
+                        }
+                    },
             )
             Box(
                 modifier = Modifier
@@ -147,17 +318,15 @@ fun AppTopBarSurface(
             )
         }
         content()
-        if (canBlur) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(
-                        if (isDark) AppTopBarDefaults.LineDark else AppTopBarDefaults.LineLight,
-                    ),
-            )
-        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(
+                    if (isDark) AppTopBarDefaults.LineDark else AppTopBarDefaults.LineLight,
+                ),
+        )
     }
 }
 
@@ -220,8 +389,12 @@ fun AppScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val contentLayer = rememberGraphicsLayer()
+    val backdropState = remember { TopBarBackdropState() }
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    CompositionLocalProvider(LocalTopBarBackdropLayer provides contentLayer) {
+    CompositionLocalProvider(
+        LocalTopBarBackdropLayer provides contentLayer,
+        LocalTopBarBackdropState provides backdropState,
+    ) {
         Scaffold(
             modifier = modifier,
             topBar = topBar,
@@ -233,9 +406,16 @@ fun AppScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .onGloballyPositioned {
+                        backdropState.contentPosition.value = it.positionInWindow()
+                    }
                     .drawWithContent {
                         if (canBlur) {
-                            contentLayer.record { this@drawWithContent.drawContent() }
+                            contentLayer.record {
+                                drawRect(containerColor)
+                                this@drawWithContent.drawContent()
+                            }
+                            backdropState.generation.intValue++
                         }
                         drawContent()
                     },

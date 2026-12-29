@@ -33,7 +33,7 @@ fun AppAlertDialog(
     val enterSpec = ControlMotion.enter<Float>()
     LaunchedEffect(Unit) { entry.animateTo(1f, enterSpec) }
     // Full-screen backdrop behind the wrap-content dialog window, so the
-    // blur stays visible around the card on the fallback path too.
+    // blur stays visible around the card on every device.
     AppDialogBackdropPopup(
         progress = { entry.value },
         onClick = if (properties.dismissOnClickOutside) onDismissRequest else null,
@@ -41,7 +41,7 @@ fun AppAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            ClearDialogWindowDim()
+            RegisterDialogWindow()
             confirmButton()
         },
         modifier = modifier.graphicsLayer {

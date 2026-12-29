@@ -90,7 +90,7 @@ fun AppModalSheet(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    scrimColor: Color = AppDialogBlurDefaults.ScrimColor,
+    scrimColor: Color = AppDialogBlurDefaults.SheetScrimColor,
     showDragHandle: Boolean = true,
     padNavigationBars: Boolean = true,
     padIme: Boolean = true,

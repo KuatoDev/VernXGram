@@ -19,6 +19,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -32,11 +33,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Close
@@ -92,12 +94,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -2256,10 +2260,21 @@ private fun CompactFolderPill(
     }
 }
 
+private data class FolderPickerTile(
+    val key: String,
+    val label: String,
+    val icon: ImageVector,
+    val unread: Int,
+    val mutedUnread: Int,
+    val onClick: () -> Unit,
+    val onFolderMenu: (() -> Unit)? = null,
+)
+
 /**
- * Folder choices for the collapsed pill inside its bottom sheet: every folder with its
- * unread badge, then Archived Chats and Manage folders so neither path disappears
- * when the tab bar collapses. Picking anything closes the sheet.
+ * Folder choices for the collapsed pill inside its bottom sheet: the active folder
+ * full width on top, the remaining folders in a two-column grid, with Archived Chats
+ * and Manage folders among them so neither path disappears when the tab bar
+ * collapses. Picking anything closes the sheet.
  */
 @Composable
 private fun FolderPickerMenu(
@@ -2276,75 +2291,167 @@ private fun FolderPickerMenu(
     onFolderMenu: ((FolderChipItem) -> Unit)? = null,
     folderMenuLabel: String = "",
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(max = 480.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-    ) {
-        AppMenuGroup {
-            chips.items.forEach { folder ->
-                AppMenuItem(
-                    text = folder.label,
+    val selected = chips.items.firstOrNull { it.id == selectedId }
+        ?: chips.items.firstOrNull() ?: return
+    val tiles = buildList {
+        chips.items.filter { it !== selected }.forEach { folder ->
+            add(
+                FolderPickerTile(
+                    key = "folder-${folder.id}",
+                    label = folder.label,
                     icon = folder.icon.imageVector,
-                    selected = folder.id == selectedId,
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (folder.showsBadge &&
-                                (folder.unread > 0 || folder.mutedUnread > 0)
-                            ) {
-                                UnreadCountRow(
-                                    unmuted = folder.unread,
-                                    muted = folder.mutedUnread,
-                                    compact = true,
-                                )
-                            }
-                            // The compact pill's hold opens this panel, so
-                            // mark-read and change-icon need their door
-                            // here: this button opens the same folder menu
-                            // a long-press on a tab opens.
-                            if (onFolderMenu != null) {
-                                androidx.compose.material3.IconButton(
-                                    onClick = { onFolderMenu(folder) },
-                                    modifier = Modifier.size(40.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.MoreVert,
-                                        contentDescription = folderMenuLabel,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            }
-                        }
-                    },
+                    unread = if (folder.showsBadge) folder.unread else 0,
+                    mutedUnread = if (folder.showsBadge) folder.mutedUnread else 0,
                     onClick = { onSelectFolder(folder.id) },
+                    onFolderMenu = onFolderMenu?.let { menu -> { menu(folder) } },
+                ),
+            )
+        }
+        if (folderManagementEnabled) {
+            add(
+                FolderPickerTile(
+                    key = "archive",
+                    label = archiveLabel,
+                    icon = Icons.Outlined.Inventory2,
+                    unread = archivedUnread,
+                    mutedUnread = archivedMuted,
+                    onClick = onOpenArchive,
+                ),
+            )
+            add(
+                FolderPickerTile(
+                    key = "manage",
+                    label = manageFoldersLabel,
+                    icon = Icons.Outlined.Edit,
+                    unread = 0,
+                    mutedUnread = 0,
+                    onClick = onManageFolders,
+                ),
+            )
+        }
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        FolderPickerTileRow(
+            label = selected.label,
+            icon = selected.icon.imageVector,
+            unread = if (selected.showsBadge) selected.unread else 0,
+            mutedUnread = if (selected.showsBadge) selected.mutedUnread else 0,
+            selected = true,
+            onClick = { onSelectFolder(selected.id) },
+            onFolderMenu = onFolderMenu?.let { menu -> { menu(selected) } },
+            folderMenuLabel = folderMenuLabel,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 360.dp)
+                .padding(top = 10.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(tiles, key = { it.key }) { tile ->
+                FolderPickerTileRow(
+                    label = tile.label,
+                    icon = tile.icon,
+                    unread = tile.unread,
+                    mutedUnread = tile.mutedUnread,
+                    selected = false,
+                    onClick = tile.onClick,
+                    onFolderMenu = tile.onFolderMenu,
+                    folderMenuLabel = folderMenuLabel,
                 )
             }
         }
-        if (folderManagementEnabled) {
-            AppMenuGroup {
-                AppMenuItem(
-                    text = archiveLabel,
-                    icon = Icons.Outlined.Inventory2,
-                    trailing = if (archivedUnread > 0 || archivedMuted > 0) {
-                        {
-                            UnreadCountRow(
-                                unmuted = archivedUnread,
-                                muted = archivedMuted,
-                                compact = true,
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    onClick = onOpenArchive,
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun FolderPickerTileRow(
+    label: String,
+    icon: ImageVector,
+    unread: Int,
+    mutedUnread: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onFolderMenu: (() -> Unit)? = null,
+    folderMenuLabel: String = "",
+    modifier: Modifier = Modifier,
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .semantics { this.selected = selected }
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        shape = RoundedCornerShape(20.dp),
+        color = containerColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(start = 14.dp, end = if (onFolderMenu != null) 4.dp else 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = contentColor,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (unread > 0 || mutedUnread > 0) {
+                UnreadCountRow(
+                    unmuted = unread,
+                    muted = mutedUnread,
+                    compact = true,
                 )
-                AppMenuItem(
-                    text = manageFoldersLabel,
-                    icon = Icons.Outlined.Edit,
-                    onClick = onManageFolders,
-                )
+            }
+            // The compact pill's hold opens this panel, so mark-read and
+            // change-icon need their door here: this button opens the same
+            // folder menu a long-press on a tab opens.
+            if (onFolderMenu != null) {
+                androidx.compose.material3.IconButton(
+                    onClick = onFolderMenu,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.MoreVert,
+                        contentDescription = folderMenuLabel,
+                        modifier = Modifier.size(20.dp),
+                        tint = contentColor,
+                    )
+                }
             }
         }
     }

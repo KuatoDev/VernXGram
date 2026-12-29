@@ -42,6 +42,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -68,25 +69,35 @@ import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
 /**
  * Shared backdrop for dialogs, sheets, dropdowns and menus.
  *
- * The scrim is the Aplikasi-HD sheet scrim (black at 0.35 alpha, set for
- * both appearances in its sheet wrapper), applied from this one source to
- * every overlay. Aplikasi-HD's dialog branch sets no scrim alpha of its
- * own, so no dialog-branch scrim value is claimed here.
+ * Radius and scrim follow Aplikasi-HD MD3 per overlay type, from its
+ * source: the MD3 dialog branch calls DialogBlurEffect(blurRadiusDp = 32)
+ * and sets no scrim of its own, so the dialog window keeps its default
+ * dim over the blurred backdrop; the sheet wrapper sets a black scrim at
+ * 0.35 alpha for both appearances, and the sheet window dim is cleared so
+ * that scrim is not applied twice; the dropdown menu sets no scrim and
+ * no dim, so its backdrop is the blurred snapshot only. Aplikasi-HD's
+ * AnimatedDialog (black 0.12 over the window dim) is a separate
+ * full-screen component with no counterpart wrapper here, so that value
+ * is not applied to the generic custom dialog.
  *
- * Native path (API 31+ with cross-window blur enabled): FLAG_BLUR_BEHIND
- * on a full-screen backdrop popup window placed behind the overlay, so
- * the real content behind blurs and the overlay content stays sharp.
- * Fallback (below API 31, or devices such as Samsung One UI that disable
- * cross-window blur): a downscaled snapshot, software-blurred once off
- * the main thread and shown full screen in that backdrop popup, behind
- * the overlay card. The snapshot composites the activity window with
- * every overlay window/view registered below this one, so a nested
+ * The blurred layer is always an in-process snapshot: a downscaled
+ * capture of the activity window, software-blurred once off the main
+ * thread and shown full screen in a backdrop popup behind the overlay
+ * card, so the blur is visible on every device. Native cross-window
+ * blur alone is not visible everywhere: devices such as Samsung One UI
+ * report it enabled yet do not render FLAG_BLUR_BEHIND behind a popup
+ * window, which left the background sharp behind dialogs and dropdowns.
+ * FLAG_BLUR_BEHIND (the Aplikasi-HD MD3 dialog mechanism, radius 32.dp)
+ * is still applied to the backdrop window where the platform supports
+ * it, under the snapshot. The snapshot composites the activity window
+ * with every overlay window/view registered below this one, so a nested
  * overlay blurs the overlay under it instead of covering it. Capture is
  * PixelCopy on API 26+; API 24-25 has no PixelCopy window capture (that
  * overload is API 26), so there the activity decor view is drawn into
@@ -94,9 +105,13 @@ import kotlinx.coroutines.withContext
  */
 object AppDialogBlurDefaults {
     val Radius: Dp = 32.dp
-    const val ScrimAlpha: Float = 0.35f
-    val ScrimColor: androidx.compose.ui.graphics.Color =
-        androidx.compose.ui.graphics.Color.Black.copy(alpha = ScrimAlpha)
+    const val SheetScrimAlpha: Float = 0.35f
+    val SheetScrimColor: androidx.compose.ui.graphics.Color =
+        androidx.compose.ui.graphics.Color.Black.copy(alpha = SheetScrimAlpha)
+    val DialogScrimColor: androidx.compose.ui.graphics.Color =
+        androidx.compose.ui.graphics.Color.Transparent
+    val MenuScrimColor: androidx.compose.ui.graphics.Color =
+        androidx.compose.ui.graphics.Color.Transparent
 }
 
 private sealed interface BlurOverlayEntry {
@@ -188,14 +203,13 @@ private fun drawViewSnapshot(view: View, width: Int, height: Int, scale: Int): B
 
 @Composable
 private fun rememberBlurredBackdropBitmap(
-    enabled: Boolean,
     underlays: List<BlurOverlayEntry>,
 ): Bitmap? {
     val context = LocalContext.current
     val density = LocalDensity.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(enabled) {
-        if (!enabled || bitmap != null) return@LaunchedEffect
+    LaunchedEffect(Unit) {
+        if (bitmap != null) return@LaunchedEffect
         val activity = context.findActivity() ?: return@LaunchedEffect
         val decor = activity.window.decorView
         val width = decor.width
@@ -207,12 +221,19 @@ private fun rememberBlurredBackdropBitmap(
         val scale = maxOf(4, ceil(width / 180f).toInt())
         // PixelCopy.request(Window, ...) is API 26; on API 24-25 the
         // decor view draws itself into the downscaled snapshot instead.
-        val composite = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            captureWindow(activity.window, width, height, scale)
-        } else {
-            drawViewSnapshot(decor, width, height, scale)
-        } ?: return@LaunchedEffect
-        val canvas = Canvas(composite)
+        var composite: Bitmap? = null
+        var attempt = 0
+        while (composite == null && attempt < 3) {
+            if (attempt > 0) delay(100)
+            composite = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                captureWindow(activity.window, width, height, scale)
+            } else {
+                drawViewSnapshot(decor, width, height, scale)
+            }
+            attempt++
+        }
+        val captured = composite ?: return@LaunchedEffect
+        val canvas = Canvas(captured)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         for (entry in underlays) {
             when (entry) {
@@ -251,7 +272,7 @@ private fun rememberBlurredBackdropBitmap(
         }
         val radiusPx = with(density) { AppDialogBlurDefaults.Radius.toPx() } / scale
         bitmap = withContext(Dispatchers.Default) {
-            boxBlurBitmap(composite, radiusPx.roundToInt().coerceIn(2, 24))
+            boxBlurBitmap(captured, radiusPx.roundToInt().coerceIn(2, 24))
         }
     }
     return bitmap
@@ -315,7 +336,7 @@ private fun boxBlurBitmap(src: Bitmap, radius: Int): Bitmap {
 fun AppBlurBackdrop(
     modifier: Modifier = Modifier,
     progress: () -> Float = { 1f },
-    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.ScrimColor,
+    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.DialogScrimColor,
     onClick: (() -> Unit)? = null,
 ) {
     val view = LocalView.current
@@ -325,10 +346,7 @@ fun AppBlurBackdrop(
     // capture holds only the overlays below this backdrop.
     val underlays = remember { BlurOverlayRegistry.entries.toList() }
     val native = remember(context) { crossWindowBlurAvailable(context) }
-    val bitmap = rememberBlurredBackdropBitmap(
-        enabled = !native,
-        underlays = underlays,
-    )
+    val bitmap = rememberBlurredBackdropBitmap(underlays = underlays)
     val radiusPx = with(density) { AppDialogBlurDefaults.Radius.toPx() }
     val appliedRadius = remember { intArrayOf(-1) }
 
@@ -348,9 +366,25 @@ fun AppBlurBackdrop(
         runCatching { windowManager.updateViewLayout(root, params) }
     }
 
+    val currentProgress = rememberUpdatedState(progress)
     SideEffect { applyPopupBlur(progress()) }
     LaunchedEffect(Unit) {
         snapshotFlow { progress() }.collect { applyPopupBlur(it) }
+    }
+    DisposableEffect(view) {
+        // The popup root may not be attached (no layout params yet) when
+        // the first SideEffect runs, and a constant progress never emits
+        // again; re-apply on attach and after layout, as Aplikasi-HD's
+        // DialogBlurEffect does for its dialog window.
+        val attachListener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                applyPopupBlur(currentProgress.value())
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        }
+        view.addOnAttachStateChangeListener(attachListener)
+        view.post { applyPopupBlur(currentProgress.value()) }
+        onDispose { view.removeOnAttachStateChangeListener(attachListener) }
     }
     DisposableEffect(Unit) {
         onDispose {
@@ -418,7 +452,7 @@ private object BackdropOriginPositionProvider : PopupPositionProvider {
 @Composable
 fun AppDialogBackdropPopup(
     progress: () -> Float = { 1f },
-    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.ScrimColor,
+    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.DialogScrimColor,
     onClick: (() -> Unit)? = null,
 ) {
     Popup(
@@ -436,13 +470,15 @@ fun AppDialogBackdropPopup(
 }
 
 /**
- * Call from inside dialog content: the backdrop popup owns dim and blur,
- * so the dialog window itself must not dim a second time. Also registers
- * the dialog window so a nested overlay's fallback snapshot composites
- * this dialog instead of covering it.
+ * Call from inside dialog content: registers the dialog window so a
+ * nested overlay's snapshot composites this dialog instead of covering
+ * it. The dialog window keeps its default dim over the blurred
+ * backdrop, as in Aplikasi-HD MD3, which sets no dialog scrim. Only the
+ * sheet passes [clearDim]: its backdrop already owns the black 0.35
+ * sheet scrim, so the sheet window must not dim a second time.
  */
 @Composable
-fun ClearDialogWindowDim() {
+fun RegisterDialogWindow(clearDim: Boolean = false) {
     val view = LocalView.current
     var window by remember(view) { mutableStateOf<Window?>(null) }
     SideEffect {
@@ -456,6 +492,7 @@ fun ClearDialogWindowDim() {
             window = found
         }
         val dialogWindow = window ?: return@SideEffect
+        if (!clearDim) return@SideEffect
         val params = dialogWindow.attributes
         val cleared = params.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND.inv()
         if (params.flags != cleared || params.dimAmount != 0f) {
@@ -475,7 +512,7 @@ fun ClearDialogWindowDim() {
 /**
  * Custom dialog over the shared full-screen blurred backdrop. Content
  * that fills the screen covers the backdrop; card content leaves the
- * blurred backdrop visible around it, on the fallback path as well.
+ * blurred backdrop visible around it on every device.
  */
 @Composable
 fun AppDialog(
@@ -487,7 +524,7 @@ fun AppDialog(
         onClick = if (properties.dismissOnClickOutside) onDismissRequest else null,
     )
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
-        ClearDialogWindowDim()
+        RegisterDialogWindow()
         // A top bar inside the dialog must not sample the screen behind it.
         CompositionLocalProvider(LocalTopBarBackdropLayer provides null) {
             content()
@@ -507,7 +544,7 @@ fun AppModalBottomSheet(
     containerColor: androidx.compose.ui.graphics.Color = BottomSheetDefaults.ContainerColor,
     contentColor: androidx.compose.ui.graphics.Color = contentColorFor(containerColor),
     tonalElevation: Dp = BottomSheetDefaults.Elevation,
-    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.ScrimColor,
+    scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.SheetScrimColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
@@ -531,7 +568,7 @@ fun AppModalBottomSheet(
         contentWindowInsets = contentWindowInsets,
         properties = properties,
     ) {
-        ClearDialogWindowDim()
+        RegisterDialogWindow(clearDim = true)
         CompositionLocalProvider(LocalTopBarBackdropLayer provides null) {
             content()
         }
@@ -558,7 +595,7 @@ fun AppDatePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            ClearDialogWindowDim()
+            RegisterDialogWindow()
             confirmButton()
         },
         modifier = modifier,

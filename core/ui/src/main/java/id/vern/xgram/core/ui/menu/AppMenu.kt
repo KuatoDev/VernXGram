@@ -97,7 +97,6 @@ object AppMenuDefaults {
     val SurfaceGap = 8.dp
     val MinWidth = 112.dp
     val MaxWidth = 280.dp
-    const val ScrimAlpha = AppDialogBlurDefaults.ScrimAlpha
 }
 
 object AppMenuMotion {
@@ -395,7 +394,7 @@ fun AppMenuScrim(
     AppBlurBackdrop(
         modifier = modifier,
         progress = progress,
-        scrimColor = AppDialogBlurDefaults.ScrimColor,
+        scrimColor = AppDialogBlurDefaults.MenuScrimColor,
         onClick = onClick,
     )
 }
@@ -460,7 +459,7 @@ fun AppMenuPopup(
     alignToAnchorEnd: Boolean = false,
     topInset: Dp = AppMenuSystemBarInset,
     bottomInset: Dp = AppMenuSystemBarInset,
-    scrim: Boolean = false,
+    scrim: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
