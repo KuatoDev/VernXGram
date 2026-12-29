@@ -252,4 +252,6 @@
     <string name="stories_viewers_forwards_first">转发优先</string>
     <string name="stories_viewers_empty">暂无观看者</string>
     <string name="stories_viewer_unknown">Telegram 用户</string>
+    <string name="chats_new_secret_chat">新建私密聊天</string>
+    <string name="chats_new_secret_chat_hint">选择一位联系人开始私密聊天</string>
 </resources>

@@ -278,6 +278,7 @@ fun ProfileContent(
                                     onBlock = component::onBlockUser,
                                     onUnblock = component::onUnblockUser,
                                     onAddContact = component::onAddContact,
+                                    onStartSecretChat = component::onSecretChat,
                                     onClearError = component::onClearActionError,
                                     modifier = Modifier
                                         .then(if (animationsEnabled()) Modifier.animateItem() else Modifier)

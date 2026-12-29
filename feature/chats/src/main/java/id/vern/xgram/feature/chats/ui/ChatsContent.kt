@@ -1472,6 +1472,10 @@ fun ChatsContent(
                 contactsOpen = false
                 nearbyOpen = true
             },
+            onOpenSecretChat = { id ->
+                contactsOpen = false
+                component.onSecretChatClick(id)
+            },
             loadInviteText = component::loadInviteText,
         )
     }

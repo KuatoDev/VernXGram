@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">V tomto albume nie sú žiadne príbehy</string>
     <string name="profile_story_album_story">Príbeh</string>
     <string name="profile_music_albums_retry">Skúsiť znova</string>
+    <string name="profile_start_secret_chat">Začať tajný chat</string>
 </resources>

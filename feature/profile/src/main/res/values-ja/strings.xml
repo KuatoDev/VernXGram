@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">このアルバムにはストーリーがありません</string>
     <string name="profile_story_album_story">ストーリー</string>
     <string name="profile_music_albums_retry">再試行</string>
+    <string name="profile_start_secret_chat">シークレットチャットを開始</string>
 </resources>

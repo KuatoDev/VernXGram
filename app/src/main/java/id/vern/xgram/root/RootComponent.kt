@@ -424,6 +424,30 @@ class RootComponent(
     }
 
     /**
+     * Opens the peer's chat with the secret chat sheet already open, so the
+     * New Secret Chat and profile entries land in the secret chatroom
+     * (create/accept, messages, self-destruct timer, key fingerprint)
+     * instead of a plain chat. Any dialog for the same peer already in the
+     * stack is replaced, never duplicated.
+     */
+    private fun openSecretChat(peer: PeerId) {
+        if (peer.value <= 0) return
+        if (ChatLock.blocksOpen(peer.value)) {
+            ChatLock.requestUnlock(peer.value)
+            return
+        }
+        navigation.navigate { configurations ->
+            chatSelectionStack(
+                configurations.filterNot {
+                    it is Config.Dialog && it.chatId == peer.value
+                },
+                Config.Dialog(peer.value, openSecretChat = true),
+                listDetailVisible,
+            )
+        }
+    }
+
+    /**
      * A locked chat must not stay on screen after the vault relocks (app
      * backgrounded, or the chat was locked from the list beside it). That
      * covers its profile and scheduled queue, not only the dialog.
@@ -1088,6 +1112,7 @@ class RootComponent(
                         mediaRepository = mediaRepository,
                         onOpenChat = ::openChatFromList,
                         onOpenProfile = ::openProfile,
+                        onOpenSecretChat = ::openSecretChat,
                         onOpenSettings = { openSettings() },
                         onOpenCalls = ::openCallHistory,
                         onOpenProxy = { openSettings(openProxy = true) },
@@ -1110,6 +1135,7 @@ class RootComponent(
                     sessionStore = sessionStore,
                     mediaRepository = mediaRepository,
                     secretChatGateway = { secretChatManager },
+                    openSecretChatInitially = config.openSecretChat,
                     chatId = PeerId(config.chatId),
                     jumpToMessageId = config.jumpToMessageId,
                     replyToMessageId = config.replyToMessageId,
@@ -1234,6 +1260,7 @@ class RootComponent(
                         onOpenChat = ::openChatFromProfile,
                         onOpenProfile = ::openProfile,
                         onStartCallRequest = ::startCall,
+                        onOpenSecretChat = ::openSecretChat,
                     ),
                 )
             }
@@ -1403,6 +1430,7 @@ class RootComponent(
             val isForum: Boolean? = null,
             val incomingShareId: Long = 0L,
             val incomingShare: IncomingShare? = null,
+            val openSecretChat: Boolean = false,
         ) : Config
 
         @Serializable
@@ -1564,6 +1592,7 @@ class HomeComponent(
     notificationLocal: NotificationLocalStore? = null,
     onOpenChat: (PeerId, Boolean, Int, Int, Int) -> Unit,
     onOpenProfile: (PeerId) -> Unit,
+    onOpenSecretChat: (PeerId) -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenCalls: () -> Unit = {},
     onOpenProxy: () -> Unit = {},
@@ -1608,6 +1637,7 @@ class HomeComponent(
             }
         },
         onOpenProfile = onOpenProfile,
+        onOpenSecretChat = onOpenSecretChat,
         onOpenSelfProfile = { onOpenProfile(PeerId(0L)) },
         onOpenSettings = onOpenSettings,
         onOpenCalls = onOpenCalls,

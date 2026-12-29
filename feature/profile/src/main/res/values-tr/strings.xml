@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">Bu albümde hikaye yok</string>
     <string name="profile_story_album_story">Hikaye</string>
     <string name="profile_music_albums_retry">Tekrar dene</string>
+    <string name="profile_start_secret_chat">Gizli Sohbeti Başlat</string>
 </resources>

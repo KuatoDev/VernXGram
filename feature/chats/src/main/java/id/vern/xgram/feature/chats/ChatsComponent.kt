@@ -37,6 +37,7 @@ class ChatsComponent(
     private val onOpenChat: (PeerId, Boolean, Int, Int, Int) -> Unit,
     private val onWarmChat: (PeerId, Boolean) -> Unit = { _, _ -> },
     private val onOpenProfile: (PeerId) -> Unit = {},
+    private val onOpenSecretChat: (PeerId) -> Unit = {},
     private val onOpenSelfProfile: () -> Unit = {},
     private val onOpenSettings: () -> Unit = {},
     private val onOpenCalls: () -> Unit = {},
@@ -192,6 +193,8 @@ class ChatsComponent(
     }
 
     fun onPeerProfile(id: PeerId) = onOpenProfile(id)
+
+    fun onSecretChatClick(id: PeerId) = onOpenSecretChat(id)
 
     fun onOpenSelfProfile() = onOpenSelfProfile.invoke()
 

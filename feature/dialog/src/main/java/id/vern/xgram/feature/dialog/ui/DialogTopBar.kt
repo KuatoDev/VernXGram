@@ -185,7 +185,7 @@ internal fun DialogTopBar(
             mediaRepository?.userDownloads ?: MutableStateFlow(emptyMap())
         }.collectAsStateWithLifecycle()
         var showDownloads by remember { mutableStateOf(false) }
-        var showSecretChat by remember { mutableStateOf(false) }
+        var showSecretChat by remember { mutableStateOf(component.openSecretChatInitially) }
         Column(modifier = Modifier.fillMaxWidth()) {
             TopAppBar(
                 windowInsets = WindowInsets.statusBars,

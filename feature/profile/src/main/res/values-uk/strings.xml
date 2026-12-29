@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">У цьому альбомі немає історій</string>
     <string name="profile_story_album_story">Історія</string>
     <string name="profile_music_albums_retry">Повторити</string>
+    <string name="profile_start_secret_chat">Почати секретний чат</string>
 </resources>

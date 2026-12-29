@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -130,6 +131,7 @@ internal fun ContactPickerSheet(
     onCreateGroup: () -> Unit = {},
     onCreateChannel: () -> Unit = {},
     onOpenNearby: () -> Unit = {},
+    onOpenSecretChat: (PeerId) -> Unit = {},
     loadInviteText: (suspend () -> Outcome<String>)? = null,
 ) {
     val inviteContext = LocalContext.current
@@ -138,6 +140,7 @@ internal fun ContactPickerSheet(
     var retryKey by remember { mutableIntStateOf(0) }
     var loadState by remember { mutableStateOf<ContactsLoadState>(ContactsLoadState.Loading) }
     var inviteError by remember { mutableStateOf<TelegramError?>(null) }
+    var secretMode by remember { mutableStateOf(false) }
     LaunchedEffect(retryKey) {
         loadState = ContactsLoadState.Loading
         loadState = when (val result = loadContacts()) {
@@ -151,7 +154,13 @@ internal fun ContactPickerSheet(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Text(
-            text = stringResource(R.string.chats_new_message),
+            text = stringResource(
+                if (secretMode) {
+                    R.string.chats_new_secret_chat
+                } else {
+                    R.string.chats_new_message
+                },
+            ),
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -211,6 +220,53 @@ internal fun ContactPickerSheet(
                         }
                     },
                     modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(
+                    if (secretMode) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    },
+                )
+                .clickable(
+                    onClick = { secretMode = !secretMode },
+                    onClickLabel = stringResource(R.string.chats_new_secret_chat),
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Column {
+                Text(
+                    text = stringResource(R.string.chats_new_secret_chat),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.chats_new_secret_chat_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -323,7 +379,13 @@ internal fun ContactPickerSheet(
                                 mediaRepository = mediaRepository,
                                 showAvatar = showAvatar,
                                 untitledLabel = texts.untitled,
-                                onClick = { onOpenChat(chat.id) },
+                                onClick = {
+                                    if (secretMode) {
+                                        onOpenSecretChat(chat.id)
+                                    } else {
+                                        onOpenChat(chat.id)
+                                    }
+                                },
                             )
                         }
                     }

@@ -66,6 +66,7 @@ class DialogComponent(
     sessionStore: SessionMetadataStore?,
     val mediaRepository: MediaRepository?,
     val secretChatGateway: () -> SecretChatGateway? = { null },
+    val openSecretChatInitially: Boolean = false,
     val chatId: PeerId,
     private val jumpToMessageId: Int = 0,
     private val replyToMessageId: Int = 0,

@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">此相册中没有故事</string>
     <string name="profile_story_album_story">故事</string>
     <string name="profile_music_albums_retry">重试</string>
+    <string name="profile_start_secret_chat">开始私密聊天</string>
 </resources>

@@ -482,4 +482,5 @@
     <string name="profile_story_album_empty">Nenhum story neste álbum</string>
     <string name="profile_story_album_story">Story</string>
     <string name="profile_music_albums_retry">Tentar novamente</string>
+    <string name="profile_start_secret_chat">Iniciar chat secreto</string>
 </resources>

@@ -256,4 +256,6 @@
     <string name="stories_viewers_forwards_first">Վերաուղարկումները առաջինը</string>
     <string name="stories_viewers_empty">Դեռ դիտողներ չկան</string>
     <string name="stories_viewer_unknown">Telegram օգտատեր</string>
+    <string name="chats_new_secret_chat">Նոր գաղտնի չաթ</string>
+    <string name="chats_new_secret_chat_hint">Ընտրեք կոնտակտ՝ գաղտնի չաթ սկսելու համար</string>
 </resources>

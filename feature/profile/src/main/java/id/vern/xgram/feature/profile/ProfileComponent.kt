@@ -29,6 +29,7 @@ class ProfileComponent(
     private val onOpenChat: (PeerId) -> Unit = {},
     private val onOpenProfile: (PeerId) -> Unit = onOpenChat,
     private val onStartCallRequest: (PeerId, Boolean) -> Unit = { _, _ -> },
+    private val onOpenSecretChat: (PeerId) -> Unit = {},
 ) : ComponentContext by componentContext {
 
     private val store = instanceKeeper.getStore {
@@ -49,6 +50,11 @@ class ProfileComponent(
     fun onRefresh() = store.accept(ProfileStore.Intent.Refresh)
     fun onBack() = onBack.invoke()
     fun onMessage() = onOpenChat(peerId)
+
+    fun onSecretChat() {
+        val target = state.value.profile?.id?.takeIf { it.value > 0 } ?: peerId
+        if (target.value > 0) onOpenSecretChat.invoke(target)
+    }
 
     fun onStartCall(video: Boolean) {
         val target = state.value.profile?.id?.takeIf { it.value > 0 } ?: peerId

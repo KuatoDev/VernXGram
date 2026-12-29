@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,6 +38,7 @@ internal fun ProfileUserActions(
     onBlock: () -> Unit,
     onUnblock: () -> Unit,
     onAddContact: (String, String) -> Unit,
+    onStartSecretChat: () -> Unit = {},
     onClearError: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -113,6 +115,21 @@ internal fun ProfileUserActions(
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
+            }
+        }
+        if (!profile.isBot) {
+            OutlinedButton(
+                onClick = onStartSecretChat,
+                enabled = !state.actionSaving,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+            ) {
+                Icon(Icons.Outlined.Lock, contentDescription = null)
+                Text(
+                    text = stringResource(R.string.profile_start_secret_chat),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
             }
         }
         if (state.actionSaving) {

@@ -264,4 +264,6 @@
     <string name="stories_viewers_forwards_first">Спочатку пересилання</string>
     <string name="stories_viewers_empty">Ще немає глядачів</string>
     <string name="stories_viewer_unknown">Користувач Telegram</string>
+    <string name="chats_new_secret_chat">Новий секретний чат</string>
+    <string name="chats_new_secret_chat_hint">Виберіть контакт, щоб почати секретний чат</string>
 </resources>

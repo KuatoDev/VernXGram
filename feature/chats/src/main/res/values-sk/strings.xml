@@ -264,4 +264,6 @@
     <string name="stories_viewers_forwards_first">Preposlania najskôr</string>
     <string name="stories_viewers_empty">Zatiaľ žiadni diváci</string>
     <string name="stories_viewer_unknown">Používateľ Telegramu</string>
+    <string name="chats_new_secret_chat">Nový tajný chat</string>
+    <string name="chats_new_secret_chat_hint">Vyberte kontakt na začatie tajného chatu</string>
 </resources>
