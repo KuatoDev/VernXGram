@@ -5,9 +5,12 @@ import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.PeerStories
 import id.vern.xgram.core.models.StoriesFeed
 import id.vern.xgram.core.models.Story
+import id.vern.xgram.core.models.StoryAlbum
 import id.vern.xgram.core.models.StoryArchive
 import id.vern.xgram.core.models.StoryMediaKind
 import id.vern.xgram.core.models.StoryPrivacy
+import id.vern.xgram.core.models.StoryViewer
+import StoryViewsList
 
 internal fun uniffi.monogram_mtproto.StoryDto.toModel(): Story = Story(
     peerId = PeerId(peerId),
@@ -73,14 +76,14 @@ internal fun StoryPrivacy.toNative(): String = when (this) {
     StoryPrivacy.Selected -> "selected"
 }
 
-internal fun uniffi.monogram_mtproto.StoryViewsListDto.toModel(): id.vern.xgram.core.models.StoryViewsList =
-    id.vern.xgram.core.models.StoryViewsList(
+internal fun uniffi.monogram_mtproto.StoryViewsListDto.toModel(): StoryViewsList =
+    StoryViewsList(
         count = count,
         viewsCount = viewsCount,
         forwardsCount = forwardsCount,
         reactionsCount = reactionsCount,
         viewers = viewers.map { viewer ->
-            id.vern.xgram.core.models.StoryViewer(
+            StoryViewer(
                 userId = PeerId(viewer.userId),
                 date = viewer.date,
                 reactionEmoticon = viewer.reactionEmoticon,
@@ -94,5 +97,5 @@ internal fun uniffi.monogram_mtproto.StoryViewsListDto.toModel(): id.vern.xgram.
         nextOffset = nextOffset,
     )
 
-internal fun uniffi.monogram_mtproto.StoryAlbumDto.toModel(): id.vern.xgram.core.models.StoryAlbum =
-    id.vern.xgram.core.models.StoryAlbum(id = id, title = title, iconPhotoId = iconPhotoId)
+internal fun uniffi.monogram_mtproto.StoryAlbumDto.toModel(): StoryAlbum =
+    StoryAlbum(id = id, title = title, iconPhotoId = iconPhotoId)
