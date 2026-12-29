@@ -27,7 +27,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import id.vern.xgram.core.ui.media.mediaViewerMotionEnabled
 
 /**
  * Navigation shared-element transform (Aplikasi-HD animation rules): the avatar
@@ -42,11 +41,12 @@ import id.vern.xgram.core.ui.media.mediaViewerMotionEnabled
 val LocalNavSharedActive = staticCompositionLocalOf { true }
 
 /**
- * Navigation spring: settles in roughly 300ms (inside the 50-600ms budget)
- * with a slight overshoot, instead of a fixed-duration tween.
+ * Navigation spring: settles in roughly 400ms (inside the 50-600ms budget)
+ * with a slight overshoot, instead of a fixed-duration tween. The stiffer
+ * 500f spring finished before the eye registered the transform at all.
  */
 fun <T> navSpringSpec(): FiniteAnimationSpec<T> =
-    spring(dampingRatio = 0.8f, stiffness = 500f)
+    spring(dampingRatio = 0.85f, stiffness = 380f)
 
 fun navChatAvatarKey(chatId: Long): String = "nav-chat-avatar:$chatId"
 
@@ -79,8 +79,10 @@ fun NavSharedRoot(content: @Composable () -> Unit) {
  * screen. [enterFromShared] marks destination elements (chat top bar,
  * settings top-bar title): they start in PreEnter so the bounds animate
  * from the source. Source rows start Visible so scrolling a row into the list
- * never plays a fade. Animations off (or platform animator scale 0) snaps the
- * bounds and the fade, so navigation is instant with no transform.
+ * never plays a fade. The in-app Animations toggle off snaps the bounds
+ * and the fade, so navigation is instant with no transform. The platform
+ * animator scale does not veto this: it silently killed every transform
+ * while the toggle showed ON.
  *
  * The same chat can be composed more than once (folder neighbour pages, the
  * retained list under a chat, a profile over both). Only the top two owners by
@@ -152,7 +154,7 @@ fun Modifier.navSharedBounds(
             override val transition = transition
         }
     }
-    val motion = mediaViewerMotionEnabled()
+    val motion = animationsEnabled()
     val spatial: FiniteAnimationSpec<Rect> = if (motion) navSpringSpec() else snap()
     val effects: FiniteAnimationSpec<Float> =
         if (motion) tween(durationMillis = 220) else snap()

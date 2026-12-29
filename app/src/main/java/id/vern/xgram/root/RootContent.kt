@@ -255,7 +255,11 @@ private fun RootPlaybackContent(
     }
     val layoutDirection = LocalLayoutDirection.current
     val direction = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
-    val motion = mediaViewerMotionEnabled()
+    // Navigation follows the in-app Animations toggle alone. Gating it on
+    // the media-viewer motion check also read the platform animator scale,
+    // so a device scale of 0 snapped every screen change and shared-element
+    // transform while the toggle showed ON.
+    val motion = animationsEnabled()
     val gestureDispatcher = remember {
         com.arkivanov.essenty.backhandler.BackDispatcher()
     }
@@ -265,7 +269,7 @@ private fun RootPlaybackContent(
     val animation = remember(backHandler, direction, motion) {
         // Spring physics instead of a fixed tween: the incoming screen
         // settles with a slight overshoot inside the 50-600ms budget. The
-        // Animations toggle off (or platform animator scale 0) snaps.
+        // Animations toggle off snaps.
         val spec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
             if (motion) navSpringSpec() else snap()
         val settingsSlide = fade(animationSpec = spec) + slide(animationSpec = spec)
@@ -280,7 +284,30 @@ private fun RootPlaybackContent(
                         Direction.ENTER_BACK -> width * factor * 0.25f
                         Direction.EXIT_BACK -> width * factor
                     }
-                    alpha = alphaProgress.coerceIn(0f, 1f)
+                    // Container morph on the front screen: it grows from
+                    // 94% with rounded corners into the full screen, so
+                    // opening a chat reads as a transform of the tapped
+                    // surface, not a flat slide over the list. The back
+                    // screen only fades, matching the predictive-back
+                    // modifiers below.
+                    when (animDirection) {
+                        Direction.ENTER_FRONT, Direction.EXIT_FRONT -> {
+                            val scale = 1f - 0.06f * factor
+                            scaleX = scale
+                            scaleY = scale
+                            shape = RoundedCornerShape((28f * factor).dp)
+                            clip = factor > 0f
+                            alpha = if (animDirection == Direction.ENTER_FRONT) {
+                                (0.35f + 0.65f * alphaProgress).coerceIn(0f, 1f)
+                            } else {
+                                alphaProgress.coerceIn(0f, 1f)
+                            }
+                        }
+
+                        Direction.ENTER_BACK, Direction.EXIT_BACK -> {
+                            alpha = alphaProgress.coerceIn(0f, 1f)
+                        }
+                    }
                 },
             )
         }

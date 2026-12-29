@@ -24,12 +24,13 @@ fun animationsEnabled(): Boolean {
 }
 
 /**
- * Stagger step per row, only for the first screenful: delay plus the 220ms
+ * Stagger step per row, only for the first screenful: delay plus the 300ms
  * fade stays under 600ms, and rows past the cap get no delay at all instead
  * of the maximum, so scrolling deep into a list (chat history above all)
- * never waits on a stagger meant for the rows first on screen.
+ * never waits on a stagger meant for the rows first on screen. The earlier
+ * 25ms step with a 220ms fade read as no animation at all on device.
  */
-fun listStaggerDelayMillis(index: Int): Int = if (index in 0..12) index * 25 else 0
+fun listStaggerDelayMillis(index: Int): Int = if (index in 0..8) index * 35 else 0
 
 private fun placementSpring() = spring(
     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -51,7 +52,7 @@ fun LazyItemScope.listItemMotion(
     val animations = animationsEnabled()
     return Modifier.animateItem(
         fadeInSpec = if (animateAppearance && animations) {
-            tween(durationMillis = 220, delayMillis = listStaggerDelayMillis(index))
+            tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))
         } else {
             null
         },
@@ -69,7 +70,7 @@ fun LazyItemScope.chatListItemMotion(index: Int = 0): Modifier {
     val animations = animationsEnabled()
     return Modifier.animateItem(
         fadeInSpec = if (animations) {
-            tween(durationMillis = 220, delayMillis = listStaggerDelayMillis(index))
+            tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))
         } else {
             null
         },

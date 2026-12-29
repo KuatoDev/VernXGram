@@ -76,6 +76,7 @@ import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.models.peerAvatarCacheKey
 import id.vern.xgram.core.ui.AppearanceSettings
 import id.vern.xgram.core.ui.DownloadSettings
+import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.AppBarSyncTitle
 import id.vern.xgram.core.ui.components.AppStatusBanner
@@ -86,7 +87,6 @@ import id.vern.xgram.core.ui.components.navSettingsTitleKey
 import id.vern.xgram.core.ui.components.navSharedBounds
 import id.vern.xgram.core.ui.components.navSpringSpec
 import id.vern.xgram.core.ui.components.rememberAvatarVideoPoster
-import id.vern.xgram.core.ui.media.mediaViewerMotionEnabled
 import id.vern.xgram.core.ui.rememberCacheGeneration
 import id.vern.xgram.core.ui.rememberEnsuredFile
 import id.vern.xgram.core.ui.rememberStrippedPreview
@@ -135,7 +135,7 @@ fun SettingsContent(
     val page = pages.active.instance
     val layoutDirection = LocalLayoutDirection.current
     val direction = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
-    val motion = mediaViewerMotionEnabled()
+    val motion = animationsEnabled()
     val pageBackHandler = remember(component, gestureDispatcher) {
         MultiBackHandler(listOfNotNull(component.backHandler, gestureDispatcher))
     }

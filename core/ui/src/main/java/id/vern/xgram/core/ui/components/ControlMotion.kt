@@ -1,6 +1,5 @@
 package id.vern.xgram.core.ui.components
 
-import android.provider.Settings
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
@@ -21,47 +20,35 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import id.vern.xgram.core.common.AccountLocalSettings
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateFloatAsState
 
 /**
- * Control motion gate: the existing Animations setting, plus the platform
- * animator scale. Off snaps every spec below to its target state.
+ * Control motion gate: the in-app Animations setting alone. The platform
+ * animator scale used to veto this too, so with the toggle ON every morph,
+ * rolling number and navigation transform still snapped when the device
+ * animator scale was 0, with nothing on screen saying why. Compose
+ * animations do not read that scale; the toggle the user sees is the one
+ * control. Off snaps every spec below to its target state.
  */
 @Composable
-fun controlMotionEnabled(): Boolean {
-    val accountLocal by AccountLocalSettings.state.collectAsState()
-    if (!accountLocal.animations) return false
-    val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            ) > 0f
-        }.getOrDefault(true)
-    }
-}
+fun controlMotionEnabled(): Boolean = animationsEnabled()
 
 /**
  * Motion scheme for Material components that pace themselves from the theme
  * (modal sheets): the theme scheme while control motion is on, snap specs
- * while it is off, so the animator scale gates them too.
+ * while it is off.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
