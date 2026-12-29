@@ -1906,12 +1906,10 @@ private fun FloatingFolderBar(
                 CompactFolderPill(
                     folder = selected,
                     pickerTitle = stringResource(R.string.chats_folder_picker_title),
-                    onClick = { pickerOpen = true },
-                    onLongClick = if (folderManagementEnabled) {
-                        { onFolderLongPress(selected) }
-                    } else {
-                        null
-                    },
+                    // A plain tap never opens the picker panel; only touch
+                    // and hold does (Vern, 29 Dec 2026).
+                    onClick = {},
+                    onLongClick = { pickerOpen = true },
                 )
             } else {
                 FolderFloatingTabBar(
@@ -1984,7 +1982,7 @@ private fun FloatingFolderBar(
 
 /**
  * The collapsed bottom bar for more than four folders: the active folder as one compact pill.
- * Tap opens the picker panel; long press keeps the folder menu with Archived Chats.
+ * Only touch and hold opens the picker panel; a plain tap opens nothing.
  */
 @Composable
 private fun CompactFolderPill(

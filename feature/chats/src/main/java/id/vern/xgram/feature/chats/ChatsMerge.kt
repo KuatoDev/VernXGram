@@ -66,7 +66,11 @@ internal fun Chat.withCommittedSummary(committed: Chat): Chat {
 internal fun sortChats(chats: Collection<Chat>): List<Chat> =
     chats.filter { it.isShownInChatList() }.sortedWith(chatListOrder)
 
-private val chatListOrder = compareByDescending<Chat> { it.pinned }.thenBy { it.pinnedOrder }
+// pinnedOrder only ranks pinned rows. An unpinned row can still carry a
+// stale order from before it was unpinned; ranking it by that value would
+// lift old chats above newer ones, so unpinned rows order by date alone.
+private val chatListOrder = compareByDescending<Chat> { it.pinned }
+    .thenBy { if (it.pinned) it.pinnedOrder else Int.MAX_VALUE }
     .thenByDescending { it.lastMessageDate ?: Long.MIN_VALUE }.thenByDescending { it.id.value }
 
 /** Last row in dialog-list order. The next Room page starts strictly after it. */

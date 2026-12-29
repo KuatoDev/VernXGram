@@ -991,7 +991,13 @@ internal class ChatsExecutor(
             listPublicationMutex.withLock {
                 val current = knownChat(chatId) ?: return@withLock null
                 if (current.pinned == pinned) return@withLock null
-                val row = current.copy(pinned = pinned)
+                // Unpinning drops the pin rank with the flag, or the stale
+                // order keeps sorting the row ahead of newer chats and is
+                // persisted to Room below.
+                val row = current.copy(
+                    pinned = pinned,
+                    pinnedOrder = if (pinned) current.pinnedOrder else Int.MAX_VALUE,
+                )
                 val listed = allListed()
                 if (listed.any { it.id == chatId }) {
                     republishListedLocked(
@@ -1004,7 +1010,10 @@ internal class ChatsExecutor(
             }
         if (updated != null) {
             badgeUpdate(chatId) {
-                it.copy(pinned = pinned)
+                it.copy(
+                    pinned = pinned,
+                    pinnedOrder = if (pinned) it.pinnedOrder else Int.MAX_VALUE,
+                )
             }
             warmup?.upsertChats(listOf(updated))
         }

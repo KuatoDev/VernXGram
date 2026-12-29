@@ -79,8 +79,10 @@ class CallHistoryComponent(
                         // Message ids repeat across peers in the global
                         // call log; identity is (peerId, messageId).
                         val known = state.entries.mapTo(HashSet()) { entryKey(it) }
-                        val merged = state.entries +
-                            result.value.entries.filter { entryKey(it) !in known }
+                        val merged = sortCallHistoryEntries(
+                            state.entries +
+                                result.value.entries.filter { entryKey(it) !in known },
+                        )
                         state.copy(
                             entries = merged,
                             loadingMore = false,
@@ -146,8 +148,9 @@ class CallHistoryComponent(
                     if (state.missedOnly != missedOnly) {
                         state
                     } else {
-                        val entries = result.value.entries
-                            .distinctBy { entryKey(it) }
+                        val entries = sortCallHistoryEntries(
+                            result.value.entries.distinctBy { entryKey(it) },
+                        )
                         state.copy(
                             entries = entries,
                             loading = false,
@@ -179,3 +182,18 @@ class CallHistoryComponent(
         const val PAGE_SIZE = 50
     }
 }
+
+/**
+ * Newest call first, the order Telegram's call log shows. The server search
+ * page is not trusted to arrive date-ordered (an Aug 2026 call landed below
+ * Mar 2026 rows), so every page and every merge is sorted here; the All and
+ * Missed filters share this path and stay in the same order. Same-second
+ * calls fall back to message id, then peer id, so the order is stable.
+ */
+internal fun sortCallHistoryEntries(
+    entries: List<CallHistoryEntry>,
+): List<CallHistoryEntry> = entries.sortedWith(
+    compareByDescending<CallHistoryEntry> { it.date }
+        .thenByDescending { it.messageId }
+        .thenByDescending { it.peerId.value },
+)

@@ -74,7 +74,11 @@ fun orderedFolderChats(
         chats.map { chat ->
             val order = pinOrder[chat.id.value]
             val pinned = order != null
-            if (chat.pinned == pinned && (order == null || chat.pinnedOrder == order)) {
+            // A stale pinnedOrder left on an unpinned row (kept by an unpin
+            // echo or an old cache row) must not sort it ahead of newer
+            // chats: outside the folder pins every row carries MAX_VALUE,
+            // so the rest order by date alone.
+            if (chat.pinned == pinned && chat.pinnedOrder == (order ?: Int.MAX_VALUE)) {
                 chat
             } else {
                 chat.copy(pinned = pinned, pinnedOrder = order ?: Int.MAX_VALUE)
