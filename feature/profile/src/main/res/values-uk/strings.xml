@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">Зупинити бота</string>
     <string name="profile_restart_bot">Перезапустити бота</string>
     <string name="profile_stop_bot_confirm_title">Зупинити бота?</string>
+    <string name="profile_story_albums">Альбоми історій</string>
+    <string name="profile_story_album_empty">У цьому альбомі немає історій</string>
+    <string name="profile_story_album_story">Історія</string>
+    <string name="profile_music_albums_retry">Повторити</string>
 </resources>

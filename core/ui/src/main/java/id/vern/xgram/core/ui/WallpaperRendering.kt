@@ -1,4 +1,4 @@
-package id.vern.xgram.feature.settings
+package id.vern.xgram.core.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -20,7 +20,7 @@ import kotlin.math.*
 import kotlinx.coroutines.ensureActive
 import id.vern.xgram.core.models.Wallpaper
 
-internal suspend fun renderWallpaper(wallpaper: Wallpaper, document: File?, destination: File) {
+suspend fun renderWallpaper(wallpaper: Wallpaper, document: File?, destination: File) {
     val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
     val temp = File(destination.path + ".tmp")
     try {
@@ -172,4 +172,11 @@ private suspend fun drawWallpaperFill(canvas: Canvas, rgb: List<Int>, rotation: 
     val fill = Bitmap.createBitmap(pixels, 64, 64, Bitmap.Config.ARGB_8888)
     try { canvas.drawBitmap(fill, null, Rect(0, 0, canvas.width, canvas.height), paint) }
     finally { fill.recycle() }
+}
+
+private fun wallpaperSampleSize(width: Int, height: Int): Int {
+    require(width > 0 && height > 0)
+    var sample = 1
+    while (maxOf(width, height) / sample > 2560) sample *= 2
+    return sample
 }

@@ -279,4 +279,14 @@ class MediaDurationTest {
         assertEquals(false, isStickerMedia("photo", null))
         assertEquals(false, isStickerMedia("document", "notes.pdf"))
     }
+
+    @Test
+    fun longCaptionWidensBubblePastNarrowPicture() {
+        // Narrow picture, long caption: bubble widens to the max width.
+        assertEquals(BUBBLE_MAX_WIDTH_DP, captionBubbleWidthDp(168, 900))
+        // Caption wider than the picture but under the cap.
+        assertEquals(270, captionBubbleWidthDp(168, 250))
+        // Short caption never shrinks the picture bubble.
+        assertEquals(280, captionBubbleWidthDp(280, 40))
+    }
 }

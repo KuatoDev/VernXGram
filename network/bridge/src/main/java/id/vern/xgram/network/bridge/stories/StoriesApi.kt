@@ -6,7 +6,9 @@ import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.PeerStories
 import id.vern.xgram.core.models.StoriesFeed
 import id.vern.xgram.core.models.Story
+import id.vern.xgram.core.models.StoryAlbum
 import id.vern.xgram.core.models.StoryArchive
+import id.vern.xgram.core.models.StoryViewsList
 import id.vern.xgram.core.models.StoryPrivacy
 import id.vern.xgram.core.models.UploadItem
 import id.vern.xgram.network.bridge.session.SessionCore
@@ -193,6 +195,51 @@ internal class StoriesApi(
                 rtmpStream,
                 messagesEnabled,
             ).toModel()
+        }
+    }
+
+    override suspend fun getStoryViewsList(
+        peerId: PeerId,
+        storyId: Int,
+        offset: String,
+        limit: Int,
+        justContacts: Boolean,
+        reactionsFirst: Boolean,
+        forwardsFirst: Boolean,
+    ): Outcome<StoryViewsList> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("stories.getStoryViewsList failed") { handle ->
+            core.native.getStoryViewsList(
+                handle, peerId.value, storyId, offset, limit,
+                justContacts, reactionsFirst, forwardsFirst,
+            ).toModel()
+        }
+    }
+
+    override suspend fun getAlbumStories(
+        peerId: PeerId,
+        albumId: Int,
+    ): Outcome<List<Story>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("stories.getPinnedStories failed") { handle ->
+            core.native.getAlbumStories(handle, peerId.value, albumId)
+                .map { it.toModel() }
+        }
+    }
+
+    override suspend fun getStoryAlbums(peerId: PeerId): Outcome<List<StoryAlbum>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("stories.getAlbums failed") { handle ->
+            core.native.getStoryAlbums(handle, peerId.value).map { it.toModel() }
         }
     }
 }

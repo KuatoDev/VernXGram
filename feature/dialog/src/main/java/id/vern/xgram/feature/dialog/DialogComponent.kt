@@ -533,7 +533,13 @@ class DialogComponent(
 
     fun onForwardQuery(value: String) = store.accept(DialogStore.Intent.ForwardQuery(value))
 
-    fun onForwardTo(peerId: PeerId) = store.accept(DialogStore.Intent.ForwardTo(peerId))
+    fun onForwardTo(
+        peerId: PeerId,
+        dropAuthor: Boolean = false,
+        dropMediaCaptions: Boolean = false,
+    ) = store.accept(
+        DialogStore.Intent.ForwardTo(peerId, dropAuthor, dropMediaCaptions),
+    )
 
     fun onClearForwardHint() = store.accept(DialogStore.Intent.ClearForwardHint)
 

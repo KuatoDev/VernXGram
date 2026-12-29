@@ -911,4 +911,23 @@
     <string name="dialog_webapp_emoji_access_text">Цей бот зможе встановлювати ваш емодзі-статус.</string>
     <string name="dialog_webapp_emoji_status_title">Встановити емодзі-статус?</string>
     <string name="dialog_webapp_emoji_status_text">Цей бот хоче змінити ваш емодзі-статус.</string>
+    <string name="dialog_forward_hide_sender">Приховати імʼя відправника</string>
+    <string name="dialog_forward_hide_caption">Приховати підпис</string>
+    <string name="dialog_saved_sublists_title">Збережено за відправником</string>
+    <string name="dialog_saved_sublists_body">Збережені повідомлення, згруповані за відправником</string>
+    <string name="dialog_saved_sublists_empty">Ще немає збережених повідомлень ні від кого</string>
+    <string name="dialog_saved_sublists_more">Завантажити ще</string>
+    <string name="dialog_saved_sublists_retry">Повторити</string>
+    <string name="dialog_saved_sublists_actions">Дії підсписку</string>
+    <string name="dialog_saved_sublists_pinned">Закріплено</string>
+    <string name="dialog_saved_sublists_pin">Закріпити</string>
+    <string name="dialog_saved_sublists_unpin">Відкріпити</string>
+    <string name="dialog_saved_sublists_move_up">Перемістити вгору</string>
+    <string name="dialog_saved_sublists_move_down">Перемістити вниз</string>
+    <string name="dialog_saved_sublists_delete">Видалити збережені повідомлення</string>
+    <string name="dialog_saved_sublists_delete_title">Видалити збережені повідомлення?</string>
+    <string name="dialog_saved_sublists_delete_body">Усі збережені повідомлення від %1$s буде видалено.</string>
+    <string name="dialog_saved_sublists_history_empty">Тут немає збережених повідомлень</string>
+    <string name="dialog_saved_sublists_media">Медіа</string>
+    <string name="dialog_wallpaper_preview_retry">Повторити попередній перегляд</string>
 </resources>

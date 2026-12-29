@@ -698,6 +698,19 @@ fun ChatsContent(
         remember(archivedSlice) {
             folderUnreadBadge(archivedSlice)
         }
+    // Server-reported unread archived chats (`dialogFolder` entry). The
+    // local slice only covers loaded dialogs, so the badge takes the
+    // server total when it is larger; null means not reported.
+    var archiveUnreadChats by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(component) {
+        val result = component.storiesClient.getArchiveUnreadChats()
+        if (result is id.vern.xgram.core.common.Outcome.Ok) {
+            archiveUnreadChats = result.value
+        }
+    }
+    val archivedUnmuted = archiveUnreadChats?.let { server ->
+        maxOf(archivedPreview.unmuted, server - archivedPreview.muted)
+    } ?: archivedPreview.unmuted
     val archivedTitles =
         remember(archivedSlice, texts.untitled) {
             archivePreviewTitles(
@@ -1044,7 +1057,7 @@ fun ChatsContent(
                                 query = state.query,
                                 homeFolderId = homeFolderId,
                                 archivedTitles = archivedTitles,
-                                archivedUnmuted = archivedPreview.unmuted,
+                                archivedUnmuted = archivedUnmuted,
                                 archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
                                 showArchiveRow = false,
                                 loading = state.loading,
@@ -1179,9 +1192,9 @@ fun ChatsContent(
                                     query = state.query,
                                     homeFolderId = folderId,
                                     archivedTitles = archivedTitles,
-                                    archivedUnmuted = archivedPreview.unmuted,
+                                    archivedUnmuted = archivedUnmuted,
                                     archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
-                                    showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && archivedCount > 0 && !appearance.hideArchive,
+                                    showArchiveRow = folderId == null && !searchOpen && state.query.isBlank() && (archivedCount > 0 || (archiveUnreadChats ?: 0) > 0) && !appearance.hideArchive,
                                     loading = state.loading && activePage,
                                     error = state.error,
                                     hasMore = state.hasMore && activePage,
@@ -1334,7 +1347,7 @@ fun ChatsContent(
                                 changeFolderIconLabel = changeFolderIconLabel,
                                 onChangeFolderIcon = if (accountUserId != null) stableChangeFolderIcon else null,
                                 archiveLabel = archiveLabel,
-                                archivedUnread = archivedPreview.unmuted,
+                                archivedUnread = archivedUnmuted,
                                 archivedMuted = if (showMutedCounter) archivedPreview.muted else 0,
                                 onOpenArchive = stableOpenArchive,
                                 onSelectFolder = stableSelectFolder,

@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">Stop bot</string>
     <string name="profile_restart_bot">Restart bot</string>
     <string name="profile_stop_bot_confirm_title">Stop bot?</string>
+    <string name="profile_story_albums">Story albums</string>
+    <string name="profile_story_album_empty">No stories in this album</string>
+    <string name="profile_story_album_story">Story</string>
+    <string name="profile_music_albums_retry">Retry</string>
 </resources>

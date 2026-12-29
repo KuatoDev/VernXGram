@@ -7,7 +7,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
@@ -28,6 +33,7 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,12 +60,10 @@ import id.vern.xgram.core.models.Chat
 import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.SearchPeer
 import id.vern.xgram.core.ui.components.AppModalSheet
-import id.vern.xgram.core.ui.components.ItemPosition
 import id.vern.xgram.core.ui.components.PeerPickerRow
 import id.vern.xgram.core.ui.components.peerStatusLabel
 import id.vern.xgram.core.ui.components.rememberPeerStatusNow
 import id.vern.xgram.core.ui.components.SearchField
-import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.toUiMessage
 import id.vern.xgram.core.ui.components.animationsEnabled
 import id.vern.xgram.core.ui.components.listItemMotion
@@ -155,41 +159,39 @@ internal fun ContactPickerSheet(
                 .fillMaxWidth()
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
         )
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SettingsTile(
+        // Top actions as a symmetric icon grid, like Telegram; the contact
+        // list below stays a list.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            NewMessageGridAction(
                 icon = Icons.Outlined.Groups,
-                title = stringResource(R.string.chats_new_group),
-                iconColor = MaterialTheme.colorScheme.primary,
-                position = ItemPosition.TOP,
+                label = stringResource(R.string.chats_new_group),
                 onClick = onCreateGroup,
+                modifier = Modifier.weight(1f),
             )
-            SettingsTile(
+            NewMessageGridAction(
                 icon = Icons.Outlined.Campaign,
-                title = stringResource(R.string.chats_new_channel),
-                iconColor = MaterialTheme.colorScheme.primary,
-                position = ItemPosition.MIDDLE,
+                label = stringResource(R.string.chats_new_channel),
                 onClick = onCreateChannel,
+                modifier = Modifier.weight(1f),
             )
-            SettingsTile(
+            NewMessageGridAction(
                 icon = Icons.Outlined.NearMe,
-                title = stringResource(R.string.chats_people_nearby),
-                iconColor = MaterialTheme.colorScheme.primary,
-                position = if (loadInviteText != null) {
-                    ItemPosition.MIDDLE
-                } else {
-                    ItemPosition.BOTTOM
-                },
+                label = stringResource(R.string.chats_people_nearby),
                 onClick = onOpenNearby,
+                modifier = Modifier.weight(1f),
             )
             if (loadInviteText != null) {
                 val context = inviteContext
                 val scope = inviteScope
                 val inviteTitle = stringResource(R.string.chats_invite_friends)
-                SettingsTile(
+                NewMessageGridAction(
                     icon = Icons.Outlined.PersonAdd,
-                    title = inviteTitle,
-                    iconColor = MaterialTheme.colorScheme.primary,
-                    position = ItemPosition.BOTTOM,
+                    label = inviteTitle,
                     onClick = {
                         scope.launch {
                             when (val result = loadInviteText()) {
@@ -208,6 +210,7 @@ internal fun ContactPickerSheet(
                             }
                         }
                     },
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -363,4 +366,44 @@ private fun ContactRow(
         avatarFile = rememberChatAvatar(chat = chat, mediaRepository = mediaRepository),
         onClick = onClick,
     )
+}
+
+@Composable
+private fun NewMessageGridAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick, onClickLabel = label)
+            .padding(horizontal = 4.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }

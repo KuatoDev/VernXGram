@@ -2070,10 +2070,14 @@ class BridgedMtprotoClientHistoryTest {
                     refreshDcSidecar = {},
                 )
             val sent =
-                client.forwardMessages(PeerId(42), listOf(7, 8), PeerId(99), dropAuthor = true)
+                client.forwardMessages(
+                    PeerId(42), listOf(7, 8), PeerId(99),
+                    dropAuthor = true, dropMediaCaptions = true,
+                )
             assertTrue(sent is Outcome.Ok)
             assertEquals(listOf(7, 8), native.lastForwardMessageIds)
             assertTrue(native.lastForwardDropAuthor)
+            assertTrue(native.lastForwardDropMediaCaptions)
             client.close()
         }
 
@@ -3528,6 +3532,7 @@ class BridgedMtprotoClientHistoryTest {
         var lastForwardMessageId: Int? = null
         var lastForwardMessageIds: List<Int>? = null
         var lastForwardDropAuthor = false
+        var lastForwardDropMediaCaptions = false
         var lastPinnedChatId: Long? = null
         var lastForumChatId: Long? = null
 
@@ -3869,12 +3874,14 @@ class BridgedMtprotoClientHistoryTest {
             messageIds: List<Int>,
             toChatId: Long,
             dropAuthor: Boolean,
+            dropMediaCaptions: Boolean,
         ): List<MessageDto> {
             lastForwardFrom = fromChatId
             lastForwardTo = toChatId
             lastForwardMessageIds = messageIds
             lastForwardMessageId = messageIds.singleOrNull()
             lastForwardDropAuthor = dropAuthor
+            lastForwardDropMediaCaptions = dropMediaCaptions
             return listOf(
                 MessageDto(
                     chatId = toChatId,

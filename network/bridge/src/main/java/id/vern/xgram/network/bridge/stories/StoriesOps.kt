@@ -6,7 +6,9 @@ import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.PeerStories
 import id.vern.xgram.core.models.StoriesFeed
 import id.vern.xgram.core.models.Story
+import id.vern.xgram.core.models.StoryAlbum
 import id.vern.xgram.core.models.StoryArchive
+import id.vern.xgram.core.models.StoryViewsList
 import id.vern.xgram.core.models.StoryPrivacy
 import id.vern.xgram.core.models.UploadItem
 
@@ -78,4 +80,23 @@ interface StoriesOps {
         rtmpStream: Boolean = false,
         messagesEnabled: Boolean = true,
     ): Outcome<Story> = Outcome.Err("stories unavailable")
+
+    /** Viewers of one own story, paged by [offset] (empty first page). */
+    suspend fun getStoryViewsList(
+        peerId: PeerId,
+        storyId: Int,
+        offset: String = "",
+        limit: Int = 50,
+        justContacts: Boolean = false,
+        reactionsFirst: Boolean = false,
+        forwardsFirst: Boolean = false,
+    ): Outcome<StoryViewsList> = Outcome.Err("story views unavailable")
+
+    /** Stories inside one album of a peer profile. */
+    suspend fun getAlbumStories(peerId: PeerId, albumId: Int): Outcome<List<Story>> =
+        Outcome.Err("story albums unavailable")
+
+    /** Story albums on a peer profile. */
+    suspend fun getStoryAlbums(peerId: PeerId): Outcome<List<StoryAlbum>> =
+        Outcome.Err("story albums unavailable")
 }

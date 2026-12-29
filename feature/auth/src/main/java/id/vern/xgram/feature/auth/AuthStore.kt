@@ -69,6 +69,7 @@ interface AuthStore : Store<AuthStore.Intent, AuthStore.State, AuthStore.Label> 
         val phone: String = "",
         val code: String = "",
         val password: String = "",
+        val passwordHint: String? = null,
         val firstName: String = "",
         val lastName: String = "",
         val phase: Phase = Phase.PhoneEntry,
@@ -106,6 +107,7 @@ internal class AuthStoreFactory(
         data class Phone(val value: String) : Msg
         data class Code(val value: String) : Msg
         data class Password(val value: String) : Msg
+        data class PasswordHint(val value: String?) : Msg
         data class FirstName(val value: String) : Msg
         data class LastName(val value: String) : Msg
         data class Loading(val value: Boolean) : Msg
@@ -218,7 +220,7 @@ internal class AuthStoreFactory(
                             dispatch(Msg.Phase(AuthStore.Phase.Authorized(auth.session)))
                             publish(AuthStore.Label.Authorized(auth.session))
                         }
-                        AuthState.AwaitingPassword -> dispatch(Msg.Phase(AuthStore.Phase.PasswordEntry))
+                        AuthState.AwaitingPassword -> enterPasswordPhase()
                         else -> Unit
                     }
                     is Outcome.Err -> dispatch(Msg.Error(AuthStore.Error.Rpc(result.telegramError)))
@@ -308,8 +310,20 @@ internal class AuthStoreFactory(
         // QR token and drop the password step back to phone entry.
         private fun enterQrPassword() {
             qrPasswordPending = true
-            dispatch(Msg.Phase(AuthStore.Phase.PasswordEntry))
+            enterPasswordPhase()
             dispatch(Msg.Loading(false))
+        }
+
+        /** Enters the 2FA step and loads the cloud password hint, if set. */
+        private fun enterPasswordPhase() {
+            dispatch(Msg.Phase(AuthStore.Phase.PasswordEntry))
+            dispatch(Msg.PasswordHint(null))
+            scope.launch {
+                val hint = (client.getPasswordHint() as? Outcome.Ok)?.value
+                if (state().phase is AuthStore.Phase.PasswordEntry) {
+                    dispatch(Msg.PasswordHint(hint?.takeIf { it.isNotBlank() }))
+                }
+            }
         }
 
         private fun sendCode() {
@@ -409,7 +423,7 @@ internal class AuthStoreFactory(
                             publish(AuthStore.Label.Authorized(auth.session))
                         }
                         AuthState.AwaitingPassword -> {
-                            dispatch(Msg.Phase(AuthStore.Phase.PasswordEntry))
+                            enterPasswordPhase()
                         }
                         is AuthState.AwaitingSignUp -> {
                             dispatch(
@@ -527,6 +541,7 @@ internal class AuthStoreFactory(
             is Msg.Phone -> copy(phone = msg.value, error = null)
             is Msg.Code -> copy(code = msg.value, error = null)
             is Msg.Password -> copy(password = msg.value, error = null)
+            is Msg.PasswordHint -> copy(passwordHint = msg.value)
             is Msg.FirstName -> copy(firstName = msg.value, error = null)
             is Msg.LastName -> copy(lastName = msg.value, error = null)
             is Msg.Loading -> if (msg.value) {

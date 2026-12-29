@@ -13,6 +13,7 @@ import org.json.JSONObject
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.models.Wallpaper
 import id.vern.xgram.core.models.WallpaperCatalog
+import id.vern.xgram.core.ui.renderWallpaper
 import id.vern.xgram.network.bridge.MtprotoClient
 
 internal interface WallpaperSource {

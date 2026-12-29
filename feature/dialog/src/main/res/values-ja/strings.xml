@@ -878,4 +878,23 @@
     <string name="dialog_webapp_emoji_access_text">このボットがあなたの絵文字ステータスを設定できるようになります。</string>
     <string name="dialog_webapp_emoji_status_title">絵文字ステータスを設定しますか？</string>
     <string name="dialog_webapp_emoji_status_text">このボットはあなたの絵文字ステータスを変更しようとしています。</string>
+    <string name="dialog_forward_hide_sender">送信者名を隠す</string>
+    <string name="dialog_forward_hide_caption">キャプションを隠す</string>
+    <string name="dialog_saved_sublists_title">送信者別に保存</string>
+    <string name="dialog_saved_sublists_body">転送元ごとにグループ化された保存済みメッセージ</string>
+    <string name="dialog_saved_sublists_empty">まだ誰からの保存済みメッセージもありません</string>
+    <string name="dialog_saved_sublists_more">もっと読み込む</string>
+    <string name="dialog_saved_sublists_retry">再試行</string>
+    <string name="dialog_saved_sublists_actions">サブリストの操作</string>
+    <string name="dialog_saved_sublists_pinned">ピン留め</string>
+    <string name="dialog_saved_sublists_pin">ピン留め</string>
+    <string name="dialog_saved_sublists_unpin">ピン留めを外す</string>
+    <string name="dialog_saved_sublists_move_up">上へ移動</string>
+    <string name="dialog_saved_sublists_move_down">下へ移動</string>
+    <string name="dialog_saved_sublists_delete">保存済みメッセージを削除</string>
+    <string name="dialog_saved_sublists_delete_title">保存済みメッセージを削除しますか？</string>
+    <string name="dialog_saved_sublists_delete_body">%1$s からの保存済みメッセージがすべて削除されます。</string>
+    <string name="dialog_saved_sublists_history_empty">ここには保存済みメッセージがありません</string>
+    <string name="dialog_saved_sublists_media">メディア</string>
+    <string name="dialog_wallpaper_preview_retry">プレビューを再試行</string>
 </resources>

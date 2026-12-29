@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">Zastaviť bota</string>
     <string name="profile_restart_bot">Reštartovať bota</string>
     <string name="profile_stop_bot_confirm_title">Zastaviť bota?</string>
+    <string name="profile_story_albums">Albumy príbehov</string>
+    <string name="profile_story_album_empty">V tomto albume nie sú žiadne príbehy</string>
+    <string name="profile_story_album_story">Príbeh</string>
+    <string name="profile_music_albums_retry">Skúsiť znova</string>
 </resources>

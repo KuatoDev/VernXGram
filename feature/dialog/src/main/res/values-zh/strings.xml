@@ -878,4 +878,23 @@
     <string name="dialog_webapp_emoji_access_text">此机器人将能够设置您的表情状态。</string>
     <string name="dialog_webapp_emoji_status_title">设置表情状态？</string>
     <string name="dialog_webapp_emoji_status_text">此机器人想要更改您的表情状态。</string>
+    <string name="dialog_forward_hide_sender">隐藏发送者名称</string>
+    <string name="dialog_forward_hide_caption">隐藏说明文字</string>
+    <string name="dialog_saved_sublists_title">按发送者保存</string>
+    <string name="dialog_saved_sublists_body">按转发来源分组的收藏消息</string>
+    <string name="dialog_saved_sublists_empty">暂无来自任何人的收藏消息</string>
+    <string name="dialog_saved_sublists_more">加载更多</string>
+    <string name="dialog_saved_sublists_retry">重试</string>
+    <string name="dialog_saved_sublists_actions">子列表操作</string>
+    <string name="dialog_saved_sublists_pinned">已置顶</string>
+    <string name="dialog_saved_sublists_pin">置顶</string>
+    <string name="dialog_saved_sublists_unpin">取消置顶</string>
+    <string name="dialog_saved_sublists_move_up">上移</string>
+    <string name="dialog_saved_sublists_move_down">下移</string>
+    <string name="dialog_saved_sublists_delete">删除收藏消息</string>
+    <string name="dialog_saved_sublists_delete_title">删除收藏消息？</string>
+    <string name="dialog_saved_sublists_delete_body">来自 %1$s 的所有收藏消息将被删除。</string>
+    <string name="dialog_saved_sublists_history_empty">这里没有收藏消息</string>
+    <string name="dialog_saved_sublists_media">媒体</string>
+    <string name="dialog_wallpaper_preview_retry">重试预览</string>
 </resources>

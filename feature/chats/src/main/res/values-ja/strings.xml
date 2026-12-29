@@ -244,4 +244,12 @@
     <string name="stories_live_rtmp">RTMPで配信</string>
     <string name="stories_live_messages">メッセージを許可</string>
     <string name="stories_live_start">ライブを開始</string>
+    <string name="stories_viewers_title">ストーリーの閲覧者</string>
+    <string name="stories_viewers_filter">表示</string>
+    <string name="stories_viewers_all">すべての閲覧者</string>
+    <string name="stories_viewers_contacts">連絡先のみ</string>
+    <string name="stories_viewers_reactions_first">リアクションを先に</string>
+    <string name="stories_viewers_forwards_first">転送を先に</string>
+    <string name="stories_viewers_empty">まだ閲覧者がいません</string>
+    <string name="stories_viewer_unknown">Telegram ユーザー</string>
 </resources>

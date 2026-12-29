@@ -1,4 +1,4 @@
-package id.vern.xgram.feature.settings
+package id.vern.xgram.core.ui
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals

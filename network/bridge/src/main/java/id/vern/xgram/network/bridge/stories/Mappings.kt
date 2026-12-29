@@ -72,3 +72,27 @@ internal fun StoryPrivacy.toNative(): String = when (this) {
     StoryPrivacy.CloseFriends -> "close_friends"
     StoryPrivacy.Selected -> "selected"
 }
+
+internal fun uniffi.monogram_mtproto.StoryViewsListDto.toModel(): id.vern.xgram.core.models.StoryViewsList =
+    id.vern.xgram.core.models.StoryViewsList(
+        count = count,
+        viewsCount = viewsCount,
+        forwardsCount = forwardsCount,
+        reactionsCount = reactionsCount,
+        viewers = viewers.map { viewer ->
+            id.vern.xgram.core.models.StoryViewer(
+                userId = PeerId(viewer.userId),
+                date = viewer.date,
+                reactionEmoticon = viewer.reactionEmoticon,
+                reactionDocumentId = viewer.reactionDocumentId,
+                blocked = viewer.blocked,
+                title = viewer.title,
+                username = viewer.username,
+                avatarCacheKey = viewer.avatarCacheKey,
+            )
+        },
+        nextOffset = nextOffset,
+    )
+
+internal fun uniffi.monogram_mtproto.StoryAlbumDto.toModel(): id.vern.xgram.core.models.StoryAlbum =
+    id.vern.xgram.core.models.StoryAlbum(id = id, title = title, iconPhotoId = iconPhotoId)

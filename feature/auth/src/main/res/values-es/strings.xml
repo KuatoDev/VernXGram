@@ -57,4 +57,5 @@
     <string name="auth_sign_up_prompt">Aún no hay cuenta para este número. Introduce tu nombre para crearla.</string>
     <string name="auth_sign_up_title">Crear cuenta</string>
     <string name="auth_cancel">Cancelar</string>
+    <string name="auth_password_hint">Pista: %1$s</string>
 </resources>

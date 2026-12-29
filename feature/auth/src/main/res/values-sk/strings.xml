@@ -57,4 +57,5 @@
     <string name="auth_sign_up_prompt">Pre toto číslo ešte neexistuje účet. Zadajte svoje meno a vytvorte ho.</string>
     <string name="auth_sign_up_title">Vytvoriť účet</string>
     <string name="auth_cancel">Zrušiť</string>
+    <string name="auth_password_hint">Nápoveda: %1$s</string>
 </resources>

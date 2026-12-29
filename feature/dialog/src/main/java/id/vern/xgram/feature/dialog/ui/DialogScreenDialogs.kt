@@ -166,6 +166,9 @@ internal fun DialogScreenDialogs(
             onQuery = component::onForwardQuery,
             onSelect = component::onForwardTo,
             onDismiss = component::onClearForward,
+            hasMediaCaption = state.forwardMessage?.let { message ->
+                message.mediaKind != null && !message.text.isNullOrBlank()
+            } == true,
         )
     }
     openedPack?.let { pack ->

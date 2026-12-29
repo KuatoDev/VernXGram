@@ -11,7 +11,9 @@ import id.vern.xgram.core.models.ChatActionKind
 import id.vern.xgram.core.models.Folder
 import id.vern.xgram.core.models.ForumTopicsPage
 import id.vern.xgram.core.models.NotifySettings
+import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.models.PeerId
+import id.vern.xgram.core.models.SavedDialogsPage
 import id.vern.xgram.core.models.SharedFolderChat
 import id.vern.xgram.core.models.SharedFolderInvite
 import id.vern.xgram.core.models.SharedFolderInvites
@@ -130,6 +132,36 @@ interface ChatOps {
 
     suspend fun setArchiveSettings(settings: ArchiveSettings): Outcome<ArchiveSettings> =
         Outcome.Err("unsupported")
+
+    /**
+     * Unread archived chats reported by the server; null when the server
+     * did not report it (never a fabricated zero).
+     */
+    suspend fun getArchiveUnreadChats(): Outcome<Int?> = Outcome.Err("unsupported")
+
+    /** Saved Messages sublists, paged by the previous page cursor. */
+    suspend fun getSavedDialogs(
+        offsetDate: Int = 0,
+        offsetId: Int = 0,
+        offsetPeerId: Long = 0,
+        limit: Int = 50,
+    ): Outcome<SavedDialogsPage> = Outcome.Err("saved dialogs unavailable")
+
+    /** Saved messages forwarded from one sublist peer, newest first. */
+    suspend fun getSavedHistory(
+        peerId: PeerId,
+        limit: Int = 50,
+        offsetId: Int = 0,
+    ): Outcome<List<Message>> = Outcome.Err("saved history unavailable")
+
+    suspend fun toggleSavedDialogPin(peerId: PeerId, pinned: Boolean): Outcome<Boolean> =
+        Outcome.Err("saved dialogs unavailable")
+
+    suspend fun reorderPinnedSavedDialogs(peerIds: List<PeerId>): Outcome<Boolean> =
+        Outcome.Err("saved dialogs unavailable")
+
+    suspend fun deleteSavedHistory(peerId: PeerId): Outcome<Unit> =
+        Outcome.Err("saved dialogs unavailable")
 
     /**
      * One page of a folder's dialogs (`messages.getDialogs` with `folder_id`).

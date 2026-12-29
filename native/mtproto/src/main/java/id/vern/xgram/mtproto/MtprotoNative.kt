@@ -358,6 +358,10 @@ interface MtprotoNative {
     ): AuthSignedIn
 
     @Throws(MtprotoException::class)
+    @Throws(MtprotoException::class)
+    fun getPasswordHint(handle: Long): String? =
+        throw MtprotoException.Message("password hint unavailable")
+
     fun logout(handle: Long)
 
     @Throws(MtprotoException::class)
@@ -1098,6 +1102,79 @@ interface MtprotoNative {
     ): List<Int> = throw MtprotoException.Message("stories unavailable")
 
     @Throws(MtprotoException::class)
+    fun getStoryViewsList(
+        handle: Long,
+        peerId: Long,
+        storyId: Int,
+        offset: String,
+        limit: Int,
+        justContacts: Boolean,
+        reactionsFirst: Boolean,
+        forwardsFirst: Boolean,
+    ): uniffi.monogram_mtproto.StoryViewsListDto =
+        throw MtprotoException.Message("story views unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getStoryAlbums(
+        handle: Long,
+        peerId: Long,
+    ): List<uniffi.monogram_mtproto.StoryAlbumDto> =
+        throw MtprotoException.Message("story albums unavailable")
+
+    @Throws(MtprotoException::class)
+    @Throws(MtprotoException::class)
+    fun getAlbumStories(
+        handle: Long,
+        peerId: Long,
+        albumId: Int,
+    ): List<uniffi.monogram_mtproto.StoryDto> =
+        throw MtprotoException.Message("story albums unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getPeerProfileMusic(
+        handle: Long,
+        peerId: Long,
+        offset: Int,
+        limit: Int,
+    ): List<ProfileMusicTrackDto> =
+        throw MtprotoException.Message("profile music unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getSavedDialogs(
+        handle: Long,
+        offsetDate: Int,
+        offsetId: Int,
+        offsetPeerId: Long,
+        limit: Int,
+    ): uniffi.monogram_mtproto.SavedDialogsPageDto =
+        throw MtprotoException.Message("saved dialogs unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getSavedHistory(
+        handle: Long,
+        peerId: Long,
+        limit: Int,
+        offsetId: Int,
+    ): uniffi.monogram_mtproto.HistoryPageDto =
+        throw MtprotoException.Message("saved history unavailable")
+
+    @Throws(MtprotoException::class)
+    fun toggleSavedDialogPin(handle: Long, peerId: Long, pinned: Boolean): Boolean =
+        throw MtprotoException.Message("saved dialogs unavailable")
+
+    @Throws(MtprotoException::class)
+    fun reorderPinnedSavedDialogs(handle: Long, peerIds: List<Long>): Boolean =
+        throw MtprotoException.Message("saved dialogs unavailable")
+
+    @Throws(MtprotoException::class)
+    fun deleteSavedHistory(handle: Long, peerId: Long): Unit =
+        throw MtprotoException.Message("saved dialogs unavailable")
+
+    @Throws(MtprotoException::class)
+    fun getArchiveUnreadChats(handle: Long): Int? =
+        throw MtprotoException.Message("archive unread unavailable")
+
+    @Throws(MtprotoException::class)
     fun startLiveStory(
         handle: Long,
         peerId: Long,
@@ -1550,6 +1627,7 @@ interface MtprotoNative {
         messageIds: List<Int>,
         toChatId: Long,
         dropAuthor: Boolean,
+        dropMediaCaptions: Boolean = false,
     ): List<MessageDto>
 
     @Throws(MtprotoException::class)

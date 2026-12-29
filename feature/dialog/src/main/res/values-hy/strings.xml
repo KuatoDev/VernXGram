@@ -889,4 +889,23 @@
     <string name="dialog_webapp_emoji_access_text">Այս բոտը կկարողանա սահմանել ձեր էմոջի կարգավիճակը։</string>
     <string name="dialog_webapp_emoji_status_title">Սահմանե՞լ էմոջի կարգավիճակ</string>
     <string name="dialog_webapp_emoji_status_text">Այս բոտը ցանկանում է փոխել ձեր էմոջի կարգավիճակը։</string>
+    <string name="dialog_forward_hide_sender">Թաքցնել ուղարկողի անունը</string>
+    <string name="dialog_forward_hide_caption">Թաքցնել մակագրությունը</string>
+    <string name="dialog_saved_sublists_title">Պահպանված ուղարկողի կողմից</string>
+    <string name="dialog_saved_sublists_body">Պահպանված հաղորդագրություններ՝ խմբավորված ըստ վերաուղարկողի</string>
+    <string name="dialog_saved_sublists_empty">Դեռ ոչ մեկից պահպանված հաղորդագրություններ չկան</string>
+    <string name="dialog_saved_sublists_more">Բեռնել ավելին</string>
+    <string name="dialog_saved_sublists_retry">Կրկնել</string>
+    <string name="dialog_saved_sublists_actions">Ենթացուցակի գործողություններ</string>
+    <string name="dialog_saved_sublists_pinned">Ամրացված</string>
+    <string name="dialog_saved_sublists_pin">Ամրացնել</string>
+    <string name="dialog_saved_sublists_unpin">Ապաամրացնել</string>
+    <string name="dialog_saved_sublists_move_up">Տեղափոխել վեր</string>
+    <string name="dialog_saved_sublists_move_down">Տեղափոխել վար</string>
+    <string name="dialog_saved_sublists_delete">Ջնջել պահպանված հաղորդագրությունները</string>
+    <string name="dialog_saved_sublists_delete_title">Ջնջե՞լ պահպանված հաղորդագրությունները</string>
+    <string name="dialog_saved_sublists_delete_body">%1$s-ից բոլոր պահպանված հաղորդագրությունները կջնջվեն։</string>
+    <string name="dialog_saved_sublists_history_empty">Այստեղ պահպանված հաղորդագրություններ չկան</string>
+    <string name="dialog_saved_sublists_media">Մեդիա</string>
+    <string name="dialog_wallpaper_preview_retry">Կրկնել նախադիտումը</string>
 </resources>

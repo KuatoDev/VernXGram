@@ -57,4 +57,5 @@
     <string name="auth_sign_up_prompt">Для этого номера ещё нет аккаунта. Введите имя, чтобы создать его.</string>
     <string name="auth_sign_up_title">Создать аккаунт</string>
     <string name="auth_cancel">Отмена</string>
+    <string name="auth_password_hint">Подсказка: %1$s</string>
 </resources>

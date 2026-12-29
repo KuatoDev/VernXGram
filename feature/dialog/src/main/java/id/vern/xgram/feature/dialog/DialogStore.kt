@@ -171,6 +171,8 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
 
         data class ForwardTo(
             val chatId: PeerId,
+            val dropAuthor: Boolean = false,
+            val dropMediaCaptions: Boolean = false,
         ) : Intent
 
         data object ClearForwardHint : Intent

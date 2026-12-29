@@ -890,4 +890,23 @@
     <string name="dialog_webapp_emoji_access_text">This bot will be able to set your emoji status.</string>
     <string name="dialog_webapp_emoji_status_title">Set emoji status?</string>
     <string name="dialog_webapp_emoji_status_text">This bot wants to change your emoji status.</string>
+    <string name="dialog_forward_hide_sender">Hide sender name</string>
+    <string name="dialog_forward_hide_caption">Hide caption</string>
+    <string name="dialog_saved_sublists_title">Saved by sender</string>
+    <string name="dialog_saved_sublists_body">Saved messages grouped by who they were forwarded from</string>
+    <string name="dialog_saved_sublists_empty">No saved messages from anyone yet</string>
+    <string name="dialog_saved_sublists_more">Load more</string>
+    <string name="dialog_saved_sublists_retry">Retry</string>
+    <string name="dialog_saved_sublists_actions">Sublist actions</string>
+    <string name="dialog_saved_sublists_pinned">Pinned</string>
+    <string name="dialog_saved_sublists_pin">Pin</string>
+    <string name="dialog_saved_sublists_unpin">Unpin</string>
+    <string name="dialog_saved_sublists_move_up">Move up</string>
+    <string name="dialog_saved_sublists_move_down">Move down</string>
+    <string name="dialog_saved_sublists_delete">Delete saved messages</string>
+    <string name="dialog_saved_sublists_delete_title">Delete saved messages?</string>
+    <string name="dialog_saved_sublists_delete_body">All saved messages from %1$s will be deleted.</string>
+    <string name="dialog_saved_sublists_history_empty">No saved messages here</string>
+    <string name="dialog_saved_sublists_media">Media</string>
+    <string name="dialog_wallpaper_preview_retry">Retry preview</string>
 </resources>

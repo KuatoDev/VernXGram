@@ -1109,12 +1109,16 @@ internal class MessageApi(
         messageIds: List<Int>,
         toChatId: PeerId,
         dropAuthor: Boolean,
+        dropMediaCaptions: Boolean,
     ): Outcome<List<Message>> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
         }
-        AppLog.api("forwardMessages", "start count=${messageIds.size} dropAuthor=$dropAuthor")
+        AppLog.api(
+            "forwardMessages",
+            "start count=${messageIds.size} dropAuthor=$dropAuthor dropMediaCaptions=$dropMediaCaptions",
+        )
         return core.rpcWrite("forwardMessages failed") { activeHandle ->
             val sent =
                 core.native
@@ -1124,6 +1128,7 @@ internal class MessageApi(
                         messageIds,
                         toChatId.value,
                         dropAuthor,
+                        dropMediaCaptions,
                     ).map { it.toModel() }
             AppLog.api("forwardMessages", "ok count=${sent.size}")
             sent

@@ -1,6 +1,19 @@
 package id.vern.xgram.feature.dialog.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.renderWallpaper
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -59,7 +72,7 @@ import id.vern.xgram.feature.dialog.DialogStore
 import id.vern.xgram.feature.dialog.R
 
 internal enum class DialogOverflowAction {
-    Block, Report, AutoDelete, Wallpaper, AddToFolder, Shortcut, LeaveDelete, SavedTags
+    Block, Report, AutoDelete, Wallpaper, AddToFolder, Shortcut, LeaveDelete, SavedTags, SavedSublists
 }
 
 @Composable
@@ -85,6 +98,7 @@ internal fun DialogOverflowActionHost(
         DialogOverflowAction.Shortcut -> ShortcutAction(state, component, onDismiss)
         DialogOverflowAction.LeaveDelete -> LeaveDeleteDialog(state, component, onDismiss)
         DialogOverflowAction.SavedTags -> SavedTagsDialog(component, onDismiss)
+        DialogOverflowAction.SavedSublists -> SavedSublistsSheet(component, onDismiss)
     }
 }
 
@@ -380,141 +394,318 @@ private fun ChatWallpaperDialog(
             }
         }
     }
-    AppAlertDialog(
+    // Wallpaper picker as a thumbnail grid with real rendered previews,
+    // like Telegram; tapping a tile selects it, Save applies it.
+    AppModalSheet(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.dialog_wallpaper_title)) },
-        text = {
-            Column {
-                if (!state.isGroup && !state.isChannel && !state.isSelf) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(enabled = !busy) { forBoth = !forBoth }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_wallpaper_for_both),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(
-                            checked = forBoth,
-                            onCheckedChange = { forBoth = it },
-                            enabled = !busy,
-                        )
-                    }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.dialog_wallpaper_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (!state.isGroup && !state.isChannel && !state.isSelf) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !busy) { forBoth = !forBoth }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.dialog_wallpaper_for_both),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = forBoth,
+                        onCheckedChange = { forBoth = it },
+                        enabled = !busy,
+                    )
                 }
-                if (selected != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(enabled = !busy) { blur = !blur }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_wallpaper_blur),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(
-                            checked = blur,
-                            onCheckedChange = { blur = it },
-                            enabled = !busy,
-                        )
-                    }
-                    if (selected?.pattern == true) {
-                        Text(
-                            text = stringResource(
-                                R.string.dialog_wallpaper_intensity,
-                                intensity.toInt(),
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Slider(
-                            value = intensity,
-                            onValueChange = {
-                                intensity = it
-                                intensityTouched = true
-                            },
-                            valueRange = -100f..100f,
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+            }
+            if (selected != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !busy) { blur = !blur }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.dialog_wallpaper_blur),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = blur,
+                        onCheckedChange = { blur = it },
+                        enabled = !busy,
+                    )
                 }
-                val loaded = wallpapers
-                when {
-                    loaded == null && error == null ->
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    loaded != null -> {
-                        val defaultLabel = stringResource(R.string.dialog_wallpaper_default)
-                        val optionLabels = listOf(defaultLabel) + loaded.map { wallpaper ->
-                            wallpaperDisplayName(wallpaper.slug, stringResource(R.string.dialog_wallpaper_title))
-                        }
-                        val selectedIndex = when {
-                            selectedDefault -> 0
-                            selected != null -> loaded.indexOfFirst { it.id == selected?.id } + 1
-                            else -> -1
-                        }
-                        val notSelectedLabel =
-                            stringResource(R.string.dialog_choice_not_selected)
-                        ChoiceDropdown(
-                            selectedLabel = optionLabels.getOrElse(selectedIndex) {
-                                notSelectedLabel
-                            },
-                            options = optionLabels,
-                            selectedIndex = selectedIndex,
-                            enabled = !busy,
-                            optionLeading = { index ->
-                                val argb = loaded.getOrNull(index - 1)?.colors?.firstOrNull()
-                                if (argb != null) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(24.dp)
-                                            .background(Color(argb), CircleShape),
-                                    )
-                                } else {
-                                    Spacer(Modifier.size(24.dp))
-                                }
-                            },
-                            onSelect = { index ->
-                                if (index == 0) {
+                if (selected?.pattern == true) {
+                    Text(
+                        text = stringResource(
+                            R.string.dialog_wallpaper_intensity,
+                            intensity.toInt(),
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Slider(
+                        value = intensity,
+                        onValueChange = {
+                            intensity = it
+                            intensityTouched = true
+                        },
+                        valueRange = -100f..100f,
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            val loaded = wallpapers
+            when {
+                loaded == null && error == null -> Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
+                loaded != null -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(104.dp),
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(8.dp),
+                        verticalArrangement =
+                            Arrangement.spacedBy(8.dp),
+                        contentPadding =
+                            PaddingValues(vertical = 12.dp),
+                    ) {
+                        item(key = "wallpaper-default") {
+                            val label = stringResource(R.string.dialog_wallpaper_default)
+                            WallpaperGridTile(
+                                label = label,
+                                selected = selectedDefault,
+                                enabled = !busy,
+                                onClick = {
                                     selected = null
                                     selectedDefault = true
-                                } else {
-                                    val wallpaper = loaded[index - 1]
+                                },
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .fillMaxHeight()
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        gridItems(
+                            loaded,
+                            key = { it.id },
+                        ) { wallpaper ->
+                            val label = wallpaperDisplayName(
+                                wallpaper.slug,
+                                stringResource(R.string.dialog_wallpaper_title),
+                            )
+                            WallpaperGridTile(
+                                label = label,
+                                selected = selected?.id == wallpaper.id,
+                                enabled = !busy,
+                                onClick = {
                                     selected = wallpaper
                                     selectedDefault = false
                                     blur = wallpaper.blur
                                     intensity = (wallpaper.intensity ?: 0).toFloat()
                                     intensityTouched = false
-                                }
-                            },
-                        )
+                                },
+                            ) {
+                                WallpaperPreviewImage(
+                                    component = component,
+                                    wallpaper = wallpaper,
+                                    label = label,
+                                )
+                            }
+                        }
                     }
                 }
-                if (busy) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                }
-                ActionErrorText(error)
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { apply() },
-                enabled = !busy && (selected != null || selectedDefault),
+            if (busy) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            }
+            ActionErrorText(error)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                horizontalArrangement =
+                    Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.dialog_action_save))
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.dialog_action_close))
+                }
+                TextButton(
+                    onClick = { apply() },
+                    enabled = !busy && (selected != null || selectedDefault),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(R.string.dialog_action_save))
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) {
-                Text(stringResource(R.string.dialog_action_close))
+        }
+    }
+}
+
+@Composable
+private fun WallpaperGridTile(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(0.58f)
+            .clip(MaterialTheme.shapes.large)
+            .then(
+                if (selected) {
+                    Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(3.dp)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(enabled = enabled, onClickLabel = label, onClick = onClick),
+    ) {
+        content()
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(24.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "✓",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
-        },
-    )
+        }
+    }
+}
+
+/** Real rendered preview of one server wallpaper, cached on disk. */
+@Composable
+private fun WallpaperPreviewImage(
+    component: DialogComponent,
+    wallpaper: Wallpaper,
+    label: String,
+) {
+    val context = LocalContext.current
+    var preview by remember(wallpaper.id) { mutableStateOf<java.io.File?>(null) }
+    var failed by remember(wallpaper.id) { mutableStateOf(false) }
+    var retryKey by remember(wallpaper.id) { mutableStateOf(0) }
+    LaunchedEffect(wallpaper.id, retryKey) {
+        failed = false
+        val directory = java.io.File(context.cacheDir, "wallpapers/chat")
+        val digest = withContext(Dispatchers.IO) {
+            directory.mkdirs()
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest(
+                    "${wallpaper.id}:${wallpaper.accessHash}:${wallpaper.slug}:" +
+                        "${wallpaper.colors}:${wallpaper.intensity}:${wallpaper.rotation}:" +
+                        "${wallpaper.blur}:${wallpaper.pattern}:${wallpaper.dark}:" +
+                        "${wallpaper.mimeType}:${wallpaper.documentId}:${wallpaper.motion}"
+                        .toByteArray(),
+                )
+                .joinToString("") { "%02x".format(it) }
+        }
+        val image = java.io.File(directory, "$digest.jpg")
+        if (withContext(Dispatchers.IO) { image.isFile && image.length() > 0 }) {
+            preview = image
+            return@LaunchedEffect
+        }
+        val document = if (wallpaper.documentId != null) {
+            java.io.File(directory, "$digest.document")
+        } else {
+            null
+        }
+        try {
+            if (document != null &&
+                !withContext(Dispatchers.IO) { document.isFile && document.length() > 0 }
+            ) {
+                when (
+                    val result = component.client.downloadWallpaper(
+                        wallpaper,
+                        document.absolutePath,
+                    )
+                ) {
+                    is Outcome.Err -> {
+                        failed = true
+                        return@LaunchedEffect
+                    }
+                    is Outcome.Ok -> Unit
+                }
+            }
+            withContext(Dispatchers.IO) {
+                renderWallpaper(wallpaper, document, image)
+            }
+            preview = image
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            failed = true
+        } finally {
+            withContext(Dispatchers.IO) { document?.delete() }
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+        contentAlignment = Alignment.Center,
+    ) {
+        val file = preview
+        when {
+            file != null -> AsyncImage(
+                model = file,
+                contentDescription = label,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(),
+                contentScale = ContentScale.Crop,
+            )
+            failed -> TextButton(onClick = { retryKey++ }) {
+                Text(stringResource(R.string.dialog_wallpaper_preview_retry))
+            }
+            else -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
+        }
+    }
 }
 
 @Composable

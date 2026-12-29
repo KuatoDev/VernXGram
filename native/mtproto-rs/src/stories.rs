@@ -22,7 +22,8 @@ use mono_proto::latest::api::{
     MessagesSendMessageRequest, PeerStories, PhoneGetGroupCallStreamRtmpUrlRequest,
     PhoneGroupCallStreamRtmpUrl, PrivacyRule, Reaction, ReactionEmojiConstructor,
     ReactionEmptyConstructor, StoriesAllStories, StoriesDeleteStoriesRequest,
-    StoriesGetAllStoriesRequest, StoriesGetPeerStoriesRequest, StoriesGetStoriesArchiveRequest,
+    StoriesGetAllStoriesRequest, StoriesGetPeerStoriesRequest, StoriesGetPinnedStoriesRequest,
+    StoriesGetStoriesArchiveRequest,
     StoriesPeerStories, StoriesReadStoriesRequest, StoriesSendReactionRequest,
     StoriesSendStoryRequest, StoriesStartLiveRequest, StoriesStories, StoriesTogglePinnedRequest,
     StoryItem, StoryItemConstructor, True, TrueConstructor, Update, Updates, User, Vector,
@@ -96,7 +97,7 @@ fn random_id() -> i64 {
 }
 
 /// `peer_id` 0 means the signed-in account itself (`inputPeerSelf`).
-fn input_peer(state: &ClientState, peer_id: i64) -> Result<InputPeer, MtprotoError> {
+pub(crate) fn input_peer(state: &ClientState, peer_id: i64) -> Result<InputPeer, MtprotoError> {
     if peer_id == 0 || Some(peer_id) == state.user_id {
         return Ok(InputPeer::InputPeerSelf(InputPeerSelfConstructor {}));
     }
@@ -169,7 +170,7 @@ fn privacy_name(item: &StoryItemConstructor) -> String {
     String::new()
 }
 
-fn story_dto(handle: u64, peer_id: i64, item: &StoryItem) -> Option<StoryDto> {
+pub(crate) fn story_dto(handle: u64, peer_id: i64, item: &StoryItem) -> Option<StoryDto> {
     let StoryItem::StoryItem(body) = item else {
         return None;
     };
@@ -287,7 +288,7 @@ fn peer_stories_dto(
 
 /// Cache access hashes from a stories response so later per-peer calls
 /// (read, reaction, reply) can build an `InputPeer`.
-fn cache_peers(state: &mut ClientState, users: &[Box<User>], chats: &[Box<Chat>]) {
+pub(crate) fn cache_peers(state: &mut ClientState, users: &[Box<User>], chats: &[Box<Chat>]) {
     let peers = state.peers.make_mut();
     for user in users {
         if let User::User(user) = user.as_ref()
@@ -861,5 +862,68 @@ pub fn get_live_story_rtmp_url(
             url: body.url,
             key: body.key,
         })
+    })
+}
+
+/// Stories of one album on a peer profile. There is no dedicated album
+/// contents RPC; album membership rides on `storyItem.albums` of the
+/// pinned stories, so this pages `stories.getPinnedStories` and filters.
+pub fn get_album_stories(
+    handle: u64,
+    peer_id: i64,
+    album_id: i32,
+) -> Result<Vec<StoryDto>, MtprotoError> {
+    with_client_mut(handle, |state| {
+        ensure_ready(state)?;
+        let peer = input_peer(state, peer_id)?;
+        let owner = if peer_id == 0 {
+            state.user_id.unwrap_or(0)
+        } else {
+            peer_id
+        };
+        let mut offset_id = 0;
+        let mut album_stories = Vec::new();
+        for _ in 0..10 {
+            let response: StoriesStories = call_with_migrate(state, |state| {
+                invoke_api(
+                    &mut state.snapshot,
+                    state.api_id,
+                    StoriesGetPinnedStoriesRequest {
+                        peer: Box::new(peer.clone()),
+                        offset_id,
+                        limit: 100,
+                    },
+                )
+            })?;
+            let StoriesStories::StoriesStories(body) = response;
+            let users = vector_items(&body.users).to_vec();
+            let chats = vector_items(&body.chats).to_vec();
+            cache_peers(state, &users, &chats);
+            let items: Vec<&StoryItem> = vector_boxed_items(&body.stories).collect();
+            if items.is_empty() {
+                break;
+            }
+            let mut last_id = offset_id;
+            for item in &items {
+                if let StoryItem::StoryItem(story) = item {
+                    last_id = story.id;
+                    let in_album = story
+                        .albums
+                        .as_deref()
+                        .map(|albums| vector_items(albums).contains(&album_id))
+                        .unwrap_or(false);
+                    if in_album {
+                        if let Some(dto) = story_dto(handle, owner, item) {
+                            album_stories.push(dto);
+                        }
+                    }
+                }
+            }
+            if items.len() < 100 || last_id == offset_id {
+                break;
+            }
+            offset_id = last_id;
+        }
+        Ok(album_stories)
     })
 }

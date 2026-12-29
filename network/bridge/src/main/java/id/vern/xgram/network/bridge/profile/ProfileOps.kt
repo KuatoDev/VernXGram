@@ -322,6 +322,13 @@ interface ProfileOps {
     suspend fun getMusicCandidates(): Outcome<List<ProfileMusicTrack>> =
         Outcome.Err("profile music unavailable")
 
+    /** Saved-music tracks on a peer profile (`users.getSavedMusic`). */
+    suspend fun getPeerProfileMusic(
+        peerId: id.vern.xgram.core.models.PeerId,
+        offset: Int = 0,
+        limit: Int = 50,
+    ): Outcome<List<ProfileMusicTrack>> = Outcome.Err("profile music unavailable")
+
     suspend fun setProfileMusic(documentId: Long, unsave: Boolean): Outcome<Boolean> =
         Outcome.Err("profile music unavailable")
 
