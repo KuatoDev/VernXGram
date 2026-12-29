@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,7 +51,10 @@ import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.models.SavedDialog
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.AppModalSheet
+import coil.compose.AsyncImage
+import id.vern.xgram.core.ui.components.LoopingVideo
 import id.vern.xgram.core.ui.components.PeerAvatar
+import id.vern.xgram.network.http.MediaPriority
 import id.vern.xgram.feature.dialog.DialogComponent
 import id.vern.xgram.feature.dialog.R
 
@@ -398,6 +404,9 @@ private fun SavedHistorySheet(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var hasMore by remember { mutableStateOf(false) }
+    var preview by remember { mutableStateOf<Pair<Message, File>?>(null) }
+    var downloadingId by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
 
     fun load(reset: Boolean) {
         if (loading && !reset) return
@@ -476,7 +485,77 @@ private fun SavedHistorySheet(
                     reverseLayout = true,
                 ) {
                     items(loaded, key = { it.id.id }) { message ->
-                        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                        val hasMedia = message.mediaKind != null &&
+                            message.mediaCacheKey != null
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    enabled = hasMedia && downloadingId == null,
+                                ) {
+                                    downloadingId = message.id.id
+                                    scope.launch {
+                                        val repo = component.mediaRepository
+                                        val result = if (repo != null) {
+                                            repo.ensureLocalMessageMedia(
+                                                message,
+                                                MediaPriority.USER,
+                                            )
+                                        } else {
+                                            val dest = File(
+                                                File(context.cacheDir, "saved"),
+                                                "saved_${message.id.chatId.value}" +
+                                                    "_${message.id.id}",
+                                            )
+                                            withContext(Dispatchers.IO) {
+                                                dest.parentFile?.mkdirs()
+                                            }
+                                            when (
+                                                val downloaded =
+                                                    component.client
+                                                        .downloadMessageMedia(
+                                                            message.id.chatId,
+                                                            message.id.id,
+                                                            dest.absolutePath,
+                                                        )
+                                            ) {
+                                                is Outcome.Ok ->
+                                                    Outcome.Ok(File(downloaded.value))
+                                                is Outcome.Err -> downloaded
+                                            }
+                                        }
+                                        when (result) {
+                                            is Outcome.Ok -> {
+                                                val file = result.value
+                                                if (message.mediaKind == "photo" ||
+                                                    message.mediaKind == "gif" ||
+                                                    message.mediaKind == "sticker" ||
+                                                    message.mediaKind ==
+                                                    "sticker_animated" ||
+                                                    message.mediaKind == "video"
+                                                ) {
+                                                    preview = message to file
+                                                } else if (
+                                                    !openDownloadedFile(
+                                                        context,
+                                                        file,
+                                                        message.fileName
+                                                            ?: file.name,
+                                                    )
+                                                ) {
+                                                    error = context.getString(
+                                                        R.string
+                                                            .dialog_media_open_failed,
+                                                    )
+                                                }
+                                            }
+                                            is Outcome.Err -> error = result.message
+                                        }
+                                        downloadingId = null
+                                    }
+                                }
+                                .padding(vertical = 6.dp),
+                        ) {
                             Text(
                                 text = message.text?.takeIf { it.isNotBlank() }
                                     ?: message.fileName?.takeIf { it.isNotBlank() }
@@ -491,6 +570,36 @@ private fun SavedHistorySheet(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            if (downloadingId == message.id.id) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp)
+                                        .padding(top = 4.dp),
+                                )
+                            }
+                            preview?.takeIf { it.first.id.id == message.id.id }
+                                ?.let { (_, file) ->
+                                    if (message.mediaKind == "video") {
+                                        LoopingVideo(
+                                            file = file,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(320.dp)
+                                                .padding(top = 8.dp),
+                                            loop = true,
+                                            muted = false,
+                                        )
+                                    } else {
+                                        AsyncImage(
+                                            model = file,
+                                            contentDescription = message.text,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(320.dp)
+                                                .padding(top = 8.dp),
+                                            contentScale = ContentScale.Fit,
+                                        )
+                                    }
+                                }
                         }
                     }
                     if (hasMore) {

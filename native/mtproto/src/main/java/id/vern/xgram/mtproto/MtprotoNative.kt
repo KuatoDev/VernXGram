@@ -358,7 +358,6 @@ interface MtprotoNative {
     ): AuthSignedIn
 
     @Throws(MtprotoException::class)
-    @Throws(MtprotoException::class)
     fun getPasswordHint(handle: Long): String? =
         throw MtprotoException.Message("password hint unavailable")
 
@@ -1121,7 +1120,6 @@ interface MtprotoNative {
     ): List<uniffi.monogram_mtproto.StoryAlbumDto> =
         throw MtprotoException.Message("story albums unavailable")
 
-    @Throws(MtprotoException::class)
     @Throws(MtprotoException::class)
     fun getAlbumStories(
         handle: Long,

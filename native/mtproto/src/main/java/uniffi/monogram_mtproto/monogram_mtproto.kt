@@ -1804,6 +1804,28 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_update_ai_text_tone(
     ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_delete_saved_history(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_album_stories(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_archive_unread_chats(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_password_hint(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_peer_profile_music(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_saved_dialogs(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_saved_history(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_story_albums(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_get_story_views_list(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_reorder_pinned_saved_dialogs(
+    ): Int
+    external fun uniffi_monogram_mtproto_checksum_func_toggle_saved_dialog_pin(
+    ): Int
     external fun uniffi_monogram_mtproto_checksum_method_downloadprogresslistener_on_progress(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_method_uploadprogresslistener_on_upload_progress(
@@ -2915,6 +2937,28 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_update_ai_text_tone(`handle`: Long,`key`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`prompt`: RustBuffer.ByValue,`emojiId`: Long,`displayAuthor`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_delete_saved_history(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_monogram_mtproto_fn_func_get_album_stories(`handle`: Long,`peerId`: Long,`albumId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_archive_unread_chats(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_password_hint(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_peer_profile_music(`handle`: Long,`peerId`: Long,`offset`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_saved_dialogs(`handle`: Long,`offsetDate`: Int,`offsetId`: Int,`offsetPeerId`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_saved_history(`handle`: Long,`peerId`: Long,`limit`: Int,`offsetId`: Int,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_story_albums(`handle`: Long,`peerId`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_get_story_views_list(`handle`: Long,`peerId`: Long,`storyId`: Int,`offset`: RustBuffer.ByValue,`limit`: Int,`justContacts`: Byte,`reactionsFirst`: Byte,`forwardsFirst`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_monogram_mtproto_fn_func_reorder_pinned_saved_dialogs(`handle`: Long,`peerIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
+    external fun uniffi_monogram_mtproto_fn_func_toggle_saved_dialog_pin(`handle`: Long,`peerId`: Long,`pinned`: Byte,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun ffi_monogram_mtproto_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun ffi_monogram_mtproto_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -4661,6 +4705,39 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_update_ai_text_tone() and 0xFFFF) != 30344) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_delete_saved_history() and 0xFFFF) != 60781) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_album_stories() and 0xFFFF) != 53660) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_archive_unread_chats() and 0xFFFF) != 38265) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_password_hint() and 0xFFFF) != 46679) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_peer_profile_music() and 0xFFFF) != 51496) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_dialogs() and 0xFFFF) != 10562) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_saved_history() and 0xFFFF) != 25723) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_story_albums() and 0xFFFF) != 26600) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_get_story_views_list() and 0xFFFF) != 60715) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_reorder_pinned_saved_dialogs() and 0xFFFF) != 39515) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_monogram_mtproto_checksum_func_toggle_saved_dialog_pin() and 0xFFFF) != 16417) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_method_downloadprogresslistener_on_progress() and 0xFFFF) != 19749) {
@@ -12658,6 +12735,143 @@ public object FfiConverterTypeRtmpUrlDto: FfiConverterRustBuffer<RtmpUrlDto> {
 
 
 
+/**
+ * One Saved Messages sublist (`messages.getSavedDialogs`).
+ */
+data class SavedDialogDto (
+    var `peerId`: kotlin.Long
+    ,
+    var `title`: kotlin.String
+    ,
+    var `pinned`: kotlin.Boolean
+    ,
+    var `topMessage`: kotlin.Int
+    ,
+    var `topMessageDate`: kotlin.Int
+    ,
+    var `unreadCount`: kotlin.Int
+    ,
+    var `lastMessagePreview`: kotlin.String?
+    ,
+    var `avatarCacheKey`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSavedDialogDto: FfiConverterRustBuffer<SavedDialogDto> {
+    override fun read(buf: ByteBuffer): SavedDialogDto {
+        return SavedDialogDto(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SavedDialogDto) = (
+            FfiConverterLong.allocationSize(value.`peerId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterBoolean.allocationSize(value.`pinned`) +
+            FfiConverterInt.allocationSize(value.`topMessage`) +
+            FfiConverterInt.allocationSize(value.`topMessageDate`) +
+            FfiConverterInt.allocationSize(value.`unreadCount`) +
+            FfiConverterOptionalString.allocationSize(value.`lastMessagePreview`) +
+            FfiConverterOptionalString.allocationSize(value.`avatarCacheKey`)
+    )
+
+    override fun write(value: SavedDialogDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`peerId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterBoolean.write(value.`pinned`, buf)
+            FfiConverterInt.write(value.`topMessage`, buf)
+            FfiConverterInt.write(value.`topMessageDate`, buf)
+            FfiConverterInt.write(value.`unreadCount`, buf)
+            FfiConverterOptionalString.write(value.`lastMessagePreview`, buf)
+            FfiConverterOptionalString.write(value.`avatarCacheKey`, buf)
+    }
+}
+
+
+
+data class SavedDialogsPageDto (
+    var `count`: kotlin.Int
+    ,
+    var `dialogs`: List<SavedDialogDto>
+    ,
+    /**
+     * Pagination cursor; `has_next` is false on the last page.
+     */
+    var `hasNext`: kotlin.Boolean
+    ,
+    var `nextOffsetDate`: kotlin.Int
+    ,
+    var `nextOffsetId`: kotlin.Int
+    ,
+    var `nextOffsetPeerId`: kotlin.Long
+    ,
+    var `notModified`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSavedDialogsPageDto: FfiConverterRustBuffer<SavedDialogsPageDto> {
+    override fun read(buf: ByteBuffer): SavedDialogsPageDto {
+        return SavedDialogsPageDto(
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeSavedDialogDto.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SavedDialogsPageDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeSavedDialogDto.allocationSize(value.`dialogs`) +
+            FfiConverterBoolean.allocationSize(value.`hasNext`) +
+            FfiConverterInt.allocationSize(value.`nextOffsetDate`) +
+            FfiConverterInt.allocationSize(value.`nextOffsetId`) +
+            FfiConverterLong.allocationSize(value.`nextOffsetPeerId`) +
+            FfiConverterBoolean.allocationSize(value.`notModified`)
+    )
+
+    override fun write(value: SavedDialogsPageDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeSavedDialogDto.write(value.`dialogs`, buf)
+            FfiConverterBoolean.write(value.`hasNext`, buf)
+            FfiConverterInt.write(value.`nextOffsetDate`, buf)
+            FfiConverterInt.write(value.`nextOffsetId`, buf)
+            FfiConverterLong.write(value.`nextOffsetPeerId`, buf)
+            FfiConverterBoolean.write(value.`notModified`, buf)
+    }
+}
+
+
+
 data class SavedGifDto (
     var `documentId`: kotlin.Long
     ,
@@ -15097,6 +15311,52 @@ public object FfiConverterTypeStoriesFeedDto: FfiConverterRustBuffer<StoriesFeed
 
 
 
+/**
+ * One story album on a peer profile (`stories.getAlbums`).
+ */
+data class StoryAlbumDto (
+    var `id`: kotlin.Int
+    ,
+    var `title`: kotlin.String
+    ,
+    var `iconPhotoId`: kotlin.Long?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoryAlbumDto: FfiConverterRustBuffer<StoryAlbumDto> {
+    override fun read(buf: ByteBuffer): StoryAlbumDto {
+        return StoryAlbumDto(
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoryAlbumDto) = (
+            FfiConverterInt.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalLong.allocationSize(value.`iconPhotoId`)
+    )
+
+    override fun write(value: StoryAlbumDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalLong.write(value.`iconPhotoId`, buf)
+    }
+}
+
+
+
 data class StoryArchiveDto (
     var `count`: kotlin.Int
     ,
@@ -15259,6 +15519,142 @@ public object FfiConverterTypeStoryDto: FfiConverterRustBuffer<StoryDto> {
             FfiConverterString.write(value.`privacy`, buf)
             FfiConverterLong.write(value.`liveCallId`, buf)
             FfiConverterLong.write(value.`liveCallAccessHash`, buf)
+    }
+}
+
+
+
+/**
+ * One viewer of an own story (`stories.getStoryViewsList`).
+ */
+data class StoryViewerDto (
+    var `userId`: kotlin.Long
+    ,
+    var `date`: kotlin.Int
+    ,
+    /**
+     * Emoticon of the viewer's reaction, empty for a custom-emoji reaction
+     * or no reaction.
+     */
+    var `reactionEmoticon`: kotlin.String?
+    ,
+    var `reactionDocumentId`: kotlin.Long
+    ,
+    var `blocked`: kotlin.Boolean
+    ,
+    var `title`: kotlin.String?
+    ,
+    var `username`: kotlin.String?
+    ,
+    /**
+     * `avatar:{peer}:{photo}[:video]` cache key for the viewer poster.
+     */
+    var `avatarCacheKey`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoryViewerDto: FfiConverterRustBuffer<StoryViewerDto> {
+    override fun read(buf: ByteBuffer): StoryViewerDto {
+        return StoryViewerDto(
+            FfiConverterLong.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoryViewerDto) = (
+            FfiConverterLong.allocationSize(value.`userId`) +
+            FfiConverterInt.allocationSize(value.`date`) +
+            FfiConverterOptionalString.allocationSize(value.`reactionEmoticon`) +
+            FfiConverterLong.allocationSize(value.`reactionDocumentId`) +
+            FfiConverterBoolean.allocationSize(value.`blocked`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`username`) +
+            FfiConverterOptionalString.allocationSize(value.`avatarCacheKey`)
+    )
+
+    override fun write(value: StoryViewerDto, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`userId`, buf)
+            FfiConverterInt.write(value.`date`, buf)
+            FfiConverterOptionalString.write(value.`reactionEmoticon`, buf)
+            FfiConverterLong.write(value.`reactionDocumentId`, buf)
+            FfiConverterBoolean.write(value.`blocked`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`username`, buf)
+            FfiConverterOptionalString.write(value.`avatarCacheKey`, buf)
+    }
+}
+
+
+
+data class StoryViewsListDto (
+    var `count`: kotlin.Int
+    ,
+    var `viewsCount`: kotlin.Int
+    ,
+    var `forwardsCount`: kotlin.Int
+    ,
+    var `reactionsCount`: kotlin.Int
+    ,
+    var `viewers`: List<StoryViewerDto>
+    ,
+    var `nextOffset`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStoryViewsListDto: FfiConverterRustBuffer<StoryViewsListDto> {
+    override fun read(buf: ByteBuffer): StoryViewsListDto {
+        return StoryViewsListDto(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterSequenceTypeStoryViewerDto.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StoryViewsListDto) = (
+            FfiConverterInt.allocationSize(value.`count`) +
+            FfiConverterInt.allocationSize(value.`viewsCount`) +
+            FfiConverterInt.allocationSize(value.`forwardsCount`) +
+            FfiConverterInt.allocationSize(value.`reactionsCount`) +
+            FfiConverterSequenceTypeStoryViewerDto.allocationSize(value.`viewers`) +
+            FfiConverterOptionalString.allocationSize(value.`nextOffset`)
+    )
+
+    override fun write(value: StoryViewsListDto, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`count`, buf)
+            FfiConverterInt.write(value.`viewsCount`, buf)
+            FfiConverterInt.write(value.`forwardsCount`, buf)
+            FfiConverterInt.write(value.`reactionsCount`, buf)
+            FfiConverterSequenceTypeStoryViewerDto.write(value.`viewers`, buf)
+            FfiConverterOptionalString.write(value.`nextOffset`, buf)
     }
 }
 
@@ -20455,6 +20851,34 @@ public object FfiConverterSequenceTypeRequestPeerTargetDto: FfiConverterRustBuff
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSavedDialogDto: FfiConverterRustBuffer<List<SavedDialogDto>> {
+    override fun read(buf: ByteBuffer): List<SavedDialogDto> {
+        val len = buf.getInt()
+        return List<SavedDialogDto>(len) {
+            FfiConverterTypeSavedDialogDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SavedDialogDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSavedDialogDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SavedDialogDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSavedDialogDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSavedGifDto: FfiConverterRustBuffer<List<SavedGifDto>> {
     override fun read(buf: ByteBuffer): List<SavedGifDto> {
         val len = buf.getInt()
@@ -20931,6 +21355,34 @@ public object FfiConverterSequenceTypeStickerPackDto: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeStoryAlbumDto: FfiConverterRustBuffer<List<StoryAlbumDto>> {
+    override fun read(buf: ByteBuffer): List<StoryAlbumDto> {
+        val len = buf.getInt()
+        return List<StoryAlbumDto>(len) {
+            FfiConverterTypeStoryAlbumDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StoryAlbumDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStoryAlbumDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StoryAlbumDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStoryAlbumDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeStoryDto: FfiConverterRustBuffer<List<StoryDto>> {
     override fun read(buf: ByteBuffer): List<StoryDto> {
         val len = buf.getInt()
@@ -20949,6 +21401,34 @@ public object FfiConverterSequenceTypeStoryDto: FfiConverterRustBuffer<List<Stor
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeStoryDto.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStoryViewerDto: FfiConverterRustBuffer<List<StoryViewerDto>> {
+    override fun read(buf: ByteBuffer): List<StoryViewerDto> {
+        val len = buf.getInt()
+        return List<StoryViewerDto>(len) {
+            FfiConverterTypeStoryViewerDto.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StoryViewerDto>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStoryViewerDto.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StoryViewerDto>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStoryViewerDto.write(it, buf)
         }
     }
 }
@@ -29478,6 +29958,193 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
         FfiConverterString.lower(`prompt`),
         FfiConverterLong.lower(`emojiId`),
         FfiConverterBoolean.lower(`displayAuthor`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Deletes the whole Saved Messages sublist history of one peer.
+         */
+    @Throws(MtprotoException::class) fun `deleteSavedHistory`(`handle`: kotlin.ULong, `peerId`: kotlin.Long)
+        =
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_delete_saved_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+
+
+
+        /**
+         * Stories inside one album of a peer profile.
+         */
+    @Throws(MtprotoException::class) fun `getAlbumStories`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `albumId`: kotlin.Int): List<StoryDto> {
+            return FfiConverterSequenceTypeStoryDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_album_stories(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`albumId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Unread archived chats as reported by the server `dialogFolder` entry;
+         * `None` when the server did not report it (never a fabricated zero).
+         */
+    @Throws(MtprotoException::class) fun `getArchiveUnreadChats`(`handle`: kotlin.ULong): kotlin.Int? {
+            return FfiConverterOptionalInt.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_archive_unread_chats(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Cloud password hint for the 2FA login step; `None` when unset.
+         */
+    @Throws(MtprotoException::class) fun `getPasswordHint`(`handle`: kotlin.ULong): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_password_hint(
+
+
+        FfiConverterULong.lower(`handle`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Saved-music tracks on a peer profile (`users.getSavedMusic`).
+         * `peer_id` 0 means the signed-in account itself. Documents are indexed
+         * so `set_profile_music` can save or remove a listed track.
+         */
+    @Throws(MtprotoException::class) fun `getPeerProfileMusic`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `offset`: kotlin.Int, `limit`: kotlin.Int): List<ProfileMusicTrackDto> {
+            return FfiConverterSequenceTypeProfileMusicTrackDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_peer_profile_music(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`offset`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Saved Messages sublists, paged by the cursor of the previous page
+         * (all-zero cursor for the first page).
+         */
+    @Throws(MtprotoException::class) fun `getSavedDialogs`(`handle`: kotlin.ULong, `offsetDate`: kotlin.Int, `offsetId`: kotlin.Int, `offsetPeerId`: kotlin.Long, `limit`: kotlin.Int): SavedDialogsPageDto {
+            return FfiConverterTypeSavedDialogsPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_saved_dialogs(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterInt.lower(`offsetDate`),
+        FfiConverterInt.lower(`offsetId`),
+        FfiConverterLong.lower(`offsetPeerId`),
+        FfiConverterInt.lower(`limit`),_status)
+}
+    )
+    }
+
+
+        /**
+         * History of one Saved Messages sublist peer.
+         */
+    @Throws(MtprotoException::class) fun `getSavedHistory`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `limit`: kotlin.Int, `offsetId`: kotlin.Int): HistoryPageDto {
+            return FfiConverterTypeHistoryPageDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_saved_history(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterInt.lower(`offsetId`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `getStoryAlbums`(`handle`: kotlin.ULong, `peerId`: kotlin.Long): List<StoryAlbumDto> {
+            return FfiConverterSequenceTypeStoryAlbumDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_story_albums(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Viewers of one own story, paged by `offset` (empty for the first page).
+         * `peer_id` 0 means the signed-in account itself.
+         */
+    @Throws(MtprotoException::class) fun `getStoryViewsList`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `storyId`: kotlin.Int, `offset`: kotlin.String, `limit`: kotlin.Int, `justContacts`: kotlin.Boolean, `reactionsFirst`: kotlin.Boolean, `forwardsFirst`: kotlin.Boolean): StoryViewsListDto {
+            return FfiConverterTypeStoryViewsListDto.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_get_story_views_list(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterInt.lower(`storyId`),
+        FfiConverterString.lower(`offset`),
+        FfiConverterInt.lower(`limit`),
+        FfiConverterBoolean.lower(`justContacts`),
+        FfiConverterBoolean.lower(`reactionsFirst`),
+        FfiConverterBoolean.lower(`forwardsFirst`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Reorders pinned Saved Messages sublists to `peer_ids` order.
+         */
+    @Throws(MtprotoException::class) fun `reorderPinnedSavedDialogs`(`handle`: kotlin.ULong, `peerIds`: List<kotlin.Long>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_reorder_pinned_saved_dialogs(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterSequenceLong.lower(`peerIds`),_status)
+}
+    )
+    }
+
+
+    @Throws(MtprotoException::class) fun `toggleSavedDialogPin`(`handle`: kotlin.ULong, `peerId`: kotlin.Long, `pinned`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCallWithError(MtprotoException) { _status ->
+    UniffiLib.uniffi_monogram_mtproto_fn_func_toggle_saved_dialog_pin(
+
+
+        FfiConverterULong.lower(`handle`),
+        FfiConverterLong.lower(`peerId`),
+        FfiConverterBoolean.lower(`pinned`),_status)
 }
     )
     }

@@ -702,7 +702,34 @@ fun ChatsContent(
     // local slice only covers loaded dialogs, so the badge takes the
     // server total when it is larger; null means not reported.
     var archiveUnreadChats by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(component) {
+    // The server total goes stale after archive/unarchive/read, so it is
+    // refetched periodically while the list is active and shortly after
+    // the local archived slice changes. Each fetch is a pinned-dialogs
+    // RPC, so the slice trigger is debounced and the period is a minute.
+    val archivedSignature =
+        remember(archivedSlice) {
+            archivedSlice.joinToString(";") {
+                "${it.id.value}:${it.unreadCount}:${it.muted}:${it.unreadMark}"
+            }
+        }
+    LaunchedEffect(component, listActive) {
+        if (!listActive) return@LaunchedEffect
+        while (isActive) {
+            val result = component.storiesClient.getArchiveUnreadChats()
+            if (result is id.vern.xgram.core.common.Outcome.Ok) {
+                archiveUnreadChats = result.value
+            }
+            delay(60_000)
+        }
+    }
+    var archiveSignatureSeen by remember { mutableStateOf(false) }
+    LaunchedEffect(component, listActive, archivedSignature) {
+        if (!listActive) return@LaunchedEffect
+        if (!archiveSignatureSeen) {
+            archiveSignatureSeen = true
+            return@LaunchedEffect
+        }
+        delay(1_500)
         val result = component.storiesClient.getArchiveUnreadChats()
         if (result is id.vern.xgram.core.common.Outcome.Ok) {
             archiveUnreadChats = result.value

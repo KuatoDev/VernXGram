@@ -51,6 +51,7 @@ import id.vern.xgram.core.models.Story
 import id.vern.xgram.core.models.StoryAlbum
 import id.vern.xgram.core.models.StoryMediaKind
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.LoopingVideo
 import id.vern.xgram.feature.profile.R
 import id.vern.xgram.network.bridge.MtprotoClient
 
@@ -409,6 +410,16 @@ private fun StoryAlbumSheet(
                                                 .height(320.dp)
                                                 .padding(top = 8.dp),
                                             contentScale = ContentScale.Fit,
+                                        )
+                                    } else if (story.mediaKind == StoryMediaKind.Video) {
+                                        LoopingVideo(
+                                            file = file,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(320.dp)
+                                                .padding(top = 8.dp),
+                                            loop = true,
+                                            muted = false,
                                         )
                                     }
                                 }
