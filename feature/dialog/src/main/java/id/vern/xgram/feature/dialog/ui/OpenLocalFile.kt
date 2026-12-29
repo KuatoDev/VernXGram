@@ -75,15 +75,23 @@ internal fun fileForExternalView(source: File, displayName: String): File {
 
 internal fun needsUnknownSources(context: Context, mime: String): Boolean {
     if (mime != APK_MIME) return false
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        !context.packageManager.canRequestPackageInstalls()
-    } else {
-        @Suppress("DEPRECATION")
-        Settings.Secure.getInt(
-            context.contentResolver,
-            Settings.Secure.INSTALL_NON_MARKET_APPS,
-            0,
-        ) != 1
+    return try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            !context.packageManager.canRequestPackageInstalls()
+        } else {
+            @Suppress("DEPRECATION")
+            Settings.Secure.getInt(
+                context.contentResolver,
+                Settings.Secure.INSTALL_NON_MARKET_APPS,
+                0,
+            ) != 1
+        }
+    } catch (e: SecurityException) {
+        // canRequestPackageInstalls() throws when REQUEST_INSTALL_PACKAGES is
+        // not declared. Never crash the tap: hand the APK to the system
+        // installer, which enforces unknown sources itself.
+        AppLog.warn("file", "canRequestPackageInstalls denied: ${e.message}")
+        false
     }
 }
 

@@ -87,7 +87,12 @@ internal fun DocumentBubble(
         if (needsUnknownSources(
                 context, mimeFromName(name)
             )
-        ) return@rememberLauncherForActivityResult
+        ) {
+            // Still not allowed after the settings trip: say so instead of
+            // silently doing nothing; tapping again retries the request.
+            openFailed = true
+            return@rememberLauncherForActivityResult
+        }
         scope.launch { openFailed = !openDownloadedFile(context, local, name) }
     }
     Row(
