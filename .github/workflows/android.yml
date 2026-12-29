@@ -87,7 +87,7 @@ jobs:
           KEYSTORE: ${{ secrets.KEYSTORE }}
         run: |
           set +x
-          if [ -n "$GOOGLE_SERVICES" ]; then
+          if [ -n "$GOOGLE_SERVICES" ] && printf '%s' "$GOOGLE_SERVICES" | grep -q 'id.vern.zetagram'; then
             printf '%s\n' "$GOOGLE_SERVICES" > app/google-services.json
           fi
           if [ -n "$KEYS" ]; then
