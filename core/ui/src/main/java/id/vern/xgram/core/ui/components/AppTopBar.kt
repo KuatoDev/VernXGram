@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RenderEffect
-import androidx.compose.ui.graphics.asAndroidRenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -110,13 +109,18 @@ private fun vibrancyColorMatrix(): FloatArray {
 
 /** Vibrancy then blur, the Aplikasi-HD top bar effect order. API 31+. */
 @RequiresApi(Build.VERSION_CODES.S)
-fun AppTopBarDefaults.blurRenderEffect(radiusPx: Float): RenderEffect {
+private fun AppTopBarDefaults.blurAndroidRenderEffect(radiusPx: Float): AndroidRenderEffect {
     val vibrancy = AndroidRenderEffect.createColorFilterEffect(
         ColorMatrixColorFilter(android.graphics.ColorMatrix(vibrancyColorMatrix())),
     )
     val blur = AndroidRenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP)
-    return AndroidRenderEffect.createChainEffect(blur, vibrancy).asComposeRenderEffect()
+    return AndroidRenderEffect.createChainEffect(blur, vibrancy)
 }
+
+/** Vibrancy then blur, the Aplikasi-HD top bar effect order. API 31+. */
+@RequiresApi(Build.VERSION_CODES.S)
+fun AppTopBarDefaults.blurRenderEffect(radiusPx: Float): RenderEffect =
+    blurAndroidRenderEffect(radiusPx).asComposeRenderEffect()
 
 private const val TopBarRefractionShader = """
 uniform shader content;
@@ -182,7 +186,7 @@ half4 main(float2 coord) {
 /** Refractive lens after vibrancy and blur, the Aplikasi-HD order. API 33+. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun lensRenderEffect(
-    inner: RenderEffect,
+    inner: AndroidRenderEffect,
     shader: RuntimeShader,
     widthPx: Float,
     heightPx: Float,
@@ -198,8 +202,7 @@ private fun lensRenderEffect(
     shader.setFloatUniform("refractionAmount", -refractionAmountPx)
     shader.setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
     val lens = AndroidRenderEffect.createRuntimeShaderEffect(shader, "content")
-    return AndroidRenderEffect.createChainEffect(lens, inner.asAndroidRenderEffect())
-        .asComposeRenderEffect()
+    return AndroidRenderEffect.createChainEffect(lens, inner).asComposeRenderEffect()
 }
 
 @SuppressLint("NewApi")
@@ -264,7 +267,7 @@ fun AppTopBarSurface(
                         }
                     }
                     .graphicsLayer {
-                        val blurEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
+                        val blurEffect = AppTopBarDefaults.blurAndroidRenderEffect(blurRadiusPx)
                         renderEffect = if (lensShader != null) {
                             lensRenderEffect(
                                 inner = blurEffect,
@@ -277,7 +280,7 @@ fun AppTopBarSurface(
                                 depthEffect = true,
                             )
                         } else {
-                            blurEffect
+                            blurEffect.asComposeRenderEffect()
                         }
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
