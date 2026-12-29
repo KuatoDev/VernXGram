@@ -1267,13 +1267,26 @@ private fun ProfileVideoEditor(
                 Text(stringResource(R.string.profile_extras_profile_video_pick))
             }
             copyError?.let { message ->
-                Spacer(Modifier.height(12.dp))
-                EditErrorCard(
-                    title = stringResource(R.string.profile_extras_error_video_title),
-                    message = message,
-                    premiumAction = stringResource(
-                        R.string.profile_extras_profile_video,
-                    ),
+                AppAlertDialog(
+                    onDismissRequest = { copyError = null },
+                    title = {
+                        Text(
+                            stringResource(
+                                R.string.profile_extras_error_video_title,
+                            ),
+                        )
+                    },
+                    text = {
+                        Text(
+                            editErrorBody(
+                                message = message,
+                                premiumAction = stringResource(
+                                    R.string.profile_extras_profile_video,
+                                ),
+                            ),
+                        )
+                    },
+                    confirmButton = {},
                 )
             }
         }

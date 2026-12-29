@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.AppScaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -69,6 +69,7 @@ internal fun ProfileEditScreen(
     avatarFile: File?,
     saving: Boolean,
     error: String?,
+    onClearError: () -> Unit,
     onDismiss: () -> Unit,
     onSave: (String, String, String, String, UploadItem?) -> Unit,
     extrasState: ProfileExtrasStore.State = ProfileExtrasStore.State(),
@@ -241,20 +242,6 @@ internal fun ProfileEditScreen(
                                 )
                             }
                         }
-                        val shownError = copyError ?: error
-                        shownError?.let { message ->
-                            Spacer(Modifier.height(12.dp))
-                            EditErrorCard(
-                                title = stringResource(
-                                    if (copyError != null) {
-                                        R.string.profile_edit_error_photo_title
-                                    } else {
-                                        R.string.profile_edit_error_save_title
-                                    },
-                                ),
-                                message = message,
-                            )
-                        }
                     }
                 }
                 item(key = "extras") {
@@ -266,6 +253,29 @@ internal fun ProfileEditScreen(
                 }
             }
         }
+    }
+    val shownError = copyError ?: error
+    shownError?.let { message ->
+        AppAlertDialog(
+            onDismissRequest = {
+                if (copyError != null) copyError = null else onClearError()
+            },
+            title = {
+                Text(
+                    stringResource(
+                        if (copyError != null) {
+                            R.string.profile_edit_error_photo_title
+                        } else {
+                            R.string.profile_edit_error_save_title
+                        },
+                    ),
+                )
+            },
+            text = {
+                Text(editErrorBody(message = message, premiumAction = null))
+            },
+            confirmButton = {},
+        )
     }
 }
 
@@ -334,52 +344,6 @@ internal fun editErrorBody(message: String, premiumAction: String?): String {
     }
     return message.lines().joinToString("\n") { line ->
         if (isPremiumRequiredMessage(line)) premiumText else line
-    }
-}
-
-/**
- * A failure shown as a person reads it: a headed error card titled for
- * what actually failed (saving, copying media), holding [editErrorBody],
- * never a bare red line.
- */
-@Composable
-internal fun EditErrorCard(
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-    premiumAction: String? = null,
-    action: @Composable (() -> Unit)? = null,
-) {
-    val body = editErrorBody(message, premiumAction)
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.ErrorOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            action?.let {
-                Spacer(Modifier.height(12.dp))
-                it()
-            }
-        }
     }
 }
 
