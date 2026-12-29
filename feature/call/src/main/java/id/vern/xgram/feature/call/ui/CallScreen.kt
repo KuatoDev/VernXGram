@@ -83,6 +83,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
@@ -634,7 +635,7 @@ fun CallScreen(component: CallComponent, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalFadingEdges().verticalScroll(rememberScrollState()),
                 ) {
                     when {
                         contactsLoading -> CircularProgressIndicator()

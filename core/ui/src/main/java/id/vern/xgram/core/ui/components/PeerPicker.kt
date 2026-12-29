@@ -179,7 +179,7 @@ fun PeerPickerSheet(
                     closeLabel = searchCloseLabel,
                 )
             }
-            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges()) {
                 content()
             }
             footer?.invoke()

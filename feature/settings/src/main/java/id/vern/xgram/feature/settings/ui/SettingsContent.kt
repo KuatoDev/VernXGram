@@ -85,6 +85,7 @@ import id.vern.xgram.core.ui.components.navSettingsTitleKey
 import id.vern.xgram.core.ui.components.navSharedBounds
 import id.vern.xgram.core.ui.components.navSpringSpec
 import id.vern.xgram.core.ui.components.rememberAvatarVideoPoster
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.rememberCacheGeneration
 import id.vern.xgram.core.ui.rememberEnsuredFile
 import id.vern.xgram.core.ui.rememberStrippedPreview
@@ -1026,7 +1027,7 @@ internal fun SettingsPageList(
         modifier = modifier
             .fillMaxSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
-            .widthIn(max = 720.dp),
+            .widthIn(max = 720.dp).verticalFadingEdges(),
         contentPadding = PaddingValues(
             start = 16.dp,
             top = innerPadding.calculateTopPadding() + 8.dp,

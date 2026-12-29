@@ -44,6 +44,7 @@ import id.vern.xgram.core.models.NearbyResult
 import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.PeerAvatar
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.currentLocationFix
 import id.vern.xgram.feature.chats.R
 import kotlinx.coroutines.launch
@@ -296,7 +297,7 @@ internal fun NearbySheet(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f).verticalFadingEdges(),
                     ) {
                         if (people.isNotEmpty()) {
                             item(key = "people-header", contentType = "header") {

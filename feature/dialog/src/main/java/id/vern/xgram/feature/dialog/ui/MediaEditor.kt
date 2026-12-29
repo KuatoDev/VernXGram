@@ -92,6 +92,8 @@ import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -315,7 +317,7 @@ internal fun MediaEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 120.dp, max = 240.dp)
-                        .verticalScroll(rememberScrollState())
+                        .verticalFadingEdges().verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     EditorToolPanel(item = item, state = state, tool = effectiveTool)
@@ -831,7 +833,7 @@ private fun EditorToolPanel(item: UploadItem, state: ItemEditState, tool: Editor
 
         EditorTool.Sticker -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 stickerChoices.forEach { emoji ->

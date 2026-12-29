@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.models.StickerPack
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.network.bridge.MtprotoClient
 
@@ -153,7 +154,7 @@ internal fun StickerPackSheet(
                             state = gridState,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 420.dp),
+                                .heightIn(max = 420.dp).verticalFadingEdges(),
                         horizontalArrangement = Arrangement.spacedBy(packGap),
                         verticalArrangement = Arrangement.spacedBy(packGap),
                         contentPadding = packPadding,

@@ -47,6 +47,7 @@ import id.vern.xgram.core.models.TextEntity
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.AppStatusBanner
 import id.vern.xgram.core.ui.components.AppSyncStatus
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyIconButton
 import id.vern.xgram.core.ui.menu.AppMenuItem
 import id.vern.xgram.core.ui.menu.AppMenuPopup
@@ -222,7 +223,7 @@ internal fun ScheduledQueueScreen(
             },
         ) { headerHeight ->
             LazyColumn(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().verticalFadingEdges(),
                 contentPadding = PaddingValues(
                     start = padding.calculateStartPadding(layoutDirection),
                     top = headerHeight + 8.dp,

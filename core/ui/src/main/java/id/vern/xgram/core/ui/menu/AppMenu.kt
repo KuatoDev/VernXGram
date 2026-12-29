@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import id.vern.xgram.core.ui.animationsEnabled
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.ifAnimations
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ScrollState
@@ -174,7 +175,7 @@ fun AppMenuSurface(
             modifier =
                 Modifier
                     .padding(AppMenuDefaults.ContainerPadding)
-                    .then(if (scrollState != null) Modifier.verticalScroll(scrollState) else Modifier),
+                    .then(if (scrollState != null) Modifier.verticalFadingEdges().verticalScroll(scrollState) else Modifier),
             verticalArrangement =
                 if (scrollState != null) {
                     Arrangement.Top

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.models.Chat
@@ -221,7 +222,7 @@ private fun ReplyElsewhereDialog(
                     loaded != null -> LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 280.dp),
+                            .heightIn(max = 280.dp).verticalFadingEdges(),
                     ) {
                         items(loaded, key = { it.id.value }) { chat ->
                             Row(

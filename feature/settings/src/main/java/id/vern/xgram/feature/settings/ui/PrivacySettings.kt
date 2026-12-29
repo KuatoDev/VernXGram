@@ -43,6 +43,8 @@ import id.vern.xgram.core.ui.components.PeerPickerRow
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.components.SectionHeader
 import id.vern.xgram.core.ui.components.SettingsCard
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.settings.PrivacySettingsStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -76,7 +78,7 @@ private fun PrivacySettingsBody(component: SettingsComponent) {
                     }
                 } else {
                     LazyRow(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -145,7 +147,7 @@ private fun PrivacySettingsBody(component: SettingsComponent) {
                             closeLabel = stringResource(R.string.settings_privacy_picker_search_clear),
                         )
                         LazyColumn(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(),
                         ) {
                         items(
                             state.blocked.filter { peer ->
@@ -664,7 +666,7 @@ private fun PrivacyExceptionsSheet(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f).verticalFadingEdges(),
         ) {
             if (shownUsers.isNotEmpty()) {
                 item(key = "exception-users-header") {

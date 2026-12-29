@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import id.vern.xgram.core.common.Outcome
@@ -118,7 +120,7 @@ private fun StickersGifsBody(component: SettingsComponent) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+                .horizontalFadingEdges().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TabChip(
@@ -256,7 +258,7 @@ private fun GifGrid(
         columns = GridCells.Adaptive(minSize = 96.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 420.dp),
+            .heightIn(max = 420.dp).verticalFadingEdges(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(vertical = 4.dp),
@@ -685,7 +687,7 @@ private fun StickerGrid(
         columns = GridCells.Adaptive(minSize = 80.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 420.dp),
+            .heightIn(max = 420.dp).verticalFadingEdges(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(vertical = 4.dp),

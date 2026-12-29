@@ -49,6 +49,7 @@ import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.core.ui.components.SectionHeader
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsStaggerScope
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.profile.ProfileExtrasStore
 import id.vern.xgram.feature.profile.R
 import id.vern.xgram.network.http.MediaRepository
@@ -165,7 +166,7 @@ internal fun ProfileEditScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .imePadding(),
+                    .imePadding().verticalFadingEdges(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,

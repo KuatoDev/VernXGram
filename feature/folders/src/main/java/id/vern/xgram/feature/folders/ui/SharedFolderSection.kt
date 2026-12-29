@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.common.telegram.TelegramError
@@ -242,7 +243,7 @@ fun SharedFolderSection(
                         closeLabel = stringResource(R.string.folders_clear_search),
                     )
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp).verticalFadingEdges(),
                     ) {
                     items(
                         updates.filter { chat ->

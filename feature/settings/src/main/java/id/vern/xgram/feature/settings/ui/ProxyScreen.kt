@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.ui.components.AppModalSheet
@@ -193,7 +194,7 @@ internal fun ProxyScreen(
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .verticalScroll(rememberScrollState())
+                .verticalFadingEdges().verticalScroll(rememberScrollState())
                 .padding(
                     start = 16.dp,
                     top = inner.calculateTopPadding() + topContentPadding + 8.dp,
@@ -538,7 +539,7 @@ private fun ProxyEditor(
         Modifier
             .fillMaxWidth()
             .heightIn(max = sheetMax)
-            .verticalScroll(rememberScrollState())
+            .verticalFadingEdges().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 20.dp),
     ) {

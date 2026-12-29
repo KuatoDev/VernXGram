@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.chats.ChatsStore
 import id.vern.xgram.feature.chats.R
 import id.vern.xgram.feature.chats.chatPreviewBody
@@ -123,7 +124,7 @@ internal fun ChatPreviewSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 480.dp)
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 16.dp).verticalFadingEdges(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items(

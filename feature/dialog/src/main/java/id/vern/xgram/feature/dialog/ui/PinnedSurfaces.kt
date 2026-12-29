@@ -85,6 +85,7 @@ import id.vern.xgram.core.models.geoPlace
 import id.vern.xgram.core.models.poll
 import id.vern.xgram.core.models.venueCard
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.localizedServiceMessage
 import id.vern.xgram.core.ui.rememberCacheGeneration
 import id.vern.xgram.core.ui.rememberEnsuredFile
@@ -217,7 +218,7 @@ internal fun PinnedMessagesSheet(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 560.dp),
+                .heightIn(max = 560.dp).verticalFadingEdges(),
             contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
         ) {
             itemsIndexed(

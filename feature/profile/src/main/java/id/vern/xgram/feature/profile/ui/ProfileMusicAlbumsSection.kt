@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -123,7 +125,7 @@ internal fun ProfileMusicAlbumsSection(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(vertical = 6.dp),
             )
-            LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+            LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
                 items(shownAlbums, key = { it.id }) { album ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -333,7 +335,7 @@ private fun StoryAlbumSheet(
                         }
                     }
                 }
-                else -> LazyColumn(modifier = Modifier.weight(1f)) {
+                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
                     items(loaded, key = { it.storyId }) { story ->
                         Column(
                             modifier = Modifier

@@ -51,9 +51,11 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import id.vern.xgram.core.ui.R
 import id.vern.xgram.core.ui.components.gatedMotionScheme
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.core.ui.components.mediaTime
 import id.vern.xgram.core.ui.appAnimateFloatAsState
 import id.vern.xgram.core.ui.components.AppModalBottomSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 
 /** Filmstrip thumbnails row for browsing album items. */
 @Composable
@@ -79,7 +81,7 @@ internal fun Filmstrip(
     }
     LazyRow(
         state = listState,
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).horizontalFadingEdges(),
         contentPadding = PaddingValues(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -144,7 +146,7 @@ internal fun AlbumOverview(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 96.dp),
                 state = gridState,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().verticalFadingEdges(),
                 contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

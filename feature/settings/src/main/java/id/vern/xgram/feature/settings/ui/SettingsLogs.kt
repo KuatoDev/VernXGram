@@ -54,6 +54,8 @@ import id.vern.xgram.core.common.DebugLogKind
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.AppTopBarScrollLayout
 import id.vern.xgram.core.ui.components.SearchField
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.settings.R
 import java.io.File
 import java.text.SimpleDateFormat
@@ -162,7 +164,7 @@ internal fun SettingsLogs(
                         placeholder = stringResource(R.string.settings_logs_search),
                         closeLabel = stringResource(R.string.settings_logs_search_clear),
                     )
-            LazyRow(
+            LazyRow(modifier = Modifier.horizontalFadingEdges(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -213,7 +215,7 @@ internal fun SettingsLogs(
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().verticalFadingEdges(),
                     contentPadding = PaddingValues(top = headerHeight),
                 ) {
                     items(events, key = { it.id }) { event ->

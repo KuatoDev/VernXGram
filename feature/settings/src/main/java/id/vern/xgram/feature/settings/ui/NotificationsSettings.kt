@@ -57,6 +57,7 @@ import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
 import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.settings.NotificationsStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -848,7 +849,7 @@ internal fun NotificationChatModeDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 modeSwitch(R.string.settings_notifications_preview, mode.preview) { value ->
                     component.onNotification(NotificationsStore.Intent.SetPeerMode(chatId, mode.copy(preview = value)))
                 }

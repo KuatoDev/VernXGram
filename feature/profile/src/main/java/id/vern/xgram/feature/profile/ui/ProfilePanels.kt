@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.models.ProfileTab
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramLoading
 import id.vern.xgram.core.ui.loading.MonogramLoadingListSize
 import id.vern.xgram.feature.profile.ProfileComponent
@@ -59,7 +60,7 @@ internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePane
     val edgeFadeBrush = remember(edge) { Brush.horizontalGradient(listOf(edge.copy(alpha = 0f), edge)) }
     Box(modifier = Modifier.fillMaxWidth()) {
         LazyRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(start = 4.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
         ) {

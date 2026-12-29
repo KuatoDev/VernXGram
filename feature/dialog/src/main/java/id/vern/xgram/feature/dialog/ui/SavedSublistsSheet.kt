@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -171,7 +172,7 @@ internal fun SavedSublistsSheet(
                         }
                     }
                 }
-                else -> LazyColumn(modifier = Modifier.weight(1f)) {
+                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
                     items(loaded, key = { it.peerId.value }) { dialog ->
                         SavedDialogRow(
                             component = component,
@@ -481,7 +482,7 @@ private fun SavedHistorySheet(
                     }
                 }
                 else -> LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).verticalFadingEdges(),
                     reverseLayout = true,
                 ) {
                     items(loaded, key = { it.id.id }) { message ->

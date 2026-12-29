@@ -64,6 +64,7 @@ import id.vern.xgram.core.models.PollSendSpec
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.animationsEnabled
@@ -136,7 +137,7 @@ internal fun MessageCreationSheet(
             Column(
                 Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 TextField(

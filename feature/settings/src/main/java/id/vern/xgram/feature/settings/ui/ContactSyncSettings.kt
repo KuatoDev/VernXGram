@@ -51,6 +51,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -278,7 +279,7 @@ internal fun ContactSyncSettings(component: SettingsComponent, innerPadding: Pad
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(),
         contentPadding = PaddingValues(
             start = 24.dp,
             top = innerPadding.calculateTopPadding() + 24.dp,

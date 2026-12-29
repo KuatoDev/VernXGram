@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.MonogramPlaceholder
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 /**
@@ -113,7 +115,7 @@ internal fun PickerPlaceholderChips(
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .height(PickerMetrics.ChipRowHeight.dp),
+            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
         contentPadding = PickerChipPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -166,7 +168,7 @@ internal fun PickerSkeleton(
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(spec.cellDp.dp),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).verticalFadingEdges(),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),

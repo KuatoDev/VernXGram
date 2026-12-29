@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -575,7 +576,7 @@ internal fun CacheClearDialog(
             modifier =
                 Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             val kinds = selectableCacheKinds(byKind)

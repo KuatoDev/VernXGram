@@ -86,6 +86,7 @@ import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.R
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.components.AppModalBottomSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 
 internal enum class CaptionDetent { COLLAPSED, HALF, EXPANDED }
 
@@ -345,7 +346,7 @@ private fun CaptionContent(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalFadingEdges().verticalScroll(rememberScrollState())
                 .padding(vertical = 16.dp),
         ) {
             SelectionContainer {
@@ -492,7 +493,7 @@ internal fun MediaInfoSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

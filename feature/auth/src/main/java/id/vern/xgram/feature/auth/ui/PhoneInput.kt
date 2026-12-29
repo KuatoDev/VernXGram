@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.common.Country
 import id.vern.xgram.core.common.CountryManager
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.menu.AppMenuPopup
 import id.vern.xgram.core.ui.menu.AppMenuSurface
 import id.vern.xgram.feature.auth.R
@@ -235,7 +236,7 @@ private fun CountryPicker(
                     HorizontalDivider()
                 }
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 360.dp),
+                    modifier = Modifier.heightIn(max = 360.dp).verticalFadingEdges(),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(matches, key = { it.pickerKey }) { item ->

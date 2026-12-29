@@ -50,6 +50,7 @@ import id.vern.xgram.core.models.InstantViewBlock
 import id.vern.xgram.core.models.InstantViewListItem
 import id.vern.xgram.core.models.InstantViewPages
 import id.vern.xgram.core.models.PeerId
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.network.http.MediaRepository
 import id.vern.xgram.core.ui.AppAnimatedVisibility
@@ -508,7 +509,7 @@ private fun InstantViewPreformatted(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(ivCodeBackground())
-            .horizontalScroll(rememberScrollState())
+            .horizontalFadingEdges().horizontalScroll(rememberScrollState())
             .padding(
                 horizontal = IvSpacing.PreHorizontalPadding,
                 vertical = IvSpacing.PreVerticalPadding,

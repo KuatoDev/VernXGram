@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.gatedMotionScheme
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -401,7 +402,7 @@ internal fun MarkdownEditorScreen(
                                 Column(
                                     Modifier
                                         .fillMaxSize()
-                                        .verticalScroll(rememberScrollState())
+                                        .verticalFadingEdges().verticalScroll(rememberScrollState())
                                         .padding(20.dp),
                                 ) {
                                     Text(
@@ -614,7 +615,7 @@ internal fun MarkdownEditorScreen(
                 Column(
                     Modifier
                         .navigationBarsPadding()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalFadingEdges().verticalScroll(rememberScrollState()),
                 ) {
                     Text(
                         stringResource(R.string.dialog_markdown_format),

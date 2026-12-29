@@ -101,6 +101,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -351,7 +352,7 @@ internal fun InstantViewScreen(
                                 val highlight = state.currentMatch
                                 LazyColumn(
                                     state = listState,
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxSize().verticalFadingEdges(),
                                     contentPadding = PaddingValues(
                                         top = if (showSearch || bleed) 0.dp else barInset,
                                         bottom = 96.dp,

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 internal val DockInset = 16.dp
@@ -170,7 +171,7 @@ internal fun AttachDock(
     Row(
         modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalFadingEdges().horizontalScroll(rememberScrollState())
             .padding(
                 start = DockInset, end = DockInset, top = DockTopPadding,
                 bottom = navBarInset() + 10.dp

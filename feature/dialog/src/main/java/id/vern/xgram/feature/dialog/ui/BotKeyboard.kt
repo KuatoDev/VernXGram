@@ -33,6 +33,7 @@ import id.vern.xgram.core.models.ReplyButtonType
 import id.vern.xgram.core.models.ReplyMarkup
 import id.vern.xgram.core.models.ReplyMarkupKind
 import id.vern.xgram.core.ui.animationsEnabled
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 
 @Composable
 internal fun BotKeyboardGrid(
@@ -103,7 +104,7 @@ internal fun BotCommandMenu(
         Column(
             modifier = Modifier
                 .heightIn(max = 320.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalFadingEdges().verticalScroll(rememberScrollState()),
         ) {
             commands.forEachIndexed { index, command ->
                 if (index > 0) {

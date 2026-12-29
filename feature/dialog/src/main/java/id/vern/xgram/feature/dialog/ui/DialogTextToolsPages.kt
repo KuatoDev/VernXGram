@@ -91,6 +91,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.gatedMotionScheme
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.telegram.TelegramError
 import id.vern.xgram.core.models.AiTextTone
@@ -269,7 +270,7 @@ internal fun DialogTextToolsPages(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -554,7 +555,7 @@ private fun AiComposerPage(
             .widthIn(max = 600.dp)
             .fillMaxWidth()
             .align(Alignment.CenterHorizontally)
-            .verticalScroll(rememberScrollState())
+            .verticalFadingEdges().verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
@@ -781,7 +782,7 @@ private fun TextTonesPage(
     Column(Modifier.fillMaxWidth()) {
       Column(
         Modifier.weight(1f, fill = false).widthIn(max = 600.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
-            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            .verticalFadingEdges().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Text(
@@ -987,7 +988,7 @@ private fun ToneEditor(
                     modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
                 )
                 Column(
-                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())
+                    modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges().verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {

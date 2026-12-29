@@ -52,6 +52,7 @@ import id.vern.xgram.core.ui.components.ItemPosition
 import id.vern.xgram.core.ui.components.SectionHeader
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.settings.AccountStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -305,7 +306,7 @@ private fun ThemeEditorDialog(
                     stringResource(R.string.settings_accent),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(EditorAccents) { color ->
                         Box(
                             Modifier
