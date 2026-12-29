@@ -597,9 +597,12 @@ internal fun LiveWatchView(
         error = null
         val mediaSession = GroupCallSession(
             engine,
-            LiveCallSignaling(client, story.liveCallId, story.liveCallAccessHash) {
-                count -> viewers = count
-            },
+            LiveCallSignaling(
+                client = client,
+                callId = story.liveCallId,
+                accessHash = story.liveCallAccessHash,
+                onParticipants = { count -> viewers = count },
+            ),
         )
         session = mediaSession
         try {

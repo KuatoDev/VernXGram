@@ -20,6 +20,7 @@ import id.vern.xgram.core.models.LinkTrackingCleaner
 import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.ScheduledMessage
 import id.vern.xgram.core.models.StyledText
+import id.vern.xgram.core.models.TextEntities
 import id.vern.xgram.core.models.TextEntity
 import id.vern.xgram.core.ui.AppearanceSettings
 import id.vern.xgram.network.bridge.message.MessageOps
@@ -303,7 +304,7 @@ internal class ScheduledQueueStoreFactory(
                                 id,
                                 action.original.message.date.toInt(),
                                 action.text,
-                                id.vern.xgram.core.models.TextEntities.serialize(action.entities),
+                                TextEntities.serialize(action.entities),
                                 noWebpage = true
                             )
                         }

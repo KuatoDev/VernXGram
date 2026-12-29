@@ -731,7 +731,6 @@ fun ChatsContent(
     }
     val layoutDirection = LocalLayoutDirection.current
 
-    val animations = animationsEnabled()
     AppAnimatedContent(
         targetState = viewingArchive,
         modifier = modifier.fillMaxSize(),

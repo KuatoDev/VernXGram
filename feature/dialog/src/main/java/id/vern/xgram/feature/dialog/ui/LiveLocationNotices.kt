@@ -38,6 +38,7 @@ import id.vern.xgram.core.common.telegram.TelegramError
 import id.vern.xgram.core.models.LiveLocationPhase
 import id.vern.xgram.core.models.LiveLocationSession
 import id.vern.xgram.core.models.MessageId
+import id.vern.xgram.core.ui.R as CoreUiR
 import id.vern.xgram.core.ui.components.toUiMessage
 import id.vern.xgram.core.ui.loading.MonogramBusyIconButton
 import id.vern.xgram.feature.dialog.DialogComponent
@@ -116,7 +117,7 @@ internal fun LiveLocationNotices(
                     )
                 }
                 val problem = error?.toUiMessage()
-                    ?: if (id in failed) stringResource(id.vern.xgram.core.ui.R.string.status_generic) else null
+                    ?: if (id in failed) stringResource(CoreUiR.string.status_generic) else null
                 val subtitle = listOfNotNull(problem ?: status, until).joinToString(" · ")
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,

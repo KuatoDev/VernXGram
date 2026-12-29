@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import id.vern.xgram.R
 import id.vern.xgram.core.common.push.NotificationChannelPlan
 import id.vern.xgram.core.common.push.NotificationLocalStore
 import id.vern.xgram.core.common.push.PushChannelKind
@@ -213,7 +214,7 @@ object NotificationChannels {
             context,
             id,
             if (custom && chatId != 0L) {
-                chatTitle.ifBlank { context.getString(id.vern.xgram.R.string.push_hidden_title) }
+                chatTitle.ifBlank { context.getString(R.string.push_hidden_title) }
             } else {
                 categoryTitle(context, kind, folderId)
             },

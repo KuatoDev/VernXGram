@@ -1351,7 +1351,7 @@ private fun GmReactionsDialog(context: GmContext, onDismiss: () -> Unit) {
             }
         }
         if (context.settings.paidReactionsAvailable) {
-            val paidLabels = listOf<Boolean?>(
+            val paidLabels = listOf<Pair<Boolean?, String>>(
                 null to stringResource(R.string.gm_reactions_paid_keep),
                 true to stringResource(R.string.gm_on),
                 false to stringResource(R.string.gm_off),

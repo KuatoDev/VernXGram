@@ -40,7 +40,9 @@ import org.json.JSONObject
 import id.vern.xgram.BubbleActivity
 import id.vern.xgram.MainActivity
 import id.vern.xgram.R
+import id.vern.xgram.core.common.AppLog
 import id.vern.xgram.core.common.ChatLock
+import id.vern.xgram.core.common.PerfLog
 import id.vern.xgram.core.common.push.BadgeSettings
 import id.vern.xgram.core.common.push.NotificationBadgePlan
 import id.vern.xgram.core.common.push.NotificationBatch
@@ -414,7 +416,7 @@ object NotificationPresenter {
                     lastPostAt[id] = android.os.SystemClock.elapsedRealtime()
                 }
             }
-            id.vern.xgram.core.common.PerfLog.mark(
+            PerfLog.mark(
                 "notification:enqueue",
                 0,
                 "summary=${notification.flags and Notification.FLAG_GROUP_SUMMARY != 0} window_count=$windowCount",
@@ -586,7 +588,7 @@ object NotificationPresenter {
         rewrite: PresentationRef? = null,
     ): PresentationRef? {
         val started =
-            id.vern.xgram.core.common.PerfLog
+            PerfLog
                 .nowMs()
         val saved =
             runCatching {
@@ -666,9 +668,9 @@ object NotificationPresenter {
                     savedAt,
                 )
             }.getOrNull()
-        id.vern.xgram.core.common.PerfLog.mark(
+        PerfLog.mark(
             "notification:presentation_commit",
-            id.vern.xgram.core.common.PerfLog
+            PerfLog
                 .nowMs() - started,
             "success=${saved != null}",
         )
@@ -719,7 +721,7 @@ object NotificationPresenter {
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
-                            id.vern.xgram.core.common.AppLog
+                            AppLog
                                 .warn("notify", "recovery settings unavailable")
                             continue
                         }
@@ -891,7 +893,7 @@ object NotificationPresenter {
             if (!isAuthorized()) return true
             if (activePost()?.extras?.getLong(EXTRA_REVISION) != postedRevision) return false
             if (postPresentation(context, id, replacement).isFailure) {
-                id.vern.xgram.core.common.AppLog
+                AppLog
                     .warn("notify", "recovery post failed; presentation retained")
             }
             false
@@ -1046,7 +1048,7 @@ object NotificationPresenter {
                                     redactSummary(app, accountUserId)
                                 }
                             } else {
-                                id.vern.xgram.core.common.AppLog
+                                AppLog
                                     .warn("notify", "deferred post failed; presentation retained")
                             }
                             confirmPresentation(app, id, replacement, this.ref, badge, accountUserId, retryAttempt, policy)
@@ -1241,12 +1243,12 @@ object NotificationPresenter {
                         file.delete()
                         forgetPresentationTiming(id, ref)
                     } else if (retryAttempt + 1 < MAX_DEFERRED_POST_ATTEMPTS) {
-                        id.vern.xgram.core.common.PerfLog
+                        PerfLog
                             .mark("notification:deferred_retry", 0)
                         queueDeferredPost(context, id, notification, ref, badge, accountUserId, retryAttempt + 1, policy)
                     } else {
                         forgetPresentationTiming(id, ref)
-                        id.vern.xgram.core.common.AppLog
+                        AppLog
                             .warn("notify", "deferred post unconfirmed; presentation retained")
                     }
                 }
@@ -1673,7 +1675,7 @@ object NotificationPresenter {
                 if (hadPresentation) deferredPolicy(accountUserId)?.requestRecovery?.invoke()
             }
             if (posted.isFailure) {
-                id.vern.xgram.core.common.AppLog
+                AppLog
                     .warn("notify", "post failed")
             } else {
                 if (!trackTiming) onPosted?.let { runCatching(it) }
