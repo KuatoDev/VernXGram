@@ -19,6 +19,11 @@ class SettingsSearchIndexTest {
         R.string.settings_notifications_sound to "Sound",
         R.string.settings_premium to "Telegram Premium",
         R.string.settings_archive to "Archive Settings",
+        R.string.settings_theme_catalog to "Theme catalog",
+        R.string.settings_language to "Language",
+        R.string.settings_large_emoji to "Large emoji",
+        R.string.settings_save_to_gallery to "Save to gallery",
+        R.string.settings_call_data_usage to "Less data for calls",
     )
 
     private fun resolved(
@@ -114,6 +119,29 @@ class SettingsSearchIndexTest {
         assertTrue(R.string.settings_notifications_debug in withAll)
         assertTrue(R.string.settings_logs in withAll)
         assertTrue(R.string.settings_debug_stats in withAll)
+    }
+
+    @Test
+    fun relocatedMenusFindTheirNewPages() {
+        val chats = mapOf(
+            "theme catalog" to R.string.settings_theme_catalog,
+            "language" to R.string.settings_language,
+            "large emoji" to R.string.settings_large_emoji,
+        )
+        for ((query, title) in chats) {
+            val results = filterSettingsSearch(resolved(), query)
+            assertEquals(title, results.first().entry.titleRes)
+            assertEquals(SettingsPage.Appearance, results.first().entry.page)
+        }
+        val data = mapOf(
+            "save to gallery" to R.string.settings_save_to_gallery,
+            "less data for calls" to R.string.settings_call_data_usage,
+        )
+        for ((query, title) in data) {
+            val results = filterSettingsSearch(resolved(), query)
+            assertEquals(title, results.first().entry.titleRes)
+            assertEquals(SettingsPage.Data, results.first().entry.page)
+        }
     }
 
     @Test

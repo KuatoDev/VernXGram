@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Collectible color</string>
     <string name="profile_extras_color_background">Background emoji</string>
     <string name="profile_extras_color_background_empty">No background emojis available</string>
+    <string name="profile_edit_error_save_title">Could not save your profile</string>
+    <string name="profile_edit_error_photo_title">Could not copy the selected photo</string>
+    <string name="profile_extras_error_action_title">Could not apply this change</string>
+    <string name="profile_extras_error_video_title">Could not copy the selected video</string>
+    <string name="profile_error_premium_required">This action requires Telegram Premium.</string>
+    <string name="profile_extras_error_premium_required">%1$s requires Telegram Premium.</string>
     <string name="gm_admin_log">Recent actions</string>
     <string name="gm_affiliate">Affiliate program</string>
     <string name="gm_affiliate_commission">Commission %1$.1f%%</string>

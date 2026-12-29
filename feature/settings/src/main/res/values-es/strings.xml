@@ -536,7 +536,6 @@
     <string name="settings_privacy_retry">Reintentar</string>
     <string name="settings_privacy_page_sub">Número de teléfono, última vez, llamadas, usuarios bloqueados, reacción predeterminada</string>
     <string name="settings_privacy_default_reaction_custom">Emoji personalizado</string>
-    <string name="settings_privacy_options">Privacidad</string>
     <string name="settings_privacy_key_phone_number">Número de teléfono</string>
     <string name="settings_privacy_key_added_by_phone">Encontrarme por número de teléfono</string>
     <string name="settings_privacy_key_status_timestamp">Última vez y en línea</string>
@@ -869,6 +868,7 @@
     <string name="settings_account_save">Guardar</string>
     <string name="settings_account_section_profile">Perfil</string>
     <string name="settings_account_section_security">Seguridad</string>
+    <string name="settings_account_retry">Reintentar</string>
     <string name="settings_account_ttl">Eliminar la cuenta si está inactiva durante</string>
     <string name="settings_account_ttl_months">%1$d meses</string>
     <string name="settings_account_ttl_years">%1$d años</string>

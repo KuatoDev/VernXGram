@@ -536,7 +536,6 @@
     <string name="settings_privacy_retry">Կրկնել</string>
     <string name="settings_privacy_page_sub">Հեռախոսահամար, վերջին այցը, զանգեր, բլոկավորված օգտատերեր, լռելյայն ռեակցիա</string>
     <string name="settings_privacy_default_reaction_custom">Հատուկ էմոջի</string>
-    <string name="settings_privacy_options">Գաղտնիություն</string>
     <string name="settings_privacy_key_phone_number">Հեռախոսահամար</string>
     <string name="settings_privacy_key_added_by_phone">Գտնել ինձ հեռախոսահամարով</string>
     <string name="settings_privacy_key_status_timestamp">Վերջին այցը և առցանց</string>
@@ -869,6 +868,7 @@
     <string name="settings_account_save">Պահպանել</string>
     <string name="settings_account_section_profile">Պրոֆիլ</string>
     <string name="settings_account_section_security">Անվտանգություն</string>
+    <string name="settings_account_retry">Կրկնել</string>
     <string name="settings_account_ttl">Ջնջել հաշիվը, եթե անգործ է</string>
     <string name="settings_account_ttl_months">%1$d ամիս</string>
     <string name="settings_account_ttl_years">%1$d տարի</string>

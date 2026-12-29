@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Колекційний колір</string>
     <string name="profile_extras_color_background">Фоновий емодзі</string>
     <string name="profile_extras_color_background_empty">Немає доступних фонових емодзі</string>
+    <string name="profile_edit_error_save_title">Не вдалося зберегти профіль</string>
+    <string name="profile_edit_error_photo_title">Не вдалося скопіювати вибране фото</string>
+    <string name="profile_extras_error_action_title">Не вдалося застосувати цю зміну</string>
+    <string name="profile_extras_error_video_title">Не вдалося скопіювати вибране відео</string>
+    <string name="profile_error_premium_required">Для цієї дії потрібен Telegram Premium.</string>
+    <string name="profile_extras_error_premium_required">Для «%1$s» потрібен Telegram Premium.</string>
     <string name="gm_admin_log">Останні дії</string>
     <string name="gm_affiliate">Партнерська програма</string>
     <string name="gm_affiliate_commission">Комісія %1$.1f%%</string>

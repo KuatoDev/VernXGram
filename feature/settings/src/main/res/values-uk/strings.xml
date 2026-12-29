@@ -538,7 +538,6 @@
     <string name="settings_privacy_retry">Повторити</string>
     <string name="settings_privacy_page_sub">Номер телефону, останній візит, дзвінки, заблоковані користувачі, реакція за замовчуванням</string>
     <string name="settings_privacy_default_reaction_custom">Користувацький емодзі</string>
-    <string name="settings_privacy_options">Конфіденційність</string>
     <string name="settings_privacy_key_phone_number">Номер телефону</string>
     <string name="settings_privacy_key_added_by_phone">Знайти мене за номером телефону</string>
     <string name="settings_privacy_key_status_timestamp">Був(ла) нещодавно та онлайн</string>
@@ -871,6 +870,7 @@
     <string name="settings_account_save">Зберегти</string>
     <string name="settings_account_section_profile">Профіль</string>
     <string name="settings_account_section_security">Безпека</string>
+    <string name="settings_account_retry">Повторити</string>
     <string name="settings_account_ttl">Видаляти обліковий запис за неактивності</string>
     <string name="settings_account_ttl_months">%1$d міс.</string>
     <string name="settings_account_ttl_years">%1$d р.</string>

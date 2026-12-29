@@ -269,6 +269,49 @@ internal fun settingsSearchIndex(
 
         add(
             SettingsSearchEntry(
+                R.string.settings_theme_catalog, R.string.settings_theme_catalog_sub,
+                appearance, SettingsPage.Appearance, "theme catalog themes browse create",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_chat_theme, R.string.settings_chat_theme_sub,
+                appearance, SettingsPage.Appearance, "chat theme wallpaper per chat",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_night_schedule, null,
+                appearance, SettingsPage.Appearance, "auto night mode dark schedule",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_language, null,
+                appearance, SettingsPage.Appearance, "language locale translation interface",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_in_app_browser, null,
+                appearance, SettingsPage.Appearance, "in-app browser open links inside",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_animations, null,
+                appearance, SettingsPage.Appearance, "animations motion effects",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_large_emoji, null,
+                appearance, SettingsPage.Appearance, "large emoji big emoji",
+            ),
+        )
+
+        add(
+            SettingsSearchEntry(
                 R.string.settings_text_tools_translation, null,
                 textTools, SettingsPage.TextTools, "translate translation language",
             ),
@@ -848,6 +891,36 @@ internal fun settingsSearchIndex(
             SettingsSearchEntry(
                 R.string.settings_autoplay_videos, R.string.settings_autoplay_videos_sub,
                 data, SettingsPage.Data, "autoplay videos playback",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_save_to_gallery, null,
+                data, SettingsPage.Data, "save to gallery photos media download",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_download_folder, null,
+                data, SettingsPage.Data, "download folder directory save files",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_keep_media, null,
+                data, SettingsPage.Data, "keep media cache retention forever",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_call_data_usage, null,
+                data, SettingsPage.Data, "less data for calls call data usage",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_streaming, null,
+                data, SettingsPage.Data, "streaming stream videos playback",
             ),
         )
         if (logsEnabled) {

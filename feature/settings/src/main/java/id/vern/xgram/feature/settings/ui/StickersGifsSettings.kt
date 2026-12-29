@@ -1,14 +1,24 @@
 package id.vern.xgram.feature.settings.ui
 
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +28,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Archive
@@ -28,6 +40,8 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,28 +52,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.models.FavoriteSticker
 import id.vern.xgram.core.models.ManagedStickerPack
 import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.SavedGif
 import id.vern.xgram.core.models.StickerPack
+import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.components.EmojiStatusMark
 import id.vern.xgram.core.ui.components.ItemPosition
+import id.vern.xgram.core.ui.components.LoopingVideo
 import id.vern.xgram.core.ui.components.SectionHeader
 import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.core.ui.components.SettingsCardRow
+import id.vern.xgram.core.ui.components.animationsEnabled
+import id.vern.xgram.core.ui.components.listStaggerDelayMillis
+import id.vern.xgram.core.ui.videoFile
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
 import id.vern.xgram.feature.settings.StickersGifsStore
@@ -112,14 +136,6 @@ private fun StickersGifsBody(component: SettingsComponent) {
                 selected = tab == StickersGifsTab.Trending,
                 onClick = { tabName = StickersGifsTab.Trending.name },
             )
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
             TabChip(
                 label = stringResource(R.string.settings_stickers_tab_archived),
                 selected = tab == StickersGifsTab.Archived,
@@ -154,22 +170,26 @@ private fun StickersGifsBody(component: SettingsComponent) {
                 Text(stringResource(R.string.settings_stickers_retry))
             }
         }
-        when (tab) {
-            StickersGifsTab.Gifs -> GifsTab(component, state)
-            StickersGifsTab.Packs -> PacksTab(component, state)
-            StickersGifsTab.Trending -> ManagedPacksTab(
-                component = component,
-                state = state,
-                packs = state.trendingPacks,
-                emptyText = stringResource(R.string.settings_stickers_trending_empty),
-            )
-            StickersGifsTab.Archived -> ManagedPacksTab(
-                component = component,
-                state = state,
-                packs = state.archivedPacks,
-                emptyText = stringResource(R.string.settings_stickers_archived_empty),
-            )
-            StickersGifsTab.Favorites -> FavoritesTab(component, state)
+        AppAnimatedContent(targetState = tab, label = "stickers-gifs-tab") { current ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+                when (current) {
+                    StickersGifsTab.Gifs -> GifsTab(component, state)
+                    StickersGifsTab.Packs -> PacksTab(component, state)
+                    StickersGifsTab.Trending -> ManagedPacksTab(
+                        component = component,
+                        state = state,
+                        packs = state.trendingPacks,
+                        emptyText = stringResource(R.string.settings_stickers_trending_empty),
+                    )
+                    StickersGifsTab.Archived -> ManagedPacksTab(
+                        component = component,
+                        state = state,
+                        packs = state.archivedPacks,
+                        emptyText = stringResource(R.string.settings_stickers_archived_empty),
+                    )
+                    StickersGifsTab.Favorites -> FavoritesTab(component, state)
+                }
+            }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -195,6 +215,7 @@ private fun GifsTab(component: SettingsComponent, state: StickersGifsStore.State
             mediaRepository = component.mediaRepository,
             busyKey = state.busyKey,
             remove = true,
+            play = true,
             onToggle = { gif ->
                 component.onStickersGifs(
                     StickersGifsStore.Intent.SetSavedGif(gif.documentId, unsave = true),
@@ -211,6 +232,7 @@ private fun GifsTab(component: SettingsComponent, state: StickersGifsStore.State
             mediaRepository = component.mediaRepository,
             busyKey = state.busyKey,
             remove = false,
+            play = false,
             onToggle = { gif ->
                 component.onStickersGifs(
                     StickersGifsStore.Intent.SetSavedGif(gif.documentId, unsave = false),
@@ -226,8 +248,10 @@ private fun GifGrid(
     mediaRepository: MediaRepository?,
     busyKey: String?,
     remove: Boolean,
+    play: Boolean,
     onToggle: (SavedGif) -> Unit,
 ) {
+    val animations = animationsEnabled()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 96.dp),
         modifier = Modifier
@@ -237,32 +261,73 @@ private fun GifGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(vertical = 4.dp),
     ) {
-        items(gifs, key = { it.documentId }) { gif ->
+        itemsIndexed(gifs, key = { _, gif -> gif.documentId }) { index, gif ->
             GifCell(
                 gif = gif,
                 mediaRepository = mediaRepository,
                 busy = busyKey == "gif:${gif.documentId}",
                 remove = remove,
+                play = play && index < MaxPlayingGifs,
                 onToggle = { onToggle(gif) },
+                modifier = Modifier.animateItem(
+                    fadeInSpec = if (animations) {
+                        tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))
+                    } else {
+                        null
+                    },
+                    fadeOutSpec = if (animations) tween(durationMillis = 140) else null,
+                    placementSpec = if (animations) {
+                        spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                            visibilityThreshold = IntOffset.VisibilityThreshold,
+                        )
+                    } else {
+                        null
+                    },
+                ),
             )
         }
     }
 }
 
+/** Same decoder budget the dialog GIF picker uses on low-RAM devices. */
+private const val MaxPlayingGifs = 8
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GifCell(
     gif: SavedGif,
     mediaRepository: MediaRepository?,
     busy: Boolean,
     remove: Boolean,
+    play: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    var full by remember(mediaRepository, gif.documentId) { mutableStateOf<File?>(null) }
     var poster by remember(mediaRepository, gif.documentId) { mutableStateOf<File?>(null) }
+    var menuOpen by remember(gif.documentId) { mutableStateOf(false) }
     LaunchedEffect(mediaRepository, gif.documentId) {
         val repo = mediaRepository ?: return@LaunchedEffect
         val thumbKey = gif.thumbCacheKey ?: mediaThumbCacheKey(gif.cacheKey)
-        poster = repo.cachedFile(thumbKey) ?: repo.cachedFile(gif.cacheKey)
-        if (poster == null) {
+        // The stripped thumb is only a placeholder: it is a few dozen pixels
+        // wide and reads as blur stretched over the cell. The full document
+        // is what the dialog GIF picker renders, so load that instead.
+        poster = repo.cachedFile(thumbKey)
+        full = repo.cachedFile(gif.cacheKey)
+        if (full == null) {
+            val result = repo.ensureIndexedMedia(
+                PeerId(gif.documentId),
+                0,
+                gif.cacheKey,
+                thumb = false,
+                priority = MediaPriority.GIF_GRID_EDGE,
+                mediaKind = "gif",
+            )
+            if (result is Outcome.Ok) full = result.value
+        }
+        if (full == null && poster == null) {
             val result = repo.ensureIndexedMedia(
                 PeerId(gif.documentId),
                 0,
@@ -274,54 +339,99 @@ private fun GifCell(
             if (result is Outcome.Ok) poster = result.value
         }
     }
+    val local = full
+    val isVideo by produceState(false, local) {
+        value = withContext(Dispatchers.IO) { videoFile(local) }
+    }
+    val frame by produceState<Bitmap?>(null, local, isVideo) {
+        value = if (local != null && isVideo) {
+            withContext(Dispatchers.IO) { gifFrame(local) }
+        } else {
+            null
+        }
+    }
     Box(
-        modifier = Modifier
-            .size(96.dp)
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .combinedClickable(
+                enabled = !busy,
+                onClick = {},
+                onLongClick = { menuOpen = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        if (poster != null) {
-            AsyncImage(
+        when {
+            local != null && isVideo && play -> LoopingVideo(
+                file = local,
+                modifier = Modifier.fillMaxSize(),
+            )
+            frame != null -> Image(
+                bitmap = frame!!.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+            local != null && !isVideo -> AsyncImage(
+                model = local,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+            poster != null -> AsyncImage(
                 model = poster,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
             )
-        } else {
-            Icon(
+            else -> Icon(
                 Icons.Outlined.Gif,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(
-            onClick = onToggle,
-            enabled = !busy,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .background(
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                    MaterialTheme.shapes.small,
-                ),
-        ) {
-            if (busy) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp))
-            } else {
-                Icon(
-                    if (remove) Icons.Outlined.Delete else Icons.Outlined.Add,
-                    contentDescription = stringResource(
-                        if (remove) {
-                            R.string.settings_stickers_gif_remove
-                        } else {
-                            R.string.settings_stickers_gif_save
-                        },
-                    ),
-                )
-            }
+        if (busy) {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(
+                            if (remove) {
+                                R.string.settings_stickers_gif_remove
+                            } else {
+                                R.string.settings_stickers_gif_save
+                            },
+                        ),
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        if (remove) Icons.Outlined.Delete else Icons.Outlined.Add,
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    menuOpen = false
+                    onToggle()
+                },
+            )
         }
     }
 }
+
+private fun gifFrame(file: File): Bitmap? = runCatching {
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(file.absolutePath)
+        retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+    } finally {
+        retriever.release()
+    }
+}.getOrNull()
 
 @Composable
 private fun PacksTab(component: SettingsComponent, state: StickersGifsStore.State) {

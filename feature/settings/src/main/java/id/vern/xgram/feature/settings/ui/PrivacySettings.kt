@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -270,14 +268,10 @@ private fun PrivacyOptionsSection(
     state: PrivacySettingsStore.State,
 ) {
     var editing by remember { mutableStateOf<EditingExceptions?>(null) }
-    SectionHeader(stringResource(R.string.settings_privacy_options))
-    privacyKeyOrder.forEachIndexed { index, key ->
-        if (index > 0) {
-            Spacer(Modifier.height(12.dp))
-        }
+    privacyKeyOrder.forEach { key ->
+        SectionHeader(stringResource(privacyKeyLabel(key)))
         SettingsCard(position = ItemPosition.STANDALONE) {
             PrivacyOptionRow(
-                key = key,
                 value = state.privacy[key],
                 loading = key in state.privacyLoading,
                 saving = key in state.privacySaving,
@@ -373,7 +367,6 @@ private fun PrivacyOptionsSection(
 
 @Composable
 private fun PrivacyOptionRow(
-    key: PrivacyKey,
     value: PrivacySettingsValue?,
     loading: Boolean,
     saving: Boolean,
@@ -387,11 +380,6 @@ private fun PrivacyOptionRow(
     onRetry: () -> Unit,
 ) {
     Column(modifier = Modifier.padding(vertical = 12.dp)) {
-        Text(
-            text = stringResource(privacyKeyLabel(key)),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
         if (value == null) {
             if (loading) {
                 CircularProgressIndicator(modifier = Modifier.padding(16.dp))

@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Zberateľská farba</string>
     <string name="profile_extras_color_background">Emoji pozadia</string>
     <string name="profile_extras_color_background_empty">Žiadne emoji pozadia nie sú dostupné</string>
+    <string name="profile_edit_error_save_title">Profil sa nepodarilo uložiť</string>
+    <string name="profile_edit_error_photo_title">Vybranú fotografiu sa nepodarilo skopírovať</string>
+    <string name="profile_extras_error_action_title">Túto zmenu sa nepodarilo použiť</string>
+    <string name="profile_extras_error_video_title">Vybrané video sa nepodarilo skopírovať</string>
+    <string name="profile_error_premium_required">Táto akcia vyžaduje Telegram Premium.</string>
+    <string name="profile_extras_error_premium_required">%1$s vyžaduje Telegram Premium.</string>
     <string name="gm_admin_log">Nedávne akcie</string>
     <string name="gm_affiliate">Partnerský program</string>
     <string name="gm_affiliate_commission">Provízia %1$.1f%%</string>

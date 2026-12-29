@@ -91,23 +91,61 @@ class ProfileExtrasStoreTest {
         }
     }
 
+    @Test
+    fun actionFailureNamesTheActionAndLoadFailureDoesNot() = runTest {
+        val client = StubClient()
+        val store = ProfileExtrasStoreFactory(DefaultStoreFactory(), client).create()
+        try {
+            store.accept(ProfileExtrasStore.Intent.Refresh)
+            advanceUntilIdle()
+            client.failEmojiStatus = true
+            store.accept(
+                ProfileExtrasStore.Intent.SetEmojiStatus(
+                    EmojiStatusOption(documentId = 5L),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals("PREMIUM_ACCOUNT_REQUIRED", store.state.error)
+            assertEquals("emoji-status", store.state.errorActionKey)
+            client.failEmojiStatus = false
+            client.failExtrasLoad = true
+            store.accept(ProfileExtrasStore.Intent.Refresh)
+            advanceUntilIdle()
+            assertEquals("offline", store.state.error)
+            assertNull(store.state.errorActionKey)
+        } finally {
+            store.dispose()
+        }
+    }
+
     private class StubClient : MtprotoClient {
         var reordered: List<String> = emptyList()
         var emojiStatusDocumentId: Long? = null
         var emojiStatusCollectibleId: Long? = null
         var emojiStatusUntil: Int? = null
+        var failEmojiStatus: Boolean = false
+        var failExtrasLoad: Boolean = false
 
-        override suspend fun getSelfProfileExtras() = Outcome.Ok(
-            SelfProfileExtras(
-                birthdayDay = 2,
-                birthdayMonth = 3,
-                savedMusic = ProfileMusicTrack(documentId = 8L, title = "saved"),
-                usernames = listOf(
-                    AccountUsername("main", active = true, editable = true),
-                    AccountUsername("collectible", active = true, editable = false),
-                ),
-            ),
-        )
+        override suspend fun getSelfProfileExtras(): Outcome<SelfProfileExtras> =
+            if (failExtrasLoad) {
+                Outcome.Err("offline")
+            } else {
+                Outcome.Ok(
+                    SelfProfileExtras(
+                        birthdayDay = 2,
+                        birthdayMonth = 3,
+                        savedMusic = ProfileMusicTrack(documentId = 8L, title = "saved"),
+                        usernames = listOf(
+                            AccountUsername("main", active = true, editable = true),
+                            AccountUsername(
+                                "collectible",
+                                active = true,
+                                editable = false,
+                            ),
+                        ),
+                    ),
+                )
+            }
 
         override suspend fun getEmojiStatusOptions() =
             Outcome.Ok(listOf(EmojiStatusOption(documentId = 5L)))
@@ -120,7 +158,11 @@ class ProfileExtrasStoreTest {
             emojiStatusDocumentId = documentId
             emojiStatusCollectibleId = collectibleId
             emojiStatusUntil = until
-            return Outcome.Ok(true)
+            return if (failEmojiStatus) {
+                Outcome.Err("PREMIUM_ACCOUNT_REQUIRED")
+            } else {
+                Outcome.Ok(true)
+            }
         }
 
         override suspend fun getDefaultBackgroundEmojis() = Outcome.Ok(listOf(42L))

@@ -521,6 +521,11 @@ internal fun LazyListScope.dataItems(
             },
         )
     }
+    item { Spacer(Modifier.height(8.dp)) }
+    item(key = "data-section-storage") {
+        SectionHeader(stringResource(R.string.settings_section_storage))
+    }
+    item(key = "data-storage-menu") { DataStorageMenuCard() }
 }
 
 internal fun storageKindLabel(kind: String): Int =

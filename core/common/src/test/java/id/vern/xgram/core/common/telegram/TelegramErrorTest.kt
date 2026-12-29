@@ -160,6 +160,16 @@ class TelegramErrorTest {
     }
 
     @Test
+    fun tlDecodeFailureIsHumanAndKeepsSession() {
+        val error = TelegramError.parse("Unknown constructor 0x9a3d8c6d at byte 0")
+
+        assertEquals(TelegramError.Kind.Generic, error.kind)
+        assertEquals("TL_DECODE_FAILED", error.type)
+        assertFalse(error.message.contains("0x9a3d8c6d"))
+        assertFalse(error.requiresReauth)
+    }
+
+    @Test
     fun updatesQueueOverflowIsNetworkRecoveryFailure() {
         val error = TelegramError.parse("updates queue overflow; recovery required")
 

@@ -536,7 +536,6 @@
     <string name="settings_privacy_retry">Tekrar dene</string>
     <string name="settings_privacy_page_sub">Telefon numarası, son görülme, aramalar, engellenen kullanıcılar, varsayılan tepki</string>
     <string name="settings_privacy_default_reaction_custom">Özel emoji</string>
-    <string name="settings_privacy_options">Gizlilik</string>
     <string name="settings_privacy_key_phone_number">Telefon numarası</string>
     <string name="settings_privacy_key_added_by_phone">Telefon numarasıyla beni bul</string>
     <string name="settings_privacy_key_status_timestamp">Son görülme ve çevrimiçi</string>
@@ -869,6 +868,7 @@
     <string name="settings_account_save">Kaydet</string>
     <string name="settings_account_section_profile">Profil</string>
     <string name="settings_account_section_security">Güvenlik</string>
+    <string name="settings_account_retry">Yeniden dene</string>
     <string name="settings_account_ttl">Şu süre etkin değilse hesabı sil</string>
     <string name="settings_account_ttl_months">%1$d ay</string>
     <string name="settings_account_ttl_years">%1$d yıl</string>

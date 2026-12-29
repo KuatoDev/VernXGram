@@ -4773,7 +4773,7 @@ pub fn create_theme(
 
 #[uniffi::export]
 pub fn get_chat_themes(handle: u64) -> Result<Vec<crate::ChatThemeDto>, MtprotoError> {
-    mono_proto_client::account::get_chat_themes(handle)
+    crate::chat_themes::get_chat_themes(handle)
 }
 
 #[uniffi::export]

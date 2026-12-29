@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Koleksiyonluk renk</string>
     <string name="profile_extras_color_background">Arka plan emojisi</string>
     <string name="profile_extras_color_background_empty">Kullanılabilir arka plan emojisi yok</string>
+    <string name="profile_edit_error_save_title">Profiliniz kaydedilemedi</string>
+    <string name="profile_edit_error_photo_title">Seçilen fotoğraf kopyalanamadı</string>
+    <string name="profile_extras_error_action_title">Bu değişiklik uygulanamadı</string>
+    <string name="profile_extras_error_video_title">Seçilen video kopyalanamadı</string>
+    <string name="profile_error_premium_required">Bu işlem Telegram Premium gerektirir.</string>
+    <string name="profile_extras_error_premium_required">%1$s, Telegram Premium gerektirir.</string>
     <string name="gm_admin_log">Son eylemler</string>
     <string name="gm_affiliate">Ortaklık programı</string>
     <string name="gm_affiliate_commission">Komisyon %1$.1f%%</string>

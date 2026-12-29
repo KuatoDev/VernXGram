@@ -750,6 +750,7 @@ fun SettingsContent(
                             val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
                             SettingsPageList(innerPadding) {
                                 appearanceItems(
+                                    component = component,
                                     appearance = appearance,
                                     activeAccountUserId = component.activeAccountUserId,
                                     onOpenWallpaper = { component.openPage(SettingsPage.Wallpaper) },

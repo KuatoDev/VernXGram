@@ -536,7 +536,6 @@
     <string name="settings_privacy_retry">Retry</string>
     <string name="settings_privacy_page_sub">Phone number, last seen, calls, blocked users, default reaction</string>
     <string name="settings_privacy_default_reaction_custom">Custom emoji</string>
-    <string name="settings_privacy_options">Privacy</string>
     <string name="settings_privacy_key_phone_number">Phone number</string>
     <string name="settings_privacy_key_added_by_phone">Find me by phone number</string>
     <string name="settings_privacy_key_status_timestamp">Last seen &amp; online</string>
@@ -869,6 +868,7 @@
     <string name="settings_account_save">Save</string>
     <string name="settings_account_section_profile">Profile</string>
     <string name="settings_account_section_security">Security</string>
+    <string name="settings_account_retry">Retry</string>
     <string name="settings_account_ttl">Delete account if inactive for</string>
     <string name="settings_account_ttl_months">%1$d months</string>
     <string name="settings_account_ttl_years">%1$d years</string>

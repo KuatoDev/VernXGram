@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">コレクティブルカラー</string>
     <string name="profile_extras_color_background">背景絵文字</string>
     <string name="profile_extras_color_background_empty">利用できる背景絵文字がありません</string>
+    <string name="profile_edit_error_save_title">プロフィールを保存できませんでした</string>
+    <string name="profile_edit_error_photo_title">選択した写真をコピーできませんでした</string>
+    <string name="profile_extras_error_action_title">この変更を適用できませんでした</string>
+    <string name="profile_extras_error_video_title">選択した動画をコピーできませんでした</string>
+    <string name="profile_error_premium_required">この操作には Telegram Premium が必要です。</string>
+    <string name="profile_extras_error_premium_required">%1$s には Telegram Premium が必要です。</string>
     <string name="gm_admin_log">最近のアクション</string>
     <string name="gm_affiliate">アフィリエイト</string>
     <string name="gm_affiliate_commission">手数料 %1$.1f%%</string>

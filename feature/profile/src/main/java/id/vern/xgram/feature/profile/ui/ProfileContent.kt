@@ -1,8 +1,13 @@
 package id.vern.xgram.feature.profile.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -330,18 +335,43 @@ fun ProfileContent(
         dialog = managementDialog,
         onDialogChange = { managementDialog = it },
     )
-    if (showEdit && profile != null && profile.isSelf) {
-        val extrasState by component.extrasState.collectAsStateWithLifecycle()
-        ProfileEditDialog(
-            profile = profile,
-            saving = state.editSaving,
-            error = state.editError,
-            onDismiss = { showEdit = false },
-            onSave = component::onSaveSelfProfile,
-            extrasState = extrasState,
-            mediaRepository = component.mediaRepository,
-            onExtrasIntent = component::onProfileExtras,
-        )
+    // Edit profile is a full screen over the own profile, the way Telegram
+    // navigates to it, not a dialog. Back closes the screen first.
+    BackHandler(enabled = showEdit && !state.editSaving) { showEdit = false }
+    val editAnimations = animationsEnabled()
+    AnimatedVisibility(
+        visible = showEdit && profile != null && profile.isSelf,
+        enter = if (editAnimations) {
+            slideInVertically(
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f),
+                initialOffsetY = { it / 6 },
+            ) + fadeIn(tween(220))
+        } else {
+            fadeIn(tween(0))
+        },
+        exit = if (editAnimations) {
+            slideOutVertically(
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f),
+                targetOffsetY = { it / 6 },
+            ) + fadeOut(tween(180))
+        } else {
+            fadeOut(tween(0))
+        },
+    ) {
+        if (profile != null) {
+            val extrasState by component.extrasState.collectAsStateWithLifecycle()
+            ProfileEditScreen(
+                profile = profile,
+                avatarFile = avatarFile,
+                saving = state.editSaving,
+                error = state.editError,
+                onDismiss = { showEdit = false },
+                onSave = component::onSaveSelfProfile,
+                extrasState = extrasState,
+                mediaRepository = component.mediaRepository,
+                onExtrasIntent = component::onProfileExtras,
+            )
+        }
     }
     if (showAvatar) {
         MediaPreviewViewer(

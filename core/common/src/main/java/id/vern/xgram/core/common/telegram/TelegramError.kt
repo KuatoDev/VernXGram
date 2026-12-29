@@ -104,6 +104,7 @@ data class TelegramError(
         ): TelegramError {
             val trimmed = raw.trim().removePrefix("v1=").trim()
             localSkip(trimmed)?.let { return it }
+            tlDecodeFailure(trimmed)?.let { return it }
             parseSessionInvalidated(trimmed)?.let { return it }
             transportKind(trimmed)?.let { kind ->
                 val hit = match("Timeout") ?: match("MSG_WAIT_TIMEOUT")
@@ -273,6 +274,36 @@ data class TelegramError(
                 argument = null,
                 kind = Kind.Media,
                 description = raw,
+                recognized = false,
+            )
+        }
+
+        /**
+         * The native TL codec could not decode a server response (for
+         * example `Unknown constructor 0x9a3d8c6d at byte 0`). The session
+         * is intact and other data stays valid, so this is neither a
+         * network failure nor a raw string for the user; the constructor
+         * id stays in the native failure log line.
+         */
+        private fun tlDecodeFailure(raw: String): TelegramError? {
+            val lower = raw.lowercase()
+            val decodeFailure =
+                lower.startsWith("unknown constructor 0x") ||
+                    lower.startsWith("unexpected end of input at byte") ||
+                    lower.startsWith("nonzero tl padding at byte") ||
+                    lower.startsWith("invalid tl byte-string") ||
+                    lower.startsWith("non-canonical tl byte-string") ||
+                    lower.startsWith("invalid utf-8 string at byte")
+            if (!decodeFailure) return null
+            return TelegramError(
+                httpCode = 0,
+                type = "TL_DECODE_FAILED",
+                pattern = null,
+                argument = null,
+                kind = Kind.Generic,
+                description =
+                    "Telegram sent data this version of the app could not read. " +
+                        "Try again, and update the app if it keeps happening.",
                 recognized = false,
             )
         }

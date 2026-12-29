@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">收藏版颜色</string>
     <string name="profile_extras_color_background">背景表情</string>
     <string name="profile_extras_color_background_empty">没有可用的背景表情</string>
+    <string name="profile_edit_error_save_title">无法保存您的个人资料</string>
+    <string name="profile_edit_error_photo_title">无法复制所选照片</string>
+    <string name="profile_extras_error_action_title">无法应用此更改</string>
+    <string name="profile_extras_error_video_title">无法复制所选视频</string>
+    <string name="profile_error_premium_required">此操作需要 Telegram Premium。</string>
+    <string name="profile_extras_error_premium_required">%1$s 需要 Telegram Premium。</string>
     <string name="gm_admin_log">最近的操作</string>
     <string name="gm_affiliate">联盟计划</string>
     <string name="gm_affiliate_commission">佣金 %1$.1f%%</string>

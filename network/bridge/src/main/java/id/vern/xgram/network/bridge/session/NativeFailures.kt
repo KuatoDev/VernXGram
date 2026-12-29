@@ -67,6 +67,12 @@ internal fun nativeFailureLogLine(error: TelegramError, raw: String = ""): Strin
         "msg_key" in lower -> "message_key"
         "invalid mtproto" in lower -> "invalid_packet"
         "unknown mtproto constructor" in lower -> "unknown_constructor"
+        lower.startsWith("unknown constructor 0x") -> "tl_decode_unknown_constructor"
+        lower.startsWith("unexpected end of input at byte") ||
+                lower.startsWith("nonzero tl padding at byte") ||
+                lower.startsWith("invalid tl byte-string") ||
+                lower.startsWith("non-canonical tl byte-string") ||
+                lower.startsWith("invalid utf-8 string at byte") -> "tl_decode_failed"
         "rpc timeout" in lower -> "rpc_timeout"
         "connection closed" in lower -> "socket_closed"
         "reset" in lower -> "socket_reset"
@@ -78,6 +84,7 @@ internal fun nativeFailureLogLine(error: TelegramError, raw: String = ""): Strin
         else -> "unclassified"
     }
     val constructor = UNKNOWN_NATIVE_CONSTRUCTOR.matchEntire(raw)?.groupValues?.get(1)
+        ?: TL_DECODE_CONSTRUCTOR.matchEntire(raw)?.groupValues?.get(1)
     val badMessageCode = BAD_NATIVE_MESSAGE.find(raw)?.groupValues?.get(1)
     val reason = SESSION_INVALIDATED.find(raw)?.groupValues?.get(1)?.uppercase()
     val rpcFailure = if (error.recognized) null else SAFE_RPC_FAILURE.matchEntire(raw)
@@ -139,4 +146,8 @@ internal val BAD_NATIVE_MESSAGE = Regex("^bad_msg_notification ([0-9]{1,3})(?:\\
 
 internal val UNKNOWN_NATIVE_CONSTRUCTOR = Regex(
     "unknown MTProto constructor (0x[0-9a-fA-F]{8}); updates recovery required",
+)
+
+internal val TL_DECODE_CONSTRUCTOR = Regex(
+    "Unknown constructor (0x[0-9a-fA-F]{8}) at byte [0-9]+",
 )

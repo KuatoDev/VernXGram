@@ -27,30 +27,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Animation
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Keyboard
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Stream
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material.icons.outlined.Web
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,8 +91,8 @@ import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
 
 private enum class AccountDialog {
-    Qr, TwoStep, Passcode, Delete, Phone, Language, Night, Ttl, ChatTheme,
-    InviteQr, Import, Export, KeepMedia, CallData,
+    Qr, TwoStep, Passcode, Delete, Phone, Ttl,
+    InviteQr, Import, Export,
 }
 
 @Composable
@@ -122,7 +111,6 @@ internal fun AccountSettings(
     LaunchedEffect(component) {
         AccountLocalSettings.install(context)
         component.onAccount(AccountStore.Intent.Refresh)
-        component.onAccount(AccountStore.Intent.RefreshThemes)
     }
 
     val exportFailedText = stringResource(R.string.settings_export_failed)
@@ -154,28 +142,6 @@ internal fun AccountSettings(
                     component.onAccount(AccountStore.Intent.LocalError(exportFailedText))
                 }
             }
-        }
-    }
-    // API 24-28 has no scoped-storage gallery insert: Save to gallery
-    // needs WRITE_EXTERNAL_STORAGE, requested when the toggle turns on.
-    // Denied leaves the toggle off instead of saved-but-not-applied.
-    val galleryPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) AccountLocalSettings.setSaveToGallery(true)
-    }
-    val folderLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree(),
-    ) { uri: Uri? ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-                )
-            }
-            AccountLocalSettings.setDownloadFolder(uri.toString())
         }
     }
     var importChat by remember { mutableStateOf<Chat?>(null) }
@@ -224,12 +190,22 @@ internal fun AccountSettings(
         }
         state.error?.let { error ->
             item(key = "account-error") {
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(
+                        text = error,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    SettingsSecondaryButton(
+                        onClick = {
+                            component.onAccount(AccountStore.Intent.Refresh)
+                            component.onAccount(AccountStore.Intent.RefreshThemes)
+                        },
+                        enabled = !state.loading,
+                    ) {
+                        Text(stringResource(R.string.settings_account_retry))
+                    }
+                }
             }
         }
         state.message?.let { message ->
@@ -382,124 +358,6 @@ internal fun AccountSettings(
                 )
             }
         }
-
-        item(key = "account-section-appearance") {
-            SectionHeader(stringResource(R.string.settings_theme))
-        }
-        item(key = "account-appearance") {
-            SettingsCard(position = ItemPosition.STANDALONE) {
-                AccountRow(
-                    icon = Icons.Outlined.Palette,
-                    title = stringResource(R.string.settings_theme_catalog),
-                    subtitle = stringResource(R.string.settings_theme_catalog_sub),
-                    onClick = { component.openPage(id.vern.xgram.feature.settings.SettingsPage.Themes) },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Palette,
-                    title = stringResource(R.string.settings_chat_theme),
-                    subtitle = stringResource(R.string.settings_chat_theme_sub),
-                    onClick = { dialog = AccountDialog.ChatTheme },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Language,
-                    title = stringResource(R.string.settings_language),
-                    subtitle = languageLabel(local.languageTag),
-                    onClick = { dialog = AccountDialog.Language },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Bedtime,
-                    title = stringResource(R.string.settings_night_schedule),
-                    subtitle = if (local.nightSchedule) {
-                        "${formatMinutes(local.nightStartMinutes)}–" +
-                            formatMinutes(local.nightEndMinutes)
-                    } else {
-                        stringResource(R.string.settings_two_step_off)
-                    },
-                    onClick = { dialog = AccountDialog.Night },
-                )
-                AccountDivider()
-                AccountSwitchRow(
-                    icon = Icons.Outlined.Web,
-                    title = stringResource(R.string.settings_in_app_browser),
-                    checked = local.inAppBrowser,
-                    onCheckedChange = AccountLocalSettings::setInAppBrowser,
-                )
-            }
-        }
-
-        item(key = "account-section-data") {
-            SectionHeader(stringResource(R.string.settings_data))
-        }
-        item(key = "account-data") {
-            SettingsCard(position = ItemPosition.STANDALONE) {
-                AccountSwitchRow(
-                    icon = Icons.Outlined.Animation,
-                    title = stringResource(R.string.settings_animations),
-                    checked = local.animations,
-                    onCheckedChange = AccountLocalSettings::setAnimations,
-                )
-                AccountDivider()
-                AccountSwitchRow(
-                    icon = Icons.Outlined.EmojiEmotions,
-                    title = stringResource(R.string.settings_large_emoji),
-                    checked = local.largeEmoji,
-                    onCheckedChange = AccountLocalSettings::setLargeEmoji,
-                )
-                AccountDivider()
-                AccountSwitchRow(
-                    icon = Icons.Outlined.PhotoLibrary,
-                    title = stringResource(R.string.settings_save_to_gallery),
-                    checked = local.saveToGallery,
-                    onCheckedChange = { enabled ->
-                        val needsLegacyPermission = enabled &&
-                            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q &&
-                            androidx.core.content.ContextCompat.checkSelfPermission(
-                                context,
-                                android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                        if (needsLegacyPermission) {
-                            galleryPermissionLauncher.launch(
-                                android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                            )
-                        } else {
-                            AccountLocalSettings.setSaveToGallery(enabled)
-                        }
-                    },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Folder,
-                    title = stringResource(R.string.settings_download_folder),
-                    subtitle = downloadFolderLabel(local.downloadFolder)
-                        ?: stringResource(R.string.settings_download_folder_default),
-                    onClick = { folderLauncher.launch(null) },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Storage,
-                    title = stringResource(R.string.settings_keep_media),
-                    subtitle = keepMediaLabel(local.keepMediaDays),
-                    onClick = { dialog = AccountDialog.KeepMedia },
-                )
-                AccountDivider()
-                AccountRow(
-                    icon = Icons.Outlined.Call,
-                    title = stringResource(R.string.settings_call_data_usage),
-                    subtitle = callDataLabel(local.callDataUsage),
-                    onClick = { dialog = AccountDialog.CallData },
-                )
-                AccountDivider()
-                AccountSwitchRow(
-                    icon = Icons.Outlined.Stream,
-                    title = stringResource(R.string.settings_streaming),
-                    checked = local.streaming,
-                    onCheckedChange = AccountLocalSettings::setStreaming,
-                )
-            }
-        }
     }
 
     when (dialog) {
@@ -547,22 +405,12 @@ internal fun AccountSettings(
             codeSent = state.changePhoneHash != null,
             onDismiss = { dialog = null },
         )
-        AccountDialog.Language -> LanguageDialog(onDismiss = { dialog = null })
-        AccountDialog.Night -> NightDialog(
-            local = local,
-            onDismiss = { dialog = null },
-        )
         AccountDialog.Ttl -> TtlDialog(
             currentDays = state.ttlDays,
             onConfirm = {
                 component.onAccount(AccountStore.Intent.SetTtlDays(it))
                 dialog = null
             },
-            onDismiss = { dialog = null },
-        )
-        AccountDialog.ChatTheme -> ChatThemeDialog(
-            component = component,
-            state = state,
             onDismiss = { dialog = null },
         )
         AccountDialog.Import -> ChatPickerDialog(
@@ -582,22 +430,6 @@ internal fun AccountSettings(
             incomplete = state.chatsIncomplete,
             onPick = { chat ->
                 component.onAccount(AccountStore.Intent.ExportData(chat.id))
-                dialog = null
-            },
-            onDismiss = { dialog = null },
-        )
-        AccountDialog.KeepMedia -> KeepMediaDialog(
-            local = local,
-            onDismiss = { dialog = null },
-        )
-        AccountDialog.CallData -> ChoiceDialog(
-            title = stringResource(R.string.settings_call_data_usage),
-            options = listOf("never", "wifi", "mobile", "always").map {
-                it to callDataLabel(it)
-            },
-            selected = local.callDataUsage,
-            onPick = {
-                AccountLocalSettings.setCallDataUsage(it)
                 dialog = null
             },
             onDismiss = { dialog = null },
@@ -636,7 +468,7 @@ internal fun accountMessageText(message: String): String = stringResource(
 )
 
 @Composable
-private fun AccountRow(
+internal fun AccountRow(
     icon: ImageVector,
     title: String,
     subtitle: String?,
@@ -661,7 +493,7 @@ private fun AccountRow(
 }
 
 @Composable
-private fun AccountSwitchRow(
+internal fun AccountSwitchRow(
     icon: ImageVector,
     title: String,
     checked: Boolean,
@@ -686,7 +518,7 @@ private fun AccountSwitchRow(
 }
 
 @Composable
-private fun AccountDivider() {
+internal fun AccountDivider() {
     Box(
         Modifier
             .fillMaxWidth()
@@ -1400,7 +1232,7 @@ private fun ChangePhoneDialog(
 }
 
 @Composable
-private fun LanguageDialog(onDismiss: () -> Unit) {
+internal fun LanguageDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val local by AccountLocalSettings.state.collectAsStateWithLifecycle()
     val languages = listOf(
@@ -1442,7 +1274,7 @@ internal fun applyAppLanguage(context: android.content.Context, tag: String) {
 }
 
 @Composable
-private fun NightDialog(
+internal fun NightDialog(
     local: AccountLocalSettings.State,
     onDismiss: () -> Unit,
 ) {
@@ -1504,7 +1336,7 @@ private fun NightDialog(
 }
 
 @Composable
-private fun KeepMediaDialog(
+internal fun KeepMediaDialog(
     local: AccountLocalSettings.State,
     onDismiss: () -> Unit,
 ) {
@@ -1554,7 +1386,7 @@ private fun KeepMediaDialog(
 }
 
 @Composable
-private fun ChatThemeDialog(
+internal fun ChatThemeDialog(
     component: SettingsComponent,
     state: AccountStore.State,
     onDismiss: () -> Unit,
@@ -1718,7 +1550,7 @@ private fun ttlLabel(days: Int): String = when {
 }
 
 /** Human name of the picked SAF tree, or null when no folder is picked. */
-private fun downloadFolderLabel(folder: String): String? {
+internal fun downloadFolderLabel(folder: String): String? {
     if (folder.isBlank()) return null
     val segment = runCatching { Uri.parse(folder).lastPathSegment }.getOrNull()
         ?.substringAfterLast(':')
@@ -1728,14 +1560,14 @@ private fun downloadFolderLabel(folder: String): String? {
 }
 
 @Composable
-private fun keepMediaLabel(days: Int): String = if (days == 0) {
+internal fun keepMediaLabel(days: Int): String = if (days == 0) {
     stringResource(R.string.settings_keep_media_forever)
 } else {
     stringResource(R.string.settings_keep_media_days, days)
 }
 
 @Composable
-private fun callDataLabel(value: String): String = stringResource(
+internal fun callDataLabel(value: String): String = stringResource(
     when (value) {
         "never" -> R.string.settings_call_data_never
         "wifi" -> R.string.settings_call_data_wifi
@@ -1746,7 +1578,7 @@ private fun callDataLabel(value: String): String = stringResource(
 )
 
 @Composable
-private fun languageLabel(tag: String): String = when (tag) {
+internal fun languageLabel(tag: String): String = when (tag) {
     "" -> stringResource(R.string.settings_language_system)
     "en" -> "English"
     "es" -> "Español"

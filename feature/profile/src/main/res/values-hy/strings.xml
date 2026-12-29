@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Հավաքածուի գույն</string>
     <string name="profile_extras_color_background">Ֆոնի էմոջի</string>
     <string name="profile_extras_color_background_empty">Հասանելի ֆոնի էմոջիներ չկան</string>
+    <string name="profile_edit_error_save_title">Չհաջողվեց պահպանել ձեր պրոֆիլը</string>
+    <string name="profile_edit_error_photo_title">Չհաջողվեց պատճենել ընտրված լուսանկարը</string>
+    <string name="profile_extras_error_action_title">Չհաջողվեց կիրառել այս փոփոխությունը</string>
+    <string name="profile_extras_error_video_title">Չհաջողվեց պատճենել ընտրված տեսանյութը</string>
+    <string name="profile_error_premium_required">Այս գործողությունը պահանջում է Telegram Premium։</string>
+    <string name="profile_extras_error_premium_required">%1$s-ը պահանջում է Telegram Premium։</string>
     <string name="gm_admin_log">Վերջին գործողություններ</string>
     <string name="gm_affiliate">Գործընկերային ծրագիր</string>
     <string name="gm_affiliate_commission">Միջնորդավճար %1$.1f%%</string>

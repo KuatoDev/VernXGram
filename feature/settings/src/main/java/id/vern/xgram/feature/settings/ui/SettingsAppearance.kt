@@ -100,11 +100,13 @@ import id.vern.xgram.core.ui.menu.AppMenuPopup
 import id.vern.xgram.core.ui.menu.AppMenuSurface
 import id.vern.xgram.core.ui.theme.accentSwatch
 import id.vern.xgram.feature.settings.R
+import id.vern.xgram.feature.settings.SettingsComponent
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.appAnimateColorAsState
 
 internal fun LazyListScope.appearanceItems(
+    component: SettingsComponent,
     appearance: AppearanceState,
     activeAccountUserId: Long?,
     onOpenWallpaper: () -> Unit,
@@ -166,8 +168,10 @@ internal fun LazyListScope.appearanceItems(
             )
             SettingsCardDivider()
             DynamicColorRow(appearance)
+            ColorThemeMenuRows(component)
         }
     }
+    item(key = "chats-menu-message") { ChatMenuMessage(component) }
 
     item { SectionHeader(stringResource(R.string.settings_accent)) }
     item {
@@ -343,10 +347,15 @@ internal fun LazyListScope.appearanceItems(
             )
         }
     }
+
+    item(key = "chats-section-appearance") {
+        SectionHeader(stringResource(R.string.settings_chat))
+    }
+    item(key = "chats-appearance-menu") { AppearanceMenuCard() }
 }
 
 @Composable
-private fun SettingsCardDivider() {
+internal fun SettingsCardDivider() {
     Box(
         modifier = Modifier
             .padding(start = 16.dp)

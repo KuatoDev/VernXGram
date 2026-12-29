@@ -41,6 +41,9 @@ interface ProfileExtrasStore :
         val loading: Boolean = false,
         val busyKey: String? = null,
         val error: String? = null,
+        // Which editor action failed, in busyKey terms; null means the
+        // error came from loading, so the card can title itself by context.
+        val errorActionKey: String? = null,
         val loaded: Boolean = false,
     )
 }
@@ -61,10 +64,11 @@ internal class ProfileExtrasStoreFactory(
         CoroutineExecutor<ProfileExtrasStore.Intent, Nothing, ProfileExtrasStore.State, ProfileExtrasStore.State, Nothing>() {
         override fun executeIntent(intent: ProfileExtrasStore.Intent) {
             when (intent) {
-                ProfileExtrasStore.Intent.ClearError -> dispatch(state().copy(error = null))
+                ProfileExtrasStore.Intent.ClearError ->
+                    dispatch(state().copy(error = null, errorActionKey = null))
                 ProfileExtrasStore.Intent.Refresh -> {
                     if (state().loading) return
-                    dispatch(state().copy(loading = true, error = null))
+                    dispatch(state().copy(loading = true, error = null, errorActionKey = null))
                     scope.launch {
                         refresh()
                         dispatch(state().copy(loading = false, loaded = true))
@@ -72,7 +76,13 @@ internal class ProfileExtrasStoreFactory(
                 }
                 else -> {
                     if (state().busyKey != null) return
-                    dispatch(state().copy(busyKey = busyKey(intent), error = null))
+                    dispatch(
+                        state().copy(
+                            busyKey = busyKey(intent),
+                            error = null,
+                            errorActionKey = null,
+                        ),
+                    )
                     scope.launch {
                         val result: Outcome<*> = when (intent) {
                             is ProfileExtrasStore.Intent.SetEmojiStatus -> client.setEmojiStatus(
@@ -100,7 +110,12 @@ internal class ProfileExtrasStoreFactory(
                         }
                         when (result) {
                             is Outcome.Ok -> refresh()
-                            is Outcome.Err -> dispatch(state().copy(error = result.message))
+                            is Outcome.Err -> dispatch(
+                                state().copy(
+                                    error = result.message,
+                                    errorActionKey = busyKey(intent),
+                                ),
+                            )
                         }
                         dispatch(state().copy(busyKey = null))
                     }
@@ -168,7 +183,12 @@ internal class ProfileExtrasStoreFactory(
                 )
             }
             if (errors.isNotEmpty()) {
-                dispatch(state().copy(error = errors.distinct().joinToString("\n")))
+                dispatch(
+                    state().copy(
+                        error = errors.distinct().joinToString("\n"),
+                        errorActionKey = null,
+                    ),
+                )
             }
         }
     }

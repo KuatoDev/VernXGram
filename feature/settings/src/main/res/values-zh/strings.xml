@@ -535,7 +535,6 @@
     <string name="settings_privacy_retry">重试</string>
     <string name="settings_privacy_page_sub">电话号码、最后上线时间、通话、已屏蔽用户、默认回应</string>
     <string name="settings_privacy_default_reaction_custom">自定义表情</string>
-    <string name="settings_privacy_options">隐私</string>
     <string name="settings_privacy_key_phone_number">电话号码</string>
     <string name="settings_privacy_key_added_by_phone">通过电话号码找到我</string>
     <string name="settings_privacy_key_status_timestamp">上次上线和在线状态</string>
@@ -868,6 +867,7 @@
     <string name="settings_account_save">保存</string>
     <string name="settings_account_section_profile">个人资料</string>
     <string name="settings_account_section_security">安全</string>
+    <string name="settings_account_retry">重试</string>
     <string name="settings_account_ttl">账号闲置以下时长后删除</string>
     <string name="settings_account_ttl_months">%1$d 个月</string>
     <string name="settings_account_ttl_years">%1$d 年</string>

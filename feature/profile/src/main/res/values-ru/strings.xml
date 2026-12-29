@@ -184,6 +184,12 @@
     <string name="profile_extras_color_collectible">Коллекционный цвет</string>
     <string name="profile_extras_color_background">Фоновый эмодзи</string>
     <string name="profile_extras_color_background_empty">Нет доступных фоновых эмодзи</string>
+    <string name="profile_edit_error_save_title">Не удалось сохранить профиль</string>
+    <string name="profile_edit_error_photo_title">Не удалось скопировать выбранное фото</string>
+    <string name="profile_extras_error_action_title">Не удалось применить это изменение</string>
+    <string name="profile_extras_error_video_title">Не удалось скопировать выбранное видео</string>
+    <string name="profile_error_premium_required">Для этого действия нужен Telegram Premium.</string>
+    <string name="profile_extras_error_premium_required">Для «%1$s» нужен Telegram Premium.</string>
     <string name="gm_admin_log">Недавние действия</string>
     <string name="gm_affiliate">Партнёрская программа</string>
     <string name="gm_affiliate_commission">Комиссия %1$.1f%%</string>

@@ -538,7 +538,6 @@
     <string name="settings_privacy_retry">Повторить</string>
     <string name="settings_privacy_page_sub">Номер телефона, последнее посещение, звонки, заблокированные пользователи, реакция по умолчанию</string>
     <string name="settings_privacy_default_reaction_custom">Пользовательский эмодзи</string>
-    <string name="settings_privacy_options">Конфиденциальность</string>
     <string name="settings_privacy_key_phone_number">Номер телефона</string>
     <string name="settings_privacy_key_added_by_phone">Найти меня по номеру телефона</string>
     <string name="settings_privacy_key_status_timestamp">Был(а) недавно и онлайн</string>
@@ -871,6 +870,7 @@
     <string name="settings_account_save">Сохранить</string>
     <string name="settings_account_section_profile">Профиль</string>
     <string name="settings_account_section_security">Безопасность</string>
+    <string name="settings_account_retry">Повторить</string>
     <string name="settings_account_ttl">Удалять аккаунт при неактивности</string>
     <string name="settings_account_ttl_months">%1$d мес.</string>
     <string name="settings_account_ttl_years">%1$d г.</string>

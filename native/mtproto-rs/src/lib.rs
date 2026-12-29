@@ -11,6 +11,7 @@ mod bot_ops;
 mod commerce;
 mod call_dh;
 mod calls;
+mod chat_themes;
 mod chatlist_ops;
 mod contacts;
 mod dto;

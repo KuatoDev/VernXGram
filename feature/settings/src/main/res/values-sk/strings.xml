@@ -537,7 +537,6 @@
     <string name="settings_privacy_retry">Skúsiť znova</string>
     <string name="settings_privacy_page_sub">Telefónne číslo, posledná aktivita, hovory, blokovaní používatelia, predvolená reakcia</string>
     <string name="settings_privacy_default_reaction_custom">Vlastné emoji</string>
-    <string name="settings_privacy_options">Súkromie</string>
     <string name="settings_privacy_key_phone_number">Telefónne číslo</string>
     <string name="settings_privacy_key_added_by_phone">Nájsť ma podľa telefónneho čísla</string>
     <string name="settings_privacy_key_status_timestamp">Naposledy videné a online</string>
@@ -870,6 +869,7 @@
     <string name="settings_account_save">Uložiť</string>
     <string name="settings_account_section_profile">Profil</string>
     <string name="settings_account_section_security">Bezpečnosť</string>
+    <string name="settings_account_retry">Znova</string>
     <string name="settings_account_ttl">Zmazať účet, ak je neaktívny</string>
     <string name="settings_account_ttl_months">%1$d mesiacov</string>
     <string name="settings_account_ttl_years">%1$d rokov</string>
