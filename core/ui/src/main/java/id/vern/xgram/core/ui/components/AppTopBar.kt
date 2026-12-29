@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -52,7 +54,10 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * Frosted top bar, exactly the Aplikasi-HD Material Design 3
@@ -85,9 +90,18 @@ object AppTopBarDefaults {
 
 val LocalTopBarBackdropLayer = staticCompositionLocalOf<GraphicsLayer?> { null }
 
-internal class TopBarBackdropState {
+internal class TopBarBackdropState(val layer: GraphicsLayer) {
     val generation = mutableIntStateOf(0)
     val contentPosition = mutableStateOf(Offset.Zero)
+
+    /**
+     * Window bounds of the strip the bar samples: the bar expanded by
+     * the effect padding, snapped outward to whole pixels. Only that
+     * strip is recorded into the backdrop layer, so a scroll frame
+     * re-rasters the strip instead of the whole screen. Null until a
+     * bar with a backdrop is positioned.
+     */
+    val sampledBounds = mutableStateOf<Rect?>(null)
 }
 
 internal val LocalTopBarBackdropState =
@@ -205,6 +219,23 @@ private fun lensRenderEffect(
     return AndroidRenderEffect.createChainEffect(lens, inner).asComposeRenderEffect()
 }
 
+/**
+ * The bar's chained RenderEffect, rebuilt only when an input changes.
+ * The graphicsLayer block runs on every draw of the bar, which is every
+ * scroll frame; allocating a fresh blur/vibrancy/lens chain there
+ * forced the render pipeline to rebuild the effect each frame.
+ */
+private class TopBarEffectCache {
+    var widthPx: Int = -1
+    var heightPx: Int = -1
+    var blurRadiusPx: Float = Float.NaN
+    var paddingPx: Float = Float.NaN
+    var refractionHeightPx: Float = Float.NaN
+    var refractionAmountPx: Float = Float.NaN
+    var lensShader: RuntimeShader? = null
+    var effect: RenderEffect? = null
+}
+
 @SuppressLint("NewApi")
 @Composable
 fun AppTopBarSurface(
@@ -219,6 +250,10 @@ fun AppTopBarSurface(
     }
     val backdropLayer = LocalTopBarBackdropLayer.current
     val backdropState = LocalTopBarBackdropState.current
+    // A bar with an external layer (media viewer) inherits the outer
+    // scaffold's state but must not publish or sample its strip bounds;
+    // only the scaffold's own layer owns that state.
+    val scaffoldBackdropState = backdropState?.takeIf { backdropLayer === it.layer }
     val canBlur = backdropLayer != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val density = LocalDensity.current
     val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
@@ -245,11 +280,23 @@ fun AppTopBarSurface(
     }
     val blurPaddingPx = effectPaddingPx.toInt()
     val surfacePosition = remember { mutableStateOf(Offset.Zero) }
+    val effectCache = remember { TopBarEffectCache() }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clipToBounds()
-            .onGloballyPositioned { surfacePosition.value = it.positionInWindow() },
+            .onGloballyPositioned { coordinates ->
+                val position = coordinates.positionInWindow()
+                surfacePosition.value = position
+                if (scaffoldBackdropState != null) {
+                    scaffoldBackdropState.sampledBounds.value = Rect(
+                        left = floor(position.x - effectPaddingPx),
+                        top = floor(position.y - effectPaddingPx),
+                        right = ceil(position.x + coordinates.size.width + effectPaddingPx),
+                        bottom = ceil(position.y + coordinates.size.height + effectPaddingPx),
+                    )
+                }
+            },
     ) {
         if (canBlur && backdropLayer != null) {
             Box(
@@ -267,35 +314,63 @@ fun AppTopBarSurface(
                         }
                     }
                     .graphicsLayer {
-                        val blurEffect = AppTopBarDefaults.blurAndroidRenderEffect(blurRadiusPx)
-                        renderEffect = if (lensShader != null) {
-                            lensRenderEffect(
-                                inner = blurEffect,
-                                shader = lensShader,
-                                widthPx = (size.width - blurPaddingPx * 2).toFloat(),
-                                heightPx = (size.height - blurPaddingPx * 2).toFloat(),
-                                paddingPx = effectPaddingPx,
-                                refractionHeightPx = refractionHeightPx,
-                                refractionAmountPx = refractionAmountPx,
-                                depthEffect = true,
-                            )
-                        } else {
-                            blurEffect.asComposeRenderEffect()
+                        val widthPx = size.width - blurPaddingPx * 2
+                        val heightPx = size.height - blurPaddingPx * 2
+                        if (effectCache.effect == null ||
+                            effectCache.widthPx != widthPx ||
+                            effectCache.heightPx != heightPx ||
+                            effectCache.blurRadiusPx != blurRadiusPx ||
+                            effectCache.paddingPx != effectPaddingPx ||
+                            effectCache.refractionHeightPx != refractionHeightPx ||
+                            effectCache.refractionAmountPx != refractionAmountPx ||
+                            effectCache.lensShader !== lensShader
+                        ) {
+                            val blurEffect =
+                                AppTopBarDefaults.blurAndroidRenderEffect(blurRadiusPx)
+                            effectCache.effect = if (lensShader != null) {
+                                lensRenderEffect(
+                                    inner = blurEffect,
+                                    shader = lensShader,
+                                    widthPx = widthPx.toFloat(),
+                                    heightPx = heightPx.toFloat(),
+                                    paddingPx = effectPaddingPx,
+                                    refractionHeightPx = refractionHeightPx,
+                                    refractionAmountPx = refractionAmountPx,
+                                    depthEffect = true,
+                                )
+                            } else {
+                                blurEffect.asComposeRenderEffect()
+                            }
+                            effectCache.widthPx = widthPx
+                            effectCache.heightPx = heightPx
+                            effectCache.blurRadiusPx = blurRadiusPx
+                            effectCache.paddingPx = effectPaddingPx
+                            effectCache.refractionHeightPx = refractionHeightPx
+                            effectCache.refractionAmountPx = refractionAmountPx
+                            effectCache.lensShader = lensShader
                         }
+                        renderEffect = effectCache.effect
                         compositingStrategy = CompositingStrategy.Offscreen
                     }
                     .drawWithContent {
                         backdropState?.generation?.intValue
-                        val offset = if (backdropState != null) {
-                            backdropState.contentPosition.value - surfacePosition.value
-                        } else {
-                            Offset.Zero
+                        // The strip layer's origin is the sampled bounds'
+                        // top-left. An external layer (media viewer) keeps
+                        // the pre-strip translate exactly and never reads
+                        // the scaffold's sampled bounds.
+                        val sampledBounds = scaffoldBackdropState?.sampledBounds?.value
+                        val translate = when {
+                            sampledBounds != null ->
+                                sampledBounds.topLeft - surfacePosition.value +
+                                    Offset(effectPaddingPx, effectPaddingPx)
+                            scaffoldBackdropState == null && backdropState != null ->
+                                backdropState.contentPosition.value -
+                                    surfacePosition.value +
+                                    Offset(effectPaddingPx, effectPaddingPx)
+                            else -> Offset(effectPaddingPx, effectPaddingPx)
                         }
                         withTransform({
-                            translate(
-                                offset.x + effectPaddingPx,
-                                offset.y + effectPaddingPx,
-                            )
+                            translate(translate.x, translate.y)
                         }) {
                             drawLayer(backdropLayer)
                         }
@@ -375,11 +450,12 @@ fun AppTopBar(
 }
 
 /**
- * Scaffold that records its content into the sampling layer the frosted
- * top bar blurs. Layout, slots and the [PaddingValues] handed to
- * [content] are the Material 3 Scaffold's own, unchanged; the content
- * area already extends behind the bar, so a scroll viewport that takes
- * the top padding as content padding scrolls under the frosted bar.
+ * Scaffold that records the content behind the bar into the sampling
+ * layer the frosted top bar blurs. Layout, slots and the
+ * [PaddingValues] handed to [content] are the Material 3 Scaffold's
+ * own, unchanged; the content area already extends behind the bar, so
+ * a scroll viewport that takes the top padding as content padding
+ * scrolls under the frosted bar.
  */
 @Composable
 fun AppScaffold(
@@ -392,7 +468,7 @@ fun AppScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val contentLayer = rememberGraphicsLayer()
-    val backdropState = remember { TopBarBackdropState() }
+    val backdropState = remember(contentLayer) { TopBarBackdropState(contentLayer) }
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     CompositionLocalProvider(
         LocalTopBarBackdropLayer provides contentLayer,
@@ -413,10 +489,54 @@ fun AppScaffold(
                         backdropState.contentPosition.value = it.positionInWindow()
                     }
                     .drawWithContent {
-                        if (canBlur) {
-                            contentLayer.record {
-                                drawRect(containerColor)
-                                this@drawWithContent.drawContent()
+                        val sampledBounds = if (canBlur) {
+                            backdropState.sampledBounds.value
+                        } else {
+                            null
+                        }
+                        if (sampledBounds != null) {
+                            // Record only the strip behind the bar (bar
+                            // plus effect padding), clipped, into a
+                            // strip-sized layer. Recording the whole
+                            // screen made every scroll frame re-raster a
+                            // full-screen layer for a bar-height sample.
+                            // Pixels match the old full-screen record:
+                            // container color inside the content bounds,
+                            // transparent outside them.
+                            val contentPosition = backdropState.contentPosition.value
+                            val stripLeft = sampledBounds.left - contentPosition.x
+                            val stripTop = sampledBounds.top - contentPosition.y
+                            val stripWidth = sampledBounds.width.toInt().coerceAtLeast(1)
+                            val stripHeight = sampledBounds.height.toInt().coerceAtLeast(1)
+                            val clipLeft = maxOf(0f, stripLeft)
+                            val clipTop = maxOf(0f, stripTop)
+                            val clipRight = minOf(size.width, stripLeft + stripWidth)
+                            val clipBottom = minOf(size.height, stripTop + stripHeight)
+                            contentLayer.record(IntSize(stripWidth, stripHeight)) {
+                                if (clipRight > clipLeft && clipBottom > clipTop) {
+                                    drawRect(
+                                        color = containerColor,
+                                        topLeft = Offset(
+                                            clipLeft - stripLeft,
+                                            clipTop - stripTop,
+                                        ),
+                                        size = Size(
+                                            clipRight - clipLeft,
+                                            clipBottom - clipTop,
+                                        ),
+                                    )
+                                    withTransform({
+                                        clipRect(
+                                            left = clipLeft - stripLeft,
+                                            top = clipTop - stripTop,
+                                            right = clipRight - stripLeft,
+                                            bottom = clipBottom - stripTop,
+                                        )
+                                        translate(-stripLeft, -stripTop)
+                                    }) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                }
                             }
                             backdropState.generation.intValue++
                         }
