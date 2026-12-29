@@ -1505,7 +1505,8 @@ internal fun CommerceSettings(
                         .substringBefore(" recipients=")
                         .split(',').filter { it.isNotBlank() }.toSet()
                     val rightsText = botRights.filter { it.first in rights }
-                        .joinToString(", ") { stringResource(it.second) }
+                        .map { stringResource(it.second) }
+                        .joinToString(", ")
                     CommerceTile(
                         title = peerTitle(state, botId, row.title.ifBlank {
                             stringResource(R.string.settings_commerce_chatbot)
