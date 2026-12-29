@@ -391,6 +391,7 @@ fun ProfileContent(
                 avatarFile = avatarFile,
                 saving = state.editSaving,
                 error = state.editError,
+                onClearError = component::onClearEditError,
                 onDismiss = { showEdit = false },
                 onSave = component::onSaveSelfProfile,
                 extrasState = extrasState,
