@@ -57,6 +57,8 @@ interface CommerceStore : Store<CommerceStore.Intent, CommerceStore.State, Nothi
         val transactions: StarsStatus? = null,
         val subscriptions: StarsStatus? = null,
         val giftCatalog: List<CommerceRow> = emptyList(),
+        /** Downloaded gift sticker files by sticker document id. */
+        val giftImages: Map<Long, String> = emptyMap(),
         val savedGifts: List<CommerceRow> = emptyList(),
         val collections: List<CommerceRow> = emptyList(),
         val quickReplies: List<CommerceRow> = emptyList(),
@@ -78,7 +80,8 @@ interface CommerceStore : Store<CommerceStore.Intent, CommerceStore.State, Nothi
         val botInfo: CommerceRow? = null,
         val urlAuth: CommerceRow? = null,
     ) {
-        val loading: Boolean get() = busy.isNotEmpty()
+        /** Gift artwork downloads never block commerce actions. */
+        val loading: Boolean get() = busy.any { !it.startsWith("gift-image-") }
         fun isBusy(key: String): Boolean = key in busy
     }
 }

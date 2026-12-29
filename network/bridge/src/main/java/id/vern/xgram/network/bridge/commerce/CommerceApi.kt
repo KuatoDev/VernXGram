@@ -477,8 +477,12 @@ internal class CommerceApi(private val core: SessionCore) : CommerceOps {
     }
 }
 
-private fun uniffi.monogram_mtproto.CommerceRowDto.toModel() =
-    CommerceRow(id, title, subtitle, amount, extra)
+private fun uniffi.monogram_mtproto.CommerceRowDto.toModel() = CommerceRow(
+    id, title, subtitle, amount, extra,
+    stickerDocumentId = extra.split(' ')
+        .firstOrNull { it.startsWith("sticker=") }
+        ?.substringAfter('=')?.toLongOrNull() ?: 0L,
+)
 
 private fun uniffi.monogram_mtproto.StarsStatusDto.toModel() =
     StarsStatus(balance, nanos, ton, nextOffset, rows.map { it.toModel() })

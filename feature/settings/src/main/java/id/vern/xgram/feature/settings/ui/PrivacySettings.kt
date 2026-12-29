@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,9 +40,11 @@ import id.vern.xgram.core.models.PrivacyAudience
 import id.vern.xgram.core.models.PrivacyKey
 import id.vern.xgram.core.models.PrivacySettingsValue
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.ItemPosition
 import id.vern.xgram.core.ui.components.PeerPickerRow
 import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.components.SectionHeader
+import id.vern.xgram.core.ui.components.SettingsCard
 import id.vern.xgram.feature.settings.PrivacySettingsStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -60,151 +64,159 @@ private fun PrivacySettingsBody(component: SettingsComponent) {
     Column {
         PrivacyOptionsSection(component, state)
         SectionHeader(stringResource(R.string.settings_privacy_default_reaction))
-        Text(
-            text = stringResource(R.string.settings_privacy_default_reaction_sub),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
-        if (state.standardReactions.isEmpty() && (state.defaultReaction?.documentId ?: 0L) == 0L) {
-            if (state.loading) {
-                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-            }
-        } else {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.defaultReaction?.takeIf { it.documentId != 0L }?.let { custom ->
-                    item(key = "custom-default-reaction") {
-                        FilterChip(
-                            selected = true,
-                            onClick = {},
-                            enabled = !state.savingReaction,
-                            label = {
-                                Text(
-                                    custom.emoticon.ifBlank {
-                                        stringResource(
-                                            R.string.settings_privacy_default_reaction_custom,
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            Column(modifier = Modifier.padding(vertical = 12.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_privacy_default_reaction_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                if (state.standardReactions.isEmpty() && (state.defaultReaction?.documentId ?: 0L) == 0L) {
+                    if (state.loading) {
+                        CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                    }
+                } else {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        state.defaultReaction?.takeIf { it.documentId != 0L }?.let { custom ->
+                            item(key = "custom-default-reaction") {
+                                FilterChip(
+                                    selected = true,
+                                    onClick = {},
+                                    enabled = !state.savingReaction,
+                                    label = {
+                                        Text(
+                                            custom.emoticon.ifBlank {
+                                                stringResource(
+                                                    R.string.settings_privacy_default_reaction_custom,
+                                                )
+                                            },
                                         )
                                     },
                                 )
-                            },
-                        )
-                    }
-                }
-                items(state.standardReactions, key = { it }) { emoticon ->
-                    FilterChip(
-                        selected = state.defaultReaction?.documentId == 0L &&
-                            state.defaultReaction?.emoticon == emoticon,
-                        onClick = {
-                            component.onPrivacySettings(
-                                PrivacySettingsStore.Intent.SetDefaultReaction(emoticon),
-                            )
-                        },
-                        enabled = !state.savingReaction,
-                        label = { Text(emoticon) },
-                    )
-                }
-            }
-        }
-        if (state.savingReaction) {
-            CircularProgressIndicator(modifier = Modifier.padding(horizontal = 16.dp))
-        }
-
-        SectionHeader(stringResource(R.string.settings_privacy_blocked_users))
-        when {
-            state.loading && !state.blockedLoaded -> {
-                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-            }
-
-            state.blockedLoaded && state.blocked.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.settings_privacy_blocked_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-
-            else -> {
-                var blockedQuery by remember { mutableStateOf("") }
-                SearchField(
-                    query = blockedQuery,
-                    onQueryChanged = { blockedQuery = it },
-                    placeholder = stringResource(R.string.settings_privacy_picker_search),
-                    closeLabel = stringResource(R.string.settings_privacy_picker_search_clear),
-                )
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp),
-                ) {
-                items(
-                    state.blocked.filter { peer ->
-                        blockedQuery.isBlank() ||
-                            peer.title.contains(blockedQuery, ignoreCase = true) ||
-                            peer.username?.contains(blockedQuery, ignoreCase = true) == true
-                    },
-                    key = { it.id.value },
-                    contentType = { "blocked-peer" },
-                ) { peer ->
-                    PeerPickerRow(
-                        title = peer.title,
-                        subtitle = peer.username?.takeIf { it.isNotBlank() }
-                            ?.let { "@$it" },
-                        trailing = if (peer.canUnblock) {
-                            {
-                                OutlinedButton(
-                                    onClick = {
-                                        component.onPrivacySettings(
-                                            PrivacySettingsStore.Intent.Unblock(peer.id),
-                                        )
-                                    },
-                                    enabled = state.unblockingId == null,
-                                ) {
-                                    Text(stringResource(R.string.settings_privacy_unblock))
-                                }
                             }
-                        } else {
-                            null
-                        },
-                    )
-                }
-                }
-                if (state.blockedNextOffset != null) {
-                    Button(
-                        onClick = {
-                            component.onPrivacySettings(
-                                PrivacySettingsStore.Intent.LoadMoreBlocked,
+                        }
+                        items(state.standardReactions, key = { it }) { emoticon ->
+                            FilterChip(
+                                selected = state.defaultReaction?.documentId == 0L &&
+                                    state.defaultReaction?.emoticon == emoticon,
+                                onClick = {
+                                    component.onPrivacySettings(
+                                        PrivacySettingsStore.Intent.SetDefaultReaction(emoticon),
+                                    )
+                                },
+                                enabled = !state.savingReaction,
+                                label = { Text(emoticon) },
                             )
-                        },
-                        enabled = !state.loadingMore,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Text(stringResource(R.string.settings_privacy_blocked_load_more))
+                        }
                     }
                 }
-                if (state.loadingMore || state.unblockingId != null) {
+                if (state.savingReaction) {
                     CircularProgressIndicator(modifier = Modifier.padding(horizontal = 16.dp))
                 }
             }
         }
-        state.error?.let {
-            Text(
-                text = stringResource(R.string.settings_privacy_error),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            OutlinedButton(
-                onClick = {
-                    component.onPrivacySettings(PrivacySettingsStore.Intent.Refresh)
-                },
-                modifier = Modifier.padding(horizontal = 16.dp),
-            ) {
-                Text(stringResource(R.string.settings_privacy_retry))
+
+        SectionHeader(stringResource(R.string.settings_privacy_blocked_users))
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            Column(modifier = Modifier.padding(vertical = 12.dp)) {
+                when {
+                    state.loading && !state.blockedLoaded -> {
+                        CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                    }
+
+                    state.blockedLoaded && state.blocked.isEmpty() -> {
+                        Text(
+                            text = stringResource(R.string.settings_privacy_blocked_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+
+                    else -> {
+                        var blockedQuery by remember { mutableStateOf("") }
+                        SearchField(
+                            query = blockedQuery,
+                            onQueryChanged = { blockedQuery = it },
+                            placeholder = stringResource(R.string.settings_privacy_picker_search),
+                            closeLabel = stringResource(R.string.settings_privacy_picker_search_clear),
+                        )
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 384.dp),
+                        ) {
+                        items(
+                            state.blocked.filter { peer ->
+                                blockedQuery.isBlank() ||
+                                    peer.title.contains(blockedQuery, ignoreCase = true) ||
+                                    peer.username?.contains(blockedQuery, ignoreCase = true) == true
+                            },
+                            key = { it.id.value },
+                            contentType = { "blocked-peer" },
+                        ) { peer ->
+                            PeerPickerRow(
+                                title = peer.title,
+                                subtitle = peer.username?.takeIf { it.isNotBlank() }
+                                    ?.let { "@$it" },
+                                trailing = if (peer.canUnblock) {
+                                    {
+                                        OutlinedButton(
+                                            onClick = {
+                                                component.onPrivacySettings(
+                                                    PrivacySettingsStore.Intent.Unblock(peer.id),
+                                                )
+                                            },
+                                            enabled = state.unblockingId == null,
+                                        ) {
+                                            Text(stringResource(R.string.settings_privacy_unblock))
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                            )
+                        }
+                        }
+                        if (state.blockedNextOffset != null) {
+                            Button(
+                                onClick = {
+                                    component.onPrivacySettings(
+                                        PrivacySettingsStore.Intent.LoadMoreBlocked,
+                                    )
+                                },
+                                enabled = !state.loadingMore,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                            ) {
+                                Text(stringResource(R.string.settings_privacy_blocked_load_more))
+                            }
+                        }
+                        if (state.loadingMore || state.unblockingId != null) {
+                            CircularProgressIndicator(modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                    }
+                }
+                state.error?.let {
+                    Text(
+                        text = stringResource(R.string.settings_privacy_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            component.onPrivacySettings(PrivacySettingsStore.Intent.Refresh)
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    ) {
+                        Text(stringResource(R.string.settings_privacy_retry))
+                    }
+                }
             }
         }
     }
@@ -259,69 +271,74 @@ private fun PrivacyOptionsSection(
 ) {
     var editing by remember { mutableStateOf<EditingExceptions?>(null) }
     SectionHeader(stringResource(R.string.settings_privacy_options))
-    privacyKeyOrder.forEach { key ->
-        PrivacyOptionRow(
-            key = key,
-            value = state.privacy[key],
-            loading = key in state.privacyLoading,
-            saving = key in state.privacySaving,
-            error = state.privacyErrors[key],
-            onAudience = { audience ->
-                state.privacy[key]?.let { current ->
-                    if (current.audience != audience) {
+    privacyKeyOrder.forEachIndexed { index, key ->
+        if (index > 0) {
+            Spacer(Modifier.height(12.dp))
+        }
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            PrivacyOptionRow(
+                key = key,
+                value = state.privacy[key],
+                loading = key in state.privacyLoading,
+                saving = key in state.privacySaving,
+                error = state.privacyErrors[key],
+                onAudience = { audience ->
+                    state.privacy[key]?.let { current ->
+                        if (current.audience != audience) {
+                            component.onPrivacySettings(
+                                PrivacySettingsStore.Intent.UpdatePrivacy(
+                                    current.copy(
+                                        audience = audience,
+                                        disallowContacts = current.disallowContacts &&
+                                            audience != PrivacyAudience.MyContacts,
+                                    ),
+                                ),
+                            )
+                        }
+                    }
+                },
+                onToggleCloseFriends = { allowed ->
+                    state.privacy[key]?.let { current ->
                         component.onPrivacySettings(
                             PrivacySettingsStore.Intent.UpdatePrivacy(
-                                current.copy(
-                                    audience = audience,
-                                    disallowContacts = current.disallowContacts &&
-                                        audience != PrivacyAudience.MyContacts,
-                                ),
+                                current.copy(allowCloseFriends = allowed),
                             ),
                         )
                     }
-                }
-            },
-            onToggleCloseFriends = { allowed ->
-                state.privacy[key]?.let { current ->
-                    component.onPrivacySettings(
-                        PrivacySettingsStore.Intent.UpdatePrivacy(
-                            current.copy(allowCloseFriends = allowed),
-                        ),
-                    )
-                }
-            },
-            onTogglePremium = { allowed ->
-                state.privacy[key]?.let { current ->
-                    component.onPrivacySettings(
-                        PrivacySettingsStore.Intent.UpdatePrivacy(
-                            current.copy(allowPremium = allowed),
-                        ),
-                    )
-                }
-            },
-            onToggleBots = { allowed ->
-                state.privacy[key]?.let { current ->
-                    component.onPrivacySettings(
-                        PrivacySettingsStore.Intent.UpdatePrivacy(
-                            current.copy(bots = allowed),
-                        ),
-                    )
-                }
-            },
-            onToggleDisallowContacts = { disallowed ->
-                state.privacy[key]?.let { current ->
-                    component.onPrivacySettings(
-                        PrivacySettingsStore.Intent.UpdatePrivacy(
-                            current.copy(disallowContacts = disallowed),
-                        ),
-                    )
-                }
-            },
-            onEditExceptions = { always -> editing = EditingExceptions(key, always) },
-            onRetry = {
-                component.onPrivacySettings(PrivacySettingsStore.Intent.RetryPrivacy(key))
-            },
-        )
+                },
+                onTogglePremium = { allowed ->
+                    state.privacy[key]?.let { current ->
+                        component.onPrivacySettings(
+                            PrivacySettingsStore.Intent.UpdatePrivacy(
+                                current.copy(allowPremium = allowed),
+                            ),
+                        )
+                    }
+                },
+                onToggleBots = { allowed ->
+                    state.privacy[key]?.let { current ->
+                        component.onPrivacySettings(
+                            PrivacySettingsStore.Intent.UpdatePrivacy(
+                                current.copy(bots = allowed),
+                            ),
+                        )
+                    }
+                },
+                onToggleDisallowContacts = { disallowed ->
+                    state.privacy[key]?.let { current ->
+                        component.onPrivacySettings(
+                            PrivacySettingsStore.Intent.UpdatePrivacy(
+                                current.copy(disallowContacts = disallowed),
+                            ),
+                        )
+                    }
+                },
+                onEditExceptions = { always -> editing = EditingExceptions(key, always) },
+                onRetry = {
+                    component.onPrivacySettings(PrivacySettingsStore.Intent.RetryPrivacy(key))
+                },
+            )
+        }
     }
     editing?.let { target ->
         val value = state.privacy[target.key]
@@ -369,7 +386,7 @@ private fun PrivacyOptionRow(
     onEditExceptions: (Boolean) -> Unit,
     onRetry: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(vertical = 12.dp)) {
         Text(
             text = stringResource(privacyKeyLabel(key)),
             style = MaterialTheme.typography.bodyLarge,

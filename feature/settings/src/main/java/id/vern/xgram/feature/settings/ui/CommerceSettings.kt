@@ -6,21 +6,30 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,6 +44,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,13 +60,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.ControlMotion
+import id.vern.xgram.core.ui.components.EmojiStatusMark
+import id.vern.xgram.core.ui.components.PeerAvatar
+import id.vern.xgram.core.ui.components.animationsEnabled
+import id.vern.xgram.core.ui.components.listItemMotion
+import id.vern.xgram.core.ui.components.listStaggerDelayMillis
 import java.io.File
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -65,6 +87,7 @@ import java.util.Currency
 import java.util.Date
 import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import id.vern.xgram.core.common.Outcome
@@ -248,6 +271,7 @@ private fun CommerceTile(
     title: String,
     subtitle: String? = null,
     enabled: Boolean = true,
+    position: ItemPosition = ItemPosition.STANDALONE,
     onClick: (() -> Unit)? = null,
 ) {
     SettingsTile(
@@ -255,10 +279,163 @@ private fun CommerceTile(
         title = title,
         subtitle = subtitle?.takeIf { it.isNotBlank() },
         iconColor = MaterialTheme.colorScheme.primary,
-        position = ItemPosition.STANDALONE,
+        position = position,
         onClick = onClick,
         enabled = enabled,
     )
+}
+
+/** Grouped-card position so stacked rows form one card instead of overlapping corners. */
+private fun commercePosition(index: Int, size: Int): ItemPosition = when {
+    size <= 1 -> ItemPosition.STANDALONE
+    index == 0 -> ItemPosition.TOP
+    index == size - 1 -> ItemPosition.BOTTOM
+    else -> ItemPosition.MIDDLE
+}
+
+/**
+ * Real gift artwork: the sticker document the server sent with the gift,
+ * downloaded through the same document path as sticker-pack previews and
+ * rendered by [EmojiStatusMark] (animated TGS/WebM keep animating). A missing
+ * document or a failed download is a named FAILED, never a generic icon
+ * presented as the gift image.
+ */
+@Composable
+private fun GiftArtwork(
+    row: CommerceRow,
+    state: CommerceStore.State,
+    size: Dp,
+) {
+    val documentId = row.stickerDocumentId
+    val path = state.giftImages[documentId]
+    Box(
+        Modifier.size(size),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            documentId == 0L -> Text(
+                stringResource(
+                    R.string.settings_commerce_failed,
+                    "gift-catalog-image: server sent no sticker document",
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            path != null -> EmojiStatusMark(file = File(path), size = size)
+
+            state.errors["gift-image-$documentId"] != null -> Text(
+                stringResource(
+                    R.string.settings_commerce_failed,
+                    "gift-catalog-image: ${state.errors["gift-image-$documentId"]}",
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            else -> CircularProgressIndicator(Modifier.size(24.dp))
+        }
+    }
+}
+
+/** Telegram-style gift grid: three cards per row, artwork, name, Stars price. */
+@Composable
+private fun GiftGrid(
+    rows: List<CommerceRow>,
+    state: CommerceStore.State,
+    detail: @Composable (CommerceRow) -> String,
+    enabled: (CommerceRow) -> Boolean,
+    onClick: (CommerceRow) -> Unit,
+) {
+    val fallback = stringResource(R.string.settings_commerce_star_gift)
+    val animations = animationsEnabled()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.chunked(3).forEachIndexed { rowIndex, chunk ->
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                chunk.forEachIndexed { columnIndex, row ->
+                    val index = rowIndex * 3 + columnIndex
+                    var shown by remember(row.id, row.stickerDocumentId) {
+                        mutableStateOf(false)
+                    }
+                    LaunchedEffect(row.id, row.stickerDocumentId, animations) {
+                        if (animations) {
+                            delay(listStaggerDelayMillis(index).toLong())
+                        }
+                        shown = true
+                    }
+                    // Animations off: the cell is simply there, alpha 1 and
+                    // scale 1 from the first frame, with no delay or fade.
+                    val cellShown = shown || !animations
+                    // Stagger animates alpha/scale only: the cell keeps its
+                    // full layout size from the first frame, so rows below
+                    // never shift while the delay runs.
+                    val cellAlpha by animateFloatAsState(
+                        targetValue = if (cellShown) 1f else 0f,
+                        animationSpec = if (animations) {
+                            tween(durationMillis = 300)
+                        } else {
+                            snap()
+                        },
+                        label = "giftCellAlpha",
+                    )
+                    val cellScale by animateFloatAsState(
+                        targetValue = if (cellShown) 1f else 0.85f,
+                        animationSpec = if (animations) ControlMotion.morph() else snap(),
+                        label = "giftCellScale",
+                    )
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        val clickable = enabled(row)
+                        Surface(
+                            onClick = { onClick(row) },
+                            enabled = clickable && cellShown,
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth().fillMaxHeight()
+                                .graphicsLayer {
+                                    alpha = cellAlpha
+                                    scaleX = cellScale
+                                    scaleY = cellScale
+                                }
+                                .alpha(if (clickable) 1f else 0.5f),
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                GiftArtwork(row, state, size = 72.dp)
+                                Text(
+                                    row.title.ifBlank { fallback },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    detail(row),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+                repeat(3 - chunk.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
 }
 
 @Composable
@@ -296,12 +473,18 @@ private fun ActionButtons(
     actions: List<Pair<String, () -> Unit>>,
 ) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         actions.forEach { (label, onClick) ->
-            OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) }
+            OutlinedButton(
+                onClick = onClick,
+                enabled = enabled,
+                // One button fills the width; two share it with a gap.
+                // Longer action rows keep their natural width and wrap.
+                modifier = if (actions.size <= 2) Modifier.weight(1f) else Modifier,
+            ) { Text(label) }
         }
     }
 }
@@ -353,7 +536,12 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
     }
 }
 
-private data class PickerItem(val key: String, val title: String, val subtitle: String)
+private data class PickerItem(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val showAvatar: Boolean = false,
+)
 
 @Composable
 private fun PickerDialog(
@@ -382,17 +570,33 @@ private fun PickerDialog(
                 } else {
                     LazyColumn(Modifier.heightIn(max = 420.dp)) {
                         items(shown, key = { it.key }) { item ->
-                            Column(
-                                Modifier.fillMaxWidth().clickable { onPick(item) }
-                                    .padding(vertical = 10.dp),
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .clickable { onPick(item) }
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(item.title, style = MaterialTheme.typography.bodyLarge)
-                                if (item.subtitle.isNotBlank()) {
+                                if (item.showAvatar) {
+                                    PeerAvatar(title = item.title, size = 44.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                Column(Modifier.weight(1f)) {
                                     Text(
-                                        item.subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        item.title,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
+                                    if (item.subtitle.isNotBlank()) {
+                                        Text(
+                                            item.subtitle,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -599,6 +803,55 @@ internal fun CommerceSettings(
     fun loadSavedInfo() = run("saved-info", action = { it.getSavedPaymentInfo() },
         apply = { s, v -> s.copy(savedPaymentInfo = v as CommerceRow) })
 
+    fun loadGiftImage(documentId: Long) {
+        if (documentId == 0L || documentId in state.giftImages ||
+            state.isBusy("gift-image-$documentId") ||
+            state.errors.containsKey("gift-image-$documentId")
+        ) {
+            return
+        }
+        val dest = File(context.cacheDir, "gift-sticker-$documentId")
+        run("gift-image-$documentId", action = { client ->
+            if (dest.isFile && dest.length() > 0) {
+                Outcome.Ok(dest.absolutePath)
+            } else {
+                val temp = File(context.cacheDir, "gift-sticker-$documentId.part")
+                when (val result = client.downloadCustomEmoji(documentId, temp.absolutePath)) {
+                    is Outcome.Err -> result
+                    is Outcome.Ok -> {
+                        val downloaded = File(result.value)
+                        if (!downloaded.isFile || downloaded.length() == 0L) {
+                            Outcome.Err(
+                                "FAILED gift-catalog-image: download produced no file",
+                            )
+                        } else if (downloaded.renameTo(dest) ||
+                            runCatching {
+                                downloaded.copyTo(dest, overwrite = true)
+                                downloaded.delete()
+                                true
+                            }.getOrDefault(false)
+                        ) {
+                            Outcome.Ok(dest.absolutePath)
+                        } else {
+                            Outcome.Err(
+                                "FAILED gift-catalog-image: could not store downloaded sticker",
+                            )
+                        }
+                    }
+                }
+            }
+        }, apply = { s, v ->
+            s.copy(giftImages = s.giftImages + (documentId to v as String))
+        })
+    }
+
+    LaunchedEffect(state.giftCatalog, state.savedGifts) {
+        (state.giftCatalog + state.savedGifts)
+            .map { it.stickerDocumentId }
+            .distinct()
+            .forEach { loadGiftImage(it) }
+    }
+
     LaunchedEffect(Unit) {
         loadChats()
         loadContacts()
@@ -673,7 +926,9 @@ internal fun CommerceSettings(
         )
         PickerDialog(
             title = request.title,
-            items = choices.map { PickerItem(it.id.toString(), it.title, it.subtitle) },
+            items = choices.map {
+                PickerItem(it.id.toString(), it.title, it.subtitle, showAvatar = true)
+            },
             emptyText = stringResource(R.string.settings_commerce_no_chats),
             onDismiss = { peerPicker = null },
             onPick = { item ->
@@ -694,7 +949,9 @@ internal fun CommerceSettings(
             )
             PickerDialog(
                 title = request.title,
-                items = choices.map { PickerItem(it.id.toString(), it.title, it.subtitle) },
+                items = choices.map {
+                    PickerItem(it.id.toString(), it.title, it.subtitle, showAvatar = true)
+                },
                 emptyText = stringResource(R.string.settings_commerce_no_chats),
                 onDismiss = { messagePicker = null },
                 onPick = { item ->
@@ -942,10 +1199,12 @@ internal fun CommerceSettings(
 
         // ---------------- Stars ----------------
         item(key = "stars-header") {
-            SectionHeader(stringResource(R.string.settings_commerce_stars))
+            Box(listItemMotion(index = 0)) {
+                SectionHeader(stringResource(R.string.settings_commerce_stars))
+            }
         }
         item(key = "stars-balance") {
-            Column {
+            Column(listItemMotion(index = 1)) {
                 SectionLoading(state, "stars", "ton")
                 SectionError(state, "stars", "ton")
                 val owner = state.starsPeerTitle.ifBlank { selfTitle }
@@ -956,11 +1215,17 @@ internal fun CommerceSettings(
                     subtitle = state.stars?.let {
                         "${starsBalanceText(it.balance, it.nanos)} Stars"
                     } ?: stringResource(R.string.settings_commerce_loading),
+                    position = if (state.ton != null) {
+                        ItemPosition.TOP
+                    } else {
+                        ItemPosition.STANDALONE
+                    },
                 )
                 state.ton?.let { ton ->
                     CommerceTile(
                         title = stringResource(R.string.settings_commerce_ton_balance),
                         subtitle = "${ton.balance} TON",
+                        position = ItemPosition.BOTTOM,
                     )
                 }
                 val viewBalanceLabel = stringResource(R.string.settings_commerce_view_balance_for)
@@ -1049,7 +1314,7 @@ internal fun CommerceSettings(
                 if (rows.isEmpty() && !state.isBusy("transactions")) {
                     EmptyText(stringResource(R.string.settings_commerce_no_transactions))
                 }
-                rows.forEach { row ->
+                rows.forEachIndexed { index, row ->
                     val extra = extraMap(row.extra)
                     val flags = row.extra.substringAfterLast(' ')
                     val title = row.title.ifBlank {
@@ -1076,7 +1341,11 @@ internal fun CommerceSettings(
                             stringResource(R.string.settings_commerce_tx_failed)
                         } else "",
                     ).filter { it.isNotBlank() }.joinToString(" · ")
-                    CommerceTile(title = title, subtitle = detail)
+                    CommerceTile(
+                        title = title,
+                        subtitle = detail,
+                        position = commercePosition(index, rows.size),
+                    )
                 }
             }
         }
@@ -1089,39 +1358,39 @@ internal fun CommerceSettings(
             SectionHeader(stringResource(R.string.settings_commerce_gift_catalog))
         }
         item(key = "gifts-catalog") {
-            Column {
+            Column(listItemMotion(index = 2)) {
                 SectionLoading(state, "catalog")
                 SectionError(state, "catalog")
                 if (state.giftCatalog.isEmpty() && !state.isBusy("catalog")) {
                     EmptyText(stringResource(R.string.settings_commerce_no_gifts))
                 }
-                state.giftCatalog.forEach { row ->
-                    val flags = extraMap(row.subtitle)
-                    val extra = extraMap(row.extra)
-                    val detail = listOf(
-                        "${row.amount} Stars",
-                        if (flags.bool("limited")) {
-                            stringResource(R.string.settings_commerce_gift_limited)
-                        } else "",
-                        if (flags.bool("sold_out")) {
-                            stringResource(R.string.settings_commerce_gift_sold_out)
-                        } else "",
-                        if (flags.bool("require_premium")) {
-                            stringResource(R.string.settings_commerce_gift_require_premium)
-                        } else "",
-                        extra.long("remains").takeIf { it >= 0 }?.let {
-                            stringResource(R.string.settings_commerce_gift_remains, it.toString())
-                        }.orEmpty(),
-                    ).filter { it.isNotBlank() }.joinToString(" · ")
-                    CommerceTile(
-                        title = row.title.ifBlank {
-                            stringResource(R.string.settings_commerce_star_gift)
-                        },
-                        subtitle = detail,
-                        enabled = !flags.bool("sold_out"),
-                        onClick = { sendGiftRow = row },
-                    )
-                }
+                GiftGrid(
+                    rows = state.giftCatalog,
+                    state = state,
+                    detail = { row ->
+                        val flags = extraMap(row.subtitle)
+                        val extra = extraMap(row.extra)
+                        listOf(
+                            "${row.amount} Stars",
+                            if (flags.bool("limited")) {
+                                stringResource(R.string.settings_commerce_gift_limited)
+                            } else "",
+                            if (flags.bool("sold_out")) {
+                                stringResource(R.string.settings_commerce_gift_sold_out)
+                            } else "",
+                            if (flags.bool("require_premium")) {
+                                stringResource(R.string.settings_commerce_gift_require_premium)
+                            } else "",
+                            extra.long("remains").takeIf { it >= 0 }?.let {
+                                stringResource(
+                                    R.string.settings_commerce_gift_remains, it.toString(),
+                                )
+                            }.orEmpty(),
+                        ).filter { it.isNotBlank() }.joinToString(" · ")
+                    },
+                    enabled = { row -> !extraMap(row.subtitle).bool("sold_out") },
+                    onClick = { row -> sendGiftRow = row },
+                )
             }
         }
         item(key = "gifts-saved-header") {
@@ -1140,25 +1409,26 @@ internal fun CommerceSettings(
                     EmptyText(stringResource(R.string.settings_commerce_no_saved_gifts))
                 }
                 val fallback = stringResource(R.string.settings_commerce_star_gift)
-                state.savedGifts.forEach { row ->
-                    val gift = parseSavedGift(row, fallback)
-                    val detail = listOf(
-                        if (gift.unique) {
-                            stringResource(R.string.settings_commerce_gift_collectible)
-                        } else {
-                            "${row.amount} Stars"
-                        },
-                        if (gift.unsaved) {
-                            stringResource(R.string.settings_commerce_gift_not_on_profile)
-                        } else "",
-                        dateOnlyText(gift.date),
-                    ).filter { it.isNotBlank() }.joinToString(" · ")
-                    CommerceTile(
-                        title = gift.title,
-                        subtitle = detail,
-                        onClick = { savedGiftRow = row },
-                    )
-                }
+                GiftGrid(
+                    rows = state.savedGifts,
+                    state = state,
+                    detail = { row ->
+                        val gift = parseSavedGift(row, fallback)
+                        listOf(
+                            if (gift.unique) {
+                                stringResource(R.string.settings_commerce_gift_collectible)
+                            } else {
+                                "${row.amount} Stars"
+                            },
+                            if (gift.unsaved) {
+                                stringResource(R.string.settings_commerce_gift_not_on_profile)
+                            } else "",
+                            dateOnlyText(gift.date),
+                        ).filter { it.isNotBlank() }.joinToString(" · ")
+                    },
+                    enabled = { true },
+                    onClick = { row -> savedGiftRow = row },
+                )
             }
         }
         item(key = "gifts-collections-header") {
@@ -1171,13 +1441,14 @@ internal fun CommerceSettings(
                 if (state.collections.isEmpty() && !state.isBusy("collections")) {
                     EmptyText(stringResource(R.string.settings_commerce_no_collections))
                 }
-                state.collections.forEach { row ->
+                state.collections.forEachIndexed { index, row ->
                     CommerceTile(
                         title = row.title,
                         subtitle = stringResource(
                             R.string.settings_commerce_collection_gifts,
                             row.amount.toString(),
                         ),
+                        position = commercePosition(index, state.collections.size),
                         onClick = { collectionRow = row },
                     )
                 }
@@ -1296,7 +1567,7 @@ internal fun CommerceSettings(
             SectionHeader(stringResource(R.string.settings_commerce_premium))
         }
         item(key = "premium-actions") {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLoading(state, "premium", "gift-code")
                 SectionError(state, "premium", "gift-code")
                 state.premiumPromo.forEach { row ->
@@ -1356,13 +1627,14 @@ internal fun CommerceSettings(
                 if (state.quickReplies.isEmpty() && !state.isBusy("quick-replies")) {
                     EmptyText(stringResource(R.string.settings_commerce_no_quick_replies))
                 }
-                state.quickReplies.forEach { row ->
+                state.quickReplies.forEachIndexed { index, row ->
                     CommerceTile(
                         title = "/${row.title}",
                         subtitle = stringResource(
                             R.string.settings_commerce_quick_reply_messages,
                             row.amount.toString(),
                         ),
+                        position = commercePosition(index, state.quickReplies.size),
                         onClick = { quickReplyRow = row },
                     )
                 }
@@ -1414,6 +1686,7 @@ internal fun CommerceSettings(
                         ).filter { it.isNotBlank() }.joinToString(" · ")
                     },
                     onClick = { greetingOpen = true },
+                    position = ItemPosition.TOP,
                 )
                 val away = rows["away"]
                 val awayExtra = away?.let { extraMap(it.extra) }.orEmpty()
@@ -1445,6 +1718,7 @@ internal fun CommerceSettings(
                         ).filter { it.isNotBlank() }.joinToString(" · ")
                     },
                     onClick = { awayOpen = true },
+                    position = ItemPosition.MIDDLE,
                 )
                 val hours = rows["work_hours"]
                 CommerceTile(
@@ -1462,6 +1736,7 @@ internal fun CommerceSettings(
                         ).joinToString(" · ")
                     },
                     onClick = { workHoursOpen = true },
+                    position = ItemPosition.MIDDLE,
                 )
                 val location = rows["location"]
                 CommerceTile(
@@ -1474,6 +1749,7 @@ internal fun CommerceSettings(
                         }
                     },
                     onClick = { locationOpen = true },
+                    position = ItemPosition.MIDDLE,
                 )
                 val intro = rows["intro"]
                 CommerceTile(
@@ -1485,6 +1761,7 @@ internal fun CommerceSettings(
                             .filter { it.isNotBlank() }.joinToString(" · ")
                     },
                     onClick = { introOpen = true },
+                    position = ItemPosition.BOTTOM,
                 )
             }
         }
@@ -1796,7 +2073,7 @@ internal fun CommerceSettings(
                 }
                 if (state.gameScores.isNotEmpty()) {
                     SectionHeader(stringResource(R.string.settings_commerce_game_scores))
-                    state.gameScores.forEach { row ->
+                    state.gameScores.forEachIndexed { index, row ->
                         val userId = row.id.toLongOrNull() ?: 0L
                         CommerceTile(
                             title = peerTitle(
@@ -1808,6 +2085,7 @@ internal fun CommerceSettings(
                                 extraMap(row.extra).int("pos").toString(),
                                 row.amount.toString(),
                             ),
+                            position = commercePosition(index, state.gameScores.size),
                         )
                     }
                 }
@@ -1976,18 +2254,32 @@ internal fun CommerceSettings(
             onDismissRequest = { sendGiftRow = null },
             title = { Text(stringResource(R.string.settings_commerce_send_gift)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    GiftArtwork(row, state, size = 96.dp)
                     Text(
                         "$giftTitle · ${row.amount} Stars",
                         style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.padding(4.dp))
-                    OutlinedButton(onClick = {
-                        pickPeer(
-                            context.getString(R.string.settings_commerce_choose_recipient),
-                            PeerFilter.PEOPLE,
-                        ) { recipient = it }
-                    }) {
+                    OutlinedButton(
+                        onClick = {
+                            pickPeer(
+                                context.getString(
+                                    R.string.settings_commerce_choose_recipient,
+                                ),
+                                PeerFilter.PEOPLE,
+                            ) { recipient = it }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        recipient?.let { target ->
+                            PeerAvatar(title = target.title, size = 28.dp)
+                            Spacer(Modifier.width(8.dp))
+                        }
                         Text(
                             recipient?.title
                                 ?: stringResource(R.string.settings_commerce_choose_recipient),

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,8 +32,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddToHomeScreen
 import androidx.compose.material.icons.outlined.Close
@@ -107,6 +110,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.arkivanov.essenty.backhandler.BackCallback
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.SheetPanelHost
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -2012,6 +2017,8 @@ private fun FloatingFolderBar(
     // so the contacts FAB beside it lines up the same in both modes.
     val compact = usesCompactFolderPill(chips.items)
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    // A pick from the sheet runs only after the sheet has closed.
+    var pendingPickerAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     LaunchedEffect(compact) {
         if (!compact) pickerOpen = false
     }
@@ -2046,10 +2053,16 @@ private fun FloatingFolderBar(
                 CompactFolderPill(
                     folder = selected,
                     pickerTitle = stringResource(R.string.chats_folder_picker_title),
-                    // A plain tap never opens the picker panel; only touch
-                    // and hold does (Vern, 29 Dec 2026).
-                    onClick = {},
-                    onLongClick = { pickerOpen = true },
+                    // Touch and touch-and-hold both open the folder
+                    // picker sheet (Vern, 29 Dec 2026).
+                    onClick = {
+                        pendingPickerAction = null
+                        pickerOpen = true
+                    },
+                    onLongClick = {
+                        pendingPickerAction = null
+                        pickerOpen = true
+                    },
                 )
             } else {
                 FolderFloatingTabBar(
@@ -2089,40 +2102,48 @@ private fun FloatingFolderBar(
                 }
             }
             if (compact) {
-                AppMenuPopup(
-                    expanded = pickerOpen,
-                    onDismiss = { pickerOpen = false },
-                ) {
-                    FolderPickerMenu(
-                        chips = chips,
-                        selectedId = selectedId,
-                        archiveLabel = archiveLabel,
-                        archivedUnread = archivedUnread,
-                        archivedMuted = archivedMuted,
-                        manageFoldersLabel = manageFoldersLabel,
-                        folderManagementEnabled = folderManagementEnabled,
-                        onSelectFolder = { id ->
-                            pickerOpen = false
-                            onSelectFolder(id)
+                SheetPanelHost(visible = pickerOpen) { sheetVisible, onExited ->
+                    AppModalSheet(
+                        onDismissRequest = { pickerOpen = false },
+                        visible = sheetVisible,
+                        onExited = {
+                            onExited()
+                            val action = pendingPickerAction
+                            pendingPickerAction = null
+                            action?.invoke()
                         },
-                        onOpenArchive = {
-                            pickerOpen = false
-                            onOpenArchive()
-                        },
-                        onManageFolders = {
-                            pickerOpen = false
-                            onManageFolders()
-                        },
-                        onFolderMenu = if (folderManagementEnabled) {
-                            { folder ->
+                    ) {
+                        FolderPickerMenu(
+                            chips = chips,
+                            selectedId = selectedId,
+                            archiveLabel = archiveLabel,
+                            archivedUnread = archivedUnread,
+                            archivedMuted = archivedMuted,
+                            manageFoldersLabel = manageFoldersLabel,
+                            folderManagementEnabled = folderManagementEnabled,
+                            onSelectFolder = { id ->
+                                pendingPickerAction = { onSelectFolder(id) }
                                 pickerOpen = false
-                                onFolderLongPress(folder)
-                            }
-                        } else {
-                            null
-                        },
-                        folderMenuLabel = stringResource(R.string.chats_folder_menu),
-                    )
+                            },
+                            onOpenArchive = {
+                                pendingPickerAction = onOpenArchive
+                                pickerOpen = false
+                            },
+                            onManageFolders = {
+                                pendingPickerAction = onManageFolders
+                                pickerOpen = false
+                            },
+                            onFolderMenu = if (folderManagementEnabled) {
+                                { folder ->
+                                    pendingPickerAction = { onFolderLongPress(folder) }
+                                    pickerOpen = false
+                                }
+                            } else {
+                                null
+                            },
+                            folderMenuLabel = stringResource(R.string.chats_folder_menu),
+                        )
+                    }
                 }
             }
         }
@@ -2131,7 +2152,7 @@ private fun FloatingFolderBar(
 
 /**
  * The collapsed bottom bar for more than four folders: the active folder as one compact pill.
- * Only touch and hold opens the picker panel; a plain tap opens nothing.
+ * Touch and touch-and-hold both open the picker panel.
  */
 @Composable
 private fun CompactFolderPill(
@@ -2227,9 +2248,9 @@ private fun CompactFolderPill(
 }
 
 /**
- * Folder choices for the collapsed pill as one dropdown menu: every folder with its
+ * Folder choices for the collapsed pill inside its bottom sheet: every folder with its
  * unread badge, then Archived Chats and Manage folders so neither path disappears
- * when the tab bar collapses. Picking anything closes the menu.
+ * when the tab bar collapses. Picking anything closes the sheet.
  */
 @Composable
 private fun FolderPickerMenu(
@@ -2246,7 +2267,13 @@ private fun FolderPickerMenu(
     onFolderMenu: ((FolderChipItem) -> Unit)? = null,
     folderMenuLabel: String = "",
 ) {
-    AppMenuSurface(scrollState = androidx.compose.foundation.rememberScrollState()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 480.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, bottom = 8.dp),
+    ) {
         AppMenuGroup {
             chips.items.forEach { folder ->
                 AppMenuItem(

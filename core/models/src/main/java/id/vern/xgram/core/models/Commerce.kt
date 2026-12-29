@@ -7,6 +7,8 @@ data class CommerceRow(
     val subtitle: String,
     val amount: Long,
     val extra: String,
+    /** Gift sticker document id from the server (`starGift.sticker`); 0 when none. */
+    val stickerDocumentId: Long = 0L,
 )
 
 data class StarsStatus(

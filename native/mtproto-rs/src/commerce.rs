@@ -391,35 +391,63 @@ pub fn change_stars_subscription(
     })
 }
 
-fn gift_row(gift: &StarGift) -> Result<CommerceRowDto, MtprotoError> {
+/// Indexes the gift sticker document in the media map (the same index the
+/// sticker-pack previews download through) and returns its document id, so
+/// the UI can fetch the real gift artwork instead of a generic icon.
+/// `DocumentEmpty` yields 0 and the UI reports the image as FAILED by name.
+fn gift_sticker_id(state: &mut ClientState, document: &Document) -> i64 {
+    match document {
+        Document::Document(doc) => {
+            crate::profile_extras::index_document(state, doc);
+            doc.id
+        }
+        Document::DocumentEmpty(_) => 0,
+    }
+}
+
+fn gift_row(state: &mut ClientState, gift: &StarGift) -> Result<CommerceRowDto, MtprotoError> {
     match gift {
-        StarGift::StarGift(gift) => Ok(CommerceRowDto {
-            id: gift.id.to_string(),
-            title: gift.title.clone().unwrap_or_default(),
-            subtitle: format!(
-                "limited={} sold_out={} require_premium={}",
-                gift.limited.is_some(),
-                gift.sold_out.is_some(),
-                gift.require_premium.is_some()
-            ),
-            amount: gift.stars,
-            extra: format!(
-                "convert={} upgrade={} remains={}",
-                gift.convert_stars,
-                gift.upgrade_stars.unwrap_or(0),
-                gift.availability_remains.unwrap_or(-1)
-            ),
-        }),
-        StarGift::StarGiftUnique(gift) => Ok(CommerceRowDto {
-            id: gift.id.to_string(),
-            title: gift.title.clone(),
-            subtitle: gift.slug.clone(),
-            amount: gift.num as i64,
-            extra: format!(
-                "unique gift_id={} issued={}/{}",
-                gift.gift_id, gift.availability_issued, gift.availability_total
-            ),
-        }),
+        StarGift::StarGift(gift) => {
+            let sticker = gift_sticker_id(state, &gift.sticker);
+            Ok(CommerceRowDto {
+                id: gift.id.to_string(),
+                title: gift.title.clone().unwrap_or_default(),
+                subtitle: format!(
+                    "limited={} sold_out={} require_premium={}",
+                    gift.limited.is_some(),
+                    gift.sold_out.is_some(),
+                    gift.require_premium.is_some()
+                ),
+                amount: gift.stars,
+                extra: format!(
+                    "convert={} upgrade={} remains={} sticker={}",
+                    gift.convert_stars,
+                    gift.upgrade_stars.unwrap_or(0),
+                    gift.availability_remains.unwrap_or(-1),
+                    sticker
+                ),
+            })
+        }
+        StarGift::StarGiftUnique(gift) => {
+            // The collectible artwork is the model attribute document.
+            let mut sticker = 0;
+            for attribute in vector_boxed_items(gift.attributes.as_ref()) {
+                if let StarGiftAttribute::StarGiftAttributeModel(model) = attribute {
+                    sticker = gift_sticker_id(state, &model.document);
+                    break;
+                }
+            }
+            Ok(CommerceRowDto {
+                id: gift.id.to_string(),
+                title: gift.title.clone(),
+                subtitle: gift.slug.clone(),
+                amount: gift.num as i64,
+                extra: format!(
+                    "unique gift_id={} issued={}/{} sticker={}",
+                    gift.gift_id, gift.availability_issued, gift.availability_total, sticker
+                ),
+            })
+        }
         _ => Err(MtprotoError::Message(
             "FAILED unknown-constructor: StarGift".into(),
         )),
@@ -432,7 +460,11 @@ pub fn get_star_gifts(handle: u64, hash: i32) -> Result<Vec<CommerceRowDto>, Mtp
         let result: PaymentsStarGifts = rpc(state, PaymentsGetStarGiftsRequest { hash })?;
         match result {
             PaymentsStarGifts::PaymentsStarGifts(catalog) => {
-                vector_boxed_items(&catalog.gifts).map(gift_row).collect()
+                let mut rows = Vec::new();
+                for gift in vector_boxed_items(&catalog.gifts) {
+                    rows.push(gift_row(state, gift)?);
+                }
+                Ok(rows)
             }
             PaymentsStarGifts::PaymentsStarGiftsNotModified(_) => Err(MtprotoError::Message(
                 "FAILED star-gifts-not-modified: catalog hash not tracked".into(),
@@ -486,7 +518,7 @@ pub fn get_saved_star_gifts(
         for item in vector_boxed_items(&saved.gifts) {
             match item {
                 SavedStarGift::SavedStarGift(item) => {
-                    let mut row = gift_row(&item.gift)?;
+                    let mut row = gift_row(state, &item.gift)?;
                     row.extra = format!(
                         "{} date={} msg_id={} saved_id={} can_upgrade={} unsaved={} name_hidden={} convert_stars={} upgrade_stars={} transfer_stars={} collections={}",
                         row.extra,
