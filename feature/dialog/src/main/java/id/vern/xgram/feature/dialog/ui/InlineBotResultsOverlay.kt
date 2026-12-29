@@ -38,6 +38,7 @@ import coil.compose.AsyncImage
 import id.vern.xgram.core.models.InlineBotResult
 import id.vern.xgram.core.models.InlineBotResults
 import id.vern.xgram.core.models.SavedGif
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.InlineBotQuery
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.network.http.MediaRepository
@@ -150,7 +151,7 @@ internal fun InlineBotResultsOverlay(
                         state = gridState,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().verticalFadingEdges(),
                         contentPadding = PaddingValues(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -196,7 +197,7 @@ internal fun InlineBotResultsOverlay(
                         state = listState,
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxWidth().verticalFadingEdges(),
                     ) {
                         items(page.results, key = { it.id }) { item ->
                             ListItem(

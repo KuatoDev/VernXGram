@@ -58,6 +58,7 @@ import id.vern.xgram.core.ui.AppearanceSettings
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.SheetPanelHost
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 @Composable
@@ -231,7 +232,7 @@ internal fun InstantViewOutlineSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 420.dp)
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp).verticalFadingEdges(),
                     ) {
                         item(key = "iv-outline-top") {
                             OutlineRow(
@@ -336,7 +337,7 @@ internal fun InstantViewArticleTextSheet(
                         .heightIn(min = 180.dp, max = 380.dp)
                         .clip(RoundedCornerShape(IvSpacing.CardCorner))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .verticalScroll(rememberScrollState())
+                        .verticalFadingEdges().verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
                     BasicTextField(

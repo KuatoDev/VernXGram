@@ -70,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -280,7 +281,7 @@ private fun EmojiStatusEditor(
                     columns = GridCells.Fixed(6),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 264.dp),
+                        .heightIn(max = 264.dp).verticalFadingEdges(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -641,7 +642,7 @@ private fun PersonalChannelEditor(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 320.dp),
+                    .heightIn(max = 320.dp).verticalFadingEdges(),
             ) {
                 if (query.isBlank()) {
                     item(key = "personal-channel-none", contentType = "personal-channel") {
@@ -969,7 +970,7 @@ private fun ColorEditor(
                         columns = GridCells.Fixed(6),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 192.dp),
+                            .heightIn(max = 192.dp).verticalFadingEdges(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {

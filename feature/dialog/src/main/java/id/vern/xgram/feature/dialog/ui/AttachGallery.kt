@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import id.vern.xgram.core.ui.loading.MonogramLoading
@@ -124,7 +125,7 @@ internal fun GalleryBody(
     LazyVerticalGrid(
         columns = GridCells.Fixed(TileColumns),
         state = gridState,
-        modifier = modifier,
+        modifier = modifier.verticalFadingEdges(),
         horizontalArrangement = Arrangement.spacedBy(TileGap),
         verticalArrangement = Arrangement.spacedBy(TileGap),
         contentPadding = PaddingValues(bottom = bottomPadding + 12.dp, top = 8.dp),

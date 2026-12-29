@@ -52,7 +52,7 @@ fun QrCodeScreen(
                     Modifier.align(Alignment.TopCenter)
                         .widthIn(max = 600.dp)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalFadingEdges().verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

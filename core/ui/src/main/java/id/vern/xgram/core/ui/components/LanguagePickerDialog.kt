@@ -202,7 +202,7 @@ private fun LanguagePickerContent(
             Modifier
                 .weight(1f, fill = false)
                 .heightIn(max = 360.dp)
-                .then(inset),
+                .then(inset).verticalFadingEdges(),
         ) {
             items(filtered, key = { code -> code }) { code ->
                 val checked = code in selected

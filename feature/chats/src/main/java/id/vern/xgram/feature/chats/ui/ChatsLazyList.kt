@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.flow.first
 import id.vern.xgram.core.common.telegram.TelegramError
 import id.vern.xgram.core.models.Chat
@@ -284,7 +285,7 @@ internal fun ChatsLazyList(
     }
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(),
         contentPadding =
             PaddingValues(
                 top = topContentPadding,

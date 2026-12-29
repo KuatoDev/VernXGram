@@ -30,6 +30,7 @@ import id.vern.xgram.core.models.PeerId
 import id.vern.xgram.core.models.PeerRef
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.PeerAvatar
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyField
 import id.vern.xgram.core.ui.loading.MonogramLoadingHeroSize
 import id.vern.xgram.core.ui.loading.MonogramLoadingOverlay
@@ -73,7 +74,7 @@ internal fun SendAsPickerSheet(
                     )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp),
+                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(),
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(
@@ -183,7 +184,7 @@ internal fun BotRequestPeerSheet(
                         )
                     } else {
                         LazyColumn(
-                            modifier = Modifier.heightIn(max = 380.dp),
+                            modifier = Modifier.heightIn(max = 380.dp).verticalFadingEdges(),
                             contentPadding = PaddingValues(vertical = 4.dp),
                         ) {
                             items(
@@ -302,7 +303,7 @@ internal fun BotShareSheet(
                     )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.heightIn(max = 420.dp),
+                        modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges(),
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(

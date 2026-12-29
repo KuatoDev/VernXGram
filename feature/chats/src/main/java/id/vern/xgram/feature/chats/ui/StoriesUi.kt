@@ -74,6 +74,8 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import id.vern.xgram.core.ui.components.AppAlertDialog
 import id.vern.xgram.core.ui.components.gatedMotionScheme
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -255,7 +257,7 @@ internal fun StoriesBar(component: ChatsComponent) {
 
     Column(modifier = Modifier.fillMaxWidth()) {
         LazyRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = 12.dp,
                 vertical = 8.dp,
@@ -1099,7 +1101,7 @@ private fun StoryPostSheet(
         modifier = Modifier.fillMaxHeight(0.92f),
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalFadingEdges(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = 20.dp,
                 vertical = 8.dp,
@@ -1469,7 +1471,7 @@ private fun StoryArchiveDialog(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalFadingEdges().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 stories.forEach { story ->
@@ -1751,7 +1753,7 @@ private fun StoryViewersDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
-                else -> LazyColumn(modifier = Modifier.weight(1f)) {
+                else -> LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges()) {
                     items(viewers, key = { it.userId.value }) { viewer ->
                         StoryViewerRow(viewer, mediaRepository)
                     }

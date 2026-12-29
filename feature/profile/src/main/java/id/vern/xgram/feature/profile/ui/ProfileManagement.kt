@@ -53,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -419,7 +420,7 @@ private fun ManagementDialogShell(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 content()
                 error?.let { message ->
                     Spacer(Modifier.height(12.dp))

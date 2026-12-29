@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -1434,7 +1435,7 @@ internal fun ChatThemeDialog(
                         stringResource(R.string.settings_chat_theme_pick),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             Text(
                                 stringResource(R.string.settings_chat_theme_default),
@@ -1484,7 +1485,7 @@ internal fun ChatThemeDialog(
                         stringResource(R.string.settings_chat_wallpaper_pick),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             Text(
                                 stringResource(R.string.settings_chat_theme_default),

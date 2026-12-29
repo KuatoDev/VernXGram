@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 /** Auto-delete periods offered by the selector, in seconds; 0 is off. */
@@ -59,7 +60,7 @@ private fun SecretSheetShell(
             } else {
                 Column(
                     Modifier
-                        .verticalScroll(rememberScrollState())
+                        .verticalFadingEdges().verticalScroll(rememberScrollState())
                         .padding(bottom = 16.dp),
                 ) {
                     content()

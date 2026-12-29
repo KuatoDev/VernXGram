@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.menu.AppMenuItem
 import id.vern.xgram.core.ui.menu.AppMenuPopup
 import id.vern.xgram.core.ui.menu.AppMenuSurface
@@ -158,7 +159,7 @@ internal fun ScheduleMessageSheet(
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

@@ -46,6 +46,7 @@ import id.vern.xgram.core.models.peerAvatarCacheKey
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.core.ui.components.listItemMotion
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramLoading
 import id.vern.xgram.core.ui.loading.MonogramLoadingListSize
 import id.vern.xgram.core.ui.rememberCacheGeneration
@@ -178,7 +179,7 @@ internal fun MentionOverlay(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = composerPanelHeight() - 48.dp),
+                                .heightIn(max = composerPanelHeight() - 48.dp).verticalFadingEdges(),
                     ) {
                         itemsIndexed(
                             candidates,

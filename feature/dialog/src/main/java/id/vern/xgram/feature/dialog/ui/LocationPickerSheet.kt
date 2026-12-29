@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.models.GeoPlace
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,7 +87,7 @@ internal fun LocationPickerSheet(
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp)
             ) {
                 Spacer(Modifier.height(8.dp))

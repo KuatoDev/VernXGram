@@ -92,6 +92,7 @@ import id.vern.xgram.core.ui.components.SettingsCardRow
 import id.vern.xgram.core.ui.components.SettingsChoice
 import id.vern.xgram.core.ui.components.SettingsChoiceGroup
 import id.vern.xgram.core.ui.components.SettingsTile
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
 import id.vern.xgram.core.ui.components.composerSlotIcon
 import id.vern.xgram.core.ui.menu.AppMenuGroup
@@ -834,7 +835,7 @@ private fun AccentPicker(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .selectableGroup(),
+            .selectableGroup().horizontalFadingEdges(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

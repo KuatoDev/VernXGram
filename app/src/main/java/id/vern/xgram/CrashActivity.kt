@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.theme.MonogramTheme
 import kotlin.system.exitProcess
 import id.vern.xgram.core.ui.components.AppTopBar
@@ -122,7 +123,7 @@ private fun CrashScreen(
                 SelectionContainer {
                     Text(
                         text = log,
-                        modifier = Modifier.fillMaxSize().padding(14.dp).verticalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxSize().padding(14.dp).verticalFadingEdges().verticalScroll(rememberScrollState()),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
                     )

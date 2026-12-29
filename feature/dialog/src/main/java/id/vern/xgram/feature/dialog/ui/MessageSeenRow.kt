@@ -56,6 +56,8 @@ import id.vern.xgram.core.models.reactionChoiceKey
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.core.ui.components.PeerPickerRow
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyButton
 import id.vern.xgram.core.ui.menu.AppMenuAvatar
 import id.vern.xgram.core.ui.menu.AppMenuAvatarStack
@@ -198,7 +200,7 @@ internal fun PeerListSheet(
         )
         if (chips.size > 1) {
             LazyRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalFadingEdges(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -251,7 +253,7 @@ internal fun PeerListSheet(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f).verticalFadingEdges(),
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     items(
@@ -507,7 +509,7 @@ private fun ExpandedViewerList(
             )
         }
         AppMenuDivider()
-        LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+        LazyColumn(modifier = Modifier.heightIn(max = 420.dp).verticalFadingEdges()) {
             items(viewers, key = { it.peerId.value }, contentType = { "viewer" }) { viewer ->
                 PeerPickerRow(
                     title = viewer.title ?: stringResource(R.string.dialog_seen_unknown_member),

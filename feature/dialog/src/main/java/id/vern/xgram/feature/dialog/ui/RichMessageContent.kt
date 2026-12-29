@@ -65,6 +65,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -450,7 +451,7 @@ private fun CodeBlockView(
                     fontFamily = FontFamily.Monospace,
                 ),
                 color = contentColor,
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
             )
         }
         Box(
@@ -706,7 +707,7 @@ private fun TableView(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { viewportPx = it.width }
-                .horizontalScroll(rememberScrollState())
+                .horizontalFadingEdges().horizontalScroll(rememberScrollState())
                 .padding(1.dp),
         ) {
             TableGrid(

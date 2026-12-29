@@ -47,6 +47,7 @@ import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
 import id.vern.xgram.core.ui.components.listItemMotion
 import id.vern.xgram.core.ui.components.SettingsCircularLoading
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.settings.DevicesStore
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -118,7 +119,7 @@ internal fun DevicesSettingsContent(
         LazyColumn(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp).verticalFadingEdges(),
             contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

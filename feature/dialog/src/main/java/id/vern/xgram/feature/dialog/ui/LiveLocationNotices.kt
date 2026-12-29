@@ -40,6 +40,7 @@ import id.vern.xgram.core.models.LiveLocationSession
 import id.vern.xgram.core.models.MessageId
 import id.vern.xgram.core.ui.R as CoreUiR
 import id.vern.xgram.core.ui.components.toUiMessage
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyIconButton
 import id.vern.xgram.feature.dialog.DialogComponent
 import id.vern.xgram.feature.dialog.R
@@ -93,7 +94,7 @@ internal fun LiveLocationNotices(
         Modifier
             .fillMaxWidth()
             .heightIn(max = 160.dp)
-            .verticalScroll(rememberScrollState())
+            .verticalFadingEdges().verticalScroll(rememberScrollState())
     ) {
         visible.forEach { session ->
             key(session.messageId) {

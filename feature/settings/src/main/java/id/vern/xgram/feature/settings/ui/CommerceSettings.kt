@@ -76,6 +76,7 @@ import id.vern.xgram.core.ui.components.PeerAvatar
 import id.vern.xgram.core.ui.components.animationsEnabled
 import id.vern.xgram.core.ui.components.listItemMotion
 import id.vern.xgram.core.ui.components.listStaggerDelayMillis
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.io.File
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -560,7 +561,7 @@ private fun PickerDialog(
                 if (shown.isEmpty()) {
                     EmptyText(emptyText)
                 } else {
-                    LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    LazyColumn(Modifier.heightIn(max = 420.dp).verticalFadingEdges()) {
                         items(shown, key = { it.key }) { item ->
                             Row(
                                 Modifier.fillMaxWidth()
@@ -2247,7 +2248,7 @@ internal fun CommerceSettings(
             title = { Text(stringResource(R.string.settings_commerce_send_gift)) },
             text = {
                 Column(
-                    Modifier.verticalScroll(rememberScrollState()),
+                    Modifier.verticalFadingEdges().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -2342,7 +2343,7 @@ internal fun CommerceSettings(
             onDismissRequest = { savedGiftRow = null },
             title = { Text(gift.title) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     Text(
                         listOf(
                             if (gift.unique) {
@@ -2625,7 +2626,7 @@ internal fun CommerceSettings(
             onDismissRequest = { quickReplyRow = null },
             title = { Text("/${row.title}") },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     SectionLoading(state, "quick-reply-messages")
                     SectionError(state, "quick-reply-messages")
                     val messages = state.quickReplyMessages[shortcutId].orEmpty()
@@ -2768,7 +2769,7 @@ internal fun CommerceSettings(
             onDismissRequest = { greetingOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_greeting)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     if (state.quickReplies.isEmpty()) {
                         Text(stringResource(R.string.settings_commerce_choose_quick_reply))
                         EmptyText(stringResource(R.string.settings_commerce_no_quick_replies))
@@ -2868,7 +2869,7 @@ internal fun CommerceSettings(
             onDismissRequest = { awayOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_away)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     if (state.quickReplies.isEmpty()) {
                         Text(stringResource(R.string.settings_commerce_choose_quick_reply))
                         EmptyText(stringResource(R.string.settings_commerce_no_quick_replies))
@@ -3030,7 +3031,7 @@ internal fun CommerceSettings(
             onDismissRequest = { workHoursOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_work_hours)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     OutlinedButton(onClick = { timezonePick = true }) {
                         Text("${stringResource(R.string.settings_commerce_timezone)}: $timezone")
                     }
@@ -3153,7 +3154,7 @@ internal fun CommerceSettings(
             onDismissRequest = { locationOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_location)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     HumanField(
                         address, { address = it },
                         stringResource(R.string.settings_commerce_address),
@@ -3223,7 +3224,7 @@ internal fun CommerceSettings(
             onDismissRequest = { introOpen = false },
             title = { Text(stringResource(R.string.settings_commerce_business_intro)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     HumanField(
                         title, { title = it },
                         stringResource(R.string.settings_commerce_business_intro_title),
@@ -3286,7 +3287,7 @@ internal fun CommerceSettings(
                 )
             },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     Text(
                         stringResource(R.string.settings_commerce_recipients_body),
                         style = MaterialTheme.typography.bodySmall,
@@ -3600,7 +3601,7 @@ private fun CheckoutDialog(
             )
         },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 SectionLoading(state, "checkout", "validate-info")
                 SectionError(state, "checkout", "validate-info")
                 if (form == null) {

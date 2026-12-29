@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import java.text.DateFormat
 import java.util.Date
 import id.vern.xgram.core.models.CallHistoryEntry
@@ -206,7 +207,7 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                 }
 
                 else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().verticalFadingEdges(),
                     contentPadding = PaddingValues(
                         start = padding.calculateStartPadding(layoutDirection),
                         top = headerHeight,

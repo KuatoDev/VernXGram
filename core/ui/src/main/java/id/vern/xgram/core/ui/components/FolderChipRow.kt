@@ -155,7 +155,7 @@ fun FolderChipRow(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .selectableGroup(),
+                .selectableGroup().horizontalFadingEdges(),
             contentPadding = PaddingValues(start = 16.dp, end = 32.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -346,7 +346,7 @@ fun FolderFloatingTabBar(
                 Box(
                     modifier = Modifier
                         .onSizeChanged { viewportWidth = it.width }
-                        .horizontalScroll(scrollState),
+                        .horizontalFadingEdges().horizontalScroll(scrollState),
                 ) {
                     Box {
                         if (indicatorPlaced && selectedBounds != null) {

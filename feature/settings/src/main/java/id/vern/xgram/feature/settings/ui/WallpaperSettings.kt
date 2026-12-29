@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -171,7 +172,7 @@ internal fun WallpaperSettings(component: SettingsComponent, innerPadding: Paddi
                 .weight(1f)
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = 720.dp)
-                .imePadding(),
+                .imePadding().verticalFadingEdges(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 top = innerPadding.calculateTopPadding() + 16.dp,
@@ -382,7 +383,7 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
             if (!state.loading && !state.error && state.wallpapers.isEmpty()) {
                 Text(stringResource(R.string.settings_wallpaper_empty), Modifier.padding(vertical = 24.dp))
             }
-            LazyVerticalGrid(columns = GridCells.Adaptive(104.dp), modifier = Modifier.weight(1f),
+            LazyVerticalGrid(columns = GridCells.Adaptive(104.dp), modifier = Modifier.weight(1f).verticalFadingEdges(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 24.dp)) {
                 itemsIndexed(state.wallpapers, key = { _, wallpaper -> wallpaper.id }) { index, wallpaper ->

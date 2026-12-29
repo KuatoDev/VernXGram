@@ -32,6 +32,7 @@ import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.PeerPickerRow
 import id.vern.xgram.core.ui.components.peerStatusLabel
 import id.vern.xgram.core.ui.components.rememberPeerStatusNow
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.loading.MonogramBusyField
 import id.vern.xgram.core.ui.loading.MonogramLoadingHeroSize
 import id.vern.xgram.core.ui.loading.MonogramLoadingOverlay
@@ -120,7 +121,7 @@ fun ForwardPickerSheet(
                     )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).verticalFadingEdges(),
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(

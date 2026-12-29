@@ -51,6 +51,8 @@ import id.vern.xgram.core.models.ForumTopic
 import id.vern.xgram.core.models.NotifySettings
 import id.vern.xgram.core.models.StickerPack
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 /** Icon colors Telegram offers for forum topics. */
@@ -112,7 +114,7 @@ internal fun TopicEditorDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -180,7 +182,7 @@ internal fun TopicEditorDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
 
-                        else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        else -> LazyRow(modifier = Modifier.horizontalFadingEdges(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             item(key = "none") {
                                 FilterChip(
                                     selected = iconEmojiId == null,
@@ -298,7 +300,7 @@ internal fun TopicReorderDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(stringResource(R.string.dialog_topic_reorder)) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 order.forEachIndexed { index, topic ->
                     Row(
                         modifier = Modifier
@@ -419,7 +421,7 @@ internal fun TopicNotificationsDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 Text(
                     text = stringResource(R.string.dialog_topic_notifications),
                     style = MaterialTheme.typography.labelLarge,

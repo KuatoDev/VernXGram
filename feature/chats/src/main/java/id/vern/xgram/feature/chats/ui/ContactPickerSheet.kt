@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.AppAnimatedContent
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.common.Outcome
 import id.vern.xgram.core.common.telegram.TelegramError
@@ -329,7 +330,7 @@ internal fun ContactPickerSheet(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .fillMaxHeight(),
+                            .fillMaxHeight().verticalFadingEdges(),
                     ) {
                         itemsIndexed(
                             items = contacts,

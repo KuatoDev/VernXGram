@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.chats.R
 import id.vern.xgram.core.ui.components.toUiMessage
 import id.vern.xgram.core.common.telegram.TelegramError
@@ -84,7 +85,7 @@ internal fun LazyListScope.globalSearchSections(
             "gif" to stringResource(R.string.chats_search_filter_gifs),
         )
         LazyRow(
-            modifier = listItemMotion(index = 0).fillMaxWidth(),
+            modifier = listItemMotion(index = 0).fillMaxWidth().horizontalFadingEdges(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

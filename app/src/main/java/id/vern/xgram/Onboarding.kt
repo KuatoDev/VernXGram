@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import id.vern.xgram.core.ui.ExpressiveDefaults
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 
 internal const val ONBOARDING_VERSION = 1
 
@@ -160,7 +161,7 @@ internal fun OnboardingScreen(
                     .weight(1f)
                     .widthIn(max = 440.dp)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalFadingEdges().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(24.dp))

@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlin.random.Random
 import id.vern.xgram.core.models.ForumIo
 import id.vern.xgram.core.models.ForumTopic
@@ -492,7 +493,7 @@ internal fun TopicsList(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .nestedScroll(pull),
+                    .nestedScroll(pull).verticalFadingEdges(),
                 state = listState,
                 contentPadding = PaddingValues(top = topContentPadding, bottom = 16.dp),
             ) {

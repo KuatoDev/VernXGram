@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import id.vern.xgram.AccountRegistry
@@ -198,7 +199,7 @@ private fun ChatWidgetPicker(
                         placeholder = stringResource(CoreR.string.search_open),
                         closeLabel = stringResource(CoreR.string.search_close),
                     )
-                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    LazyColumn(modifier = Modifier.fillMaxWidth().verticalFadingEdges()) {
                         items(
                             chats.filter { chat ->
                                 query.isBlank() ||

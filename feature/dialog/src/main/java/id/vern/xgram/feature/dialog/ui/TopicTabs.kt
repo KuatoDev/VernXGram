@@ -51,6 +51,7 @@ import id.vern.xgram.core.models.ForumTopic
 import id.vern.xgram.core.models.ForumTopicsView
 import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.components.UnreadBadge
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.dialog.R
 import id.vern.xgram.core.ui.menu.AppDropdownMenu
 
@@ -161,7 +162,7 @@ internal fun TopicTabStrip(
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(MaterialTheme.colorScheme.surfaceContainer).horizontalFadingEdges(),
         state = listState,
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),

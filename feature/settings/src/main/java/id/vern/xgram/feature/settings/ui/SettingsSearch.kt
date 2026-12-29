@@ -41,6 +41,7 @@ import id.vern.xgram.core.ui.components.SearchField
 import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.listItemMotion
 import id.vern.xgram.core.ui.components.navSettingsTitleKey
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.settings.R
 import id.vern.xgram.feature.settings.ResolvedSettingsSearchEntry
 import id.vern.xgram.feature.settings.SettingsComponent
@@ -116,7 +117,7 @@ internal fun SettingsSearch(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().verticalFadingEdges(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     top = headerHeight + 8.dp,

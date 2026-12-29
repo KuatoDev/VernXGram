@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.vern.xgram.core.models.InstantViewBlock
 import id.vern.xgram.core.models.InstantViewPages
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 
 @Composable
 internal fun InstantViewTable(
@@ -31,7 +32,7 @@ internal fun InstantViewTable(
     val surface = MaterialTheme.colorScheme.surface
     val density = LocalDensity.current
     val placed = remember(block.rows) { InstantViewPages.placeTable(block.rows) }
-    Column(Modifier.horizontalScroll(rememberScrollState())) {
+    Column(Modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState())) {
         block.title?.let { InstantViewRich(it, scale, query, onOpenUrl) }
         SubcomposeLayout { _ ->
             val colW = density.run { 120.dp.roundToPx() }

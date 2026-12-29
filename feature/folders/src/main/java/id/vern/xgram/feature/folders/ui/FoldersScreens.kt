@@ -90,6 +90,7 @@ import id.vern.xgram.core.ui.components.SettingsGroupCorner
 import id.vern.xgram.core.ui.components.SettingsGroupGap
 import id.vern.xgram.core.ui.components.SettingsTile
 import id.vern.xgram.core.ui.components.listItemMotion
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.feature.folders.FoldersComponent
 import id.vern.xgram.feature.folders.FoldersStore
 import id.vern.xgram.feature.folders.R
@@ -161,7 +162,7 @@ fun FoldersListScreen(
                             Modifier
                                 .fillMaxSize()
                                 .wrapContentWidth(Alignment.CenterHorizontally)
-                                .widthIn(max = 720.dp),
+                                .widthIn(max = 720.dp).verticalFadingEdges(),
                         contentPadding =
                             PaddingValues(
                                 start = 16.dp,
@@ -530,7 +531,7 @@ fun FoldersEditorScreen(
             modifier
                 .fillMaxSize()
                 .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = 720.dp),
+                .widthIn(max = 720.dp).verticalFadingEdges(),
         contentPadding =
             PaddingValues(
                 start = 16.dp,

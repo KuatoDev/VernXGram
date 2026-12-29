@@ -35,6 +35,7 @@ import id.vern.xgram.core.models.MessageReaction
 import id.vern.xgram.core.models.ReactionChoice
 import id.vern.xgram.core.models.parseReactionsJson
 import id.vern.xgram.core.models.reactionPickerChoices
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
 import id.vern.xgram.feature.dialog.R
 
 private val ReactionGlyphSize = 18.dp
@@ -52,7 +53,7 @@ internal fun ReactionBar(
     val reactions = remember(message.reactionsJson) { parseReactionsJson(message.reactionsJson) }
     if (reactions.isEmpty()) return
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
+        modifier = modifier.horizontalFadingEdges().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -101,7 +102,7 @@ internal fun ReactionPickerStrip(
     ) {
         Row(
             modifier = Modifier
-                .horizontalScroll(rememberScrollState())
+                .horizontalFadingEdges().horizontalScroll(rememberScrollState())
                 .padding(
                     horizontal = if (compact) 4.dp else 8.dp,
                     vertical = if (compact) 2.dp else 6.dp,

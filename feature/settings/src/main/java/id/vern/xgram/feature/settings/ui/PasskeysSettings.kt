@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -188,7 +189,7 @@ internal fun PasskeysSettings(component: SettingsComponent, innerPadding: Paddin
         }
     }
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(),
         contentPadding = PaddingValues(
             start = 24.dp,
             top = innerPadding.calculateTopPadding() + 24.dp,

@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import id.vern.xgram.core.ui.components.AppModalSheet
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import id.vern.xgram.core.ui.renderWallpaper
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -211,7 +212,7 @@ internal fun ReportActionDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 if (sent) {
                     Text(stringResource(R.string.dialog_report_sent))
                 } else {
@@ -478,7 +479,7 @@ private fun ChatWallpaperDialog(
                 loaded != null -> {
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(104.dp),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).verticalFadingEdges(),
                         horizontalArrangement =
                             Arrangement.spacedBy(8.dp),
                         verticalArrangement =
@@ -1081,7 +1082,7 @@ private fun SavedTagsDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.dialog_saved_tags_title)) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.dialog_saved_tags_body))
                 Spacer(Modifier.size(8.dp))
                 val loaded = tags
@@ -1183,7 +1184,7 @@ private fun SavedTagsDialog(
                 )
             },
             text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.verticalFadingEdges().verticalScroll(rememberScrollState())) {
                     val messages = openMessages
                     when {
                         messages == null && error == null ->

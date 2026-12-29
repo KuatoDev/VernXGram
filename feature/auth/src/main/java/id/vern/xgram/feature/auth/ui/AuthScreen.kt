@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.components.AppAlertDialog
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.launch
 import id.vern.xgram.core.ui.ExpressiveDefaults
 import id.vern.xgram.core.ui.animationsEnabled
@@ -269,7 +270,7 @@ fun AuthScreen(
                     .align(Alignment.TopCenter)
                     .widthIn(max = AuthFormMaxWidth)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalFadingEdges().verticalScroll(rememberScrollState())
                     .heightIn(min = viewportHeight)
                     .padding(
                         start = 24.dp,

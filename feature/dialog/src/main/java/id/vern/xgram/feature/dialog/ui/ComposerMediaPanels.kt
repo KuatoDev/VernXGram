@@ -68,6 +68,8 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import id.vern.xgram.core.ui.components.horizontalFadingEdges
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -553,7 +555,7 @@ private fun EmojiPreviewRow(
         state = rowState,
         modifier = Modifier
             .fillMaxWidth()
-            .height(PickerMetrics.ChipRowHeight.dp),
+            .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
         contentPadding = PickerChipPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -628,7 +630,7 @@ private fun EmojiPanelGrid(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(PickerMetrics.EmojiCell.dp),
         state = gridState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().verticalFadingEdges(),
         contentPadding = PickerGridPadding(),
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
@@ -822,7 +824,7 @@ internal fun PackBrowser(
             state = previewState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(PickerMetrics.ChipRowHeight.dp),
+                .height(PickerMetrics.ChipRowHeight.dp).horizontalFadingEdges(),
             contentPadding = PickerChipPadding(),
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -854,7 +856,7 @@ internal fun PackBrowser(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(PickerMetrics.StickerCell.dp),
             state = gridState,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).verticalFadingEdges(),
             contentPadding = PickerGridPadding(top = PickerMetrics.GridPadding.dp),
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
@@ -1058,7 +1060,7 @@ internal fun SavedGifBrowser(
         val active = activeStart until activeStart + activeCount
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().verticalFadingEdges(),
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -1298,7 +1300,7 @@ internal fun GifSearchBrowser(
         else -> {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(88.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().verticalFadingEdges(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1381,7 +1383,7 @@ private fun StickerSuggestionRow(
             else -> LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(PickerMetrics.StickerCell.dp),
+                    .height(PickerMetrics.StickerCell.dp).horizontalFadingEdges(),
                 contentPadding = PaddingValues(horizontal = PickerMetrics.GridPadding.dp),
                 horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
                 verticalAlignment = Alignment.CenterVertically,

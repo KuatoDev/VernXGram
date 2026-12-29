@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.xgram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -934,7 +935,7 @@ private fun HistoryMessagesLazyList(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .clipToBounds(),
+            .clipToBounds().verticalFadingEdges(),
         state = listState,
         contentPadding = PaddingValues(
             top = topPadding,
