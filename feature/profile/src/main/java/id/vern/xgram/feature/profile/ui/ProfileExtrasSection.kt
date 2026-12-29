@@ -26,8 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
@@ -552,7 +554,10 @@ private fun BirthdayPickerDialog(
             }
         },
     ) {
-        Column {
+        // The dialog caps its height at the stock picker height, so the
+        // year row below the calendar only fits by scrolling; without it
+        // the row is squeezed and its switch draws over the buttons.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
             DatePicker(state = dateState, showModeToggle = false)
             Row(
                 modifier = Modifier
