@@ -296,3 +296,11 @@ internal fun stickerDisplaySize(width: Int?, height: Int?): Pair<Int, Int> {
     val scale = STICKER_TARGET_DP.toFloat() / maxOf(w, h).toFloat()
     return (w * scale).toInt().coerceIn(96, 192) to (h * scale).toInt().coerceIn(96, 192)
 }
+
+/**
+ * Bubble width for a captioned picture: a long caption widens the bubble
+ * past the picture, up to [BUBBLE_MAX_WIDTH_DP], so the caption stays
+ * readable instead of wrapping inside a narrow picture (upstream 4ae76c9).
+ */
+internal fun captionBubbleWidthDp(mediaWidthDp: Int, captionTextWidthDp: Int): Int =
+    maxOf(mediaWidthDp, minOf(BUBBLE_MAX_WIDTH_DP, captionTextWidthDp + 20))

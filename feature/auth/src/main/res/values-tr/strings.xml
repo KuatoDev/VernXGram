@@ -57,4 +57,5 @@
     <string name="auth_sign_up_prompt">Bu numara için henüz hesap yok. Oluşturmak için adınızı girin.</string>
     <string name="auth_sign_up_title">Hesap oluştur</string>
     <string name="auth_cancel">İptal</string>
+    <string name="auth_password_hint">İpucu: %1$s</string>
 </resources>

@@ -248,4 +248,12 @@
     <string name="stories_live_rtmp">Transmitir com RTMP</string>
     <string name="stories_live_messages">Permitir mensagens</string>
     <string name="stories_live_start">Iniciar ao vivo</string>
+    <string name="stories_viewers_title">Visualizações do story</string>
+    <string name="stories_viewers_filter">Mostrar</string>
+    <string name="stories_viewers_all">Todos os espectadores</string>
+    <string name="stories_viewers_contacts">Somente contatos</string>
+    <string name="stories_viewers_reactions_first">Reações primeiro</string>
+    <string name="stories_viewers_forwards_first">Encaminhamentos primeiro</string>
+    <string name="stories_viewers_empty">Nenhum espectador ainda</string>
+    <string name="stories_viewer_unknown">Usuário do Telegram</string>
 </resources>

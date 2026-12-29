@@ -91,6 +91,8 @@ import id.vern.xgram.core.models.SearchPeer
 import id.vern.xgram.core.models.Story
 import id.vern.xgram.core.models.StoryMediaKind
 import id.vern.xgram.core.models.StoryPrivacy
+import id.vern.xgram.core.models.StoryViewer
+import id.vern.xgram.network.http.MediaRepository
 import id.vern.xgram.core.models.UploadItem
 import id.vern.xgram.core.ui.components.AppModalSheet
 import id.vern.xgram.core.ui.components.LoopingVideo
@@ -407,6 +409,7 @@ internal fun StoriesBar(component: ChatsComponent) {
                 viewing = null
                 load(false)
             },
+            mediaRepository = component.mediaRepository,
         )
     }
     if (posting) {
@@ -438,6 +441,7 @@ private fun StoryViewer(
     peer: PeerStories,
     onDismiss: () -> Unit,
     onMutated: () -> Unit = {},
+    mediaRepository: MediaRepository? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -446,6 +450,7 @@ private fun StoryViewer(
     var busy by remember { mutableStateOf(false) }
     var actionBusy by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var viewersOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var readError by remember { mutableStateOf<TelegramError?>(null) }
     var telegramError by remember { mutableStateOf<TelegramError?>(null) }
@@ -682,11 +687,15 @@ private fun StoryViewer(
                 )
             }
             if (story?.out == true) {
-                Text(
-                    text = stringResource(R.string.stories_views, story.viewsCount),
-                    color = Color.White.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                    onClick = { viewersOpen = true },
+                ) {
+                    Text(
+                        text = stringResource(R.string.stories_views, story.viewsCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
@@ -847,6 +856,15 @@ private fun StoryViewer(
                 )
             }
         }
+    }
+    if (viewersOpen && story != null) {
+        StoryViewersDialog(
+            client = client,
+            peerId = peer.peerId,
+            storyId = story.storyId,
+            mediaRepository = mediaRepository,
+            onDismiss = { viewersOpen = false },
+        )
     }
     if (confirmingDelete && story != null) {
         AppAlertDialog(
@@ -1632,5 +1650,181 @@ private fun StoryArchiveDialog(
                 load(0)
             },
         )
+    }
+}
+
+private enum class StoryViewersFilter { All, Contacts, ReactionsFirst, ForwardsFirst }
+
+/** Viewers of an own story: display name and avatar, never a raw user id. */
+@Composable
+private fun StoryViewersDialog(
+    client: MtprotoClient,
+    peerId: PeerId,
+    storyId: Int,
+    mediaRepository: MediaRepository?,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var filter by remember { mutableStateOf(StoryViewersFilter.All) }
+    var viewers by remember { mutableStateOf<List<StoryViewer>>(emptyList()) }
+    var nextOffset by remember { mutableStateOf<String?>(null) }
+    var total by remember { mutableIntStateOf(0) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<TelegramError?>(null) }
+
+    fun load(reset: Boolean) {
+        if (loading && !reset) return
+        loading = true
+        scope.launch {
+            val result = client.getStoryViewsList(
+                peerId = peerId,
+                storyId = storyId,
+                offset = if (reset) "" else nextOffset.orEmpty(),
+                limit = 50,
+                justContacts = filter == StoryViewersFilter.Contacts,
+                reactionsFirst = filter == StoryViewersFilter.ReactionsFirst,
+                forwardsFirst = filter == StoryViewersFilter.ForwardsFirst,
+            )
+            when (result) {
+                is Outcome.Ok -> {
+                    viewers = if (reset) {
+                        result.value.viewers
+                    } else {
+                        (viewers + result.value.viewers).distinctBy { it.userId }
+                    }
+                    total = result.value.viewsCount
+                    nextOffset = result.value.nextOffset
+                    error = null
+                }
+                is Outcome.Err -> error = result.telegramError
+            }
+            loading = false
+        }
+    }
+
+    LaunchedEffect(filter) { load(reset = true) }
+
+    AppModalSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f)
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.stories_viewers_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = stringResource(R.string.stories_views, total),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            StoryChoiceDropdown(
+                label = stringResource(R.string.stories_viewers_filter),
+                options = listOf(
+                    StoryViewersFilter.All to R.string.stories_viewers_all,
+                    StoryViewersFilter.Contacts to R.string.stories_viewers_contacts,
+                    StoryViewersFilter.ReactionsFirst to R.string.stories_viewers_reactions_first,
+                    StoryViewersFilter.ForwardsFirst to R.string.stories_viewers_forwards_first,
+                ),
+                selected = filter,
+                onSelect = { filter = it },
+            )
+            when {
+                loading && viewers.isEmpty() -> Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator() }
+                error != null && viewers.isEmpty() -> Column(
+                    modifier = Modifier.padding(vertical = 16.dp),
+                ) {
+                    Text(
+                        text = error!!.toUiMessage(),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(onClick = { load(reset = true) }) {
+                        Text(stringResource(R.string.stories_retry))
+                    }
+                }
+                viewers.isEmpty() -> Text(
+                    text = stringResource(R.string.stories_viewers_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 24.dp),
+                )
+                else -> LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(viewers, key = { it.userId.value }) { viewer ->
+                        StoryViewerRow(viewer, mediaRepository)
+                    }
+                    if (nextOffset != null) {
+                        item(key = "viewers-more") {
+                            TextButton(
+                                onClick = { load(reset = false) },
+                                enabled = !loading,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(R.string.stories_load_more))
+                            }
+                        }
+                    }
+                    error?.let { failure ->
+                        item(key = "viewers-error") {
+                            Text(
+                                text = failure.toUiMessage(),
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoryViewerRow(viewer: StoryViewer, mediaRepository: MediaRepository?) {
+    val title = viewer.title?.takeIf { it.isNotBlank() }
+        ?: viewer.username?.takeIf { it.isNotBlank() }?.let { "@$it" }
+        ?: stringResource(R.string.stories_viewer_unknown)
+    var avatarFile by remember(viewer.userId, viewer.avatarCacheKey) {
+        mutableStateOf<File?>(null)
+    }
+    LaunchedEffect(viewer.userId, viewer.avatarCacheKey, mediaRepository) {
+        val repo = mediaRepository ?: return@LaunchedEffect
+        val key = viewer.avatarCacheKey ?: return@LaunchedEffect
+        avatarFile = withContext(Dispatchers.IO) { repo.cachedSmallAvatar(key) }
+            ?: (repo.ensureLocalAvatar(viewer.userId, key) as? Outcome.Ok)?.value
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PeerAvatar(title = title, size = 44.dp, imageFile = avatarFile)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = listOfNotNull(
+                viewer.username?.takeIf { it.isNotBlank() }?.let { "@$it" },
+                DateFormat.getDateTimeInstance().format(Date(viewer.date * 1000L)),
+            ).joinToString(" · ")
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        viewer.reactionEmoticon?.let { emoticon ->
+            Text(text = emoticon, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }

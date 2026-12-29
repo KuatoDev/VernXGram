@@ -14,7 +14,10 @@ import id.vern.xgram.core.models.ChatActionKind
 import id.vern.xgram.core.models.Folder
 import id.vern.xgram.core.models.ForumTopicsPage
 import id.vern.xgram.core.models.NotifySettings
+import id.vern.xgram.core.models.Message
 import id.vern.xgram.core.models.PeerId
+import id.vern.xgram.core.models.SavedDialog
+import id.vern.xgram.core.models.SavedDialogsPage
 import id.vern.xgram.core.models.SharedFolderChat
 import id.vern.xgram.core.models.SharedFolderInvite
 import id.vern.xgram.core.models.SharedFolderInvites
@@ -25,6 +28,7 @@ import id.vern.xgram.network.bridge.DialogOffset
 import id.vern.xgram.network.bridge.DialogPage
 import id.vern.xgram.network.bridge.MtprotoUpdate
 import id.vern.xgram.network.bridge.session.DispatchClass
+import id.vern.xgram.network.bridge.message.toModel
 import id.vern.xgram.network.bridge.notify.toModel
 import id.vern.xgram.network.bridge.session.SessionCore
 import uniffi.monogram_mtproto.ArchiveSettingsDto
@@ -413,6 +417,103 @@ internal class ChatApi(
         }
         return core.rpcWrite("setArchiveSettings failed") { activeHandle ->
             core.native.setArchiveSettings(activeHandle, settings.toDto()).toModel()
+        }
+    }
+
+    override suspend fun getArchiveUnreadChats(): Outcome<Int?> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("getArchiveUnreadChats failed") { activeHandle ->
+            core.native.getArchiveUnreadChats(activeHandle)
+        }
+    }
+
+    override suspend fun getSavedDialogs(
+        offsetDate: Int,
+        offsetId: Int,
+        offsetPeerId: Long,
+        limit: Int,
+    ): Outcome<SavedDialogsPage> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("messages.getSavedDialogs failed") { activeHandle ->
+            val page = core.native.getSavedDialogs(
+                activeHandle, offsetDate, offsetId, offsetPeerId, limit,
+            )
+            SavedDialogsPage(
+                count = page.count,
+                dialogs = page.dialogs.map { dialog ->
+                    SavedDialog(
+                        peerId = PeerId(dialog.peerId),
+                        title = dialog.title,
+                        pinned = dialog.pinned,
+                        topMessage = dialog.topMessage,
+                        topMessageDate = dialog.topMessageDate,
+                        unreadCount = dialog.unreadCount,
+                        lastMessagePreview = dialog.lastMessagePreview,
+                        avatarCacheKey = dialog.avatarCacheKey,
+                    )
+                },
+                hasNext = page.hasNext,
+                nextOffsetDate = page.nextOffsetDate,
+                nextOffsetId = page.nextOffsetId,
+                nextOffsetPeerId = page.nextOffsetPeerId,
+                notModified = page.notModified,
+            )
+        }
+    }
+
+    override suspend fun getSavedHistory(
+        peerId: PeerId,
+        limit: Int,
+        offsetId: Int,
+    ): Outcome<List<Message>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpc("messages.getSavedHistory failed") { activeHandle ->
+            core.native.getSavedHistory(activeHandle, peerId.value, limit, offsetId)
+                .messages.map { it.toModel() }
+        }
+    }
+
+    override suspend fun toggleSavedDialogPin(
+        peerId: PeerId,
+        pinned: Boolean,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.toggleSavedDialogPin failed") { activeHandle ->
+            core.native.toggleSavedDialogPin(activeHandle, peerId.value, pinned)
+        }
+    }
+
+    override suspend fun reorderPinnedSavedDialogs(
+        peerIds: List<PeerId>,
+    ): Outcome<Boolean> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.reorderPinnedSavedDialogs failed") { activeHandle ->
+            core.native.reorderPinnedSavedDialogs(activeHandle, peerIds.map { it.value })
+        }
+    }
+
+    override suspend fun deleteSavedHistory(peerId: PeerId): Outcome<Unit> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcWrite("messages.deleteSavedHistory failed") { activeHandle ->
+            core.native.deleteSavedHistory(activeHandle, peerId.value)
         }
     }
 

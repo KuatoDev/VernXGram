@@ -322,14 +322,28 @@ fun MessageBubble(
     // Picture bubbles let the media own the horizontal edges, so the text around it is
     // padded on its own instead of the whole bubble.
     val edgeContentPad = if (edgeVisualMedia) BUBBLE_CONTENT_PAD else 0.dp
-    // A caption never widens a picture bubble: the bubble hugs the picture and the
-    // caption wraps, so the picture stays flush with both edges.
+    // A long caption widens the bubble past a narrow picture, up to
+    // BUBBLE_MAX_WIDTH_DP, so the caption stays readable (upstream 4ae76c9).
+    val captionText = if (singleVisualMedia && mediaCaption) {
+        message.text.orEmpty()
+    } else {
+        ""
+    }
+    val captionTextWidth = rememberWidestTextWidth(
+        AnnotatedString(captionText),
+        AnnotatedString(""),
+        MaterialTheme.typography.bodyLarge,
+    )
     val mediaFrameWidth = if (singleVisualMedia) {
-        bubbleEdgeMediaDisplaySize(
+        val mediaWidthDp = bubbleEdgeMediaDisplaySize(
             message.mediaKind,
             message.mediaWidth,
             message.mediaHeight,
-        ).first.dp
+        ).first
+        captionBubbleWidthDp(
+            mediaWidthDp = mediaWidthDp,
+            captionTextWidthDp = captionTextWidth.value.toInt(),
+        ).dp
     } else {
         null
     }

@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">Կանգնեցնել բոտը</string>
     <string name="profile_restart_bot">Վերագործարկել բոտը</string>
     <string name="profile_stop_bot_confirm_title">Կանգնեցնե՞լ բոտը</string>
+    <string name="profile_story_albums">Պատմությունների ալբոմներ</string>
+    <string name="profile_story_album_empty">Այս ալբոմում պատմություններ չկան</string>
+    <string name="profile_story_album_story">Պատմություն</string>
+    <string name="profile_music_albums_retry">Կրկնել</string>
 </resources>

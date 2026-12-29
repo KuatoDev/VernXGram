@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">ボットを停止</string>
     <string name="profile_restart_bot">ボットを再起動</string>
     <string name="profile_stop_bot_confirm_title">ボットを停止しますか？</string>
+    <string name="profile_story_albums">ストーリーアルバム</string>
+    <string name="profile_story_album_empty">このアルバムにはストーリーがありません</string>
+    <string name="profile_story_album_story">ストーリー</string>
+    <string name="profile_music_albums_retry">再試行</string>
 </resources>

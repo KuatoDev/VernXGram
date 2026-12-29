@@ -284,6 +284,20 @@ fun ProfileContent(
                                         .padding(vertical = 8.dp),
                                 )
                             }
+                            item(key = "music-albums") {
+                                ProfileMusicAlbumsSection(
+                                    client = component.manageClient,
+                                    peerId = profile.id,
+                                    isSelf = profile.isSelf,
+                                    modifier = Modifier.then(
+                                        if (animationsEnabled()) {
+                                            Modifier.animateItem()
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                                )
+                            }
                             item(key = "panels") {
                                 Box(modifier = if (animationsEnabled()) Modifier.animateItem() else Modifier) {
                                     ProfilePanelStrip(

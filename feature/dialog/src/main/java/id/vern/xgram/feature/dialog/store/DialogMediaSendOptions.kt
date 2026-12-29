@@ -25,6 +25,15 @@ internal fun mediaOptionsAllowed(state: DialogStore.State): Boolean {
     ) && state.canSendPlain
 }
 
+/**
+ * Whether a plain media send can go through the durable outbox queue
+ * instead of the in-memory upload path (upstream app 4ae76c9).
+ */
+internal fun DialogExecutor.canQueueMediaSend(): Boolean {
+    val cache = warmup ?: return false
+    return mediaOptionsAllowed(snapshot()) && cache.outgoingMediaFiles != null
+}
+
 internal fun DialogExecutor.queueMediaSend(text: String?, options: MessageSendOptions) {
     val cache = warmup ?: return
     val current = snapshot()

@@ -1,4 +1,4 @@
-package id.vern.xgram.feature.settings
+package id.vern.xgram.core.ui
 
 import android.graphics.BitmapFactory
 import android.graphics.Color

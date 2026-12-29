@@ -248,4 +248,12 @@
     <string name="stories_live_rtmp">RTMP ile yayınla</string>
     <string name="stories_live_messages">Mesajlara izin ver</string>
     <string name="stories_live_start">Canlı yayını başlat</string>
+    <string name="stories_viewers_title">Hikaye izleyicileri</string>
+    <string name="stories_viewers_filter">Göster</string>
+    <string name="stories_viewers_all">Tüm izleyiciler</string>
+    <string name="stories_viewers_contacts">Yalnızca kişiler</string>
+    <string name="stories_viewers_reactions_first">Önce tepkiler</string>
+    <string name="stories_viewers_forwards_first">Önce iletmeler</string>
+    <string name="stories_viewers_empty">Henüz izleyici yok</string>
+    <string name="stories_viewer_unknown">Telegram kullanıcısı</string>
 </resources>

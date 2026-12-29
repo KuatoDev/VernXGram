@@ -517,6 +517,16 @@ private fun AuthStepHeader(step: Int, state: AuthStore.State) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        val hint = state.passwordHint?.takeIf { it.isNotBlank() }
+        if (step == 2 && state.phase is AuthStore.Phase.PasswordEntry && hint != null) {
+            Text(
+                text = stringResource(R.string.auth_password_hint, hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

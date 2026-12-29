@@ -62,3 +62,31 @@ data class StoryArchive(
     val count: Int = 0,
     val stories: List<Story> = emptyList(),
 )
+
+/** One viewer of an own story; [title] is the display name, never a raw id. */
+data class StoryViewer(
+    val userId: PeerId,
+    val date: Int,
+    val reactionEmoticon: String? = null,
+    val reactionDocumentId: Long = 0,
+    val blocked: Boolean = false,
+    val title: String? = null,
+    val username: String? = null,
+    val avatarCacheKey: String? = null,
+)
+
+data class StoryViewsList(
+    val count: Int = 0,
+    val viewsCount: Int = 0,
+    val forwardsCount: Int = 0,
+    val reactionsCount: Int = 0,
+    val viewers: List<StoryViewer> = emptyList(),
+    val nextOffset: String? = null,
+)
+
+/** One story album on a peer profile. */
+data class StoryAlbum(
+    val id: Int,
+    val title: String,
+    val iconPhotoId: Long? = null,
+)

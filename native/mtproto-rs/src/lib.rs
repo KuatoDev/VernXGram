@@ -31,6 +31,7 @@ mod stories;
 mod secret;
 mod secret_chat;
 mod text_tools;
+mod upstream_features;
 #[allow(unsafe_code)]
 mod vpx;
 mod waveform;
@@ -58,5 +59,6 @@ pub use secret_chat::{
     SecretSendResultDto,
 };
 pub use text_tools::*;
+pub use upstream_features::*;
 
 uniffi::setup_scaffolding!();

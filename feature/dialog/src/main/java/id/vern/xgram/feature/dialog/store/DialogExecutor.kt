@@ -22,6 +22,7 @@ import id.vern.xgram.core.database.OfflineWarmup
 import id.vern.xgram.core.database.SessionMetadataStore
 import id.vern.xgram.core.markup.MarkupParser
 import id.vern.xgram.core.models.Chat
+import id.vern.xgram.core.models.MessageSendOptions
 import id.vern.xgram.core.models.CloudDraft
 import id.vern.xgram.core.models.ForumIo
 import id.vern.xgram.core.models.LastSeen
@@ -725,7 +726,7 @@ internal class DialogExecutor(
             }
 
             is DialogStore.Intent.ForwardTo -> {
-                forwardTo(intent.chatId)
+                forwardTo(intent.chatId, intent.dropAuthor, intent.dropMediaCaptions)
             }
 
             DialogStore.Intent.ClearForwardHint -> {
@@ -798,7 +799,14 @@ internal class DialogExecutor(
             }
 
             is DialogStore.Intent.Send -> {
-                send(intent.text)
+                // Plain photo/video sends go through the durable outbox
+                // queue when attachments are staged, so they survive
+                // process death (upstream app 4ae76c9).
+                if (snapshot().pendingAttach.isNotEmpty() && canQueueMediaSend()) {
+                    queueMediaSend(intent.text, MessageSendOptions())
+                } else {
+                    send(intent.text)
+                }
             }
 
             is DialogStore.Intent.SendBotCommand -> {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -123,7 +124,13 @@ fun MonogramBusyButton(
         MonogramBusySwap(
             busy = busy,
             done = done,
-            idle = { with(rowScope) { content() } },
+            // Idle content is RowScope content (icon + spacer + label);
+            // it must lay out in a Row, not stack inside the swap box.
+            idle = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    with(rowScope) { content() }
+                }
+            },
             busyContent = {
                 MonogramLoading(
                     visible = true,

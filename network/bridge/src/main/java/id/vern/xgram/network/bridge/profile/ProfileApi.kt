@@ -920,6 +920,21 @@ internal class ProfileApi(
         core.native.setProfileMusic(handle, documentId, unsave)
     }
 
+    override suspend fun getPeerProfileMusic(
+        peerId: PeerId,
+        offset: Int,
+        limit: Int,
+    ): Outcome<List<ProfileMusicTrack>> {
+        when (val connected = core.ensureConnected()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return core.rpcBackground("users.getSavedMusic failed") { handle ->
+            core.native.getPeerProfileMusic(handle, peerId.value, offset, limit)
+                .map { it.toModel() }
+        }
+    }
+
     override suspend fun setProfileColor(
         forProfile: Boolean,
         color: Int?,

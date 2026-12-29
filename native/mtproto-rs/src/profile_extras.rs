@@ -159,7 +159,7 @@ fn document_input(doc: &mono_proto::latest::api::DocumentConstructor) -> Box<Inp
     input_document(doc.id, doc.access_hash, doc.file_reference.clone())
 }
 
-fn index_document(state: &mut ClientState, doc: &mono_proto::latest::api::DocumentConstructor) {
+pub(crate) fn index_document(state: &mut ClientState, doc: &mono_proto::latest::api::DocumentConstructor) {
     insert_media(
         &mut state.media,
         (doc.id, 0),
@@ -176,7 +176,7 @@ fn sticker_alt(doc: &mono_proto::latest::api::DocumentConstructor) -> String {
     String::new()
 }
 
-fn music_track(doc: &mono_proto::latest::api::DocumentConstructor) -> ProfileMusicTrackDto {
+pub(crate) fn music_track(doc: &mono_proto::latest::api::DocumentConstructor) -> ProfileMusicTrackDto {
     let mut title = String::new();
     let mut performer = String::new();
     let mut duration = 0;

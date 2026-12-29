@@ -1,4 +1,4 @@
-package id.vern.xgram.feature.settings
+package id.vern.xgram.core.ui
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream

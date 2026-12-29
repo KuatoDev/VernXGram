@@ -100,7 +100,11 @@ internal fun DialogExecutor.openForward(message: Message) {
     }
 }
 
-internal fun DialogExecutor.forwardTo(toChatId: PeerId) {
+internal fun DialogExecutor.forwardTo(
+    toChatId: PeerId,
+    dropAuthor: Boolean = false,
+    dropMediaCaptions: Boolean = false,
+) {
     val current = snapshot()
     val message = current.forwardMessage ?: return
     if (current.forwarding || !message.canForwardFrom(current.canForward)) return
@@ -112,7 +116,8 @@ internal fun DialogExecutor.forwardTo(toChatId: PeerId) {
                 fromChatId = chatId,
                 messageIds = listOf(message.id.id),
                 toChatId = dest.id,
-                dropAuthor = false,
+                dropAuthor = dropAuthor,
+                dropMediaCaptions = dropMediaCaptions,
             )
         ) {
             is Outcome.Ok -> {

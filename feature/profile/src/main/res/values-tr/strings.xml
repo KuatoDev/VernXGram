@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">Botu durdur</string>
     <string name="profile_restart_bot">Botu yeniden başlat</string>
     <string name="profile_stop_bot_confirm_title">Bot durdurulsun mu?</string>
+    <string name="profile_story_albums">Hikaye albümleri</string>
+    <string name="profile_story_album_empty">Bu albümde hikaye yok</string>
+    <string name="profile_story_album_story">Hikaye</string>
+    <string name="profile_music_albums_retry">Tekrar dene</string>
 </resources>

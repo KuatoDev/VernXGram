@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LocalOffer
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Close
@@ -480,6 +481,26 @@ internal fun DialogTopBar(
                                     )
                                 }
                                 if (state.isSelf) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                stringResource(
+                                                    R.string.dialog_saved_sublists_title,
+                                                ),
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Outlined.CollectionsBookmark,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            overflowAction =
+                                                DialogOverflowAction.SavedSublists
+                                        },
+                                    )
                                     DropdownMenuItem(
                                         text = {
                                             Text(stringResource(R.string.dialog_saved_tags_title))

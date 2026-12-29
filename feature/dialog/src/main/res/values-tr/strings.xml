@@ -889,4 +889,23 @@
     <string name="dialog_webapp_emoji_access_text">Bu bot emoji durumunuzu ayarlayabilecek.</string>
     <string name="dialog_webapp_emoji_status_title">Emoji durumu ayarlansın mı?</string>
     <string name="dialog_webapp_emoji_status_text">Bu bot emoji durumunuzu değiştirmek istiyor.</string>
+    <string name="dialog_forward_hide_sender">Gönderen adını gizle</string>
+    <string name="dialog_forward_hide_caption">Açıklamayı gizle</string>
+    <string name="dialog_saved_sublists_title">Gönderene göre kaydedilenler</string>
+    <string name="dialog_saved_sublists_body">İleten kişiye göre gruplanan kayıtlı mesajlar</string>
+    <string name="dialog_saved_sublists_empty">Henüz kimseden kayıtlı mesaj yok</string>
+    <string name="dialog_saved_sublists_more">Daha fazla yükle</string>
+    <string name="dialog_saved_sublists_retry">Tekrar dene</string>
+    <string name="dialog_saved_sublists_actions">Alt liste eylemleri</string>
+    <string name="dialog_saved_sublists_pinned">Sabitlendi</string>
+    <string name="dialog_saved_sublists_pin">Sabitle</string>
+    <string name="dialog_saved_sublists_unpin">Sabitlemeyi kaldır</string>
+    <string name="dialog_saved_sublists_move_up">Yukarı taşı</string>
+    <string name="dialog_saved_sublists_move_down">Aşağı taşı</string>
+    <string name="dialog_saved_sublists_delete">Kayıtlı mesajları sil</string>
+    <string name="dialog_saved_sublists_delete_title">Kayıtlı mesajlar silinsin mi?</string>
+    <string name="dialog_saved_sublists_delete_body">%1$s kişisinden gelen tüm kayıtlı mesajlar silinecek.</string>
+    <string name="dialog_saved_sublists_history_empty">Burada kayıtlı mesaj yok</string>
+    <string name="dialog_saved_sublists_media">Medya</string>
+    <string name="dialog_wallpaper_preview_retry">Önizlemeyi tekrar dene</string>
 </resources>

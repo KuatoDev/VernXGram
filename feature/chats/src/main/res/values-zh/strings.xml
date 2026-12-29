@@ -244,4 +244,12 @@
     <string name="stories_live_rtmp">通过 RTMP 推流</string>
     <string name="stories_live_messages">允许消息</string>
     <string name="stories_live_start">开始直播</string>
+    <string name="stories_viewers_title">故事观看者</string>
+    <string name="stories_viewers_filter">显示</string>
+    <string name="stories_viewers_all">所有观看者</string>
+    <string name="stories_viewers_contacts">仅联系人</string>
+    <string name="stories_viewers_reactions_first">反应优先</string>
+    <string name="stories_viewers_forwards_first">转发优先</string>
+    <string name="stories_viewers_empty">暂无观看者</string>
+    <string name="stories_viewer_unknown">Telegram 用户</string>
 </resources>

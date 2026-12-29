@@ -3,8 +3,14 @@ package id.vern.xgram.feature.dialog.ui
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -17,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +32,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -265,14 +274,44 @@ internal fun DialogComposerDock(
                 androidx.compose.material3.Text(menuText)
             }
         }
-        if (showBotMenu && botCommands.isNotEmpty() && !editing) {
+        // Morph open from the Menu button below: the panel expands upward
+        // on a spring while scaling from the button's corner, instead of
+        // appearing in one frame. Commands are retained while closing so
+        // the exit morph never empties the panel mid-animation.
+        val botMenuVisible = showBotMenu && botCommands.isNotEmpty() && !editing
+        var retainedBotCommands by remember { mutableStateOf(botCommands) }
+        SideEffect {
+            if (botCommands.isNotEmpty()) retainedBotCommands = botCommands
+        }
+        AppAnimatedVisibility(
+            visible = botMenuVisible,
+            enter = expandVertically(
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 380f),
+                expandFrom = Alignment.Bottom,
+            ) + fadeIn(animationSpec = tween(durationMillis = 200)) +
+                scaleIn(
+                    animationSpec = spring(dampingRatio = 0.85f, stiffness = 380f),
+                    initialScale = 0.88f,
+                    transformOrigin = TransformOrigin(0.16f, 1f),
+                ),
+            exit = shrinkVertically(
+                animationSpec = spring(dampingRatio = 1f, stiffness = 550f),
+                shrinkTowards = Alignment.Bottom,
+            ) + fadeOut(animationSpec = tween(durationMillis = 140)) +
+                scaleOut(
+                    animationSpec = spring(dampingRatio = 1f, stiffness = 550f),
+                    targetScale = 0.92f,
+                    transformOrigin = TransformOrigin(0.16f, 1f),
+                ),
+        ) {
             BotCommandMenu(
-                commands = botCommands,
+                commands = retainedBotCommands,
                 onClick = { command ->
                     showBotMenu = false
                     component.onSendBotCommand(command.command)
                 },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                visible = botMenuVisible,
             )
         }
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -541,6 +580,7 @@ internal fun DialogComposerDock(
                 onReceiveMedia = receiveMedia,
                 hint = botPlaceholder,
                 botMenuAvailable = botCommands.isNotEmpty() && !editing && pendingAttach.isEmpty(),
+                botMenuExpanded = showBotMenu,
                 onBotMenuClick = { showBotMenu = !showBotMenu },
                 onSelectionMenuVisibilityChange = { selectionMenuRequested = it },
             )

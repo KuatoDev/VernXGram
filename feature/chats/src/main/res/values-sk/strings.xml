@@ -256,4 +256,12 @@
     <string name="stories_live_rtmp">Vysielať cez RTMP</string>
     <string name="stories_live_messages">Povoliť správy</string>
     <string name="stories_live_start">Spustiť živé vysielanie</string>
+    <string name="stories_viewers_title">Diváci príbehu</string>
+    <string name="stories_viewers_filter">Zobraziť</string>
+    <string name="stories_viewers_all">Všetci diváci</string>
+    <string name="stories_viewers_contacts">Iba kontakty</string>
+    <string name="stories_viewers_reactions_first">Reakcie najskôr</string>
+    <string name="stories_viewers_forwards_first">Preposlania najskôr</string>
+    <string name="stories_viewers_empty">Zatiaľ žiadni diváci</string>
+    <string name="stories_viewer_unknown">Používateľ Telegramu</string>
 </resources>

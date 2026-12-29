@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -43,9 +47,12 @@ fun ForwardPickerSheet(
     forwarding: Boolean,
     mediaRepository: MediaRepository?,
     onQuery: (String) -> Unit,
-    onSelect: (PeerId) -> Unit,
+    onSelect: (PeerId, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit,
+    hasMediaCaption: Boolean = false,
 ) {
+    var dropAuthor by remember { mutableStateOf(false) }
+    var dropMediaCaptions by remember { mutableStateOf(false) }
     val shown = remember(targets, query) {
         val q = query.trim()
         if (q.isEmpty()) {
@@ -90,6 +97,20 @@ fun ForwardPickerSheet(
                     shape = MaterialTheme.shapes.large,
                     label = stringResource(R.string.dialog_forward_search),
                 )
+                ForwardOptionRow(
+                    label = stringResource(R.string.dialog_forward_hide_sender),
+                    checked = dropAuthor,
+                    enabled = !forwarding,
+                    onCheckedChange = { dropAuthor = it },
+                )
+                if (hasMediaCaption) {
+                    ForwardOptionRow(
+                        label = stringResource(R.string.dialog_forward_hide_caption),
+                        checked = dropMediaCaptions,
+                        enabled = !forwarding,
+                        onCheckedChange = { dropMediaCaptions = it },
+                    )
+                }
                 if (shown.isEmpty()) {
                     Text(
                         text = stringResource(R.string.dialog_forward_empty),
@@ -111,7 +132,7 @@ fun ForwardPickerSheet(
                                 chat = chat,
                                 mediaRepository = mediaRepository,
                                 enabled = !forwarding,
-                                onClick = { onSelect(chat.id) },
+                                onClick = { onSelect(chat.id, dropAuthor, dropMediaCaptions) },
                             )
                         }
                     }
@@ -156,4 +177,31 @@ private fun ForwardChatRow(
         },
         onClick = onClick,
     )
+}
+
+@Composable
+private fun ForwardOptionRow(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(horizontal = 20.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+        )
+    }
 }

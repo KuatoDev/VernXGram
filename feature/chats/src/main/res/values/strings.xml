@@ -248,4 +248,12 @@
     <string name="stories_live_rtmp">Stream with RTMP</string>
     <string name="stories_live_messages">Allow messages</string>
     <string name="stories_live_start">Start live</string>
+    <string name="stories_viewers_title">Story viewers</string>
+    <string name="stories_viewers_filter">Show</string>
+    <string name="stories_viewers_all">All viewers</string>
+    <string name="stories_viewers_contacts">Contacts only</string>
+    <string name="stories_viewers_reactions_first">Reactions first</string>
+    <string name="stories_viewers_forwards_first">Forwards first</string>
+    <string name="stories_viewers_empty">No viewers yet</string>
+    <string name="stories_viewer_unknown">Telegram user</string>
 </resources>

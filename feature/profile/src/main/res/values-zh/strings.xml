@@ -478,4 +478,8 @@
     <string name="profile_stop_bot">停止机器人</string>
     <string name="profile_restart_bot">重新启动机器人</string>
     <string name="profile_stop_bot_confirm_title">停止机器人？</string>
+    <string name="profile_story_albums">故事相册</string>
+    <string name="profile_story_album_empty">此相册中没有故事</string>
+    <string name="profile_story_album_story">故事</string>
+    <string name="profile_music_albums_retry">重试</string>
 </resources>

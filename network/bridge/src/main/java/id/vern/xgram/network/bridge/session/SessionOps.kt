@@ -75,6 +75,9 @@ interface SessionOps {
 
     suspend fun checkPassword(password: String): Outcome<AuthState.Authorized>
 
+    /** Cloud password hint for the 2FA step; null when unset. */
+    suspend fun getPasswordHint(): Outcome<String?> = Outcome.Err("password hint unavailable")
+
     fun libraryVersion(): String
 
     /** Telegram TL layer compiled into the native library. */

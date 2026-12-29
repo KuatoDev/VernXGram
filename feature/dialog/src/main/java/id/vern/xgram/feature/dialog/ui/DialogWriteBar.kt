@@ -81,6 +81,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -134,8 +135,10 @@ import java.io.File
 import java.net.URI
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import id.vern.xgram.core.ui.AppAnimatedVisibility
 import id.vern.xgram.core.ui.AppAnimatedContent
+import id.vern.xgram.core.ui.AppAnimatedVisibility
+import id.vern.xgram.core.ui.appAnimateColorAsState
+import id.vern.xgram.core.ui.appAnimateFloatAsState
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -187,6 +190,7 @@ internal fun DialogWriteBar(
     onLineCount: (Int) -> Unit = {},
     hint: String? = null,
     botMenuAvailable: Boolean = false,
+    botMenuExpanded: Boolean = false,
     onBotMenuClick: () -> Unit = {},
     composerFocusSeq: Int = 0,
     linkPreview: WebpagePreview? = null,
@@ -469,16 +473,48 @@ internal fun DialogWriteBar(
                 val verticalPadding = ((48.dp - lineHeight) / 2).coerceIn(8.dp, 14.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (botMenuAvailable) {
+                        // The button morphs with its panel: container color
+                        // crossfades and the icon grows on a spring while
+                        // the command menu is open.
+                        val menuContainer by appAnimateColorAsState(
+                            targetValue = if (botMenuExpanded) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            label = "botMenuContainer",
+                        )
+                        val menuContent by appAnimateColorAsState(
+                            targetValue = if (botMenuExpanded) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            },
+                            label = "botMenuContent",
+                        )
+                        val menuIconScale by appAnimateFloatAsState(
+                            targetValue = if (botMenuExpanded) 1.18f else 1f,
+                            label = "botMenuIconScale",
+                        )
                         Button(
                             onClick = onBotMenuClick,
                             enabled = !sending,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = menuContainer,
+                                contentColor = menuContent,
+                            ),
                             modifier = Modifier.heightIn(min = 36.dp).padding(end = 8.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                         ) {
                             Icon(
                                 Icons.Filled.Menu,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .graphicsLayer {
+                                        scaleX = menuIconScale
+                                        scaleY = menuIconScale
+                                    },
                             )
                             Text(
                                 text = stringResource(R.string.dialog_bot_menu),

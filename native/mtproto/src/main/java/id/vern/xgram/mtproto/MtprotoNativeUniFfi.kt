@@ -723,6 +723,9 @@ object MtprotoNativeUniFfi : MtprotoNative {
         password: String,
     ): AuthSignedIn = nativeCheckPassword(handle.toULong(), password)
 
+    override fun getPasswordHint(handle: Long): String? =
+        uniffi.monogram_mtproto.getPasswordHint(handle.toULong())
+
     override fun logout(handle: Long) {
         nativeLogout(handle.toULong())
     }
@@ -1404,6 +1407,54 @@ override fun getAllStories(handle: Long, stateToken: String?, hidden: Boolean) =
 
     override fun getPeerStories(handle: Long, peerId: Long) =
         uniffi.monogram_mtproto.getPeerStories(handle.toULong(), peerId)
+
+    override fun getStoryViewsList(
+        handle: Long,
+        peerId: Long,
+        storyId: Int,
+        offset: String,
+        limit: Int,
+        justContacts: Boolean,
+        reactionsFirst: Boolean,
+        forwardsFirst: Boolean,
+    ) = uniffi.monogram_mtproto.getStoryViewsList(
+        handle.toULong(), peerId, storyId, offset, limit,
+        justContacts, reactionsFirst, forwardsFirst,
+    )
+
+    override fun getStoryAlbums(handle: Long, peerId: Long) =
+        uniffi.monogram_mtproto.getStoryAlbums(handle.toULong(), peerId)
+
+    override fun getAlbumStories(handle: Long, peerId: Long, albumId: Int) =
+        uniffi.monogram_mtproto.getAlbumStories(handle.toULong(), peerId, albumId)
+
+    override fun getPeerProfileMusic(handle: Long, peerId: Long, offset: Int, limit: Int) =
+        uniffi.monogram_mtproto.getPeerProfileMusic(handle.toULong(), peerId, offset, limit)
+
+    override fun getSavedDialogs(
+        handle: Long,
+        offsetDate: Int,
+        offsetId: Int,
+        offsetPeerId: Long,
+        limit: Int,
+    ) = uniffi.monogram_mtproto.getSavedDialogs(
+        handle.toULong(), offsetDate, offsetId, offsetPeerId, limit,
+    )
+
+    override fun getSavedHistory(handle: Long, peerId: Long, limit: Int, offsetId: Int) =
+        uniffi.monogram_mtproto.getSavedHistory(handle.toULong(), peerId, limit, offsetId)
+
+    override fun toggleSavedDialogPin(handle: Long, peerId: Long, pinned: Boolean) =
+        uniffi.monogram_mtproto.toggleSavedDialogPin(handle.toULong(), peerId, pinned)
+
+    override fun reorderPinnedSavedDialogs(handle: Long, peerIds: List<Long>) =
+        uniffi.monogram_mtproto.reorderPinnedSavedDialogs(handle.toULong(), peerIds)
+
+    override fun deleteSavedHistory(handle: Long, peerId: Long) =
+        uniffi.monogram_mtproto.deleteSavedHistory(handle.toULong(), peerId)
+
+    override fun getArchiveUnreadChats(handle: Long): Int? =
+        uniffi.monogram_mtproto.getArchiveUnreadChats(handle.toULong())
 
     override fun readStories(handle: Long, peerId: Long, maxId: Int) =
         uniffi.monogram_mtproto.readStories(handle.toULong(), peerId, maxId)

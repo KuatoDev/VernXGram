@@ -248,4 +248,12 @@
     <string name="stories_live_rtmp">Հեռարձակել RTMP-ով</string>
     <string name="stories_live_messages">Թույլատրել հաղորդագրություններ</string>
     <string name="stories_live_start">Սկսել ուղիղ եթեր</string>
+    <string name="stories_viewers_title">Պատմության դիտողներ</string>
+    <string name="stories_viewers_filter">Ցույց տալ</string>
+    <string name="stories_viewers_all">Բոլոր դիտողները</string>
+    <string name="stories_viewers_contacts">Միայն կոնտակտներ</string>
+    <string name="stories_viewers_reactions_first">Արձագանքները առաջինը</string>
+    <string name="stories_viewers_forwards_first">Վերաուղարկումները առաջինը</string>
+    <string name="stories_viewers_empty">Դեռ դիտողներ չկան</string>
+    <string name="stories_viewer_unknown">Telegram օգտատեր</string>
 </resources>

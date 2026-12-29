@@ -256,4 +256,12 @@
     <string name="stories_live_rtmp">Транслювати через RTMP</string>
     <string name="stories_live_messages">Дозволити повідомлення</string>
     <string name="stories_live_start">Почати ефір</string>
+    <string name="stories_viewers_title">Перегляди історії</string>
+    <string name="stories_viewers_filter">Показати</string>
+    <string name="stories_viewers_all">Усі глядачі</string>
+    <string name="stories_viewers_contacts">Лише контакти</string>
+    <string name="stories_viewers_reactions_first">Спочатку реакції</string>
+    <string name="stories_viewers_forwards_first">Спочатку пересилання</string>
+    <string name="stories_viewers_empty">Ще немає глядачів</string>
+    <string name="stories_viewer_unknown">Користувач Telegram</string>
 </resources>

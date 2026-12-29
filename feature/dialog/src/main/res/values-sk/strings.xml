@@ -911,4 +911,23 @@
     <string name="dialog_webapp_emoji_access_text">Tento bot bude môcť nastaviť váš emoji status.</string>
     <string name="dialog_webapp_emoji_status_title">Nastaviť emoji status?</string>
     <string name="dialog_webapp_emoji_status_text">Tento bot chce zmeniť váš emoji status.</string>
+    <string name="dialog_forward_hide_sender">Skryť meno odosielateľa</string>
+    <string name="dialog_forward_hide_caption">Skryť popis</string>
+    <string name="dialog_saved_sublists_title">Uložené podľa odosielateľa</string>
+    <string name="dialog_saved_sublists_body">Uložené správy zoskupené podľa odosielateľa</string>
+    <string name="dialog_saved_sublists_empty">Zatiaľ žiadne uložené správy od nikoho</string>
+    <string name="dialog_saved_sublists_more">Načítať viac</string>
+    <string name="dialog_saved_sublists_retry">Skúsiť znova</string>
+    <string name="dialog_saved_sublists_actions">Akcie podzoznamu</string>
+    <string name="dialog_saved_sublists_pinned">Pripnuté</string>
+    <string name="dialog_saved_sublists_pin">Pripnúť</string>
+    <string name="dialog_saved_sublists_unpin">Odopnúť</string>
+    <string name="dialog_saved_sublists_move_up">Posunúť nahor</string>
+    <string name="dialog_saved_sublists_move_down">Posunúť nadol</string>
+    <string name="dialog_saved_sublists_delete">Zmazať uložené správy</string>
+    <string name="dialog_saved_sublists_delete_title">Zmazať uložené správy?</string>
+    <string name="dialog_saved_sublists_delete_body">Všetky uložené správy od %1$s sa zmažú.</string>
+    <string name="dialog_saved_sublists_history_empty">Tu nie sú žiadne uložené správy</string>
+    <string name="dialog_saved_sublists_media">Médiá</string>
+    <string name="dialog_wallpaper_preview_retry">Skúsiť náhľad znova</string>
 </resources>

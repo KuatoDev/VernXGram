@@ -1343,6 +1343,16 @@ internal class SessionCore(
         }
     }
 
+    override suspend fun getPasswordHint(): Outcome<String?> {
+        when (val connected = connect()) {
+            is Outcome.Err -> return connected
+            is Outcome.Ok -> Unit
+        }
+        return rpc("auth.getPassword failed") { activeHandle ->
+            native.getPasswordHint(activeHandle)
+        }
+    }
+
     override fun libraryVersion(): String = native.libraryVersion()
 
     override fun apiLayer(): Int = runCatching { native.apiLayer() }.getOrDefault(0)

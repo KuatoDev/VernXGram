@@ -889,4 +889,23 @@
     <string name="dialog_webapp_emoji_access_text">Este bot poderá definir seu status de emoji.</string>
     <string name="dialog_webapp_emoji_status_title">Definir status de emoji?</string>
     <string name="dialog_webapp_emoji_status_text">Este bot quer alterar seu status de emoji.</string>
+    <string name="dialog_forward_hide_sender">Ocultar nome do remetente</string>
+    <string name="dialog_forward_hide_caption">Ocultar legenda</string>
+    <string name="dialog_saved_sublists_title">Salvo por remetente</string>
+    <string name="dialog_saved_sublists_body">Mensagens salvas agrupadas por quem as encaminhou</string>
+    <string name="dialog_saved_sublists_empty">Nenhuma mensagem salva de ninguém ainda</string>
+    <string name="dialog_saved_sublists_more">Carregar mais</string>
+    <string name="dialog_saved_sublists_retry">Tentar novamente</string>
+    <string name="dialog_saved_sublists_actions">Ações da sublista</string>
+    <string name="dialog_saved_sublists_pinned">Fixado</string>
+    <string name="dialog_saved_sublists_pin">Fixar</string>
+    <string name="dialog_saved_sublists_unpin">Desafixar</string>
+    <string name="dialog_saved_sublists_move_up">Mover para cima</string>
+    <string name="dialog_saved_sublists_move_down">Mover para baixo</string>
+    <string name="dialog_saved_sublists_delete">Excluir mensagens salvas</string>
+    <string name="dialog_saved_sublists_delete_title">Excluir mensagens salvas?</string>
+    <string name="dialog_saved_sublists_delete_body">Todas as mensagens salvas de %1$s serão excluídas.</string>
+    <string name="dialog_saved_sublists_history_empty">Nenhuma mensagem salva aqui</string>
+    <string name="dialog_saved_sublists_media">Mídia</string>
+    <string name="dialog_wallpaper_preview_retry">Tentar prévia novamente</string>
 </resources>
