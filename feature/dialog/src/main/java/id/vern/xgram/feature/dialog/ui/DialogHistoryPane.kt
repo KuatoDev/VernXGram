@@ -91,6 +91,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import id.vern.xgram.core.database.OutgoingSendSyncState
 import id.vern.xgram.core.database.entity.OutgoingMediaSend
 import id.vern.xgram.core.database.entity.OutgoingSendPhase

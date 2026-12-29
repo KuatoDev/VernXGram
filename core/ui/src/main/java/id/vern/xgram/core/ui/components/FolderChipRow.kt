@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.xgram.core.ui.AppAnimatedVisibility
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import id.vern.xgram.core.ui.FolderIcon
 import id.vern.xgram.core.ui.perf.RecompositionProbe
 import id.vern.xgram.core.ui.animationsEnabled

@@ -93,6 +93,7 @@ import id.vern.xgram.core.ui.components.AppAlertDialog
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 import id.vern.xgram.core.common.AccountLocalSettings
 import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.ifAnimations
