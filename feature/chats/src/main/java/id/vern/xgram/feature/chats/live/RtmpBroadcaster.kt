@@ -61,8 +61,8 @@ data class RtmpBroadcastState(
 class RtmpBroadcaster(context: Context) {
 
     private val appContext = context.applicationContext
-    private val _state = MutableStateFlow(RtmpBroadcastState())
-    val state: StateFlow<RtmpBroadcastState> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow(RtmpBroadcastState())
+    val state: StateFlow<RtmpBroadcastState> = mutableState.asStateFlow()
 
     private val running = AtomicBoolean(false)
     private val published = AtomicBoolean(false)
@@ -111,7 +111,7 @@ class RtmpBroadcaster(context: Context) {
         published.set(false)
         videoBaselineUs = -1L
         audioBaselineUs = -1L
-        _state.update {
+        mutableState.update {
             it.copy(
                 phase = RtmpBroadcastPhase.Connecting,
                 message = null,
@@ -144,7 +144,7 @@ class RtmpBroadcaster(context: Context) {
                             putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
                         },
                     )
-                    _state.update {
+                    mutableState.update {
                         it.copy(
                             phase = RtmpBroadcastPhase.Live,
                             startedAtMillis = System.currentTimeMillis(),
@@ -159,12 +159,12 @@ class RtmpBroadcaster(context: Context) {
 
     fun setMuted(value: Boolean) {
         muted = value
-        _state.update { it.copy(muted = value) }
+        mutableState.update { it.copy(muted = value) }
     }
 
     fun switchCamera() {
         frontCamera = !frontCamera
-        _state.update { it.copy(frontCamera = frontCamera) }
+        mutableState.update { it.copy(frontCamera = frontCamera) }
         glHandler?.post {
             if (!running.get()) return@post
             closeCamera()
@@ -180,7 +180,7 @@ class RtmpBroadcaster(context: Context) {
 
     fun stop() {
         if (!running.compareAndSet(true, false)) {
-            _state.update {
+            mutableState.update {
                 if (it.phase == RtmpBroadcastPhase.Failed) {
                     it
                 } else {
@@ -202,7 +202,7 @@ class RtmpBroadcaster(context: Context) {
             glThread?.quitSafely()
             glThread = null
             glHandler = null
-            _state.update {
+            mutableState.update {
                 if (it.phase == RtmpBroadcastPhase.Failed) {
                     it
                 } else {
@@ -213,8 +213,8 @@ class RtmpBroadcaster(context: Context) {
     }
 
     private fun fail(message: String) {
-        if (!running.get() && _state.value.phase == RtmpBroadcastPhase.Stopped) return
-        _state.update {
+        if (!running.get() && mutableState.value.phase == RtmpBroadcastPhase.Stopped) return
+        mutableState.update {
             it.copy(phase = RtmpBroadcastPhase.Failed, message = message)
         }
         stop()
@@ -687,7 +687,7 @@ class RtmpBroadcaster(context: Context) {
         if (now - lastStatsAt < 500) return
         lastStatsAt = now
         val sent = rtmp?.bytesSent ?: return
-        _state.update { it.copy(bytesSent = sent) }
+        mutableState.update { it.copy(bytesSent = sent) }
     }
 
     private fun avcSequenceHeader(

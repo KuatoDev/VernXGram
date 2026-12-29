@@ -157,11 +157,7 @@ private fun SaveToSavedAction(
                     },
                 )
             },
-            confirmButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.dialog_action_close))
-                }
-            },
+            confirmButton = {},
         )
     }
 }

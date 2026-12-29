@@ -154,7 +154,7 @@ internal fun ScheduleMessageSheet(
                 .fillMaxWidth()
                 .heightIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp)
         ) {
-            CreationSheetHeader(title = stringResource(titleRes), onDismiss = onDismiss)
+            CreationSheetHeader(title = stringResource(titleRes))
             Column(
                 Modifier
                     .weight(1f, fill = false)

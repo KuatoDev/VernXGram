@@ -101,6 +101,8 @@
     </plurals>
     <string name="dialog_leave_comment">评论</string>
     <string name="dialog_add_reaction">添加表情回应</string>
+    <string name="dialog_react_content_description">用%1$s回应</string>
+    <string name="dialog_reaction_content_description">回应 %1$s</string>
     <string name="dialog_comments_title">评论</string>
     <string name="dialog_saved_gifs">已保存的 GIF</string>
     <string name="dialog_saved_gifs_empty">还没有保存的 GIF</string>

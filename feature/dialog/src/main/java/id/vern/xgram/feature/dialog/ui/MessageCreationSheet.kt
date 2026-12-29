@@ -131,7 +131,6 @@ internal fun MessageCreationSheet(
         ) {
             CreationSheetHeader(
                 title = stringResource(if (checklist) R.string.dialog_checklist_create else R.string.dialog_poll_create),
-                enabled = !busy, onDismiss = { closing = true },
             )
             Column(
                 Modifier

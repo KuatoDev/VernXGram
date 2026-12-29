@@ -186,7 +186,6 @@ internal fun EmojiStickerGifPanel(
         AppModalSheet(
             onDismissRequest = onDismiss,
             containerColor = container,
-            showDragHandle = true,
             padNavigationBars = false,
             padIme = false,
             visible = sheetVisible,

@@ -107,6 +107,8 @@
     </plurals>
     <string name="dialog_leave_comment">Komentovať</string>
     <string name="dialog_add_reaction">Pridať reakciu</string>
+    <string name="dialog_react_content_description">Reagovať: %1$s</string>
+    <string name="dialog_reaction_content_description">Reakcia %1$s</string>
     <string name="dialog_comments_title">Komentáre</string>
     <string name="dialog_saved_gifs">Uložené GIF</string>
     <string name="dialog_saved_gifs_empty">Zatiaľ žiadne uložené GIF</string>

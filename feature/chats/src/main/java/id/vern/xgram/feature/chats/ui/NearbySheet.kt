@@ -197,7 +197,7 @@ internal fun NearbySheet(
                             ),
                         )
                     },
-                    modifier = Modifier.padding(top = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 ) {
                     Text(text = stringResource(R.string.chats_nearby_allow))
                 }

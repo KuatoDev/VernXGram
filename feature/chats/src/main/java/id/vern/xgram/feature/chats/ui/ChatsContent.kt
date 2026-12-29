@@ -1805,11 +1805,7 @@ fun ChatsContent(
                 )
             },
             text = { Text(failure.error.toUiMessage()) },
-            confirmButton = {
-                TextButton(onClick = component::onDismissDeleteError) {
-                    Text(stringResource(R.string.chats_share_cancel))
-                }
-            },
+            confirmButton = {},
         )
     }
     if (swipeReplyFailed) {
@@ -1817,11 +1813,7 @@ fun ChatsContent(
             onDismissRequest = { swipeReplyFailed = false },
             title = { Text(stringResource(R.string.chats_swipe_reply_action)) },
             text = { Text(stringResource(R.string.chats_swipe_reply_failed)) },
-            confirmButton = {
-                TextButton(onClick = { swipeReplyFailed = false }) {
-                    Text(stringResource(R.string.chats_share_cancel))
-                }
-            },
+            confirmButton = {},
         )
     }
     if (shortcutUnsupported) {
@@ -1829,11 +1821,7 @@ fun ChatsContent(
             onDismissRequest = { shortcutUnsupported = false },
             title = { Text(stringResource(R.string.chats_add_to_home_screen)) },
             text = { Text(stringResource(R.string.chats_add_to_home_screen_unsupported)) },
-            confirmButton = {
-                TextButton(onClick = { shortcutUnsupported = false }) {
-                    Text(stringResource(R.string.chats_share_cancel))
-                }
-            },
+            confirmButton = {},
         )
     }
     if (state.pinningChatId != null) {
@@ -1849,11 +1837,7 @@ fun ChatsContent(
             onDismissRequest = component::onDismissPinError,
             title = { Text(stringResource(R.string.chats_pin_failed)) },
             text = { Text(failure.toUiMessage()) },
-            confirmButton = {
-                TextButton(onClick = component::onDismissPinError) {
-                    Text(stringResource(R.string.chats_share_cancel))
-                }
-            },
+            confirmButton = {},
         )
     }
     state.muteError?.let { failure ->
@@ -1871,11 +1855,7 @@ fun ChatsContent(
                     },
                 )
             },
-            confirmButton = {
-                TextButton(onClick = component::onDismissMuteError) {
-                    Text(stringResource(R.string.chats_share_cancel))
-                }
-            },
+            confirmButton = {},
         )
     }
     state.preview?.let { preview ->

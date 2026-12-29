@@ -147,8 +147,6 @@ internal fun ContactSendSheet(
         ) {
             CreationSheetHeader(
                 title = stringResource(R.string.dialog_contact_send),
-                enabled = !busy,
-                onDismiss = { closing = true },
             )
             Column(
                 Modifier

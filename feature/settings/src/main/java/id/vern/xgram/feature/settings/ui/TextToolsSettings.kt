@@ -375,7 +375,6 @@ internal fun TextToolsSettings(
             title = stringResource(R.string.settings_text_tools_excluded),
             searchLabel = stringResource(R.string.settings_text_tools_search_language),
             emptyLabel = stringResource(R.string.settings_text_tools_no_languages),
-            doneLabel = stringResource(R.string.settings_notifications_chat_done),
             selected = excludedLanguages,
             multiple = true,
             onSelect = { code ->

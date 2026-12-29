@@ -116,6 +116,8 @@
     </plurals>
     <string name="dialog_leave_comment">Leave a comment</string>
     <string name="dialog_add_reaction">Add reaction</string>
+    <string name="dialog_react_content_description">React with %1$s</string>
+    <string name="dialog_reaction_content_description">Reaction %1$s</string>
     <string name="dialog_comments_title">Comments</string>
     <string name="dialog_saved_gifs">Saved GIFs</string>
     <string name="dialog_saved_gifs_empty">No saved GIFs yet</string>

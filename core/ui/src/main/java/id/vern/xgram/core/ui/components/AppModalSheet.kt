@@ -75,6 +75,7 @@ import id.vern.xgram.core.ui.animationsEnabled
 import id.vern.xgram.core.ui.ifAnimations
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val DISMISS_FRACTION = 0.35f
@@ -91,7 +92,6 @@ fun AppModalSheet(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     scrimColor: Color = AppDialogBlurDefaults.SheetScrimColor,
-    showDragHandle: Boolean = true,
     padNavigationBars: Boolean = true,
     padIme: Boolean = true,
     visible: Boolean = true,
@@ -121,6 +121,7 @@ fun AppModalSheet(
     }
     val scope = rememberCoroutineScope()
     val dismissRequest = rememberUpdatedState(onDismissRequest)
+    val visibleState = rememberUpdatedState(visible)
     val exit = rememberUpdatedState(resolvedExitSpec)
     val exited = rememberUpdatedState(onExited)
     var closing by remember { mutableStateOf(false) }
@@ -163,6 +164,12 @@ fun AppModalSheet(
                 ) { dragOffsetY = value }
                 progress.snapTo(0f)
                 dismissRequest.value()
+                delay(350)
+                if (visibleState.value) {
+                    closing = false
+                    dragOffsetY = 0f
+                    progress.animateTo(1f, resolvedEnterSpec)
+                }
             }
         } else {
             settleJob = scope.launch {
@@ -197,42 +204,29 @@ fun AppModalSheet(
             exited.value()
         }
     }
-    val close = remember(scope, progress) {
-        { after: () -> Unit ->
-            if (!closing) {
-                closing = true
-                scope.launch {
-                    progress.animateTo(0f, exit.value)
-                    after()
-                }
+    fun settleBackProgress() {
+        scope.launch {
+            val anim = Animatable(backProgress)
+            anim.animateTo(
+                0f,
+                if (motionEnabled) {
+                    spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
+                } else {
+                    snap()
+                },
+            ) {
+                backProgress = value
             }
         }
     }
-    val requestDismiss = remember(close) { { close { dismissRequest.value() } } }
-    PredictiveBackHandler(enabled = bottomGap > 0.dp && visible && !closing) { events ->
+    PredictiveBackHandler(enabled = bottomGap > 0.dp && visible) { events ->
         try {
             events.collect { event ->
                 backProgress = event.progress.coerceIn(0f, 1f)
             }
-            val remaining = (progress.value - backProgress).coerceIn(0f, 1f)
-            backProgress = 0f
-            progress.snapTo(remaining)
-            requestDismiss()
+            settleBackProgress()
         } catch (cancelled: CancellationException) {
-            val from = backProgress
-            scope.launch {
-                val anim = Animatable(from)
-                anim.animateTo(
-                    0f,
-                    if (motionEnabled) {
-                        spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-                    } else {
-                        snap()
-                    },
-                ) {
-                    backProgress = value
-                }
-            }
+            settleBackProgress()
             throw cancelled
         }
     }
@@ -280,7 +274,7 @@ fun AppModalSheet(
     val handleDrag = rememberDraggableState { delta -> applyDrag(delta) }
     Popup(
         popupPositionProvider = WindowOriginPositionProvider,
-        onDismissRequest = requestDismiss,
+        onDismissRequest = {},
         properties = PopupProperties(
             focusable = bottomGap == 0.dp,
             dismissOnBackPress = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
@@ -291,31 +285,10 @@ fun AppModalSheet(
         val popupView = LocalView.current
         SheetPopupBack(
             view = popupView,
-            enabled = visible && !closing && bottomGap == 0.dp,
+            enabled = visible && bottomGap == 0.dp,
             onProgress = { backProgress = it },
-            onCancel = {
-                scope.launch {
-                    val anim = Animatable(backProgress)
-                    anim.animateTo(
-                        0f,
-                        if (motionEnabled) {
-                            spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)
-                        } else {
-                            snap()
-                        },
-                    ) {
-                        backProgress = value
-                    }
-                }
-            },
-            onInvoke = {
-                val remaining = (progress.value - backProgress).coerceIn(0f, 1f)
-                backProgress = 0f
-                scope.launch {
-                    progress.snapTo(remaining)
-                    requestDismiss()
-                }
-            },
+            onCancel = { settleBackProgress() },
+            onInvoke = { settleBackProgress() },
         )
         Box(
             modifier = Modifier
@@ -334,7 +307,7 @@ fun AppModalSheet(
                         (1f - backProgress.coerceIn(0f, 1f))
                 },
                 scrimColor = scrimColor,
-                onClick = requestDismiss,
+                onClick = {},
             )
             RegisterBlurOverlayRoot()
             val capped = maxWidth != Dp.Unspecified
@@ -392,28 +365,25 @@ fun AppModalSheet(
                         )
                         .clipToBounds(),
                 ) {
-                    if (showDragHandle) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .draggable(
+                                state = handleDrag,
+                                orientation = Orientation.Vertical,
+                                onDragStopped = { velocity -> settle(velocity) },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Box(
-                            // 48dp touch target for the 36x4dp handle.
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .draggable(
-                                    state = handleDrag,
-                                    orientation = Orientation.Vertical,
-                                    onDragStopped = { velocity -> settle(velocity) },
+                                .size(width = 36.dp, height = 4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                                 ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 36.dp, height = 4.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                                    ),
-                            )
-                        }
+                        )
                     }
                     content()
                 }

@@ -107,11 +107,11 @@ class CallController(
     private val appContext = context.applicationContext
     val engine = CallEngine(appContext, this)
 
-    private val _state = MutableStateFlow<CallState>(CallState.Idle)
-    val state: StateFlow<CallState> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow<CallState>(CallState.Idle)
+    val state: StateFlow<CallState> = mutableState.asStateFlow()
 
-    private val _rating = MutableStateFlow<CallRatingState>(CallRatingState.Idle)
-    val rating: StateFlow<CallRatingState> = _rating.asStateFlow()
+    private val mutableRating = MutableStateFlow<CallRatingState>(CallRatingState.Idle)
+    val rating: StateFlow<CallRatingState> = mutableRating.asStateFlow()
 
     /**
      * Every discarded call id seen (server update or discard RPC result),
@@ -119,17 +119,17 @@ class CallController(
      * The push waiter uses it to post its plain fallback the moment its
      * call ends instead of waiting out the full ring timeout.
      */
-    private val _discardedCalls = MutableSharedFlow<Long>(extraBufferCapacity = 16)
-    val discardedCalls: SharedFlow<Long> = _discardedCalls
+    private val mutableDiscardedCalls = MutableSharedFlow<Long>(extraBufferCapacity = 16)
+    val discardedCalls: SharedFlow<Long> = mutableDiscardedCalls
 
     /** Discard RPCs still in flight; their result may carry need_rating,
      * so the call screen must not auto-close while this is non-zero. */
-    private val _discardInFlight = MutableStateFlow(0)
-    val discardInFlight: StateFlow<Int> = _discardInFlight.asStateFlow()
+    private val mutableDiscardInFlight = MutableStateFlow(0)
+    val discardInFlight: StateFlow<Int> = mutableDiscardInFlight.asStateFlow()
 
     /** Named discard RPC failure that must not clobber a live call. */
-    private val _discardError = MutableStateFlow<String?>(null)
-    val discardError: StateFlow<String?> = _discardError.asStateFlow()
+    private val mutableDiscardError = MutableStateFlow<String?>(null)
+    val discardError: StateFlow<String?> = mutableDiscardError.asStateFlow()
 
     /**
      * Rating prompts the server asked for, oldest first. The head is the
@@ -162,8 +162,8 @@ class CallController(
     private fun isCurrent(gen: Int): Boolean = gen == generation
 
     fun startOutgoing(peerId: PeerId, video: Boolean) {
-        if (_state.value !is CallState.Idle &&
-            _state.value !is CallState.Ended && _state.value !is CallState.Failed
+        if (mutableState.value !is CallState.Idle &&
+            mutableState.value !is CallState.Ended && mutableState.value !is CallState.Failed
         ) {
             return
         }
@@ -174,8 +174,8 @@ class CallController(
         pendingCall = null
         bufferedCallUpdate = null
         bufferedSignaling.clear()
-        _discardError.value = null
-        _state.value = CallState.Outgoing(peerId, video)
+        mutableDiscardError.value = null
+        mutableState.value = CallState.Outgoing(peerId, video)
         publishRating()
         scope.launch {
             val dh = createDhSession(gen) ?: return@launch
@@ -216,10 +216,10 @@ class CallController(
         pendingCall = call
         when (call.state) {
             PhoneCallState.WAITING, PhoneCallState.REQUESTED ->
-                _state.value = CallState.Outgoing(peerId, video, call.id)
+                mutableState.value = CallState.Outgoing(peerId, video, call.id)
 
             PhoneCallState.ACCEPTED -> {
-                _state.value = CallState.Outgoing(peerId, video, call.id)
+                mutableState.value = CallState.Outgoing(peerId, video, call.id)
                 confirmOutgoing(gen, call)
             }
 
@@ -247,8 +247,8 @@ class CallController(
             discardAndNote(call, call.video, 0, CallDiscardReason.MISSED, 0)
             return
         }
-        if (_state.value !is CallState.Idle &&
-            _state.value !is CallState.Ended && _state.value !is CallState.Failed
+        if (mutableState.value !is CallState.Idle &&
+            mutableState.value !is CallState.Ended && mutableState.value !is CallState.Failed
         ) {
             // Busy: the live call keeps the screen; this caller is told
             // busy on the server and the push path posts its plain
@@ -263,8 +263,8 @@ class CallController(
         outgoingCall = false
         bufferedCallUpdate = null
         bufferedSignaling.removeAll { it.first != call.id }
-        _discardError.value = null
-        _state.value = CallState.Incoming(
+        mutableDiscardError.value = null
+        mutableState.value = CallState.Incoming(
             callId = call.id,
             peerId = PeerId(call.adminId),
             video = call.video,
@@ -278,9 +278,9 @@ class CallController(
 
     fun accept() {
         val call = pendingCall ?: return
-        if (_state.value !is CallState.Incoming) return
+        if (mutableState.value !is CallState.Incoming) return
         val gen = generation
-        _state.value = CallState.Connecting(
+        mutableState.value = CallState.Connecting(
             callId = call.id,
             peerId = PeerId(call.adminId),
             video = call.video,
@@ -392,13 +392,13 @@ class CallController(
         // the generation, so the late result is discarded, not revived.
         // Ending a still-ringing incoming call is a decline by the user,
         // named as such so no missed-call fallback duplicates it.
-        val reason = if (_state.value is CallState.Incoming) "declined" else "hangup"
+        val reason = if (mutableState.value is CallState.Incoming) "declined" else "hangup"
         teardown(CallState.Ended(reason, call?.id))
     }
 
     /** Records a server rating request; never prompts twice for one call. */
     private fun noteDiscarded(call: PhoneCall) {
-        _discardedCalls.tryEmit(call.id)
+        mutableDiscardedCalls.tryEmit(call.id)
         if (!call.needRating) return
         if (ratingQueue.any { it.callId == call.id }) return
         ratingQueue.addLast(CallRatingState.Prompt(call.id, call.accessHash))
@@ -412,11 +412,11 @@ class CallController(
      * until it resolves.
      */
     private fun publishRating() {
-        when (_rating.value) {
+        when (mutableRating.value) {
             is CallRatingState.Submitting, is CallRatingState.Failed -> return
             else -> Unit
         }
-        _rating.value = if (_state.value.isLive()) {
+        mutableRating.value = if (mutableState.value.isLive()) {
             CallRatingState.Idle
         } else {
             ratingQueue.firstOrNull() ?: CallRatingState.Idle
@@ -437,7 +437,7 @@ class CallController(
         conferenceSlug: String? = null,
     ) {
         val gen = generation
-        _discardInFlight.update { it + 1 }
+        mutableDiscardInFlight.update { it + 1 }
         scope.launch {
             try {
                 when (
@@ -456,20 +456,20 @@ class CallController(
                         if (discarded != null) {
                             noteDiscarded(discarded)
                         } else {
-                            _discardedCalls.tryEmit(call.id)
+                            mutableDiscardedCalls.tryEmit(call.id)
                         }
                     }
 
                     is Outcome.Err -> {
-                        _discardedCalls.tryEmit(call.id)
+                        mutableDiscardedCalls.tryEmit(call.id)
                         val message = "discardCall failed: ${result.message}"
-                        val current = _state.value
+                        val current = mutableState.value
                         when {
-                            current.isLive() -> _discardError.value = message
+                            current.isLive() -> mutableDiscardError.value = message
                             // A newer call owns the state now; never clobber
                             // it with the previous call's discard failure.
                             generation != gen && generation != gen + 1 ->
-                                _discardError.value = message
+                                mutableDiscardError.value = message
 
                             // The user already declined this call: keep
                             // Ended(declined) as the final verdict, or the
@@ -480,41 +480,41 @@ class CallController(
                             current is CallState.Ended &&
                                 current.reason == "declined" &&
                                 current.callId == call.id ->
-                                _discardError.value = message
+                                mutableDiscardError.value = message
 
                             current is CallState.Failed -> {
-                                _state.value = current.copy(
+                                mutableState.value = current.copy(
                                     message = "${current.message}; $message",
                                 )
                             }
 
-                            else -> _state.value =
+                            else -> mutableState.value =
                                 CallState.Failed(message, call.id)
                         }
                     }
                 }
             } finally {
-                _discardInFlight.update { (it - 1).coerceAtLeast(0) }
+                mutableDiscardInFlight.update { (it - 1).coerceAtLeast(0) }
             }
         }
     }
 
     fun submitRating(stars: Int, comment: String) {
-        val current = _rating.value
+        val current = mutableRating.value
         val (callId, accessHash) = when (current) {
             is CallRatingState.Prompt -> current.callId to current.accessHash
             is CallRatingState.Failed -> current.callId to current.accessHash
             else -> return
         }
         if (stars !in 1..5) {
-            _rating.value = CallRatingState.Failed(
+            mutableRating.value = CallRatingState.Failed(
                 callId,
                 accessHash,
                 "call rating must be 1..=5, got $stars",
             )
             return
         }
-        _rating.value = CallRatingState.Submitting(callId, accessHash)
+        mutableRating.value = CallRatingState.Submitting(callId, accessHash)
         scope.launch {
             // The server asked (need_rating), so this is not user initiative.
             when (
@@ -528,18 +528,18 @@ class CallController(
             ) {
                 is Outcome.Ok -> {
                     ratingQueue.removeAll { it.callId == callId }
-                    _rating.value = CallRatingState.Idle
+                    mutableRating.value = CallRatingState.Idle
                     publishRating()
                 }
 
-                is Outcome.Err -> _rating.value =
+                is Outcome.Err -> mutableRating.value =
                     CallRatingState.Failed(callId, accessHash, result.message)
             }
         }
     }
 
     fun dismissRating() {
-        val current = _rating.value
+        val current = mutableRating.value
         if (current is CallRatingState.Submitting) return
         val callId = when (current) {
             is CallRatingState.Prompt -> current.callId
@@ -547,7 +547,7 @@ class CallController(
             else -> null
         }
         if (callId != null) ratingQueue.removeAll { it.callId == callId }
-        _rating.value = CallRatingState.Idle
+        mutableRating.value = CallRatingState.Idle
         publishRating()
     }
 
@@ -573,15 +573,15 @@ class CallController(
     }
 
     override fun onEngineFailure(message: String) {
-        if (_state.value.isLive()) fail(message, generation)
+        if (mutableState.value.isLive()) fail(message, generation)
     }
 
     override fun onIceConnected() {
         iceDisconnectJob?.cancel()
         iceDisconnectJob = null
-        val connecting = _state.value as? CallState.Connecting ?: return
+        val connecting = mutableState.value as? CallState.Connecting ?: return
         if (activeSinceMillis == 0L) activeSinceMillis = System.currentTimeMillis()
-        _state.value = CallState.Active(
+        mutableState.value = CallState.Active(
             callId = connecting.callId,
             peerId = connecting.peerId,
             video = connecting.video,
@@ -593,23 +593,23 @@ class CallController(
 
     override fun onIceDisconnected() {
         val gen = generation
-        val active = _state.value as? CallState.Active
+        val active = mutableState.value as? CallState.Active
         if (active != null) {
-            _state.value = CallState.Connecting(
+            mutableState.value = CallState.Connecting(
                 callId = active.callId,
                 peerId = active.peerId,
                 video = active.video,
                 outgoing = active.outgoing,
                 emojiFingerprint = active.emojiFingerprint,
             )
-        } else if (_state.value !is CallState.Connecting) {
+        } else if (mutableState.value !is CallState.Connecting) {
             return
         }
         if (iceDisconnectJob?.isActive == true) return
         iceDisconnectJob = scope.launch {
             delay(ICE_DISCONNECT_TIMEOUT_MILLIS)
             if (!isCurrent(gen)) return@launch
-            if (_state.value is CallState.Connecting && !engine.state.value.connected) {
+            if (mutableState.value is CallState.Connecting && !engine.state.value.connected) {
                 fail(
                     "ICE disconnected for ${ICE_DISCONNECT_TIMEOUT_MILLIS / 1000}s; " +
                         "call aborted",
@@ -645,9 +645,9 @@ class CallController(
             PhoneCallState.WAITING -> {
                 if (outgoingCall && pendingCall?.id == call.id) {
                     pendingCall = call
-                    peerId?.let { _state.value = CallState.Outgoing(it, videoCall, call.id) }
+                    peerId?.let { mutableState.value = CallState.Outgoing(it, videoCall, call.id) }
                 } else if (outgoingCall && pendingCall == null &&
-                    _state.value is CallState.Outgoing
+                    mutableState.value is CallState.Outgoing
                 ) {
                     bufferCallUpdate(call)
                 }
@@ -662,7 +662,7 @@ class CallController(
                     }
 
                     outgoingCall && pendingCall == null &&
-                        _state.value is CallState.Outgoing -> {
+                        mutableState.value is CallState.Outgoing -> {
                         // Beat requestCall back; applied in onRequestResult.
                         bufferCallUpdate(call)
                     }
@@ -681,7 +681,7 @@ class CallController(
 
                     pendingCall?.id == call.id -> pendingCall = call
 
-                    pendingCall == null && _state.value.isLive() ->
+                    pendingCall == null && mutableState.value.isLive() ->
                         bufferCallUpdate(call)
                 }
             }
@@ -698,7 +698,7 @@ class CallController(
                         noteDiscarded(call)
                     }
 
-                    pendingCall == null && _state.value.isLive() ->
+                    pendingCall == null && mutableState.value.isLive() ->
                         bufferCallUpdate(call)
 
                     // Another call's discard (busy-rejected, stale, or one
@@ -721,7 +721,7 @@ class CallController(
             // yet) is buffered in arrival order and replayed by startMedia.
             // Data for an unrelated call is dropped when the buffer is
             // drained or the call ends.
-            if (_state.value.isLive()) {
+            if (mutableState.value.isLive()) {
                 if (bufferedSignaling.size >= MAX_BUFFERED_SIGNALING) {
                     fail(
                         "signaling buffer limit reached " +
@@ -898,7 +898,7 @@ class CallController(
         activeSinceMillis = 0L
         val peer = peerId ?: PeerId(if (outgoingCall) call.participantId else call.adminId)
         // Connecting, not Active: Active and its timer wait for ICE.
-        _state.value = CallState.Connecting(
+        mutableState.value = CallState.Connecting(
             callId = call.id,
             peerId = peer,
             video = videoCall,
@@ -1071,7 +1071,7 @@ class CallController(
         completeStartedFor = null
         mediaEmoji = emptyList()
         activeSinceMillis = 0L
-        _state.update { finalState }
+        mutableState.update { finalState }
         // A queued rating prompt (this call's or an older one a new call
         // hid) shows now that no call is live.
         publishRating()

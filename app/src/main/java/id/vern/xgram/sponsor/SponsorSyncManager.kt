@@ -50,8 +50,8 @@ class SponsorSyncManager(
     private val started = AtomicBoolean(false)
     private val syncInProgress = AtomicBoolean(false)
     private val authWake = Channel<Unit>(Channel.CONFLATED)
-    private val _sponsorState = MutableStateFlow(SponsorState())
-    val sponsorState: StateFlow<SponsorState> = _sponsorState.asStateFlow()
+    private val mutableSponsorState = MutableStateFlow(SponsorState())
+    val sponsorState: StateFlow<SponsorState> = mutableSponsorState.asStateFlow()
 
     @Volatile
     private var sponsorChatId = SPONSOR_CHANNEL_ID
@@ -110,7 +110,7 @@ class SponsorSyncManager(
     private suspend fun loadFromDatabase() {
         val cachedIds = sponsorDao.getAllIds().toSet()
         SponsorRegistry.updateSponsorIds(cachedIds)
-        _sponsorState.value = _sponsorState.value.copy(
+        mutableSponsorState.value = mutableSponsorState.value.copy(
             supporterIds = cachedIds,
             supportersCount = cachedIds.size,
             isLoaded = cachedIds.isNotEmpty(),
@@ -191,7 +191,7 @@ class SponsorSyncManager(
         if (!syncInProgress.compareAndSet(false, true)) return SyncOutcome.BUSY
 
         try {
-            _sponsorState.value = _sponsorState.value.copy(isSyncInProgress = true)
+            mutableSponsorState.value = mutableSponsorState.value.copy(isSyncInProgress = true)
             if (!canSync()) {
                 AppLog.api(LOG_TAG, "skipped reason=$reason unauthorized")
                 return SyncOutcome.SKIPPED
@@ -248,7 +248,7 @@ class SponsorSyncManager(
             if (parsedIds.isEmpty()) {
                 AppLog.warn(LOG_TAG, "parsed empty, keeping=${oldIds.size}")
                 SponsorRegistry.updateSponsorIds(oldIds)
-                _sponsorState.value = _sponsorState.value.copy(
+                mutableSponsorState.value = mutableSponsorState.value.copy(
                     supporterIds = oldIds,
                     supportersCount = oldIds.size,
                     isLoaded = oldIds.isNotEmpty(),
@@ -269,7 +269,7 @@ class SponsorSyncManager(
             )
 
             SponsorRegistry.updateSponsorIds(actualIds)
-            _sponsorState.value = _sponsorState.value.copy(
+            mutableSponsorState.value = mutableSponsorState.value.copy(
                 supporterIds = actualIds,
                 supportersCount = actualIds.size,
                 isLoaded = true,
@@ -287,7 +287,7 @@ class SponsorSyncManager(
             AppLog.warn(LOG_TAG, "failed reason=$reason error=${t.javaClass.simpleName}")
             return SyncOutcome.FAILED
         } finally {
-            _sponsorState.value = _sponsorState.value.copy(isSyncInProgress = false)
+            mutableSponsorState.value = mutableSponsorState.value.copy(isSyncInProgress = false)
             syncInProgress.set(false)
         }
     }

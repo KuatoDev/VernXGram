@@ -19,11 +19,16 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DatePickerColors
 import androidx.compose.material3.DatePickerDefaults
@@ -46,9 +51,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -58,6 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -520,14 +530,26 @@ fun AppDialog(
     properties: DialogProperties = DialogProperties(),
     content: @Composable () -> Unit,
 ) {
+    val motion = rememberDialogMotion(onDismissRequest)
     AppDialogBackdropPopup(
-        onClick = if (properties.dismissOnClickOutside) onDismissRequest else null,
+        progress = { motion.progress.value },
+        onClick = if (properties.dismissOnClickOutside) motion.requestDismiss else null,
     )
-    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+    Dialog(onDismissRequest = motion.requestDismiss, properties = properties) {
         RegisterDialogWindow()
         // A top bar inside the dialog must not sample the screen behind it.
         CompositionLocalProvider(LocalTopBarBackdropLayer provides null) {
-            content()
+            Box(
+                modifier = Modifier.graphicsLayer {
+                    val progress = motion.progress.value
+                    alpha = progress.coerceIn(0f, 1f)
+                    val scale = 0.96f + 0.04f * progress
+                    scaleX = scale
+                    scaleY = scale
+                },
+            ) {
+                content()
+            }
         }
     }
 }
@@ -547,12 +569,23 @@ fun AppModalBottomSheet(
     scrimColor: androidx.compose.ui.graphics.Color = AppDialogBlurDefaults.SheetScrimColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
-    properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // The backdrop popup owns the scrim; the sheet's own scrim stays
-    // transparent so the caller scrim is not applied twice. Its tap area
-    // still dismisses through the sheet, above the backdrop.
+    val contentScrollLock = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset = Offset(0f, available.y)
+
+            override suspend fun onPostFling(
+                consumed: Velocity,
+                available: Velocity,
+            ): Velocity = Velocity(0f, available.y)
+        }
+    }
+    val contentDragLock = rememberDraggableState { }
     AppDialogBackdropPopup(scrimColor = scrimColor)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -566,11 +599,24 @@ fun AppModalBottomSheet(
         scrimColor = androidx.compose.ui.graphics.Color.Transparent,
         dragHandle = dragHandle,
         contentWindowInsets = contentWindowInsets,
-        properties = properties,
+        properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = false,
+            shouldDismissOnClickOutside = false,
+        ),
     ) {
         RegisterDialogWindow(clearDim = true)
         CompositionLocalProvider(LocalTopBarBackdropLayer provides null) {
-            content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .nestedScroll(contentScrollLock)
+                    .draggable(
+                        state = contentDragLock,
+                        orientation = Orientation.Vertical,
+                    ),
+            ) {
+                content()
+            }
         }
     }
 }

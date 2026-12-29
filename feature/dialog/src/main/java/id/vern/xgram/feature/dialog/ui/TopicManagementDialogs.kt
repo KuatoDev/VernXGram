@@ -487,11 +487,7 @@ internal fun TopicNotificationsDialog(
                 TopicActionErrorText(error)
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.dialog_select_done))
-            }
-        },
+        confirmButton = {},
     )
 }
 

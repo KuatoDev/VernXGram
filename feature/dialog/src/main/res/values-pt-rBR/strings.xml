@@ -103,6 +103,8 @@
     </plurals>
     <string name="dialog_leave_comment">Comentar</string>
     <string name="dialog_add_reaction">Adicionar reação</string>
+    <string name="dialog_react_content_description">Reagir com %1$s</string>
+    <string name="dialog_reaction_content_description">Reação %1$s</string>
     <string name="dialog_comments_title">Comentários</string>
     <string name="dialog_saved_gifs">GIFs salvos</string>
     <string name="dialog_saved_gifs_empty">Nenhum GIF salvo ainda</string>

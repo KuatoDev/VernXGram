@@ -103,6 +103,8 @@
     </plurals>
     <string name="dialog_leave_comment">Yorum yap</string>
     <string name="dialog_add_reaction">Tepki ekle</string>
+    <string name="dialog_react_content_description">%1$s ile tepki ver</string>
+    <string name="dialog_reaction_content_description">Tepki %1$s</string>
     <string name="dialog_comments_title">Yorumlar</string>
     <string name="dialog_saved_gifs">Kayıtlı GIF\'ler</string>
     <string name="dialog_saved_gifs_empty">Kayıtlı GIF yok</string>

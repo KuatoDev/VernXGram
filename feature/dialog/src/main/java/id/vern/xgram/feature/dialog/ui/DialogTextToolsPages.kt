@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.CommentsDisabled
 import androidx.compose.material.icons.outlined.Language
@@ -450,16 +449,6 @@ private fun AiWritingSheet(
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.weight(1f),
                         )
-                        if (!managing) {
-                            IconButton(onClick = {
-                                scope.launch {
-                                    sheetState.hide()
-                                    if (!sheetState.isVisible) onBack()
-                                }
-                            }) {
-                                Icon(Icons.Outlined.Close, stringResource(id.vern.xgram.core.ui.R.string.media_preview_close))
-                            }
-                        }
                     }
                     content()
                 }
@@ -1278,7 +1267,6 @@ private fun LanguagePicker(
         title = stringResource(R.string.dialog_tools_languages),
         searchLabel = stringResource(R.string.dialog_tools_search_language),
         emptyLabel = stringResource(R.string.dialog_tools_no_languages),
-        doneLabel = stringResource(R.string.dialog_select_done),
         clearSearchLabel = stringResource(R.string.dialog_search_clear),
         selected = selected,
         onSelect = onSelect,

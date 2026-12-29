@@ -878,11 +878,7 @@ private fun ShortcutAction(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.dialog_shortcut_action)) },
             text = { Text(stringResource(R.string.dialog_shortcut_unsupported)) },
-            confirmButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.dialog_action_close))
-                }
-            },
+            confirmButton = {},
         )
     }
 }

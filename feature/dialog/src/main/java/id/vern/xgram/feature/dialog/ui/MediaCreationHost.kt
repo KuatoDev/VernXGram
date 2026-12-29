@@ -31,7 +31,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -191,11 +190,7 @@ internal fun MediaCreationHost(
                     onDismissRequest = close,
                     title = { Text(stringResource(R.string.dialog_mc_failed)) },
                     text = { Text(stringResource(R.string.dialog_mc_editor_empty_failed)) },
-                    confirmButton = {
-                        TextButton(onClick = close) {
-                            Text(stringResource(android.R.string.ok))
-                        }
-                    },
+                    confirmButton = {},
                 )
             } else {
                 MediaEditorDialog(
@@ -239,11 +234,7 @@ internal fun MediaCreationHost(
             onDismissRequest = { cameraAttachFull = false },
             title = { Text(stringResource(R.string.dialog_mc_failed)) },
             text = { Text(stringResource(R.string.dialog_mc_camera_attach_full_failed)) },
-            confirmButton = {
-                TextButton(onClick = { cameraAttachFull = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
     if (editorAttachFull) {
@@ -251,11 +242,7 @@ internal fun MediaCreationHost(
             onDismissRequest = { editorAttachFull = false },
             title = { Text(stringResource(R.string.dialog_mc_failed)) },
             text = { Text(stringResource(R.string.dialog_mc_editor_attach_full_failed)) },
-            confirmButton = {
-                TextButton(onClick = { editorAttachFull = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
     if (editorResultMismatch) {
@@ -263,11 +250,7 @@ internal fun MediaCreationHost(
             onDismissRequest = { editorResultMismatch = false },
             title = { Text(stringResource(R.string.dialog_mc_failed)) },
             text = { Text(stringResource(R.string.dialog_mc_editor_result_mismatch_failed)) },
-            confirmButton = {
-                TextButton(onClick = { editorResultMismatch = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
     creation.errorRes?.let { errorRes ->
@@ -282,13 +265,7 @@ internal fun MediaCreationHost(
                     ),
                 )
             },
-            confirmButton = {
-                TextButton(
-                    onClick = { component.onMediaCreation(MediaCreationAction.ClearError) },
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
     creation.createdStickerSet?.let { created ->
@@ -305,13 +282,7 @@ internal fun MediaCreationHost(
                     ),
                 )
             },
-            confirmButton = {
-                TextButton(
-                    onClick = { component.onMediaCreation(MediaCreationAction.ClearError) },
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
     creation.error?.let { error ->
@@ -319,13 +290,7 @@ internal fun MediaCreationHost(
             onDismissRequest = { component.onMediaCreation(MediaCreationAction.ClearError) },
             title = { Text(stringResource(R.string.dialog_mc_failed)) },
             text = { Text(error.message) },
-            confirmButton = {
-                TextButton(
-                    onClick = { component.onMediaCreation(MediaCreationAction.ClearError) },
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
+            confirmButton = {},
         )
     }
 }

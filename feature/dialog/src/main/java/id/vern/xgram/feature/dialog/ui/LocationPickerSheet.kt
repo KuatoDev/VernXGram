@@ -82,7 +82,7 @@ internal fun LocationPickerSheet(
         ) {
             CreationSheetHeader(
                 title = stringResource(R.string.dialog_location_pick_title),
-                onDismiss = { closing = true })
+            )
             Column(
                 Modifier
                     .weight(1f, fill = false)

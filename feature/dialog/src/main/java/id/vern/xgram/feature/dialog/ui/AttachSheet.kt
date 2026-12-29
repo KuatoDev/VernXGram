@@ -201,9 +201,7 @@ internal fun AttachSheet(
         // Matches the all-pins sheet: the thread behind a modal sheet must not stay readable.
         // design decision (not in M3): M3's sheet scrim ships at 0.32 alpha.
         scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f),
-        // The handle lives inside the body so the pinned dock maths stay in the same coordinate
-        // space; M3's own slot stays empty and there is exactly one handle.
-        dragHandle = null,
+        dragHandle = { AttachDragHandle() },
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         val composerGap = composerSheetBottomGap()
@@ -219,7 +217,6 @@ internal fun AttachSheet(
             ) { wrapState ->
                 if (wrapState) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        AttachDragHandle()
                         if (canSendPhotos) NoAccessBody(
                             denied = accessDenied,
                             canSendPhotos = canSendPhotos,
@@ -268,7 +265,6 @@ internal fun AttachSheet(
                             .sheetVisibleSlice(sheetState, containerHeightPx, tallHeightPx)
                             .clipToBounds(),
                     ) {
-                        AttachDragHandle()
                         Box(
                             modifier = Modifier
                                 .weight(1f)

@@ -112,11 +112,15 @@ internal fun ReactionPickerStrip(
             choices.forEach { choice ->
                 val label = choice.emoticon.takeIf { it.isNotBlank() }
                     ?: stringResource(R.string.dialog_add_reaction)
+                val reactDescription = stringResource(
+                    R.string.dialog_react_content_description,
+                    label,
+                )
                 Box(
                     modifier = Modifier
                         .size(cell)
                         .clip(CircleShape)
-                        .semantics { contentDescription = "react $label" }
+                        .semantics { contentDescription = reactDescription }
                         .clickable { onReact(choice.emoticon, choice.documentId) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -143,6 +147,10 @@ private fun ReactionChip(
     onLongClick: (() -> Unit)? = null,
 ) {
     val label = reaction.emoticon.orEmpty()
+    val reactionDescription = stringResource(
+        R.string.dialog_reaction_content_description,
+        label,
+    )
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
@@ -153,7 +161,7 @@ private fun ReactionChip(
                     MaterialTheme.colorScheme.surfaceContainerHighest
                 },
             )
-            .semantics { contentDescription = "reaction $label" }
+            .semantics { contentDescription = reactionDescription }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,

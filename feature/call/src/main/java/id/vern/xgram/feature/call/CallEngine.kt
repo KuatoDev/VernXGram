@@ -83,18 +83,18 @@ class CallEngine(
         appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val translator = SignalingTranslator()
 
-    private val _state = MutableStateFlow(CallEngineState())
-    val state: StateFlow<CallEngineState> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow(CallEngineState())
+    val state: StateFlow<CallEngineState> = mutableState.asStateFlow()
 
-    private val _remoteVideoTrack = MutableStateFlow<VideoTrack?>(null)
-    val remoteVideoTrack: StateFlow<VideoTrack?> = _remoteVideoTrack.asStateFlow()
+    private val mutableRemoteVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val remoteVideoTrack: StateFlow<VideoTrack?> = mutableRemoteVideoTrack.asStateFlow()
 
-    private val _localVideoTrack = MutableStateFlow<VideoTrack?>(null)
-    val localVideoTrack: StateFlow<VideoTrack?> = _localVideoTrack.asStateFlow()
+    private val mutableLocalVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val localVideoTrack: StateFlow<VideoTrack?> = mutableLocalVideoTrack.asStateFlow()
 
-    private val _remoteScreencastTrack = MutableStateFlow<VideoTrack?>(null)
+    private val mutableRemoteScreencastTrack = MutableStateFlow<VideoTrack?>(null)
     val remoteScreencastTrack: StateFlow<VideoTrack?> =
-        _remoteScreencastTrack.asStateFlow()
+        mutableRemoteScreencastTrack.asStateFlow()
 
     private var eglBase: EglBase? = null
     private var factory: PeerConnectionFactory? = null
@@ -170,7 +170,7 @@ class CallEngine(
             factory = pcFactory
 
             val (iceServers, reflectors) = SignalingTranslator.iceServers(connections)
-            _state.update { it.copy(reflectorCount = reflectors.size) }
+            mutableState.update { it.copy(reflectorCount = reflectors.size) }
             val rtcConfig = PeerConnection.RTCConfiguration(
                 iceServers.map { spec ->
                     PeerConnection.IceServer.builder(spec.urls)
@@ -213,7 +213,7 @@ class CallEngine(
             val vTrack = pcFactory.createVideoTrack(VIDEO_TRACK_ID, vSource)
             vTrack.setEnabled(video)
             videoTrack = vTrack
-            _localVideoTrack.value = vTrack
+            mutableLocalVideoTrack.value = vTrack
             videoTransceiver = pc.addTransceiver(
                 vTrack,
                 RtpTransceiver.RtpTransceiverInit(
@@ -230,7 +230,7 @@ class CallEngine(
             audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
             setAudioRoute(if (video) AudioRoute.SPEAKER else AudioRoute.EARPIECE)
 
-            _state.update { it.copy(videoEnabled = video) }
+            mutableState.update { it.copy(videoEnabled = video) }
             if (video) startCapturer(front = true)
             if (outgoing) createOffer()
         }.onFailure { error ->
@@ -272,7 +272,7 @@ class CallEngine(
             }
 
             is SignalingMessage.MediaState -> {
-                _state.update {
+                mutableState.update {
                     it.copy(
                         remoteMuted = message.muted,
                         remoteVideoState = message.videoState,
@@ -286,16 +286,16 @@ class CallEngine(
     @Synchronized
     fun setMuted(muted: Boolean) {
         audioTrack?.setEnabled(!muted)
-        _state.update { it.copy(muted = muted) }
+        mutableState.update { it.copy(muted = muted) }
         sendMediaState()
     }
 
     @Synchronized
     fun setVideoEnabled(enabled: Boolean) {
         videoTrack?.setEnabled(enabled)
-        _state.update { it.copy(videoEnabled = enabled) }
+        mutableState.update { it.copy(videoEnabled = enabled) }
         if (enabled) {
-            if (videoCapturer == null) startCapturer(front = _state.value.frontCamera)
+            if (videoCapturer == null) startCapturer(front = mutableState.value.frontCamera)
         } else {
             stopCapturer()
         }
@@ -308,20 +308,20 @@ class CallEngine(
     fun switchCamera(): Boolean {
         val capturer = videoCapturer as? CameraVideoCapturer
         if (capturer == null) {
-            _state.update { it.copy(controlError = CallControlError.CameraSwitch) }
+            mutableState.update { it.copy(controlError = CallControlError.CameraSwitch) }
             return false
         }
         capturer.switchCamera(object : CameraVideoCapturer.CameraSwitchHandler {
             override fun onCameraSwitchDone(isFrontCamera: Boolean) {
                 synchronized(this@CallEngine) {
-                    _state.update { it.copy(frontCamera = isFrontCamera, controlError = null) }
+                    mutableState.update { it.copy(frontCamera = isFrontCamera, controlError = null) }
                     localRenderer?.setMirror(isFrontCamera)
                 }
             }
 
             override fun onCameraSwitchError(errorDescription: String?) {
                 synchronized(this@CallEngine) {
-                    _state.update {
+                    mutableState.update {
                         it.copy(
                             controlError = CallControlError.CameraSwitch,
                         )
@@ -347,14 +347,14 @@ class CallEngine(
         val factory = this.factory
         val egl = eglBase
         if (!started || pc == null || factory == null || egl == null) {
-            _state.update {
+            mutableState.update {
                 it.copy(controlError = CallControlError.ScreenShare)
             }
             return false
         }
-        if (_state.value.screenSharing) return true
+        if (mutableState.value.screenSharing) return true
         if (makingOffer || negotiationBusy || translator.hasPendingOffer) {
-            _state.update {
+            mutableState.update {
                 it.copy(
                     controlError = CallControlError.ScreenShare,
                 )
@@ -412,7 +412,7 @@ class CallEngine(
             // channel was already negotiated, renegotiate without it.
             val wasOffered = screenShareOffered
             disposeScreenChannel()
-            _state.update {
+            mutableState.update {
                 it.copy(
                     screenSharing = false,
                     controlError = CallControlError.ScreenShare,
@@ -421,7 +421,7 @@ class CallEngine(
             if (wasOffered && offeredOwnChannels) createOffer(force = true)
             return false
         }
-        _state.update { it.copy(screenSharing = true, controlError = null) }
+        mutableState.update { it.copy(screenSharing = true, controlError = null) }
         // First share adds the screencast content to the offer; later
         // shares reuse the negotiated channel and only flip MediaState.
         if (!offeredOwnChannels || screenShareOffered) {
@@ -437,7 +437,7 @@ class CallEngine(
     /** Surfaces a non-fatal control failure from the UI layer. */
     @Synchronized
     fun reportControlError(error: CallControlError) {
-        _state.update { it.copy(controlError = error) }
+        mutableState.update { it.copy(controlError = error) }
     }
 
     @Synchronized
@@ -446,10 +446,10 @@ class CallEngine(
     }
 
     private fun stopScreenShareLocked() {
-        if (!_state.value.screenSharing && screenCapturer == null) return
+        if (!mutableState.value.screenSharing && screenCapturer == null) return
         stopScreenCapture()
         screenTrack?.setEnabled(false)
-        _state.update { it.copy(screenSharing = false) }
+        mutableState.update { it.copy(screenSharing = false) }
         sendMediaState()
     }
 
@@ -478,11 +478,11 @@ class CallEngine(
     /** Attaches (or detaches, with null) the remote screencast renderer. */
     @Synchronized
     fun attachScreencastRenderer(renderer: SurfaceViewRenderer?) {
-        screencastRenderer?.let { old -> _remoteScreencastTrack.value?.removeSink(old) }
+        screencastRenderer?.let { old -> mutableRemoteScreencastTrack.value?.removeSink(old) }
         screencastRenderer = renderer
         if (renderer != null) {
             initRenderer(renderer)
-            _remoteScreencastTrack.value?.addSink(renderer)
+            mutableRemoteScreencastTrack.value?.addSink(renderer)
         }
     }
 
@@ -495,9 +495,9 @@ class CallEngine(
     fun setAudioRoute(route: AudioRoute): Boolean {
         val accepted = applyAudioRoute(route)
         if (accepted) {
-            _state.update { it.copy(audioRoute = route, controlError = null) }
+            mutableState.update { it.copy(audioRoute = route, controlError = null) }
         } else {
-            _state.update {
+            mutableState.update {
                 it.copy(controlError = CallControlError.AudioRoute)
             }
         }
@@ -544,22 +544,22 @@ class CallEngine(
     /** Attaches (or detaches, with null) the remote video renderer. UI-owned. */
     @Synchronized
     fun attachRemoteRenderer(renderer: SurfaceViewRenderer?) {
-        remoteRenderer?.let { old -> _remoteVideoTrack.value?.removeSink(old) }
+        remoteRenderer?.let { old -> mutableRemoteVideoTrack.value?.removeSink(old) }
         remoteRenderer = renderer
         if (renderer != null) {
             initRenderer(renderer)
-            _remoteVideoTrack.value?.addSink(renderer)
+            mutableRemoteVideoTrack.value?.addSink(renderer)
         }
     }
 
     @Synchronized
     fun attachLocalRenderer(renderer: SurfaceViewRenderer?) {
-        localRenderer?.let { old -> _localVideoTrack.value?.removeSink(old) }
+        localRenderer?.let { old -> mutableLocalVideoTrack.value?.removeSink(old) }
         localRenderer = renderer
         if (renderer != null) {
             initRenderer(renderer)
-            renderer.setMirror(_state.value.frontCamera)
-            _localVideoTrack.value?.addSink(renderer)
+            renderer.setMirror(mutableState.value.frontCamera)
+            mutableLocalVideoTrack.value?.addSink(renderer)
         }
     }
 
@@ -569,15 +569,15 @@ class CallEngine(
         started = false
         stopCapturer()
         stopScreenCapture()
-        remoteRenderer?.let { _remoteVideoTrack.value?.removeSink(it) }
-        localRenderer?.let { _localVideoTrack.value?.removeSink(it) }
-        screencastRenderer?.let { _remoteScreencastTrack.value?.removeSink(it) }
+        remoteRenderer?.let { mutableRemoteVideoTrack.value?.removeSink(it) }
+        localRenderer?.let { mutableLocalVideoTrack.value?.removeSink(it) }
+        screencastRenderer?.let { mutableRemoteScreencastTrack.value?.removeSink(it) }
         remoteRenderer = null
         localRenderer = null
         screencastRenderer = null
-        _remoteVideoTrack.value = null
-        _localVideoTrack.value = null
-        _remoteScreencastTrack.value = null
+        mutableRemoteVideoTrack.value = null
+        mutableLocalVideoTrack.value = null
+        mutableRemoteScreencastTrack.value = null
         disposeScreenChannel()
         peerConnection?.close()
         peerConnection?.dispose()
@@ -617,7 +617,7 @@ class CallEngine(
         offeredOwnChannels = false
         initialSetupSentFor = null
         localSdp = null
-        _state.value = CallEngineState()
+        mutableState.value = CallEngineState()
     }
 
     private fun initRenderer(renderer: SurfaceViewRenderer) {
@@ -652,7 +652,7 @@ class CallEngine(
                 capturer.startCapture(1280, 720, 30)
             }
             videoCapturer = capturer
-            _state.update { it.copy(frontCamera = front) }
+            mutableState.update { it.copy(frontCamera = front) }
         }.onFailure { error ->
             fail("Camera failed to start: ${error.message}")
         }
@@ -723,13 +723,13 @@ class CallEngine(
         if (!started) return
         listener.onLocalSignaling(
             SignalingMessage.MediaState(
-                muted = _state.value.muted,
-                videoState = if (_state.value.videoEnabled) {
+                muted = mutableState.value.muted,
+                videoState = if (mutableState.value.videoEnabled) {
                     SignalingMessage.VideoState.ACTIVE
                 } else {
                     SignalingMessage.VideoState.INACTIVE
                 },
-                screencastState = if (_state.value.screenSharing) {
+                screencastState = if (mutableState.value.screenSharing) {
                     SignalingMessage.VideoState.ACTIVE
                 } else {
                     SignalingMessage.VideoState.INACTIVE
@@ -797,7 +797,7 @@ class CallEngine(
             // screen share: sharing must stop with a named failure, never
             // keep capturing into a channel the peer never accepted.
             val screencastRejected = kind == SignalingTranslator.MessageKind.ANSWER &&
-                _state.value.screenSharing &&
+                mutableState.value.screenSharing &&
                 message.contents.none { it.type == "screencast" }
             negotiationBusy = true
             pc.setRemoteDescription(
@@ -812,7 +812,7 @@ class CallEngine(
                                 if (screencastRejected) {
                                     screenShareOffered = false
                                     stopScreenShareLocked()
-                                    _state.update { state ->
+                                    mutableState.update { state ->
                                         state.copy(
                                             controlError = CallControlError.ScreenShare,
                                         )
@@ -856,7 +856,7 @@ class CallEngine(
                                 onSuccess = {
                                     synchronized(this@CallEngine) {
                                         onLocalDescription(description.description)
-                                        if (_state.value.screenSharing) {
+                                        if (mutableState.value.screenSharing) {
                                             screenShareOffered = true
                                         }
                                         listener.onLocalSignaling(
@@ -875,7 +875,7 @@ class CallEngine(
                                             // Screencast renegotiation failed;
                                             // the call itself stays up.
                                             stopScreenShareLocked()
-                                            _state.update { state ->
+                                            mutableState.update { state ->
                                                 state.copy(
                                                     controlError = CallControlError.ScreenShare,
                                                 )
@@ -896,7 +896,7 @@ class CallEngine(
                         makingOffer = false
                         if (force) {
                             stopScreenShareLocked()
-                            _state.update { state ->
+                            mutableState.update { state ->
                                 state.copy(
                                     controlError = CallControlError.ScreenShare,
                                 )
@@ -967,7 +967,7 @@ class CallEngine(
     }
 
     private fun fail(message: String) {
-        _state.update { it.copy(failure = message) }
+        mutableState.update { it.copy(failure = message) }
         listener.onEngineFailure(message)
     }
 
@@ -990,7 +990,7 @@ class CallEngine(
 
         override fun onIceConnectionChange(state: PeerConnection.IceConnectionState?) {
             synchronized(this@CallEngine) {
-                _state.update {
+                mutableState.update {
                     it.copy(
                         iceState = state,
                         connected = state == PeerConnection.IceConnectionState.CONNECTED ||
@@ -1041,10 +1041,10 @@ class CallEngine(
                 // The synthesized remote SDP names screencast tracks
                 // `remote-screencast-track`; camera tracks keep the video slot.
                 if (track.id().contains("screencast")) {
-                    _remoteScreencastTrack.value = track
+                    mutableRemoteScreencastTrack.value = track
                     screencastRenderer?.let { track.addSink(it) }
                 } else {
-                    _remoteVideoTrack.value = track
+                    mutableRemoteVideoTrack.value = track
                     remoteRenderer?.let { track.addSink(it) }
                 }
             }

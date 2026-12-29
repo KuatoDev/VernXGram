@@ -101,6 +101,8 @@
     </plurals>
     <string name="dialog_leave_comment">コメントする</string>
     <string name="dialog_add_reaction">リアクションを追加</string>
+    <string name="dialog_react_content_description">%1$sでリアクション</string>
+    <string name="dialog_reaction_content_description">リアクション %1$s</string>
     <string name="dialog_comments_title">コメント</string>
     <string name="dialog_saved_gifs">保存した GIF</string>
     <string name="dialog_saved_gifs_empty">保存した GIF はまだありません</string>

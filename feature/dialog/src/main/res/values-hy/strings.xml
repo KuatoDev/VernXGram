@@ -103,6 +103,8 @@
     </plurals>
     <string name="dialog_leave_comment">Մեկնաբանել</string>
     <string name="dialog_add_reaction">Ավելացնել ռեակցիա</string>
+    <string name="dialog_react_content_description">Արձագանքել %1$s-ով</string>
+    <string name="dialog_reaction_content_description">Ռեակցիա %1$s</string>
     <string name="dialog_comments_title">Մեկնաբանություններ</string>
     <string name="dialog_saved_gifs">Պահպանված GIF</string>
     <string name="dialog_saved_gifs_empty">Պահպանված GIF չկա</string>

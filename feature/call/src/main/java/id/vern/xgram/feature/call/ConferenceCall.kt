@@ -50,8 +50,8 @@ class ConferenceController(
 ) {
     val engine = GroupCallEngine(context)
 
-    private val _state = MutableStateFlow(ConferenceState())
-    val state: StateFlow<ConferenceState> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow(ConferenceState())
+    val state: StateFlow<ConferenceState> = mutableState.asStateFlow()
 
     private var session: GroupCallSession? = null
     private var callId: Long = 0
@@ -72,17 +72,17 @@ class ConferenceController(
         }
 
     fun addParticipant(userId: PeerId) {
-        if (_state.value.connecting) return
-        if (_state.value.active) {
+        if (mutableState.value.connecting) return
+        if (mutableState.value.active) {
             invite(userId)
             return
         }
         val peer = currentPeer()
         if (peer == null) {
-            _state.update { it.copy(error = "no active call to add a participant to") }
+            mutableState.update { it.copy(error = "no active call to add a participant to") }
             return
         }
-        _state.update { it.copy(connecting = true, error = null) }
+        mutableState.update { it.copy(connecting = true, error = null) }
         scope.launch {
             try {
                 val video = pendingVideoStopped?.let { !it } ?: videoEnabled()
@@ -125,11 +125,11 @@ class ConferenceController(
                 // The conference is live and both peers are invited; the
                 // 1:1 call now ends as a migration, not a hangup.
                 onMigrated(conference.slug)
-                _state.update { it.copy(active = true, connecting = false) }
+                mutableState.update { it.copy(active = true, connecting = false) }
                 startRefresh()
                 flushPendingEdits()
             } catch (failure: Exception) {
-                _state.update {
+                mutableState.update {
                     it.copy(
                         connecting = false,
                         error = failure.message ?: "conference call failed",
@@ -176,7 +176,7 @@ class ConferenceController(
                 while (callId == targetCallId &&
                     (pendingMuted != null || pendingVideoStopped != null)
                 ) {
-                    var self = _state.value.participants
+                    var self = mutableState.value.participants
                         .firstOrNull { it.isSelf }
                     if (self == null) {
                         try {
@@ -184,7 +184,7 @@ class ConferenceController(
                         } catch (failure: CancellationException) {
                             throw failure
                         } catch (failure: Exception) {
-                            _state.update {
+                            mutableState.update {
                                 it.copy(
                                     error = pendingFailureLabel() + ": " +
                                         (failure.message ?: "unknown error"),
@@ -192,12 +192,12 @@ class ConferenceController(
                             }
                             return@withLock
                         }
-                        self = _state.value.participants
+                        self = mutableState.value.participants
                             .firstOrNull { it.isSelf }
                     }
                     if (self == null) {
-                        if (_state.value.active) {
-                            _state.update {
+                        if (mutableState.value.active) {
+                            mutableState.update {
                                 it.copy(
                                     error = pendingFailureLabel() +
                                         ": own participant not found",
@@ -248,7 +248,7 @@ class ConferenceController(
                     if (!failed && pendingMuted == null &&
                         pendingVideoStopped == null
                     ) {
-                        _state.update { it.copy(error = null) }
+                        mutableState.update { it.copy(error = null) }
                     }
                 }
             }
@@ -287,7 +287,7 @@ class ConferenceController(
     } catch (failure: CancellationException) {
         throw failure
     } catch (failure: Exception) {
-        _state.update {
+        mutableState.update {
             it.copy(
                 error = "$failureLabel: " +
                     (failure.message ?: "unknown error"),
@@ -305,7 +305,7 @@ class ConferenceController(
         accessHash = 0
         pendingMuted = null
         pendingVideoStopped = null
-        _state.value = ConferenceState()
+        mutableState.value = ConferenceState()
         if (active != null) {
             scope.launch { active.leave() }
         } else {
@@ -319,7 +319,7 @@ class ConferenceController(
                 inviteNow(userId, videoEnabled())
                 refreshParticipants()
             } catch (failure: Exception) {
-                _state.update {
+                mutableState.update {
                     it.copy(error = failure.message ?: "invite failed")
                 }
             }
@@ -365,7 +365,7 @@ class ConferenceController(
     private suspend fun refreshParticipants(): List<GroupCallParticipantSource> =
         when (val result = client.getGroupCall(callId, accessHash, 100)) {
             is Outcome.Ok -> {
-                _state.update { it.copy(participants = result.value.participants) }
+                mutableState.update { it.copy(participants = result.value.participants) }
                 if (result.value.participants.any { it.isSelf } &&
                     (pendingMuted != null || pendingVideoStopped != null)
                 ) {

@@ -49,8 +49,8 @@ class CallHistoryComponent(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Job? = null
 
-    private val _state = MutableStateFlow(State())
-    val state: StateFlow<State> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow(State())
+    val state: StateFlow<State> = mutableState.asStateFlow()
 
     init {
         lifecycle.doOnDestroy { scope.cancel() }
@@ -58,21 +58,21 @@ class CallHistoryComponent(
     }
 
     fun setMissedOnly(missedOnly: Boolean) {
-        if (_state.value.missedOnly == missedOnly && _state.value.error == null) return
+        if (mutableState.value.missedOnly == missedOnly && mutableState.value.error == null) return
         load(missedOnly)
     }
 
-    fun retry() = load(_state.value.missedOnly)
+    fun retry() = load(mutableState.value.missedOnly)
 
     fun loadMore() {
-        val current = _state.value
+        val current = mutableState.value
         if (current.loading || current.loadingMore || !current.hasMore) return
         val offsetId = current.entries.lastOrNull()?.messageId ?: return
-        _state.update { it.copy(loadingMore = true, error = null) }
+        mutableState.update { it.copy(loadingMore = true, error = null) }
         loadJob?.cancel()
         loadJob = scope.launch {
             when (val result = client.getCallHistory(current.missedOnly, offsetId, PAGE_SIZE)) {
-                is Outcome.Ok -> _state.update { state ->
+                is Outcome.Ok -> mutableState.update { state ->
                     if (state.missedOnly != current.missedOnly) {
                         state
                     } else {
@@ -91,7 +91,7 @@ class CallHistoryComponent(
                     }
                 }
 
-                is Outcome.Err -> _state.update {
+                is Outcome.Err -> mutableState.update {
                     it.copy(loadingMore = false, error = result.telegramError)
                 }
             }
@@ -103,25 +103,25 @@ class CallHistoryComponent(
     fun openChat(entry: CallHistoryEntry) {
         if (ChatLock.blocksOpen(entry.peerId.value)) {
             // Named feedback plus the vault prompt; the peer stays unnamed.
-            _state.update { it.copy(lockedNotice = true) }
+            mutableState.update { it.copy(lockedNotice = true) }
             ChatLock.requestUnlock(entry.peerId.value)
         } else {
-            _state.update { it.copy(lockedNotice = false) }
+            mutableState.update { it.copy(lockedNotice = false) }
             onOpenChat(entry.peerId)
         }
     }
 
     fun callBack(entry: CallHistoryEntry) {
         if (ChatLock.blocksOpen(entry.peerId.value)) {
-            _state.update { it.copy(lockedNotice = true) }
+            mutableState.update { it.copy(lockedNotice = true) }
         } else {
-            _state.update { it.copy(lockedNotice = false) }
+            mutableState.update { it.copy(lockedNotice = false) }
             onStartCall(entry.peerId, entry.video)
         }
     }
 
     fun dismissLockedNotice() {
-        _state.update { it.copy(lockedNotice = false) }
+        mutableState.update { it.copy(lockedNotice = false) }
     }
 
     /** True while this entry's peer is vault-locked and the vault is shut. */
@@ -136,15 +136,15 @@ class CallHistoryComponent(
         entry.peerId.value to entry.messageId
 
     private fun load(missedOnly: Boolean) {
-        _state.value = State(
+        mutableState.value = State(
             missedOnly = missedOnly,
             loading = true,
-            lockedNotice = _state.value.lockedNotice,
+            lockedNotice = mutableState.value.lockedNotice,
         )
         loadJob?.cancel()
         loadJob = scope.launch {
             when (val result = client.getCallHistory(missedOnly, offsetId = 0, limit = PAGE_SIZE)) {
-                is Outcome.Ok -> _state.update { state ->
+                is Outcome.Ok -> mutableState.update { state ->
                     if (state.missedOnly != missedOnly) {
                         state
                     } else {
@@ -164,7 +164,7 @@ class CallHistoryComponent(
                     }
                 }
 
-                is Outcome.Err -> _state.update { state ->
+                is Outcome.Err -> mutableState.update { state ->
                     if (state.missedOnly != missedOnly) {
                         state
                     } else {

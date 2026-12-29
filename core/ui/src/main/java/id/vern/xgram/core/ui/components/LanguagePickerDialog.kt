@@ -17,15 +17,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +48,6 @@ fun LanguagePickerDialog(
     title: String,
     searchLabel: String,
     emptyLabel: String,
-    doneLabel: String,
     selected: Set<String>,
     multiple: Boolean,
     onSelect: (String) -> Unit,
@@ -61,7 +57,7 @@ fun LanguagePickerDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { LanguagePickerContent(searchLabel, emptyLabel, selected, multiple, onSelect) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(doneLabel) } },
+        confirmButton = {},
     )
 }
 
@@ -70,7 +66,6 @@ fun LanguagePickerSheet(
     title: String,
     searchLabel: String,
     emptyLabel: String,
-    doneLabel: String,
     clearSearchLabel: String,
     selected: String,
     onSelect: (String) -> Unit,
@@ -95,9 +90,6 @@ fun LanguagePickerSheet(
                             .semantics { heading() },
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
-                    FilledTonalIconButton(onClick = onDismiss) {
-                        Icon(Icons.Outlined.Close, contentDescription = doneLabel)
-                    }
                 }
                 LanguagePickerContent(
                     searchLabel, emptyLabel, setOf(selected), multiple = false, onSelect = onSelect,

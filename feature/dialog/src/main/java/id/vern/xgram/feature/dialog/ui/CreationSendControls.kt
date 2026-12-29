@@ -2,9 +2,6 @@ package id.vern.xgram.feature.dialog.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -40,7 +37,7 @@ import id.vern.xgram.feature.dialog.store.validSendSchedule
 import java.text.DateFormat.getDateTimeInstance
 
 @Composable
-internal fun CreationSheetHeader(title: String, enabled: Boolean = true, onDismiss: () -> Unit) {
+internal fun CreationSheetHeader(title: String) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -53,13 +50,6 @@ internal fun CreationSheetHeader(title: String, enabled: Boolean = true, onDismi
             style = MaterialTheme.typography.titleLargeEmphasized,
             modifier = Modifier.weight(1f)
         )
-        FilledTonalIconButton(
-            onClick = onDismiss,
-            enabled = enabled,
-            shapes = IconButtonDefaults.shapes()
-        ) {
-            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.dialog_cancel))
-        }
     }
 }
 

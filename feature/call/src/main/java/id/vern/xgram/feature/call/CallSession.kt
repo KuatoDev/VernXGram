@@ -71,8 +71,8 @@ class CallSession(
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private val _peerInfo = MutableStateFlow(CallPeerInfo())
-    val peerInfo: StateFlow<CallPeerInfo> = _peerInfo.asStateFlow()
+    private val mutablePeerInfo = MutableStateFlow(CallPeerInfo())
+    val peerInfo: StateFlow<CallPeerInfo> = mutablePeerInfo.asStateFlow()
 
     /** Conference (group) call created by adding a participant. */
     val conference = ConferenceController(
@@ -252,7 +252,7 @@ class CallSession(
 
     private fun postFallback(state: CallState) {
         if (serviceStarted) return
-        val notification = CallNotifications.build(appContext, state, _peerInfo.value)
+        val notification = CallNotifications.build(appContext, state, mutablePeerInfo.value)
             ?: return
         val manager = appContext.getSystemService(NotificationManager::class.java)
         runCatching { manager.notify(CallNotifications.NOTIFICATION_ID, notification) }
@@ -299,15 +299,15 @@ class CallSession(
 
     private fun applyLockHiding(peerId: PeerId) {
         if (rawPeerInfo.peerId != peerId) return
-        val before = _peerInfo.value
+        val before = mutablePeerInfo.value
         publishVisiblePeer()
-        if (_peerInfo.value != before) refreshNotification()
+        if (mutablePeerInfo.value != before) refreshNotification()
     }
 
     /** A locked peer stays unnamed until the vault is unlocked. */
     private fun publishVisiblePeer() {
         val raw = rawPeerInfo
-        _peerInfo.value = if (raw.peerId != null && ChatLock.blocksOpen(raw.peerId.value)) {
+        mutablePeerInfo.value = if (raw.peerId != null && ChatLock.blocksOpen(raw.peerId.value)) {
             raw.copy(title = null, avatarFile = null)
         } else {
             raw

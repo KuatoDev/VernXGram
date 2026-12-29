@@ -151,6 +151,8 @@
     </plurals>
     <string name="dialog_leave_comment">Прокомментировать</string>
     <string name="dialog_add_reaction">Добавить реакцию</string>
+    <string name="dialog_react_content_description">Отреагировать: %1$s</string>
+    <string name="dialog_reaction_content_description">Реакция %1$s</string>
     <string name="dialog_comments_title">Комментарии</string>
     <string name="dialog_saved_gifs">GIF</string>
     <string name="dialog_saved_gifs_empty">Нет сохранённых GIF</string>

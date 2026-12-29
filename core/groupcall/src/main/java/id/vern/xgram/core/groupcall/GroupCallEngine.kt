@@ -60,14 +60,14 @@ class GroupCallEngine(context: Context) {
     private val audioManager =
         appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-    private val _state = MutableStateFlow(GroupCallEngineState())
-    val state: StateFlow<GroupCallEngineState> = _state.asStateFlow()
+    private val mutableState = MutableStateFlow(GroupCallEngineState())
+    val state: StateFlow<GroupCallEngineState> = mutableState.asStateFlow()
 
-    private val _localVideoTrack = MutableStateFlow<VideoTrack?>(null)
-    val localVideoTrack: StateFlow<VideoTrack?> = _localVideoTrack.asStateFlow()
+    private val mutableLocalVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val localVideoTrack: StateFlow<VideoTrack?> = mutableLocalVideoTrack.asStateFlow()
 
-    private val _remoteVideoTrack = MutableStateFlow<VideoTrack?>(null)
-    val remoteVideoTrack: StateFlow<VideoTrack?> = _remoteVideoTrack.asStateFlow()
+    private val mutableRemoteVideoTrack = MutableStateFlow<VideoTrack?>(null)
+    val remoteVideoTrack: StateFlow<VideoTrack?> = mutableRemoteVideoTrack.asStateFlow()
 
     private var eglBase: EglBase? = null
     private var factory: PeerConnectionFactory? = null
@@ -104,7 +104,7 @@ class GroupCallEngine(context: Context) {
     fun prepareJoin(video: Boolean, muted: Boolean): GroupCallJoinPayload {
         check(peerConnection == null) { "group call join already prepared" }
         closed = false
-        _state.update {
+        mutableState.update {
             it.copy(
                 mediaState = GroupCallMediaState.Connecting,
                 muted = muted,
@@ -163,7 +163,7 @@ class GroupCallEngine(context: Context) {
             val vTrack = pcFactory.createVideoTrack(VIDEO_TRACK_ID, vSource)
             vTrack.setEnabled(video)
             videoTrack = vTrack
-            _localVideoTrack.value = vTrack
+            mutableLocalVideoTrack.value = vTrack
             pc.addTransceiver(
                 vTrack,
                 RtpTransceiver.RtpTransceiverInit(
@@ -191,7 +191,7 @@ class GroupCallEngine(context: Context) {
             remoteRenderer?.let { ensureRendererInitialized(it, local = false) }
             return SfuSdp.joinPayload(offer)
         } catch (error: Exception) {
-            _state.update {
+            mutableState.update {
                 it.copy(
                     mediaState = GroupCallMediaState.Failed,
                     failure = error.message ?: "group call engine failed to start",
@@ -220,7 +220,7 @@ class GroupCallEngine(context: Context) {
         try {
             applyRemoteAnswer(pc, answer)
         } catch (error: Exception) {
-            _state.update {
+            mutableState.update {
                 state -> state.copy(
                     mediaState = GroupCallMediaState.Failed,
                     failure = error.message ?: "SFU answer rejected",
@@ -278,14 +278,14 @@ class GroupCallEngine(context: Context) {
             // Only a fully applied renegotiation replaces the offer the
             // stored transport was negotiated against.
             offerSdp = offer
-            _state.update { it.copy(failure = null) }
+            mutableState.update { it.copy(failure = null) }
         } catch (error: Exception) {
             if (localOfferApplied) {
                 // Back to STABLE, or every later refresh would bail out
                 // on the signaling-state guard and never retry.
                 runCatching { rollbackLocalDescription(pc) }
             }
-            _state.update {
+            mutableState.update {
                 it.copy(failure = error.message ?: "participant update failed")
             }
         }
@@ -294,15 +294,15 @@ class GroupCallEngine(context: Context) {
     @Synchronized
     fun setMuted(muted: Boolean) {
         audioTrack?.setEnabled(!muted)
-        _state.update { it.copy(muted = muted) }
+        mutableState.update { it.copy(muted = muted) }
     }
 
     @Synchronized
     fun setVideoEnabled(enabled: Boolean) {
         videoTrack?.setEnabled(enabled)
-        _state.update { it.copy(videoEnabled = enabled) }
+        mutableState.update { it.copy(videoEnabled = enabled) }
         if (enabled) {
-            if (videoCapturer == null) startCapturer(front = _state.value.frontCamera)
+            if (videoCapturer == null) startCapturer(front = mutableState.value.frontCamera)
         } else {
             stopCapturer()
         }
@@ -314,13 +314,13 @@ class GroupCallEngine(context: Context) {
         capturer.switchCamera(object : CameraVideoCapturer.CameraSwitchHandler {
             override fun onCameraSwitchDone(isFrontCamera: Boolean) {
                 synchronized(this@GroupCallEngine) {
-                    _state.update { it.copy(frontCamera = isFrontCamera) }
+                    mutableState.update { it.copy(frontCamera = isFrontCamera) }
                     localRenderer?.setMirror(isFrontCamera)
                 }
             }
 
             override fun onCameraSwitchError(errorDescription: String?) {
-                _state.update {
+                mutableState.update {
                     it.copy(
                         failure = "Camera switch failed: " +
                             (errorDescription ?: "unknown error"),
@@ -334,11 +334,11 @@ class GroupCallEngine(context: Context) {
     @Synchronized
     fun attachLocalRenderer(renderer: SurfaceViewRenderer?) {
         if (localRenderer !== renderer) {
-            localRenderer?.let { old -> _localVideoTrack.value?.removeSink(old) }
+            localRenderer?.let { old -> mutableLocalVideoTrack.value?.removeSink(old) }
             localRenderer = renderer
         }
         if (renderer != null) {
-            renderer.setMirror(_state.value.frontCamera)
+            renderer.setMirror(mutableState.value.frontCamera)
             ensureRendererInitialized(renderer, local = true)
         } else {
             releaseEglIfUnused()
@@ -348,7 +348,7 @@ class GroupCallEngine(context: Context) {
     @Synchronized
     fun attachRemoteRenderer(renderer: SurfaceViewRenderer?) {
         if (remoteRenderer !== renderer) {
-            remoteRenderer?.let { old -> _remoteVideoTrack.value?.removeSink(old) }
+            remoteRenderer?.let { old -> mutableRemoteVideoTrack.value?.removeSink(old) }
             remoteRenderer = renderer
         }
         if (renderer != null) {
@@ -368,10 +368,10 @@ class GroupCallEngine(context: Context) {
         // the view never re-attaches). Only the sinks go; the next
         // prepareJoin re-adds them. Detach releases the EGL context once
         // no renderer remains.
-        localRenderer?.let { _localVideoTrack.value?.removeSink(it) }
-        remoteRenderer?.let { _remoteVideoTrack.value?.removeSink(it) }
-        _localVideoTrack.value = null
-        _remoteVideoTrack.value = null
+        localRenderer?.let { mutableLocalVideoTrack.value?.removeSink(it) }
+        remoteRenderer?.let { mutableRemoteVideoTrack.value?.removeSink(it) }
+        mutableLocalVideoTrack.value = null
+        mutableRemoteVideoTrack.value = null
         peerConnection?.close()
         peerConnection = null
         audioTrack?.dispose()
@@ -384,7 +384,7 @@ class GroupCallEngine(context: Context) {
         audioManager.mode = previousAudioMode
         @Suppress("DEPRECATION")
         audioManager.isSpeakerphoneOn = previousSpeakerphone
-        _state.update { it.copy(mediaState = GroupCallMediaState.Idle) }
+        mutableState.update { it.copy(mediaState = GroupCallMediaState.Idle) }
     }
 
     /**
@@ -420,7 +420,7 @@ class GroupCallEngine(context: Context) {
     }
 
     private fun sinkCurrentTrack(renderer: SurfaceViewRenderer, local: Boolean) {
-        val track = if (local) _localVideoTrack.value else _remoteVideoTrack.value
+        val track = if (local) mutableLocalVideoTrack.value else mutableRemoteVideoTrack.value
         // Remove first so re-attach/rejoin can never double-sink.
         track?.removeSink(renderer)
         track?.addSink(renderer)
@@ -547,7 +547,7 @@ class GroupCallEngine(context: Context) {
         capturer.initialize(helper, appContext, source.capturerObserver)
         capturer.startCapture(1280, 720, 30)
         videoCapturer = capturer
-        _state.update { it.copy(frontCamera = front) }
+        mutableState.update { it.copy(frontCamera = front) }
     }
 
     private fun stopCapturer() {
@@ -566,21 +566,21 @@ class GroupCallEngine(context: Context) {
             when (state) {
                 PeerConnection.IceConnectionState.CONNECTED,
                 PeerConnection.IceConnectionState.COMPLETED ->
-                    _state.update {
+                    mutableState.update {
                         it.copy(
                             mediaState = GroupCallMediaState.Connected,
                             failure = null,
                         )
                     }
                 PeerConnection.IceConnectionState.FAILED ->
-                    _state.update {
+                    mutableState.update {
                         it.copy(
                             mediaState = GroupCallMediaState.Failed,
                             failure = "SFU media connection failed (ICE)",
                         )
                     }
                 PeerConnection.IceConnectionState.DISCONNECTED ->
-                    _state.update {
+                    mutableState.update {
                         if (it.mediaState == GroupCallMediaState.Connected) {
                             it.copy(mediaState = GroupCallMediaState.Connecting)
                         } else {
@@ -602,7 +602,7 @@ class GroupCallEngine(context: Context) {
         override fun onAddTrack(receiver: RtpReceiver?, streams: Array<out MediaStream>?) {
             val track = receiver?.track() as? VideoTrack ?: return
             synchronized(this@GroupCallEngine) {
-                val previous = _remoteVideoTrack.value
+                val previous = mutableRemoteVideoTrack.value
                 if (previous !== track) {
                     remoteRenderer?.let { renderer ->
                         previous?.removeSink(renderer)
@@ -612,7 +612,7 @@ class GroupCallEngine(context: Context) {
                             track.addSink(renderer)
                         }
                     }
-                    _remoteVideoTrack.value = track
+                    mutableRemoteVideoTrack.value = track
                 }
             }
         }

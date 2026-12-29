@@ -46,7 +46,7 @@ private fun SecretSheetShell(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(Modifier.fillMaxWidth()) {
-            CreationSheetHeader(title = title, onDismiss = onDismiss)
+            CreationSheetHeader(title = title)
             if (busy) {
                 Box(
                     Modifier

@@ -171,7 +171,6 @@ internal fun SecretChatSheet(
         Column(Modifier.fillMaxWidth().fillMaxHeight()) {
             CreationSheetHeader(
                 title = stringResource(R.string.dialog_secret_chat),
-                onDismiss = onDismiss,
             )
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             Column(
