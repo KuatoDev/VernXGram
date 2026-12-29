@@ -2272,7 +2272,7 @@ private fun FolderPickerMenu(
             .fillMaxWidth()
             .heightIn(max = 480.dp)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, bottom = 8.dp),
+            .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
     ) {
         AppMenuGroup {
             chips.items.forEach { folder ->
