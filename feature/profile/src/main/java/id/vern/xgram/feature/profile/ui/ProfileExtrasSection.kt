@@ -147,15 +147,7 @@ internal fun ProfileExtrasSection(
                         ),
                     )
                 },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            onIntent(ProfileExtrasStore.Intent.ClearError)
-                        },
-                    ) {
-                        Text(stringResource(android.R.string.ok))
-                    }
-                },
+                confirmButton = {},
                 dismissButton = if (actionKey == null) {
                     {
                         TextButton(
