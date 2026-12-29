@@ -58,12 +58,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.stack.Children
-import com.arkivanov.decompose.extensions.compose.stack.animation.fade
-import com.arkivanov.decompose.extensions.compose.stack.animation.plus
+import com.arkivanov.decompose.extensions.compose.stack.animation.Direction
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimatable
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimation
-import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
+import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackDispatcher
@@ -146,9 +145,41 @@ fun SettingsContent(
         // the predictive-back gesture moves nothing.
         val spec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
             if (motion) navSpringSpec() else snap()
+        // Same opaque morph as the root stack: both pages stay opaque,
+        // the front page slides and grows from 94% with rounded corners
+        // over the back page, which only parallaxes. The old fade+slide
+        // faded both pages at once, so the background showed through
+        // mid-transition and every page change flashed.
+        val pageSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
+            content(
+                Modifier.graphicsLayer {
+                    val width = size.width
+                    val morph = factor.coerceIn(0f, 1f)
+                    when (animDirection) {
+                        Direction.ENTER_FRONT, Direction.EXIT_FRONT -> {
+                            translationX = direction * width * factor
+                            val scale = 1f - 0.06f * morph
+                            scaleX = scale
+                            scaleY = scale
+                            shape = RoundedCornerShape((28f * morph).dp)
+                            clip = morph > 0f
+                        }
+
+                        Direction.ENTER_BACK, Direction.EXIT_BACK -> {
+                            translationX = -direction * width * 0.25f * factor
+                            val scale = 1f - 0.03f * morph
+                            scaleX = scale
+                            scaleY = scale
+                            shape = RoundedCornerShape((28f * morph).dp)
+                            clip = morph > 0f
+                        }
+                    }
+                },
+            )
+        }
         predictiveBackAnimation<SettingsPage, SettingsPage>(
             backHandler = pageBackHandler,
-            fallbackAnimation = stackAnimation(fade(animationSpec = spec) + slide(animationSpec = spec)),
+            fallbackAnimation = stackAnimation(pageSlide),
             selector = { event, _, _ ->
                 predictiveBackAnimatable(
                     initialBackEvent = event,
@@ -174,10 +205,11 @@ fun SettingsContent(
                         } else {
                             Modifier.graphicsLayer {
                                 translationX = -size.width * 0.25f * (1f - progress) * direction
-                                val scale = 0.95f + 0.05f * progress
+                                val scale = 0.97f + 0.03f * progress
                                 scaleX = scale
                                 scaleY = scale
-                                alpha = 0.6f + 0.4f * progress
+                                shape = RoundedCornerShape((28f * (1f - progress)).dp)
+                                clip = progress < 1f
                             }
                         }
                     },

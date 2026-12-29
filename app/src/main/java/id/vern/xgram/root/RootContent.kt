@@ -85,11 +85,8 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.FaultyDecomposeApi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.Direction
-import com.arkivanov.decompose.extensions.compose.stack.animation.fade
-import com.arkivanov.decompose.extensions.compose.stack.animation.plus
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimatable
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimation
-import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -272,40 +269,38 @@ private fun RootPlaybackContent(
         // Animations toggle off snaps.
         val spec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
             if (motion) navSpringSpec() else snap()
-        val settingsSlide = fade(animationSpec = spec) + slide(animationSpec = spec)
+        // Both screens stay opaque for the whole transition. Fading the
+        // front screen in from 0.35 while the back screen faded out and
+        // slid away let the plain container background show through
+        // mid-animation: a visible flash on every screen change. The
+        // front screen morphs (slide, grow from 94%, rounded corners)
+        // over the back screen, which only parallaxes a quarter width
+        // and shrinks slightly, so no background ever shows between them.
         val screenSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
-            val alphaProgress = 1f - factor
             content(
                 Modifier.graphicsLayer {
                     val width = size.width
-                    translationX = direction * when (animDirection) {
-                        Direction.ENTER_FRONT -> width * factor
-                        Direction.EXIT_FRONT -> width * factor
-                        Direction.ENTER_BACK -> width * factor * 0.25f
-                        Direction.EXIT_BACK -> width * factor
-                    }
-                    // Container morph on the front screen: it grows from
-                    // 94% with rounded corners into the full screen, so
-                    // opening a chat reads as a transform of the tapped
-                    // surface, not a flat slide over the list. The back
-                    // screen only fades, matching the predictive-back
-                    // modifiers below.
+                    // Spring overshoot can push factor slightly below 0;
+                    // translation keeps it for the settle, scale and
+                    // corner radius must not go negative.
+                    val morph = factor.coerceIn(0f, 1f)
                     when (animDirection) {
                         Direction.ENTER_FRONT, Direction.EXIT_FRONT -> {
-                            val scale = 1f - 0.06f * factor
+                            translationX = direction * width * factor
+                            val scale = 1f - 0.06f * morph
                             scaleX = scale
                             scaleY = scale
-                            shape = RoundedCornerShape((28f * factor).dp)
-                            clip = factor > 0f
-                            alpha = if (animDirection == Direction.ENTER_FRONT) {
-                                (0.35f + 0.65f * alphaProgress).coerceIn(0f, 1f)
-                            } else {
-                                alphaProgress.coerceIn(0f, 1f)
-                            }
+                            shape = RoundedCornerShape((28f * morph).dp)
+                            clip = morph > 0f
                         }
 
                         Direction.ENTER_BACK, Direction.EXIT_BACK -> {
-                            alpha = alphaProgress.coerceIn(0f, 1f)
+                            translationX = -direction * width * 0.25f * factor
+                            val scale = 1f - 0.03f * morph
+                            scaleX = scale
+                            scaleY = scale
+                            shape = RoundedCornerShape((28f * morph).dp)
+                            clip = morph > 0f
                         }
                     }
                 },
@@ -313,13 +308,10 @@ private fun RootPlaybackContent(
         }
         predictiveBackAnimation<RootComponent.Config, RootComponent.Child>(
             backHandler = backHandler,
-            fallbackAnimation = stackAnimation { child, other, _ ->
-                val settingsNav =
-                    child.configuration is RootComponent.Config.Settings || other.configuration is RootComponent.Config.Settings
-                val proxyNav =
-                    child.configuration is RootComponent.Config.Proxy || other.configuration is RootComponent.Config.Proxy
-                if (settingsNav || proxyNav) settingsSlide else screenSlide
-            },
+            // Settings and Proxy use the same opaque morph as every
+            // other screen; their old fade+slide dipped to the
+            // background on open and close.
+            fallbackAnimation = stackAnimation { _, _, _ -> screenSlide },
             selector = { event, _, _ ->
                 predictiveBackAnimatable(
                     initialBackEvent = event,
@@ -345,10 +337,11 @@ private fun RootPlaybackContent(
                         } else {
                             Modifier.graphicsLayer {
                                 translationX = -size.width * 0.25f * (1f - progress) * direction
-                                val scale = 0.95f + 0.05f * progress
+                                val scale = 0.97f + 0.03f * progress
                                 scaleX = scale
                                 scaleY = scale
-                                alpha = 0.6f + 0.4f * progress
+                                shape = RoundedCornerShape((28f * (1f - progress)).dp)
+                                clip = progress < 1f
                             }
                         }
                     },
@@ -729,10 +722,29 @@ private fun RootPlaybackContent(
                             }
                         }
                         if (compactHome) {
+                            // On pop the stack already reports Home active
+                            // while the front screen is still sliding out.
+                            // Raising the list above Children in that same
+                            // frame covered the exiting screen instantly,
+                            // so back looked like a flash instead of a
+                            // transform. Keep the list underneath until
+                            // the exit spring has settled, then raise it
+                            // so it receives touches again.
+                            var homeRaised by remember { mutableStateOf(!homeCovered) }
+                            LaunchedEffect(homeCovered, motion) {
+                                if (homeCovered) {
+                                    homeRaised = false
+                                } else if (!motion) {
+                                    homeRaised = true
+                                } else {
+                                    delay(450)
+                                    homeRaised = true
+                                }
+                            }
                             Box(
                                 Modifier
                                     .fillMaxSize()
-                                    .zIndex(if (homeCovered) -1f else 0f)
+                                    .zIndex(if (homeCovered || !homeRaised) -1f else 0f)
                                     .then(
                                         if (homeCovered) {
                                             Modifier.semantics { hideFromAccessibility() }
