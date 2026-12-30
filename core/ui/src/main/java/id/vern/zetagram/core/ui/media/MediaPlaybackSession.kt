@@ -34,6 +34,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 import id.vern.zetagram.core.common.ChatLock
 import id.vern.zetagram.core.common.DebugLog
 import id.vern.zetagram.core.common.DebugStats
@@ -300,6 +303,47 @@ class MediaPlaybackSession(
         viewerItem = item
         viewerItemBoundAtMs = SystemClock.elapsedRealtime()
     }
+
+    /**
+     * One frame of the viewer surface for [item], or null when that item is
+     * not the one bound to the surface. The bottom bar's backdrop uses it
+     * for a streamed video with neither a poster nor a local file to take a
+     * frame from; a concealed spoiler never binds a surface, so it can
+     * never be captured here.
+     */
+    internal suspend fun captureViewerFrame(item: MediaViewerItem): android.graphics.Bitmap? =
+        withContext(Dispatchers.Main.immediate) {
+            val view = viewerView ?: return@withContext null
+            if (surface != MediaSurface.VIEWER || current?.id != item.id ||
+                !item.matchesVideo(viewerItem) || view.width <= 0 || view.height <= 0 ||
+                !view.holder.surface.isValid
+            ) {
+                return@withContext null
+            }
+            val dest = try {
+                android.graphics.Bitmap.createBitmap(
+                    view.width,
+                    view.height,
+                    android.graphics.Bitmap.Config.ARGB_8888,
+                )
+            } catch (_: OutOfMemoryError) {
+                return@withContext null
+            }
+            val result = suspendCancellableCoroutine { continuation ->
+                android.view.PixelCopy.request(
+                    view,
+                    dest,
+                    { code -> if (continuation.isActive) continuation.resume(code) },
+                    mainHandler,
+                )
+            }
+            if (result != android.view.PixelCopy.SUCCESS) {
+                dest.recycle()
+                null
+            } else {
+                dest
+            }
+        }
 
     private fun MediaViewerItem.matchesVideo(other: MediaViewerItem?): Boolean =
         other != null && id == other.id && source == other.source && contentRevision == other.contentRevision

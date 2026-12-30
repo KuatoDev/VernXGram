@@ -81,6 +81,11 @@ import id.vern.zetagram.core.ui.components.LocalTopBarBackdropLayer
 /** Chrome auto-hide delay, per the Telegram convention. */
 private const val CHROME_HIDE_MILLIS = 3_000L
 
+/** The bottom bar blurs its backdrop at 16.dp, so a small source is enough. */
+private const val BACKDROP_MAX_PX = 320
+private const val BACKDROP_CAPTURE_ATTEMPTS = 8
+private const val BACKDROP_CAPTURE_RETRY_MILLIS = 500L
+
 /**
  * The one media viewer shell. Photos and videos are page types, album membership is
  * the pager data source, and background playback is the same session on another surface.
@@ -252,20 +257,67 @@ fun MediaViewerShell(
     // not drawn into a GraphicsLayer, so that recording is transparent where
     // the media is and the bar showed the sharp media through its container
     // tint. The bottom bar samples its own layer instead: the viewer
-    // background with the current item's preview fitted exactly where the
-    // media sits, recorded below and blurred by the same AppTopBarSurface.
+    // background with a real image of the current item fitted exactly where
+    // the media sits, recorded below and blurred by the same AppTopBarSurface.
+    // The image comes from the poster when there is one, else from the local
+    // media file itself, else from one captured frame of a streamed video;
+    // stopping at the poster left every item without one over a flat layer.
     val bottomBackdropLayer = rememberGraphicsLayer()
     var bottomBackdropRevision by remember { mutableIntStateOf(0) }
-    var bottomBackdropImage by remember(current.id, current.preview, current.spoiler) {
+    val bottomBackdropLocalFile = (current.source as? MediaSource.Local)?.file
+    var bottomBackdropImage by remember(
+        current.id,
+        current.kind,
+        current.preview,
+        bottomBackdropLocalFile,
+        current.contentRevision,
+        current.spoiler,
+    ) {
         mutableStateOf<ImageBitmap?>(null)
     }
-    LaunchedEffect(current.id, current.preview, current.spoiler) {
-        val preview = current.preview ?: return@LaunchedEffect
+    // Chrome and playing are keys so a capture that could not run yet, such
+    // as a spoiler video still concealed, retries when the bar shows again
+    // or playback starts; an image already found is kept as it is.
+    LaunchedEffect(
+        current.id,
+        current.kind,
+        current.preview,
+        bottomBackdropLocalFile,
+        current.contentRevision,
+        current.spoiler,
+        session,
+        chromeVisible,
+        session?.playing,
+    ) {
+        // Below API 31 the surface uses its gradient fallback and the layer
+        // is never recorded, so no backdrop source is needed there.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@LaunchedEffect
+        if (bottomBackdropImage != null) return@LaunchedEffect
+        val item = current
         val decoded = withContext(Dispatchers.IO) {
-            if (current.spoiler) decodeSpoilerPreview(preview)
-            else decodeBackdropPreview(preview)
+            decodeBottomBackdrop(item, bottomBackdropLocalFile)
         }
-        bottomBackdropImage = decoded?.asImageBitmap()
+        if (decoded != null) {
+            bottomBackdropImage = decoded.asImageBitmap()
+            return@LaunchedEffect
+        }
+        val target = session ?: return@LaunchedEffect
+        if (!item.isVideo) return@LaunchedEffect
+        for (attempt in 0 until BACKDROP_CAPTURE_ATTEMPTS) {
+            if (attempt > 0) delay(BACKDROP_CAPTURE_RETRY_MILLIS)
+            val frame = target.captureViewerFrame(item) ?: continue
+            // A surface that has not rendered yet captures black; keep
+            // trying while attempts remain, then accept the frame as the
+            // real one even if the scene itself is black.
+            if (attempt < BACKDROP_CAPTURE_ATTEMPTS - 1 && isNearBlack(frame)) {
+                frame.recycle()
+                continue
+            }
+            bottomBackdropImage = withContext(Dispatchers.Default) {
+                if (item.spoiler) spoilerBlurredBitmap(frame) else limitBackdropBitmap(frame)
+            }.asImageBitmap()
+            return@LaunchedEffect
+        }
     }
     LaunchedEffect(bottomBackdropImage) { bottomBackdropRevision++ }
     val viewerBackground = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -281,10 +333,10 @@ fun MediaViewerShell(
     ) {
         // Records the bottom bar's backdrop and paints nothing itself: the
         // viewer background (the letterbox around the media) plus the
-        // current preview fitted and centered like the media page. Without
-        // a preview the layer is the background alone, so the bar is a
-        // frosted tint over the media, never clear. First child, so the
-        // recording lands before the bar samples it in the same frame.
+        // current item's backdrop image fitted and centered like the media
+        // page. Until a source above produces that image the layer is the
+        // letterbox alone. First child, so the recording lands before the
+        // bar samples it in the same frame.
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -647,12 +699,42 @@ private fun pageLabel(
 }
 
 /**
- * The bottom bar's blur source: the item preview decoded small, since the
- * bar blurs it at 16.dp and a full-size decode would only cost memory.
- * Null when the preview does not decode; the bar then frosts over the
- * viewer background alone.
+ * The bottom bar's blur source from files: the poster when it decodes as an
+ * image, else the local media file itself (a photo decoded small, a video
+ * frame), else the preview file when that file is the video. Spoiler items
+ * only ever produce the 12x12 spoiler blur. Null when no file yields an
+ * image; the caller then captures a streamed video's frame instead.
  */
-private fun decodeBackdropPreview(file: java.io.File): android.graphics.Bitmap? =
+private fun decodeBottomBackdrop(
+    item: MediaViewerItem,
+    localFile: java.io.File?,
+): android.graphics.Bitmap? {
+    val preview = item.preview
+    if (preview != null) {
+        val poster = if (item.spoiler) decodeSpoilerPreview(preview)
+        else decodeBackdropImage(preview)
+        if (poster != null) return poster
+    }
+    if (localFile != null) {
+        val local = when {
+            item.isVideo -> extractBackdropFrame(localFile)?.let { frame ->
+                if (item.spoiler) spoilerBlurredBitmap(frame) else frame
+            }
+            item.spoiler -> decodeSpoilerPreview(localFile)
+            else -> decodeBackdropImage(localFile)
+        }
+        if (local != null) return local
+    }
+    if (preview != null && item.isVideo) {
+        return extractBackdropFrame(preview)?.let { frame ->
+            if (item.spoiler) spoilerBlurredBitmap(frame) else frame
+        }
+    }
+    return null
+}
+
+/** An image file decoded small, since the bar blurs it at 16.dp. */
+private fun decodeBackdropImage(file: java.io.File): android.graphics.Bitmap? =
     FileLeases.hold(file) {
         val bounds = android.graphics.BitmapFactory.Options().apply {
             inJustDecodeBounds = true
@@ -664,13 +746,151 @@ private fun decodeBackdropPreview(file: java.io.File): android.graphics.Bitmap? 
         }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@hold null
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 320) sample *= 2
-        try {
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > BACKDROP_MAX_PX) sample *= 2
+        val decoded = try {
             android.graphics.BitmapFactory.decodeFile(
                 file.absolutePath,
                 android.graphics.BitmapFactory.Options().apply { inSampleSize = sample },
             )
         } catch (_: IllegalArgumentException) {
             null
+        } ?: return@hold null
+        orientBackdropImage(file, decoded)
+    }
+
+/** BitmapFactory ignores EXIF orientation; the photo page does not. */
+private fun orientBackdropImage(
+    file: java.io.File,
+    bitmap: android.graphics.Bitmap,
+): android.graphics.Bitmap {
+    val orientation = try {
+        android.media.ExifInterface(file.absolutePath).getAttributeInt(
+            android.media.ExifInterface.TAG_ORIENTATION,
+            android.media.ExifInterface.ORIENTATION_NORMAL,
+        )
+    } catch (_: java.io.IOException) {
+        return bitmap
+    } catch (_: RuntimeException) {
+        return bitmap
+    }
+    val matrix = android.graphics.Matrix()
+    when (orientation) {
+        android.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+        android.media.ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+        android.media.ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+        android.media.ExifInterface.ORIENTATION_TRANSPOSE -> {
+            matrix.postRotate(90f)
+            matrix.postScale(-1f, 1f)
+        }
+        android.media.ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+        android.media.ExifInterface.ORIENTATION_TRANSVERSE -> {
+            matrix.postRotate(270f)
+            matrix.postScale(-1f, 1f)
+        }
+        android.media.ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+        else -> return bitmap
+    }
+    val oriented = try {
+        android.graphics.Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true,
+        )
+    } catch (_: RuntimeException) {
+        return bitmap
+    }
+    if (oriented !== bitmap) bitmap.recycle()
+    return oriented
+}
+
+/** One small frame from a local video file, near its start. */
+private fun extractBackdropFrame(file: java.io.File): android.graphics.Bitmap? =
+    FileLeases.hold(file) {
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(file.absolutePath)
+            val durationMs = retriever
+                .extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull()
+                ?.coerceAtLeast(0L)
+                ?: 0L
+            val timeUs = minOf(1_000_000L, durationMs * 500L)
+            val width = retriever
+                .extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                ?.toIntOrNull()
+                ?: 0
+            val height = retriever
+                .extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                ?.toIntOrNull()
+                ?: 0
+            val scaled = if (width > 0 && height > 0 && maxOf(width, height) > BACKDROP_MAX_PX) {
+                val scale = BACKDROP_MAX_PX.toFloat() / maxOf(width, height)
+                runCatching {
+                    retriever.getScaledFrameAtTime(
+                        timeUs,
+                        android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        (width * scale).toInt().coerceAtLeast(1),
+                        (height * scale).toInt().coerceAtLeast(1),
+                    )
+                }.getOrNull()
+            } else {
+                null
+            }
+            val frame = scaled
+                ?: runCatching {
+                    retriever.getFrameAtTime(
+                        timeUs,
+                        android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                    )
+                }.getOrNull()
+                ?: runCatching {
+                    retriever.getFrameAtTime(
+                        0L,
+                        android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                    )
+                }.getOrNull()
+            frame?.let(::limitBackdropBitmap)
+        } catch (_: RuntimeException) {
+            null
+        } finally {
+            runCatching { retriever.release() }
         }
     }
+
+/** Scales [bitmap] down to the backdrop size, recycling the original. */
+private fun limitBackdropBitmap(bitmap: android.graphics.Bitmap): android.graphics.Bitmap {
+    val longest = maxOf(bitmap.width, bitmap.height)
+    if (longest <= BACKDROP_MAX_PX) return bitmap
+    val scale = BACKDROP_MAX_PX.toFloat() / longest
+    val scaled = android.graphics.Bitmap.createScaledBitmap(
+        bitmap,
+        (bitmap.width * scale).toInt().coerceAtLeast(1),
+        (bitmap.height * scale).toInt().coerceAtLeast(1),
+        true,
+    )
+    if (scaled !== bitmap) bitmap.recycle()
+    return scaled
+}
+
+private fun isNearBlack(bitmap: android.graphics.Bitmap): Boolean {
+    val steps = 8
+    for (y in 0 until steps) {
+        for (x in 0 until steps) {
+            val pixel = bitmap.getPixel(
+                (bitmap.width * (x + 0.5f) / steps).toInt().coerceIn(0, bitmap.width - 1),
+                (bitmap.height * (y + 0.5f) / steps).toInt().coerceIn(0, bitmap.height - 1),
+            )
+            if (android.graphics.Color.red(pixel) > 16 ||
+                android.graphics.Color.green(pixel) > 16 ||
+                android.graphics.Color.blue(pixel) > 16
+            ) {
+                return false
+            }
+        }
+    }
+    return true
+}

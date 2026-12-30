@@ -122,8 +122,21 @@ internal fun decodeSpoilerPreview(file: java.io.File): Bitmap? = FileLeases.hold
     } catch (_: IllegalArgumentException) {
         null
     } ?: return@hold null
-    val tiny = decoded.scale(12, 12)
-    if (tiny !== decoded) decoded.recycle()
+    spoilerBlurredBitmap(decoded, bounds.outWidth, bounds.outHeight)
+}
+
+/**
+ * The spoiler stand-in for a bitmap with no image file to decode, such as a
+ * video frame: the same 12x12 box blur [decodeSpoilerPreview] produces, so
+ * no spoiler shape survives. Takes ownership of [source] and recycles it.
+ */
+internal fun spoilerBlurredBitmap(
+    source: Bitmap,
+    sourceWidth: Int = source.width,
+    sourceHeight: Int = source.height,
+): Bitmap {
+    val tiny = source.scale(12, 12)
+    if (tiny !== source) source.recycle()
     val pixels = IntArray(144)
     tiny.getPixels(pixels, 0, 12, 0, 0, 12, 12)
     val blurred = IntArray(144)
@@ -143,10 +156,10 @@ internal fun decodeSpoilerPreview(file: java.io.File): Bitmap? = FileLeases.hold
     }
     tiny.recycle()
     val result = Bitmap.createBitmap(blurred, 12, 12, Bitmap.Config.ARGB_8888)
-    val width = if (bounds.outWidth >= bounds.outHeight) 48 else
-        (48f * bounds.outWidth / bounds.outHeight).toInt().coerceAtLeast(1)
-    val height = if (bounds.outHeight >= bounds.outWidth) 48 else
-        (48f * bounds.outHeight / bounds.outWidth).toInt().coerceAtLeast(1)
+    val width = if (sourceWidth >= sourceHeight) 48 else
+        (48f * sourceWidth / sourceHeight).toInt().coerceAtLeast(1)
+    val height = if (sourceHeight >= sourceWidth) 48 else
+        (48f * sourceHeight / sourceWidth).toInt().coerceAtLeast(1)
     return result.scale(width, height)
         .also { if (it !== result) result.recycle() }
 }
