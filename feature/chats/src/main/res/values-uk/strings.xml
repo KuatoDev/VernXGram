@@ -233,6 +233,9 @@
     <string name="chats_nearby_invalid_latitude">Неприпустима широта</string>
     <string name="chats_nearby_invalid_longitude">Неприпустима довгота</string>
     <string name="chats_nearby_no_peer_list">Сервер не повернув список найближчих співрозмовників</string>
+    <string name="chats_nearby_visible_failed">Не вдалося змінити вашу видимість</string>
+    <string name="chats_nearby_self_not_confirmed">Сервер не підтвердив, що ви видимі</string>
+    <string name="chats_nearby_self_off_not_confirmed">Сервер досі показує вас видимим</string>
     <string name="chats_mute_action">Вимкнути звук</string>
     <string name="chats_unmute_action">Увімкнути звук</string>
     <string name="chats_swipe_read_action">Прочитати</string>

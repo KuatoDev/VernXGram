@@ -22,4 +22,12 @@ class PremiumGateTest {
         assertTrue(effectVisible(premium = null, premiumRequired = true))
         assertTrue(effectVisible(premium = false, premiumRequired = false))
     }
+
+    @Test
+    fun botEmojiStatusHidesOnlyForKnownFreeAccount() {
+        assertFalse(botEmojiStatusVisible(premium = false))
+        assertTrue(botEmojiStatusVisible(premium = true))
+        // Unknown status must not hide the door from a Premium user.
+        assertTrue(botEmojiStatusVisible(premium = null))
+    }
 }

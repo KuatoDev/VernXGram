@@ -151,6 +151,7 @@ class SettingsSearchIndexTest {
         val free = resolved(isPremium = false).map { it.entry }
         assertTrue(free.none { it.page == SettingsPage.Premium })
         assertTrue(free.none { it.titleRes == R.string.settings_archive_autoarchive })
+        assertTrue(free.none { it.titleRes == R.string.settings_commerce_business })
         // The subscribe path (Commerce) stays reachable for a free account.
         assertTrue(free.any { it.page == SettingsPage.Commerce })
         val premium = resolved(isPremium = true).map { it.entry }

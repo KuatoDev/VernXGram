@@ -830,7 +830,7 @@ internal fun DialogScreen(
                                     } else {
                                         null
                                     },
-                                    onCreateChecklist = if (state.canCreateChecklist && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                    onCreateChecklist = if (component.premiumAvailable != false && state.canCreateChecklist && !state.sending && state.editing == null && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
                                         { checklistCreation = true }
                                     } else {
                                         null
@@ -840,7 +840,7 @@ internal fun DialogScreen(
                                     } else {
                                         null
                                     },
-                                    onToggleRich = if (state.canView && state.canSendPlain && !state.sending && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
+                                    onToggleRich = if ((component.premiumAvailable != false || state.richComposer) && state.canView && state.canSendPlain && !state.sending && state.pendingAttach.isEmpty() && state.forwardMessage == null) {
                                         { component.onSetRichComposer(!state.richComposer) }
                                     } else {
                                         null
@@ -955,7 +955,8 @@ internal fun DialogScreen(
                                 tab = state.emojiTab,
                                 gifs = state.savedGifs,
                                 stickerSets = state.stickerSets,
-                                emojiSets = state.emojiSets,
+                                // Custom emoji need Premium outside Saved Messages (isSelf).
+                                emojiSets = if (component.premiumAvailable != false || state.isSelf) state.emojiSets else emptyList(),
                                 openPack = state.openStickerPack,
                                 loadedPacks = state.loadedStickerPacks,
                                 loadingPackIds = state.loadingStickerPackIds,
@@ -996,8 +997,10 @@ internal fun DialogScreen(
                                     )
                                 },
                                 onSendSticker = component::onSendSticker,
+                                knownPremium = component.premiumAvailable,
                                 stickerSuggestionsEmoticon = state.stickerSuggestionsEmoticon,
                                 stickerSuggestionIds = state.stickerSuggestionIds,
+                                stickerSuggestionPremiumIds = state.stickerSuggestionPremiumIds,
                                 stickerSuggestionsLoading = state.stickerSuggestionsLoading,
                                 stickerSuggestionsError = state.stickerSuggestionsError,
                                 onLoadStickerSuggestions = component::onLoadStickerSuggestions,

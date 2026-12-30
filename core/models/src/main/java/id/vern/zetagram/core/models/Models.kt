@@ -515,7 +515,36 @@ data class StickerPack(
     val isEmoji: Boolean,
     val previewDocumentIds: List<Long> = emptyList(),
     val accessHash: Long = 0L,
-)
+    /**
+     * Premium sticker documents in this pack, identified natively by the
+     * `videoSize` of `type=f` on each document (core.telegram.org/api/stickers).
+     * `null` = the source carried no documents (catalog rows), so Premium
+     * membership is unknown and must never be treated as free or Premium.
+     */
+    val premiumDocumentIds: List<Long>? = null,
+) {
+    /** Every known document is a Premium sticker; unknown packs are not. */
+    val premiumOnly: Boolean
+        get() {
+            val premium = premiumDocumentIds ?: return false
+            return previewDocumentIds.isNotEmpty() &&
+                previewDocumentIds.all { it in premium }
+        }
+
+    /** Hide this pack only from an account known to be free. */
+    fun hidesForFree(knownPremium: Boolean?): Boolean =
+        knownPremium == false && premiumOnly
+
+    /** Documents this account may send; Premium documents hide for known-free. */
+    fun sendableDocumentIds(knownPremium: Boolean?): List<Long> {
+        val premium = premiumDocumentIds
+        if (knownPremium != false || premium.isNullOrEmpty()) return previewDocumentIds
+        return previewDocumentIds.filter { it !in premium }
+    }
+
+    fun isPremiumDocument(documentId: Long): Boolean =
+        premiumDocumentIds?.contains(documentId) == true
+}
 
 data class StickerCatalog(
     val hash: Long,
@@ -527,6 +556,8 @@ data class StickerList(
     val hash: Long,
     val notModified: Boolean,
     val documentIds: List<Long> = emptyList(),
+    /** Subset of [documentIds] that are Premium stickers (`videoSize` type `f`). */
+    val premiumDocumentIds: List<Long> = emptyList(),
 )
 
 data class ResolvedPeer(

@@ -220,6 +220,7 @@ internal sealed interface Msg {
     data class StickerSuggestions(
         val emoticon: String?,
         val documentIds: List<Long> = emptyList(),
+        val premiumDocumentIds: List<Long> = emptyList(),
         val loading: Boolean = false,
         val error: Boolean = false,
     ) : Msg

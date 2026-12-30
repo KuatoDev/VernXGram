@@ -26,7 +26,7 @@ use crate::{
     ParticipantRightsDto,
     MtprotoError, NotifyExceptionDto, NotifySettingsDto, OutboxReadDto, PollVotersDto, ProfileDto,
     QrLoginDto, ReactionChoiceDto, ReactionPeersDto, ReadParticipantsDto, ReadReceiptConfigDto,
-    ResolvedPeerDto, SavedGifDto, StickerCatalogDto, StickerListDto, StickerPackDto,
+    ResolvedPeerDto, SavedGifDto, StickerCatalogDto,
     UpdatesStateDto, UploadItemDto, VpxAlphaFrame, VpxFrame, WallpaperCatalogDto,
 };
 use mono_proto_media as proto_media;
@@ -3810,20 +3810,6 @@ pub fn download_custom_emoji(
 }
 
 #[uniffi::export]
-pub fn get_sticker_pack(handle: u64, document_id: i64) -> Result<StickerPackDto, MtprotoError> {
-    mono_proto_client::extras::get_sticker_pack(handle, document_id)
-}
-
-#[uniffi::export]
-pub fn get_sticker_set(
-    handle: u64,
-    set_id: i64,
-    access_hash: i64,
-) -> Result<StickerPackDto, MtprotoError> {
-    mono_proto_client::extras::get_sticker_set(handle, set_id, access_hash)
-}
-
-#[uniffi::export]
 pub fn get_all_stickers(handle: u64, hash: i64) -> Result<StickerCatalogDto, MtprotoError> {
     mono_proto_client::extras::get_all_stickers(handle, hash)
 }
@@ -3831,15 +3817,6 @@ pub fn get_all_stickers(handle: u64, hash: i64) -> Result<StickerCatalogDto, Mtp
 #[uniffi::export]
 pub fn get_emoji_stickers(handle: u64, hash: i64) -> Result<StickerCatalogDto, MtprotoError> {
     mono_proto_client::extras::get_emoji_stickers(handle, hash)
-}
-
-#[uniffi::export]
-pub fn get_stickers(
-    handle: u64,
-    emoticon: String,
-    hash: i64,
-) -> Result<StickerListDto, MtprotoError> {
-    mono_proto_client::extras::get_stickers(handle, emoticon, hash)
 }
 
 #[uniffi::export]

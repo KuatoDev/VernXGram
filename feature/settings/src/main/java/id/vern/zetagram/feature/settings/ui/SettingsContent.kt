@@ -762,6 +762,7 @@ fun SettingsContent(
                             TextToolsSettings(
                                 component = component,
                                 innerPadding = innerPadding,
+                                isPremium = profile?.isPremium,
                             )
                         }
 
@@ -778,6 +779,7 @@ fun SettingsContent(
                                 state = commerce,
                                 innerPadding = innerPadding,
                                 onIntent = component::onCommerce,
+                                isPremium = profile?.isPremium,
                             )
                         }
 
@@ -864,13 +866,13 @@ fun SettingsContent(
 
                         SettingsPage.Privacy -> {
                             SettingsPageList(innerPadding) {
-                                privacySettingsItems(component)
+                                privacySettingsItems(component, isPremium = profile?.isPremium)
                             }
                         }
 
                         SettingsPage.StickersGifs -> {
                             SettingsPageList(innerPadding) {
-                                stickersGifsItems(component)
+                                stickersGifsItems(component, isPremium = profile?.isPremium)
                             }
                         }
 

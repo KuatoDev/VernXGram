@@ -736,6 +736,7 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val failedStickerPackIds: Set<Long> = emptySet(),
         val stickerSuggestionsEmoticon: String? = null,
         val stickerSuggestionIds: List<Long> = emptyList(),
+        val stickerSuggestionPremiumIds: List<Long> = emptyList(),
         val stickerSuggestionsLoading: Boolean = false,
         val stickerSuggestionsError: Boolean = false,
         val pendingChatId: PeerId? = null,
@@ -816,6 +817,7 @@ internal class DialogStoreFactory(
     private val mainContext: CoroutineContext = Dispatchers.Main,
     private val markup: MarkupParser = KotlinMarkupParser(),
     private val isPremium: () -> Boolean = { false },
+    private val knownPremium: () -> Boolean? = { null },
     private val markupContext: CoroutineContext = Dispatchers.Default,
     private val initialChecklistEdit: ChecklistEditState? = null,
     private val memory: DialogMemory = DialogMemory.legacy,
@@ -878,6 +880,7 @@ internal class DialogStoreFactory(
                         seedIsForum = seedIsForum,
                         markup = markup,
                         isPremium = isPremium,
+                        knownPremium = knownPremium,
                         markupContext = markupContext,
                         mainContext = mainContext,
                     )

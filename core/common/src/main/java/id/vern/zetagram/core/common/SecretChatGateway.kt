@@ -39,8 +39,8 @@ interface SecretChatGateway {
     /** Installed sticker sets, for the secret-chat sticker picker. */
     suspend fun stickerPacks(): Outcome<List<StickerPack>>
 
-    /** Document ids of one sticker set. */
-    suspend fun stickerDocuments(pack: StickerPack): Outcome<List<Long>>
+    /** One sticker set with its documents, Premium documents named. */
+    suspend fun stickerPackDetail(pack: StickerPack): Outcome<StickerPack>
     suspend fun setTtl(chatId: Int, ttlSeconds: Int): Outcome<Unit>
 
     /** The thread was opened: start self-destruct timers and report read. */

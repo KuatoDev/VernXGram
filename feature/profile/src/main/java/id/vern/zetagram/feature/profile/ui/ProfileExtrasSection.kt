@@ -73,6 +73,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -115,6 +117,11 @@ internal fun ProfileExtrasSection(
     LaunchedEffect(Unit) {
         onIntent(ProfileExtrasStore.Intent.Refresh)
     }
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    // Emoji status and name/profile colors require Telegram Premium, so a
+    // known-free account gets no door to them at all; an unknown status
+    // keeps them visible rather than hiding them from a Premium user.
+    val premiumExtrasVisible = profilePremiumExtrasVisible(download.premium)
     val extras = state.extras
     Column(modifier = Modifier.fillMaxWidth()) {
         if (state.loading && !state.loaded) {
@@ -168,46 +175,48 @@ internal fun ProfileExtrasSection(
                 },
             )
         }
-        EmojiStatusEditor(state, mediaRepository, onIntent)
+        if (premiumExtrasVisible) EmojiStatusEditor(state, mediaRepository, onIntent)
         BirthdayEditor(state, onIntent)
         PersonalChannelEditor(state, mediaRepository, onIntent)
         ProfileMusicEditor(state, onIntent)
-        ColorEditor(
-            title = stringResource(R.string.profile_extras_name_color),
-            color = extras?.nameColor,
-            backgroundEmojiId = extras?.nameBackgroundEmojiId,
-            collectibleAccentColor = extras?.nameCollectibleAccentColor,
-            backgroundEmojis = state.backgroundEmojis,
-            busy = state.busyKey == "name-color",
-            mediaRepository = mediaRepository,
-            onPick = { color, background ->
-                onIntent(
-                    ProfileExtrasStore.Intent.SetProfileColor(
-                        forProfile = false,
-                        color = color,
-                        backgroundEmojiId = background,
-                    ),
-                )
-            },
-        )
-        ColorEditor(
-            title = stringResource(R.string.profile_extras_profile_color),
-            color = extras?.profileColor,
-            backgroundEmojiId = extras?.profileBackgroundEmojiId,
-            collectibleAccentColor = extras?.profileCollectibleAccentColor,
-            backgroundEmojis = state.backgroundEmojis,
-            busy = state.busyKey == "profile-color",
-            mediaRepository = mediaRepository,
-            onPick = { color, background ->
-                onIntent(
-                    ProfileExtrasStore.Intent.SetProfileColor(
-                        forProfile = true,
-                        color = color,
-                        backgroundEmojiId = background,
-                    ),
-                )
-            },
-        )
+        if (premiumExtrasVisible) {
+            ColorEditor(
+                title = stringResource(R.string.profile_extras_name_color),
+                color = extras?.nameColor,
+                backgroundEmojiId = extras?.nameBackgroundEmojiId,
+                collectibleAccentColor = extras?.nameCollectibleAccentColor,
+                backgroundEmojis = state.backgroundEmojis,
+                busy = state.busyKey == "name-color",
+                mediaRepository = mediaRepository,
+                onPick = { color, background ->
+                    onIntent(
+                        ProfileExtrasStore.Intent.SetProfileColor(
+                            forProfile = false,
+                            color = color,
+                            backgroundEmojiId = background,
+                        ),
+                    )
+                },
+            )
+            ColorEditor(
+                title = stringResource(R.string.profile_extras_profile_color),
+                color = extras?.profileColor,
+                backgroundEmojiId = extras?.profileBackgroundEmojiId,
+                collectibleAccentColor = extras?.profileCollectibleAccentColor,
+                backgroundEmojis = state.backgroundEmojis,
+                busy = state.busyKey == "profile-color",
+                mediaRepository = mediaRepository,
+                onPick = { color, background ->
+                    onIntent(
+                        ProfileExtrasStore.Intent.SetProfileColor(
+                            forProfile = true,
+                            color = color,
+                            backgroundEmojiId = background,
+                        ),
+                    )
+                },
+            )
+        }
         UsernamesEditor(state, onIntent)
         ProfileVideoEditor(state, onIntent)
     }
@@ -1306,3 +1315,6 @@ private fun ProfileVideoEditor(
         }
     }
 }
+
+/** Premium-only profile extras show unless the account is known to be free. */
+internal fun profilePremiumExtrasVisible(premium: Boolean?): Boolean = premium != false

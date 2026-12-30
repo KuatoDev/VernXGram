@@ -225,6 +225,9 @@
     <string name="chats_nearby_invalid_latitude">Geçersiz enlem</string>
     <string name="chats_nearby_invalid_longitude">Geçersiz boylam</string>
     <string name="chats_nearby_no_peer_list">Sunucu yakındaki eş listesi döndürmedi</string>
+    <string name="chats_nearby_visible_failed">Görünürlüğünüz değiştirilemedi</string>
+    <string name="chats_nearby_self_not_confirmed">Sunucu görünür olduğunuzu onaylamadı</string>
+    <string name="chats_nearby_self_off_not_confirmed">Sunucu sizi hâlâ görünür gösteriyor</string>
     <string name="chats_mute_action">Sessize al</string>
     <string name="chats_unmute_action">Sesi aç</string>
     <string name="chats_swipe_read_action">Okundu</string>

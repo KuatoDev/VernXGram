@@ -179,6 +179,7 @@ internal fun DialogScreenDialogs(
                 documentId = pack.documentId,
                 emojiPack = pack.emojiPack,
                 client = component.client,
+                knownPremium = component.premiumAvailable,
                 onDismiss = { openedPack = null },
             )
         }
@@ -217,6 +218,7 @@ internal fun DialogScreenDialogs(
             onSwitchInline = component::onBotWebAppSwitchInline,
             onProlong = component::onBotWebAppProlong,
             onNotice = component::onBotWebAppNotice,
+            premium = component.premiumAvailable,
         )
     }
     state.contactRequestSpec?.let { spec ->

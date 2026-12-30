@@ -300,6 +300,7 @@ internal fun DialogTopBar(
                                 gateway = secretGateway,
                                 peerUserId = state.chatId.value,
                                 peerTitle = state.title,
+                                knownPremium = component.premiumAvailable,
                                 onDismiss = { showSecretChat = false },
                             )
                         }
@@ -497,7 +498,8 @@ internal fun DialogTopBar(
                                                 DialogOverflowAction.SavedSublists
                                         },
                                     )
-                                    DropdownMenuItem(
+                                    // Saved message tags are Premium.
+                                    if (component.premiumAvailable != false) DropdownMenuItem(
                                         text = {
                                             Text(stringResource(R.string.dialog_saved_tags_title))
                                         },

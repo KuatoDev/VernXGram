@@ -410,7 +410,8 @@ private fun ChatWallpaperDialog(
                 text = stringResource(R.string.dialog_wallpaper_title),
                 style = MaterialTheme.typography.titleLarge,
             )
-            if (!state.isGroup && !state.isChannel && !state.isSelf) {
+            // Setting a wallpaper for both sides is Premium; own wallpaper stays.
+            if (component.premiumAvailable != false && !state.isGroup && !state.isChannel && !state.isSelf) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

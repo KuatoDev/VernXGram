@@ -115,12 +115,18 @@ internal fun stickerPanelCells(
     packs: List<StickerPack>,
     loaded: Map<Long, StickerPack>,
     failedPackIds: Set<Long>,
+    knownPremium: Boolean? = null,
 ): List<PickerGridCell> = buildList {
     packs.forEach { pack ->
+        val detail = loaded[pack.id]
+        // Premium-only packs hide from known-free accounts once loaded;
+        // catalog rows alone do not know, so they stay until the pack loads.
+        if ((detail ?: pack).hidesForFree(knownPremium)) return@forEach
         add(PickerHeaderCell(key = "pack:${pack.id}", packId = pack.id, title = pack.title))
-        val documents = loaded[pack.id]?.previewDocumentIds
+        val documents = detail?.sendableDocumentIds(knownPremium)
         when {
             !documents.isNullOrEmpty() -> addDocuments(pack.id, documents)
+            detail != null && detail.previewDocumentIds.isNotEmpty() -> Unit
             else -> {
                 val failed = pack.id in failedPackIds
                 repeat(pack.count.coerceAtLeast(1)) { index ->

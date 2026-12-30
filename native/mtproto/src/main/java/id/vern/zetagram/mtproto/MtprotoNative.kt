@@ -83,8 +83,8 @@ import uniffi.monogram_mtproto.SharedFolderRightsDto
 import uniffi.monogram_mtproto.SharedFolderUpdatesDto
 import uniffi.monogram_mtproto.StickerCatalogDto
 import uniffi.monogram_mtproto.SuggestedFolderDto
-import uniffi.monogram_mtproto.StickerListDto
-import uniffi.monogram_mtproto.StickerPackDto
+import uniffi.monogram_mtproto.StickerPackDetailDto
+import uniffi.monogram_mtproto.StickerSuggestionListDto
 import uniffi.monogram_mtproto.TextToolTextDto
 import uniffi.monogram_mtproto.TextToolsAvailabilityDto
 import uniffi.monogram_mtproto.TextToolsConfigDto
@@ -2084,14 +2084,14 @@ interface MtprotoNative {
     fun getStickerPack(
         handle: Long,
         documentId: Long,
-    ): StickerPackDto = throw MtprotoException.Message("sticker pack requires native rebuild")
+    ): StickerPackDetailDto = throw MtprotoException.Message("sticker pack requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun getStickerSet(
         handle: Long,
         setId: Long,
         accessHash: Long,
-    ): StickerPackDto = throw MtprotoException.Message("sticker set requires native rebuild")
+    ): StickerPackDetailDto = throw MtprotoException.Message("sticker set requires native rebuild")
 
     @Throws(MtprotoException::class)
     fun getAllStickers(
@@ -2110,7 +2110,7 @@ interface MtprotoNative {
         handle: Long,
         emoticon: String,
         hash: Long,
-    ): StickerListDto = throw MtprotoException.Message("sticker suggestions require native rebuild")
+    ): StickerSuggestionListDto = throw MtprotoException.Message("sticker suggestions require native rebuild")
 
     @Throws(MtprotoException::class)
     fun resolveUsername(

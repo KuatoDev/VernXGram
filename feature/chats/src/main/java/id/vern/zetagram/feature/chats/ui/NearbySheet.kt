@@ -1,7 +1,9 @@
 package id.vern.zetagram.feature.chats.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -43,6 +45,7 @@ import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.models.NearbyPeer
 import id.vern.zetagram.core.models.NearbyResult
 import id.vern.zetagram.core.models.PeerId
+import id.vern.zetagram.core.ui.CurrentLocationFix
 import id.vern.zetagram.core.ui.components.AppModalSheet
 import id.vern.zetagram.core.ui.components.PeerAvatar
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
@@ -56,6 +59,12 @@ import java.util.Locale
 
 /** How long "make me visible" publishes this account, in seconds. */
 private const val NEARBY_VISIBLE_SECONDS = 3600
+
+/**
+ * Oldest sheet fix a toggle may reuse when a fresh fix fails: the point
+ * this sheet just loaded with, still where the device is.
+ */
+private const val NEARBY_FIX_REUSE_MS = 90_000L
 
 private sealed interface NearbyLoadState {
     data object NeedPermission : NearbyLoadState
@@ -76,15 +85,79 @@ internal fun NearbySheet(
     loadNearby: suspend (Double, Double, Int?, Int?) -> Outcome<NearbyResult>,
     onDismiss: () -> Unit,
     onOpenChat: (PeerId) -> Unit,
+    accountKey: String = "",
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var retryKey by remember { mutableIntStateOf(0) }
-    var visible by remember { mutableStateOf(false) }
+    // The confirmed visibility expiry survives the sheet, keyed by
+    // account: a read-only load may omit peerSelfLocated, and the
+    // switch must still read back what the server last confirmed.
+    val visiblePrefs = remember(context) {
+        context.getSharedPreferences("people_nearby", Context.MODE_PRIVATE)
+    }
+    val visiblePrefKey = "self_expires:$accountKey"
+    var visible by remember(accountKey) {
+        mutableStateOf(
+            accountKey.isNotEmpty() &&
+                visiblePrefs.getLong(visiblePrefKey, 0L) > System.currentTimeMillis() / 1000,
+        )
+    }
     var visibleBusy by remember { mutableStateOf(false) }
     var loadState by remember { mutableStateOf<NearbyLoadState>(NearbyLoadState.Locating) }
     var toggleError by remember { mutableStateOf<String?>(null) }
     var toggleLocationUnavailable by remember { mutableStateOf(false) }
+    var lastFix by remember { mutableStateOf<Pair<CurrentLocationFix, Long>?>(null) }
+
+    fun persistVisibleExpiry(expiresSeconds: Long) {
+        if (accountKey.isEmpty()) return
+        visiblePrefs.edit().apply {
+            if (expiresSeconds > System.currentTimeMillis() / 1000) {
+                putLong(visiblePrefKey, expiresSeconds)
+            } else {
+                remove(visiblePrefKey)
+            }
+        }.apply()
+    }
+
+    /**
+     * Applies a server result. [requested] is the toggle the user asked
+     * for, or null for a read-only load. Turning visible on counts only
+     * when the server confirms a future expiry; anything else is a
+     * named failure, never a silent bounce back to off.
+     */
+    fun applyResult(result: NearbyResult, requested: Boolean?) {
+        val nowSeconds = System.currentTimeMillis() / 1000
+        val selfExpires = result.selfExpires?.toLong()
+        when {
+            selfExpires != null -> {
+                visible = selfExpires > nowSeconds
+                persistVisibleExpiry(selfExpires)
+                if (requested == true && !visible) {
+                    toggleError = "nearby_self_not_confirmed"
+                } else if (requested == false && visible) {
+                    toggleError = "nearby_self_off_not_confirmed"
+                }
+            }
+
+            requested == true -> {
+                visible = false
+                persistVisibleExpiry(0L)
+                toggleError = "nearby_self_not_confirmed"
+            }
+            // No peerSelfLocated is not proof the server stopped
+            // publishing: OFF counts only when the server reports an
+            // expiry at or before now. Until then the switch and the
+            // stored expiry stay on and the failure is named.
+            requested == false -> {
+                toggleError = "nearby_self_off_not_confirmed"
+            }
+            // Read-only load without peerSelfLocated: keep the stored
+            // confirmed state instead of forcing the switch off.
+            else -> Unit
+        }
+        loadState = NearbyLoadState.Loaded(result)
+    }
 
     fun hasLocationPermission(): Boolean =
         ContextCompat.checkSelfPermission(
@@ -120,53 +193,74 @@ internal fun NearbySheet(
             loadState = NearbyLoadState.LocationUnavailable
             return@LaunchedEffect
         }
-        loadState = when (
+        lastFix = fix to SystemClock.elapsedRealtime()
+        when (
             val result = loadNearby(
                 fix.latitude,
                 fix.longitude,
                 fix.accuracyRadiusMeters,
-                if (visible) NEARBY_VISIBLE_SECONDS else null,
+                null,
             )
         ) {
-            is Outcome.Ok -> {
-                visible = (result.value.selfExpires ?: 0) > System.currentTimeMillis() / 1000
-                NearbyLoadState.Loaded(result.value)
-            }
-
-            is Outcome.Err -> NearbyLoadState.Failed(result.message)
+            // Opening the sheet is read-only: it must not extend the
+            // visible window or resurrect a visibility turned off
+            // elsewhere. The server answer wins when it reports one;
+            // without peerSelfLocated the stored state stands.
+            is Outcome.Ok -> applyResult(result.value, requested = null)
+            is Outcome.Err -> loadState = NearbyLoadState.Failed(result.message)
         }
     }
 
     // The caller claims visibleBusy synchronously on tap, so a double
     // tap cannot queue a second toggle before this coroutine starts.
     suspend fun setVisible(next: Boolean) {
-        toggleError = null
-        toggleLocationUnavailable = false
-        // Same fresh, age-bounded fix as the initial load: publishing a
-        // stale point would put this account where it no longer is.
-        val fix = currentLocationFix(context, allowCached = false)
-        if (fix == null) {
-            visibleBusy = false
-            toggleLocationUnavailable = true
-            return
-        }
-        val result = loadNearby(
-            fix.latitude,
-            fix.longitude,
-            fix.accuracyRadiusMeters,
-            if (next) NEARBY_VISIBLE_SECONDS else 0,
-        )
-        visibleBusy = false
-        when (result) {
-            is Outcome.Ok -> {
-                // The switch reflects what the server confirmed, not the tap.
-                visible = (result.value.selfExpires ?: 0) > System.currentTimeMillis() / 1000
-                loadState = NearbyLoadState.Loaded(result.value)
+        try {
+            toggleError = null
+            toggleLocationUnavailable = false
+            // Turning visibility off must not demand location
+            // permission: with permission revoked, the point this
+            // sheet already loaded with is enough to ask the server
+            // to stop publishing. Turning on still requires it.
+            val hasPermission = hasLocationPermission()
+            if (!hasPermission && next) {
+                loadState = NearbyLoadState.NeedPermission
+                return
             }
-
-            // The loaded list and switch stay on screen; only the
-            // failure is added, so the user can retry the toggle.
-            is Outcome.Err -> toggleError = result.message
+            // Same fresh, age-bounded fix as the initial load: publishing
+            // a stale point would put this account where it no longer is.
+            // Only the point this sheet just loaded with may stand in,
+            // and only while it is still current. The revoked-permission
+            // OFF above is the one exception: it publishes nothing, so
+            // the sheet point stands in regardless of age.
+            val fix = if (!hasPermission) {
+                lastFix?.first
+            } else {
+                currentLocationFix(context, allowCached = false)
+                    ?.also { lastFix = it to SystemClock.elapsedRealtime() }
+                    ?: lastFix?.takeIf {
+                        SystemClock.elapsedRealtime() - it.second in 0..NEARBY_FIX_REUSE_MS
+                    }?.first
+            }
+            if (fix == null) {
+                toggleLocationUnavailable = true
+                return
+            }
+            when (
+                val result = loadNearby(
+                    fix.latitude,
+                    fix.longitude,
+                    fix.accuracyRadiusMeters,
+                    if (next) NEARBY_VISIBLE_SECONDS else 0,
+                )
+            ) {
+                // The switch reflects what the server confirmed, not the tap.
+                is Outcome.Ok -> applyResult(result.value, requested = next)
+                // The loaded list and switch stay on screen; only the
+                // failure is added, so the user can retry the toggle.
+                is Outcome.Err -> toggleError = result.message
+            }
+        } finally {
+            visibleBusy = false
         }
     }
 
@@ -247,6 +341,10 @@ internal fun NearbySheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (visibleBusy) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                    }
                     Switch(
                         checked = visible,
                         onCheckedChange = { next ->
@@ -268,7 +366,7 @@ internal fun NearbySheet(
                 }
                 toggleError?.let { failure ->
                     Text(
-                        text = stringResource(R.string.chats_nearby_failed) +
+                        text = stringResource(R.string.chats_nearby_visible_failed) +
                             ": " + nearbyFailureText(failure),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
@@ -447,5 +545,10 @@ private fun nearbyFailureText(code: String): String = when {
         stringResource(R.string.chats_nearby_invalid_longitude)
 
     code == "nearby_no_peer_list" -> stringResource(R.string.chats_nearby_no_peer_list)
+    code == "nearby_self_not_confirmed" ->
+        stringResource(R.string.chats_nearby_self_not_confirmed)
+
+    code == "nearby_self_off_not_confirmed" ->
+        stringResource(R.string.chats_nearby_self_off_not_confirmed)
     else -> stringResource(R.string.chats_nearby_unknown_failure)
 }

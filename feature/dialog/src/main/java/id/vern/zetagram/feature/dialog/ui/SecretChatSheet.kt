@@ -75,6 +75,7 @@ internal fun SecretChatSheet(
     gateway: SecretChatGateway,
     peerUserId: Long,
     peerTitle: String,
+    knownPremium: Boolean? = null,
     onDismiss: () -> Unit,
 ) {
     val threads by gateway.threads.collectAsStateWithLifecycle()
@@ -253,7 +254,9 @@ internal fun SecretChatSheet(
                         showStickers = showStickers,
                         stickerPacks = stickerPacks,
                         stickerPack = stickerPack,
-                        stickerDocuments = stickerDocuments,
+                        stickerDocuments = stickerPack
+                            ?.sendableDocumentIds(knownPremium)
+                            ?: stickerDocuments,
                         onToggleStickers = {
                             showStickers = !showStickers
                             if (showStickers && stickerPacks.isEmpty()) {
@@ -267,19 +270,25 @@ internal fun SecretChatSheet(
                         },
                         onStickerPack = { pack ->
                             stickerPack = pack
+                            stickerDocuments = emptyList()
                             scope.launch {
-                                when (val result = gateway.stickerDocuments(pack)) {
-                                    is Outcome.Ok -> stickerDocuments = result.value
+                                when (val result = gateway.stickerPackDetail(pack)) {
+                                    is Outcome.Ok -> {
+                                        stickerPack = result.value
+                                        stickerDocuments = result.value.previewDocumentIds
+                                    }
                                     is Outcome.Err -> error = result.message
                                 }
                             }
                         },
                         onSticker = { pack, documentId ->
-                            run({
-                                gateway.sendSticker(
-                                    thread.chatId, pack.id, pack.accessHash, documentId,
-                                )
-                            })
+                            if (knownPremium != false || !pack.isPremiumDocument(documentId)) {
+                                run({
+                                    gateway.sendSticker(
+                                        thread.chatId, pack.id, pack.accessHash, documentId,
+                                    )
+                                })
+                            }
                         },
                         onDownloadMedia = { message ->
                             run({ gateway.downloadMedia(thread.chatId, message.randomId) })

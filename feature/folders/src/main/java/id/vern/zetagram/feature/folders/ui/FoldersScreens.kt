@@ -73,6 +73,7 @@ import id.vern.zetagram.core.models.Chat
 import id.vern.zetagram.core.models.Folder
 import id.vern.zetagram.core.models.PeerId
 import id.vern.zetagram.core.ui.AppearanceSettings
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.FolderIcon
 import id.vern.zetagram.core.ui.FolderIconSettings
 import id.vern.zetagram.core.ui.components.AppStatusBanner
@@ -125,6 +126,10 @@ fun FoldersListScreen(
             accountUserId?.let { FolderIconSettings.iconsFor(it) } ?: emptyMap()
         }
     val rows = state.reorderableFolders
+    // Moving All chats (the default folder) is Premium; reordering own
+    // folders stays free, so free accounts cannot cross the All chats row.
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    val allChatsIndex = rows.indexOfFirst { it.id == 0 }
     AppTopBarScrollLayout(
         modifier = modifier.fillMaxSize(),
         header = {
@@ -241,8 +246,16 @@ fun FoldersListScreen(
                                     folder = folder,
                                     icon = folderIcons[folder.id]?.imageVector ?: Icons.Outlined.Folder,
                                     count = count,
-                                    canReorder = rows.size > 1,
-                                    onMove = { delta -> onMove(index, index + delta) },
+                                    canReorder = rows.size > 1 &&
+                                        (download.premium != false || folder.id != 0),
+                                    onMove = { delta ->
+                                        val target = index + delta
+                                        val crossesAllChats = download.premium == false &&
+                                            allChatsIndex >= 0 &&
+                                            ((index < allChatsIndex && target >= allChatsIndex) ||
+                                                (index > allChatsIndex && target <= allChatsIndex))
+                                        if (!crossesAllChats) onMove(index, target)
+                                    },
                                     onCommitOrder = onCommitOrder,
                                     onOpen = if (folder.id > 1) ({ onOpen(folder) }) else null,
                                     modifier = listItemMotion(index = index),

@@ -13,10 +13,11 @@ internal fun uniffi.monogram_mtproto.ManagedStickerPackDto.toModel(): ManagedSti
         pack = pack.toModel(),
         archived = archived,
         installed = installed,
+        premium = premium,
     )
 
 internal fun uniffi.monogram_mtproto.FavoriteStickerDto.toModel(): FavoriteSticker =
-    FavoriteSticker(documentId = documentId, alt = alt)
+    FavoriteSticker(documentId = documentId, alt = alt, premium = premium)
 
 internal fun uniffi.monogram_mtproto.EmojiStatusOptionDto.toModel(): EmojiStatusOption =
     EmojiStatusOption(

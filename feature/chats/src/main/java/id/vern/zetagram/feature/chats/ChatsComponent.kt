@@ -70,6 +70,9 @@ class ChatsComponent(
 
     suspend fun loadContacts(): Outcome<List<SearchPeer>> = client.getContacts()
 
+    /** Account key the People Nearby visibility state is stored under. */
+    val nearbyAccountKey: String get() = client.accountSessionKey
+
     suspend fun loadNearby(
         latitude: Double,
         longitude: Double,

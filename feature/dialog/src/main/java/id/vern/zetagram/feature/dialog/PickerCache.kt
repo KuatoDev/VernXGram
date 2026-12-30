@@ -281,6 +281,7 @@ internal object PickerDisk {
         isEmoji = isEmoji,
         accessHash = accessHash,
         previewDocumentIds = previewDocumentIds,
+        premiumDocumentIds = premiumDocumentIds,
     )
 
     @Serializable
@@ -298,6 +299,7 @@ internal object PickerDisk {
         val isEmoji: Boolean,
         val accessHash: Long,
         val previewDocumentIds: List<Long>,
+        val premiumDocumentIds: List<Long>? = null,
     )
 
     @Serializable
@@ -315,6 +317,7 @@ internal object PickerDisk {
 
     private fun Map<*, *>.toPack(): StickerPack {
         val ids = this["previewDocumentIds"] as? List<*> ?: emptyList<Any?>()
+        val premiumIds = this["premiumDocumentIds"] as? List<*>
         return StickerPack(
             id = long("id"),
             title = string("title"),
@@ -323,6 +326,8 @@ internal object PickerDisk {
             isEmoji = this["isEmoji"] as? Boolean ?: false,
             previewDocumentIds = ids.mapNotNull { (it as? Number)?.toLong() },
             accessHash = long("accessHash"),
+            // Absent in caches written before Premium plumbing: unknown, not free.
+            premiumDocumentIds = premiumIds?.mapNotNull { (it as? Number)?.toLong() },
         )
     }
 

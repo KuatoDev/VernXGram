@@ -233,6 +233,9 @@
     <string name="chats_nearby_invalid_latitude">Недопустимая широта</string>
     <string name="chats_nearby_invalid_longitude">Недопустимая долгота</string>
     <string name="chats_nearby_no_peer_list">Сервер не вернул список ближайших собеседников</string>
+    <string name="chats_nearby_visible_failed">Не удалось изменить вашу видимость</string>
+    <string name="chats_nearby_self_not_confirmed">Сервер не подтвердил, что вы видимы</string>
+    <string name="chats_nearby_self_off_not_confirmed">Сервер по-прежнему показывает вас видимым</string>
     <string name="chats_mute_action">Выключить звук</string>
     <string name="chats_unmute_action">Включить звук</string>
     <string name="chats_swipe_read_action">Прочитать</string>

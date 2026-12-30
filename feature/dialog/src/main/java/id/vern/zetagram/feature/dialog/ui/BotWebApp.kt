@@ -124,6 +124,7 @@ internal fun BotWebAppDialog(
     onSwitchInline: (String, List<String>) -> Unit,
     onProlong: () -> Unit,
     onNotice: (String) -> Unit,
+    premium: Boolean? = null,
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -312,6 +313,10 @@ internal fun BotWebAppDialog(
             )
 
             "web_app_set_emoji_status" -> {
+                if (!botEmojiStatusVisible(premium)) {
+                    sendEvent("emoji_status_failed", """{"error":"USER_DECLINED"}""")
+                    return@rememberUpdatedState
+                }
                 val documentId = json.optString("custom_emoji_id").toLongOrNull() ?: 0L
                 val duration = json.optInt("duration", 0)
                 val until = if (duration > 0) {
@@ -322,7 +327,15 @@ internal fun BotWebAppDialog(
                 pendingEmojiStatus = documentId to until
             }
 
-            "web_app_request_emoji_status_access" -> emojiAccessConfirm = true
+            "web_app_request_emoji_status_access" ->
+                if (botEmojiStatusVisible(premium)) {
+                    emojiAccessConfirm = true
+                } else {
+                    sendEvent(
+                        "emoji_status_access_requested",
+                        """{"status":"cancelled"}""",
+                    )
+                }
             "web_app_share_prepared_message" -> onShareMessage(json.optString("id"))
             "web_app_switch_inline_query" -> {
                 val types = json.optJSONArray("chat_types") ?: JSONArray()
@@ -842,7 +855,7 @@ internal fun BotWebAppDialog(
         )
     }
 
-    if (emojiAccessConfirm) {
+    if (emojiAccessConfirm && botEmojiStatusVisible(premium)) {
         AppAlertDialog(
             onDismissRequest = {
                 emojiAccessConfirm = false
@@ -872,7 +885,7 @@ internal fun BotWebAppDialog(
         )
     }
 
-    pendingEmojiStatus?.let { (documentId, until) ->
+    pendingEmojiStatus?.takeIf { botEmojiStatusVisible(premium) }?.let { (documentId, until) ->
         AppAlertDialog(
             onDismissRequest = {
                 pendingEmojiStatus = null
@@ -917,6 +930,9 @@ internal fun BotWebAppDialog(
         )
     }
 }
+
+/** Emoji status is Premium-only; it hides only for a known free account. */
+internal fun botEmojiStatusVisible(premium: Boolean?): Boolean = premium != false
 
 @Composable
 private fun WebAppActionButton(

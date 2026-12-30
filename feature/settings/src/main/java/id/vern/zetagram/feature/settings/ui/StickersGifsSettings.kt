@@ -79,6 +79,7 @@ import id.vern.zetagram.core.models.PeerId
 import id.vern.zetagram.core.models.SavedGif
 import id.vern.zetagram.core.models.StickerPack
 import id.vern.zetagram.core.ui.AppAnimatedContent
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.EmojiStatusMark
 import id.vern.zetagram.core.ui.components.ItemPosition
 import id.vern.zetagram.core.ui.components.LoopingVideo
@@ -97,11 +98,21 @@ import id.vern.zetagram.network.http.mediaThumbCacheKey
 import java.io.File
 import id.vern.zetagram.core.ui.menu.AppDropdownMenu
 
-internal fun LazyListScope.stickersGifsItems(component: SettingsComponent) {
+internal fun LazyListScope.stickersGifsItems(
+    component: SettingsComponent,
+    isPremium: Boolean? = null,
+) {
     item(key = "stickers-gifs-body") {
-        StickersGifsBody(component)
+        StickersGifsBody(component, isPremium)
     }
 }
+
+/** Premium packs hide only from an account known to be free. */
+internal fun List<ManagedStickerPack>.visibleFor(isPremium: Boolean?): List<ManagedStickerPack> =
+    if (isPremium == false) filterNot { it.premium } else this
+
+internal fun List<FavoriteSticker>.visibleStickersFor(isPremium: Boolean?): List<FavoriteSticker> =
+    if (isPremium == false) filterNot { it.premium } else this
 
 private enum class StickersGifsTab {
     Gifs,
@@ -112,7 +123,7 @@ private enum class StickersGifsTab {
 }
 
 @Composable
-private fun StickersGifsBody(component: SettingsComponent) {
+private fun StickersGifsBody(component: SettingsComponent, isPremium: Boolean?) {
     val state by component.stickersGifs.collectAsStateWithLifecycle()
     var tabName by rememberSaveable { mutableStateOf(StickersGifsTab.Gifs.name) }
     val tab = StickersGifsTab.entries.firstOrNull { it.name == tabName } ?: StickersGifsTab.Gifs
@@ -183,16 +194,16 @@ private fun StickersGifsBody(component: SettingsComponent) {
                     StickersGifsTab.Trending -> ManagedPacksTab(
                         component = component,
                         state = state,
-                        packs = state.trendingPacks,
+                        packs = state.trendingPacks.visibleFor(isPremium),
                         emptyText = stringResource(R.string.settings_stickers_trending_empty),
                     )
                     StickersGifsTab.Archived -> ManagedPacksTab(
                         component = component,
                         state = state,
-                        packs = state.archivedPacks,
+                        packs = state.archivedPacks.visibleFor(isPremium),
                         emptyText = stringResource(R.string.settings_stickers_archived_empty),
                     )
-                    StickersGifsTab.Favorites -> FavoritesTab(component, state)
+                    StickersGifsTab.Favorites -> FavoritesTab(component, state, isPremium)
                 }
             }
         }
@@ -542,9 +553,11 @@ private fun PackRow(
                 .padding(start = 16.dp, end = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
+            // Adding an emoji pack is Premium; sticker packs stay free.
+            val download by DownloadSettings.state.collectAsStateWithLifecycle()
             when (actions) {
                 PackActions.Add -> {
-                    TextButton(
+                    if (download.premium != false || !pack.isEmoji) TextButton(
                         onClick = {
                             component.onStickersGifs(
                                 StickersGifsStore.Intent.InstallPack(pack),
@@ -647,13 +660,19 @@ private fun PackPreview(documentId: Long?, mediaRepository: MediaRepository?) {
 }
 
 @Composable
-private fun FavoritesTab(component: SettingsComponent, state: StickersGifsStore.State) {
+private fun FavoritesTab(
+    component: SettingsComponent,
+    state: StickersGifsStore.State,
+    isPremium: Boolean?,
+) {
+    val favorites = state.favoriteStickers.visibleStickersFor(isPremium)
+    val candidates = state.stickerCandidates.visibleStickersFor(isPremium)
     SectionHeader(stringResource(R.string.settings_stickers_favorites))
-    if (state.loaded && state.favoriteStickers.isEmpty()) {
+    if (state.loaded && favorites.isEmpty()) {
         EmptyText(stringResource(R.string.settings_stickers_favorites_empty))
     } else {
         StickerGrid(
-            stickers = state.favoriteStickers,
+            stickers = favorites,
             mediaRepository = component.mediaRepository,
             busyKey = state.busyKey,
             favorite = true,
@@ -668,11 +687,11 @@ private fun FavoritesTab(component: SettingsComponent, state: StickersGifsStore.
         )
     }
     SectionHeader(stringResource(R.string.settings_stickers_sticker_candidates))
-    if (state.loaded && state.stickerCandidates.isEmpty()) {
+    if (state.loaded && candidates.isEmpty()) {
         EmptyText(stringResource(R.string.settings_stickers_sticker_candidates_empty))
     } else {
         StickerGrid(
-            stickers = state.stickerCandidates,
+            stickers = candidates,
             mediaRepository = component.mediaRepository,
             busyKey = state.busyKey,
             favorite = false,

@@ -988,15 +988,6 @@ pub struct StickerCatalogDto {
     pub sets: Vec<StickerPackDto>,
 }
 
-pub type StickerListDto = mono_proto_types::dto::StickerListDto;
-
-#[uniffi::remote(Record)]
-pub struct StickerListDto {
-    pub hash: i64,
-    pub not_modified: bool,
-    pub document_ids: Vec<i64>,
-}
-
 pub type ResolvedPeerDto = mono_proto_types::dto::ResolvedPeerDto;
 
 #[uniffi::remote(Record)]

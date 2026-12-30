@@ -71,8 +71,8 @@ import uniffi.monogram_mtproto.RichMessagePolicyDto
 import uniffi.monogram_mtproto.SelfProfileExtrasDto
 import uniffi.monogram_mtproto.SavedGifDto
 import uniffi.monogram_mtproto.StickerCatalogDto
-import uniffi.monogram_mtproto.StickerListDto
-import uniffi.monogram_mtproto.StickerPackDto
+import uniffi.monogram_mtproto.StickerPackDetailDto
+import uniffi.monogram_mtproto.StickerSuggestionListDto
 import uniffi.monogram_mtproto.TextToolTextDto
 import uniffi.monogram_mtproto.TextToolsAvailabilityDto
 import uniffi.monogram_mtproto.TextToolsConfigDto
@@ -2494,13 +2494,13 @@ override fun getAllStories(handle: Long, stateToken: String?, hidden: Boolean) =
     override fun getStickerPack(
         handle: Long,
         documentId: Long,
-    ): StickerPackDto = nativeGetStickerPack(handle.toULong(), documentId)
+    ): StickerPackDetailDto = nativeGetStickerPack(handle.toULong(), documentId)
 
     override fun getStickerSet(
         handle: Long,
         setId: Long,
         accessHash: Long,
-    ): StickerPackDto = nativeGetStickerSet(handle.toULong(), setId, accessHash)
+    ): StickerPackDetailDto = nativeGetStickerSet(handle.toULong(), setId, accessHash)
 
     override fun getAllStickers(
         handle: Long,
@@ -2516,7 +2516,7 @@ override fun getAllStories(handle: Long, stateToken: String?, hidden: Boolean) =
         handle: Long,
         emoticon: String,
         hash: Long,
-    ): StickerListDto = nativeGetStickers(handle.toULong(), emoticon, hash)
+    ): StickerSuggestionListDto = nativeGetStickers(handle.toULong(), emoticon, hash)
 
     override fun resolveUsername(
         handle: Long,

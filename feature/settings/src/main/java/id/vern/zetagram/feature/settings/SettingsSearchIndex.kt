@@ -468,7 +468,7 @@ internal fun settingsSearchIndex(
                 commerce, SettingsPage.Commerce, "invoice payment form receipt shipping checkout",
             ),
         )
-        add(
+        if (isPremium != false) add(
             SettingsSearchEntry(
                 R.string.settings_commerce_business, null,
                 commerce, SettingsPage.Commerce,

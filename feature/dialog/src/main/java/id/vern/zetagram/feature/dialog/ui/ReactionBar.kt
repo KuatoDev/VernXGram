@@ -34,6 +34,9 @@ import id.vern.zetagram.core.models.MessageReaction
 import id.vern.zetagram.core.models.ReactionChoice
 import id.vern.zetagram.core.models.parseReactionsJson
 import id.vern.zetagram.core.models.reactionPickerChoices
+import id.vern.zetagram.core.ui.DownloadSettings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import id.vern.zetagram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.zetagram.feature.dialog.R
 
@@ -50,6 +53,9 @@ internal fun ReactionBar(
     onShowUsers: ((MessageReaction) -> Unit)? = null,
 ) {
     val reactions = remember(message.reactionsJson) { parseReactionsJson(message.reactionsJson) }
+    // Custom-emoji reactions are Premium; the count stays visible as info.
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    val customReactionAllowed = download.premium != false
     if (reactions.isEmpty()) return
     Row(
         modifier = modifier.horizontalScrollWithFadingEdges(),
@@ -60,7 +66,9 @@ internal fun ReactionBar(
             ReactionChip(
                 reaction = reaction,
                 onClick = {
-                    onReact(reaction.emoticon.orEmpty(), reaction.documentId ?: 0L)
+                    if (customReactionAllowed || (reaction.documentId ?: 0L) == 0L) {
+                        onReact(reaction.emoticon.orEmpty(), reaction.documentId ?: 0L)
+                    }
                 },
                 onLongClick = onShowUsers?.let { show -> { show(reaction) } },
             )
@@ -89,7 +97,10 @@ internal fun ReactionPickerStrip(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val choices = remember(recent) { reactionPickerChoices(recent) }
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    val choices = remember(recent, download.premium) {
+        reactionPickerChoices(recent).filter { download.premium != false || it.documentId == 0L }
+    }
     val cell = if (compact) 40.dp else 44.dp
     val glyph = ReactionGlyphSize
     Surface(

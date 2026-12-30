@@ -336,6 +336,7 @@ class DialogComponent(
             isForum,
             markup = markup,
             isPremium = isPremium,
+            knownPremium = knownPremium,
             initialChecklistEdit = restoredChecklistEdit,
             memory = DialogMemory.forClient(client),
         ).create()

@@ -1603,6 +1603,7 @@ fun ChatsContent(
                 nearbyOpen = false
                 stableOpenChat(id)
             },
+            accountKey = component.nearbyAccountKey,
         )
     }
     createChatKind?.let { kind ->

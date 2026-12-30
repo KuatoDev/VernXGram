@@ -56,20 +56,23 @@ import id.vern.zetagram.feature.settings.PrivacySettingsStore
 import id.vern.zetagram.feature.settings.R
 import id.vern.zetagram.feature.settings.SettingsComponent
 
-internal fun LazyListScope.privacySettingsItems(component: SettingsComponent) {
+internal fun LazyListScope.privacySettingsItems(
+    component: SettingsComponent,
+    isPremium: Boolean? = null,
+) {
     item(key = "privacy-settings-body") {
-        PrivacySettingsBody(component)
+        PrivacySettingsBody(component, isPremium)
     }
 }
 
 @Composable
-private fun PrivacySettingsBody(component: SettingsComponent) {
+private fun PrivacySettingsBody(component: SettingsComponent, isPremium: Boolean? = null) {
     val state by component.privacySettings.collectAsStateWithLifecycle()
     LaunchedEffect(component) {
         component.onPrivacySettings(PrivacySettingsStore.Intent.Refresh)
     }
     Column {
-        PrivacyOptionsSection(component, state)
+        PrivacyOptionsSection(component, state, isPremium)
         SectionHeader(stringResource(R.string.settings_privacy_default_reaction))
         SettingsCard(position = ItemPosition.STANDALONE) {
             Column(modifier = Modifier.padding(vertical = 12.dp)) {
@@ -286,9 +289,18 @@ private data class EditingExceptions(val key: PrivacyKey, val always: Boolean)
 private fun PrivacyOptionsSection(
     component: SettingsComponent,
     state: PrivacySettingsStore.State,
+    isPremium: Boolean? = null,
 ) {
     var editing by remember { mutableStateOf<EditingExceptions?>(null) }
     privacyKeyOrder.forEach { key ->
+        // Restricting voice messages and requiring paid messages are
+        // Premium; a restrictive value already set stays visible to undo.
+        val premiumKey = key == PrivacyKey.VoiceMessages || key == PrivacyKey.NoPaidMessages
+        val restrictive = state.privacy[key]?.let {
+            it.audience != PrivacyAudience.Everybody ||
+                it.neverAllowUserIds.isNotEmpty() || it.neverAllowChatIds.isNotEmpty()
+        } == true
+        if (premiumKey && isPremium == false && !restrictive) return@forEach
         SectionHeader(stringResource(privacyKeyLabel(key)))
         SettingsCard(position = ItemPosition.STANDALONE) {
             PrivacyOptionRow(

@@ -27,6 +27,31 @@ class PickerCacheTest {
     }
 
     @Test
+    fun catalogRoundtripKeepsPremiumDocumentIds() {
+        val pack = StickerPack(
+            id = 9L,
+            title = "Cats",
+            shortName = "cats",
+            count = 2,
+            isEmoji = false,
+            previewDocumentIds = listOf(42L, 43L),
+            accessHash = 11L,
+            premiumDocumentIds = listOf(43L),
+        )
+        val decoded = PickerDisk.decodeCatalog(
+            PickerDisk.encodeCatalog(StickerCatalogSnapshot(99L, listOf(pack))),
+        )
+        assertEquals(listOf(43L), decoded.sets.single().premiumDocumentIds)
+    }
+
+    @Test
+    fun catalogWrittenBeforePremiumPlumbingDecodesAsUnknown() {
+        val raw = """{"hash":1,"sets":[{"id":9,"title":"Cats","shortName":"cats","count":1,""" +
+            """"isEmoji":false,"accessHash":11,"previewDocumentIds":[42]}]}"""
+        assertNull(PickerDisk.decodeCatalog(raw).sets.single().premiumDocumentIds)
+    }
+
+    @Test
     fun gifsRoundtripKeepsThumbKeys() {
         val raw = PickerDisk.encodeGifs(
             listOf(

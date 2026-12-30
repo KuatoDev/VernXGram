@@ -447,6 +447,7 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
         is Msg.StickerSuggestions -> copy(
             stickerSuggestionsEmoticon = msg.emoticon,
             stickerSuggestionIds = msg.documentIds,
+            stickerSuggestionPremiumIds = msg.premiumDocumentIds,
             stickerSuggestionsLoading = msg.loading,
             stickerSuggestionsError = msg.error,
         )

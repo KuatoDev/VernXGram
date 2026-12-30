@@ -76,6 +76,7 @@ import id.vern.zetagram.core.ui.animationsEnabled
 internal fun TextToolsSettings(
     component: SettingsComponent,
     innerPadding: PaddingValues,
+    isPremium: Boolean? = null,
 ) {
     val accountId = component.activeAccountUserId
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
@@ -166,7 +167,9 @@ internal fun TextToolsSettings(
                                 trailingContent = { CheckedThumbSwitch(manualTranslation) },
                             )
                         }
-                        Surface(
+                        // Real-time chat translation is Premium with the
+                        // Telegram provider; external providers stay free.
+                        if (isPremium != false || provider != "telegram") Surface(
                             shape = RoundedCornerShape(4.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {

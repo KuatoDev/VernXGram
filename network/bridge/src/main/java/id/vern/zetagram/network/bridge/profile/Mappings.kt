@@ -111,16 +111,28 @@ internal fun uniffi.monogram_mtproto.StickerPackDto.toModel(): StickerPack = Sti
     accessHash = accessHash,
 )
 
+internal fun uniffi.monogram_mtproto.StickerPackDetailDto.toModel(): StickerPack = StickerPack(
+    id = id,
+    title = title,
+    shortName = shortName,
+    count = count,
+    isEmoji = isEmoji,
+    previewDocumentIds = previewDocumentIds,
+    accessHash = accessHash,
+    premiumDocumentIds = premiumDocumentIds,
+)
+
 internal fun uniffi.monogram_mtproto.StickerCatalogDto.toModel() = StickerCatalog(
     hash = hash,
     notModified = notModified,
     sets = sets.map { it.toModel() },
 )
 
-internal fun uniffi.monogram_mtproto.StickerListDto.toModel() = StickerList(
+internal fun uniffi.monogram_mtproto.StickerSuggestionListDto.toModel() = StickerList(
     hash = hash,
     notModified = notModified,
     documentIds = documentIds,
+    premiumDocumentIds = premiumDocumentIds,
 )
 
 internal fun uniffi.monogram_mtproto.ResolvedPeerDto.toModel() = ResolvedPeer(

@@ -91,6 +91,7 @@ internal class DialogExecutor(
     internal val seedIsForum: Boolean?,
     internal val markup: MarkupParser,
     internal val isPremium: () -> Boolean,
+    internal val knownPremium: () -> Boolean? = { null },
     internal val markupContext: CoroutineContext,
     mainContext: CoroutineContext,
 ) : CoroutineExecutor<DialogStore.Intent, Unit, DialogStore.State, Msg, Nothing>(mainContext) {

@@ -1,18 +1,19 @@
 package id.vern.zetagram.feature.dialog.ui
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Article
@@ -25,10 +26,10 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,15 +39,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import id.vern.zetagram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.zetagram.feature.dialog.R
 
 internal val DockInset = 16.dp
-internal val DockTopPadding = 8.dp
 
 @Composable
 internal fun navBarInset(): Dp =
@@ -167,50 +165,66 @@ internal fun AttachDock(
             )
         }
     }
-    Row(
+    // Fixed grid in the sheet flow, below the media grid: every option stays fully
+    // readable without horizontal scrolling and nothing floats over the tiles.
+    BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .horizontalScrollWithFadingEdges()
-            .padding(
-                start = DockInset, end = DockInset, top = DockTopPadding,
-                bottom = navBarInset() + 10.dp
-            )
             .background(
-                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-                RoundedCornerShape(28.dp)
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+                RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             )
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(
+                start = DockInset, end = DockInset, top = 12.dp,
+                bottom = navBarInset() + 12.dp
+            )
     ) {
-        actions.forEach { action ->
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(60.dp),
-            ) {
-                FilledTonalIconButton(
-                    onClick = action.onClick,
-                    enabled = action.enabled,
-                    colors = if (action.selected) IconButtonDefaults.filledIconButtonColors()
-                    else IconButtonDefaults.filledTonalIconButtonColors(),
-                    shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics { selected = action.selected },
+        val columns = (maxWidth / 84.dp).toInt().coerceIn(4, 6)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            actions.chunked(columns).forEach { rowActions ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Icon(
-                        action.icon, contentDescription = stringResource(action.label),
-                        modifier = Modifier.size(24.dp)
-                    )
+                    rowActions.forEach { action ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            FilledTonalIconButton(
+                                onClick = action.onClick,
+                                enabled = action.enabled,
+                                colors = if (action.selected) {
+                                    IconButtonDefaults.filledIconButtonColors()
+                                } else {
+                                    IconButtonDefaults.filledTonalIconButtonColors()
+                                },
+                                shapes = IconButtonDefaults.shapes(),
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics { selected = action.selected },
+                            ) {
+                                Icon(
+                                    action.icon,
+                                    contentDescription = stringResource(action.label),
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Text(
+                                text = stringResource(action.label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .heightIn(min = 32.dp),
+                            )
+                        }
+                    }
+                    repeat(columns - rowActions.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
-                Text(
-                    text = stringResource(action.label),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
             }
         }
     }

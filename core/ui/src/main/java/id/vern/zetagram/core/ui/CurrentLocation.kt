@@ -10,8 +10,9 @@ import android.os.CancellationSignal
 import android.os.Looper
 import android.os.SystemClock
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -89,18 +90,42 @@ suspend fun currentLocationFix(
         null
     }
     val fresh = coroutineScope {
-        providers.map { provider ->
-            async {
-                withTimeoutOrNull(timeoutMs) {
-                    awaitSingleFix(
-                        manager,
-                        provider,
-                    )
+        // First fresh fix wins: a slow or silent provider (passive
+        // routinely never answers) must not hold the result until the
+        // full timeout once another provider already delivered a fix
+        // inside the age bound. Only when no provider delivers a
+        // fresh fix do all answers count, as before.
+        fun isFresh(location: Location) =
+            SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos in 0..30_000_000_000L
+        val arrivals = Channel<Location?>(Channel.UNLIMITED)
+        val jobs = providers.map { provider ->
+            launch {
+                arrivals.send(
+                    withTimeoutOrNull(timeoutMs) {
+                        awaitSingleFix(
+                            manager,
+                            provider,
+                        )
+                    },
+                )
+            }
+        }
+        var bestFresh: Location? = null
+        var bestAny: Location? = null
+        var remaining = providers.size
+        while (remaining > 0) {
+            val location = arrivals.receive()
+            remaining--
+            if (location != null) {
+                if (location.time > (bestAny?.time ?: Long.MIN_VALUE)) bestAny = location
+                if (isFresh(location)) {
+                    if (location.time > (bestFresh?.time ?: Long.MIN_VALUE)) bestFresh = location
+                    break
                 }
             }
-        }.mapNotNull { it.await() }
-            .filter { allowCached || SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos in 0..30_000_000_000L }
-            .maxByOrNull { it.time }
+        }
+        jobs.forEach { it.cancel() }
+        if (allowCached) bestFresh ?: bestAny else bestFresh
     }
     listOfNotNull(fresh, cached).maxByOrNull { it.time }?.let { location ->
         CurrentLocationFix(
@@ -167,9 +192,11 @@ private suspend fun awaitSingleFix(
                     signal,
                     { it.run() },
                 ) { location ->
-                    finish(
-                        location,
-                    )
+                    // A null callback only means this provider has no
+                    // ready fix yet; settling on it would remove the
+                    // updates listener before a real fix can arrive.
+                    // The listener or the caller's timeout decides.
+                    if (location != null) finish(location)
                 }
             }
             if (!continuation.isActive || settled.get()) release()

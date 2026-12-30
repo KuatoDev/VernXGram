@@ -72,7 +72,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.AppAlertDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.ui.components.gatedMotionScheme
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
@@ -1259,6 +1261,8 @@ private fun StoryPostSheet(
             }
             item(key = "story-post-rest", contentType = "story-post") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Custom story expiration is Premium; free posts last 24h.
+            val download by DownloadSettings.state.collectAsStateWithLifecycle()
             StoryChoiceDropdown(
                 label = stringResource(R.string.stories_period),
                 options = listOf(
@@ -1266,7 +1270,7 @@ private fun StoryPostSheet(
                     12 * 3600 to R.string.stories_period_12h,
                     24 * 3600 to R.string.stories_period_24h,
                     48 * 3600 to R.string.stories_period_48h,
-                ),
+                ).filter { download.premium != false || it.first == 24 * 3600 },
                 selected = period,
                 onSelect = { period = it },
             )

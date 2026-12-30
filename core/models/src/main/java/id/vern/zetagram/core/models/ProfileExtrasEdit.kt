@@ -5,12 +5,15 @@ data class ManagedStickerPack(
     val pack: StickerPack,
     val archived: Boolean = false,
     val installed: Boolean = false,
+    /** A cover document is a Premium sticker, so the pack holds Premium stickers. */
+    val premium: Boolean = false,
 )
 
 /** One favorite sticker (`messages.getFavedStickers`). */
 data class FavoriteSticker(
     val documentId: Long,
     val alt: String = "",
+    val premium: Boolean = false,
 )
 
 /** One selectable emoji status (`account.get*EmojiStatuses`). */

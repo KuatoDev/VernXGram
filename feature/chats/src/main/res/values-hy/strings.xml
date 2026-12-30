@@ -225,6 +225,9 @@
     <string name="chats_nearby_invalid_latitude">Անվավեր լայնություն</string>
     <string name="chats_nearby_invalid_longitude">Անվավեր երկայնություն</string>
     <string name="chats_nearby_no_peer_list">Սերվերը չվերադարձրեց մոտակա զրուցակիցների ցանկ</string>
+    <string name="chats_nearby_visible_failed">Չհաջողվեց փոխել ձեր տեսանելիությունը</string>
+    <string name="chats_nearby_self_not_confirmed">Սերվերը չհաստատեց, որ դուք տեսանելի եք</string>
+    <string name="chats_nearby_self_off_not_confirmed">Սերվերը դեռ ձեզ տեսանելի է ցույց տալիս</string>
     <string name="chats_mute_action">Անջատել ձայնը</string>
     <string name="chats_unmute_action">Միացնել ձայնը</string>
     <string name="chats_swipe_read_action">Կարդալ</string>

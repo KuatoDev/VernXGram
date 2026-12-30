@@ -225,6 +225,9 @@
     <string name="chats_nearby_invalid_latitude">Invalid latitude</string>
     <string name="chats_nearby_invalid_longitude">Invalid longitude</string>
     <string name="chats_nearby_no_peer_list">The server returned no nearby peer list</string>
+    <string name="chats_nearby_visible_failed">Could not change your visibility</string>
+    <string name="chats_nearby_self_not_confirmed">The server did not confirm that you are visible</string>
+    <string name="chats_nearby_self_off_not_confirmed">The server still reports you as visible</string>
     <string name="chats_mute_action">Mute</string>
     <string name="chats_unmute_action">Unmute</string>
     <string name="chats_swipe_read_action">Read</string>

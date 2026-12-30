@@ -50,7 +50,9 @@ import id.vern.zetagram.core.common.telegram.TelegramError
 import id.vern.zetagram.core.models.ForumTopic
 import id.vern.zetagram.core.models.NotifySettings
 import id.vern.zetagram.core.models.StickerPack
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.AppAlertDialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
 import id.vern.zetagram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.zetagram.feature.dialog.R
@@ -101,8 +103,12 @@ internal fun TopicEditorDialog(
     var iconEmojiId by remember(topic?.id) {
         mutableStateOf(topic?.iconEmojiId?.takeIf { it != 0L })
     }
-    val emojiIds = remember(emojiSets) {
-        emojiSets.flatMap { it.previewDocumentIds }.distinct().take(48)
+    // A custom-emoji topic icon is Premium; an existing one stays so it can be cleared.
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    val emojiIds = remember(emojiSets, download.premium, topic?.iconEmojiId) {
+        val all = emojiSets.flatMap { it.previewDocumentIds }.distinct().take(48)
+        if (download.premium != false) all
+        else all.filter { it == topic?.iconEmojiId }
     }
     AppAlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -160,7 +166,7 @@ internal fun TopicEditorDialog(
                         }
                     }
                 }
-                if (topic?.isGeneral != true) {
+                if (topic?.isGeneral != true && (download.premium != false || topic?.iconEmojiId != null)) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.dialog_topic_icon_emoji),

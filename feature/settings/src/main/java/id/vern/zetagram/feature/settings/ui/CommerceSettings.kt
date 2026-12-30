@@ -735,7 +735,12 @@ internal fun CommerceSettings(
     innerPadding: PaddingValues,
     onIntent: (CommerceStore.Intent) -> Unit,
     modifier: Modifier = Modifier,
+    // Server-reported Premium status; null = unknown, hides nothing.
+    isPremium: Boolean? = null,
 ) {
+    // Telegram Business (quick replies, greeting, away, hours, location,
+    // intro) is Premium; connected bots and buying Premium stay for free.
+    val businessVisible = isPremium != false
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -852,11 +857,16 @@ internal fun CommerceSettings(
         loadContacts()
         loadStars(0L, selfTitle)
         loadCatalog()
-        loadQuickReplies()
-        loadBusiness()
         loadBots()
         loadPremium()
         loadSavedInfo()
+    }
+
+    LaunchedEffect(businessVisible) {
+        if (businessVisible) {
+            loadQuickReplies()
+            loadBusiness()
+        }
     }
 
     // -- Dialog state
@@ -1609,6 +1619,7 @@ internal fun CommerceSettings(
         }
 
         // ---------------- Telegram Business ----------------
+        if (businessVisible) {
         item(key = "business-header") {
             SectionHeader(stringResource(R.string.settings_commerce_business))
         }
@@ -1760,6 +1771,7 @@ internal fun CommerceSettings(
                 )
             }
         }
+        }
         item(key = "business-bots-header") {
             SectionHeader(stringResource(R.string.settings_commerce_connected_bots))
         }
@@ -1864,32 +1876,35 @@ internal fun CommerceSettings(
                         subtitle = "$revenue Stars",
                     )
                 }
-                ActionButtons(!state.loading, listOf(
-                    priceLabel to {
+                ActionButtons(!state.loading, buildList {
+                    add(priceLabel to {
                         pickPeer(priceLabel, PeerFilter.CHANNELS) { channel ->
                             priceChannel = channel
                         }
-                    },
-                    revenueLabel to {
+                    })
+                    add(revenueLabel to {
                         pickPeer(revenueLabel, PeerFilter.USERS) { user ->
                             run("paid-messages", action = {
                                 it.getPaidMessagesRevenue(user.id, null)
                             }, apply = { s, v -> s.copy(revenue = v as Long) })
                         }
-                    },
-                    exceptionLabel to {
+                    })
+                    // Requiring paid messages from new users is Premium.
+                    if (businessVisible) {
+                    add(exceptionLabel to {
                         pickPeer(exceptionLabel, PeerFilter.USERS) { user ->
                             exceptionUser = user
                         }
-                    },
-                    requireLabel to {
+                    })
+                    add(requireLabel to {
                         pickPeer(requireLabel, PeerFilter.USERS) { user ->
                             run("paid-messages", notice = doneText, action = {
                                 it.toggleNoPaidMessagesException(user.id, true, false, null)
                             })
                         }
-                    },
-                ))
+                    })
+                    }
+                })
                 val approveLabel = stringResource(R.string.settings_commerce_suggested_post_approve)
                 val rejectLabel = stringResource(R.string.settings_commerce_suggested_post_reject)
                 ActionButtons(!state.loading, listOf(

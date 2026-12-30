@@ -3,9 +3,14 @@
 //! collectible usernames, profile video).
 //!
 //! The vendored client exposes the read catalogs (`getSavedGifs`,
-//! `getAllStickers`, `getStickerSet`) but none of these write/management
-//! entry points, so they live in the app layer like `contacts` and
-//! `bot_menu`; the TL request types and client access helpers are public.
+//! `getAllStickers`) but none of these write/management entry points, so
+//! they live in the app layer like `contacts` and `bot_menu`; the TL
+//! request types and client access helpers are public. The full-set and
+//! suggestion reads also live here because the vendored DTOs drop the
+//! Premium sticker marker: `stickerSet` has no Premium flag, a Premium
+//! sticker is a document carrying a `videoSize` of `type=f`
+//! (https://core.telegram.org/api/stickers), and only the document-level
+//! reads can report it.
 //! Method references: https://core.telegram.org/method/messages.saveGif
 //! https://core.telegram.org/api/stickers
 //! https://core.telegram.org/api/emoji-status
@@ -27,24 +32,25 @@ use mono_proto::latest::api::{
     MessagesArchivedStickers, MessagesFaveStickerRequest, MessagesFavedStickers,
     MessagesFeaturedStickers, MessagesGetArchivedStickersRequest,
     MessagesGetFavedStickersRequest, MessagesGetFeaturedStickersRequest,
-    MessagesGetSavedGifsRequest, MessagesInstallStickerSetRequest, MessagesMessages,
-    MessagesSaveGifRequest, MessagesSavedGifs, MessagesSearchRequest,
-    MessagesStickerSetInstallResult, MessagesToggleStickerSetsRequest,
-    MessagesUninstallStickerSetRequest, PeerColor, PeerColorConstructor, Photo,
-    PhotosPhoto, PhotosUploadProfilePhotoRequest, StickerSet, StickerSetCovered, True,
-    TrueConstructor, User, UsersGetFullUserRequest, UsersUserFull, Vector, VectorConstructor,
+    MessagesGetSavedGifsRequest, MessagesGetStickerSetRequest, MessagesGetStickersRequest,
+    MessagesInstallStickerSetRequest, MessagesMessages, MessagesSaveGifRequest, MessagesSavedGifs,
+    MessagesSearchRequest, MessagesStickerSet, MessagesStickerSetInstallResult, MessagesStickers,
+    MessagesToggleStickerSetsRequest, MessagesUninstallStickerSetRequest, PeerColor,
+    PeerColorConstructor, Photo, PhotosPhoto, PhotosUploadProfilePhotoRequest,
+    StickerPack as TlStickerPack, StickerSet, StickerSetCovered, True, TrueConstructor, User,
+    UsersGetFullUserRequest, UsersUserFull, Vector, VectorConstructor, VideoSize,
 };
 use mono_proto_client::access::{ensure_ready, with_client_mut, with_interactive_client_mut};
 use mono_proto_client::persist::{expired_session_lease, persist};
 use mono_proto_client::session::call_with_migrate;
 use mono_proto_client::state::ClientState;
 use mono_proto_media::media_index::{
-    avatar_cache_key, document_metrics, index_avatar, insert_media, media_ref_from_document,
-    media_ref_from_photo,
+    avatar_cache_key, document_metrics, fetch_custom_emoji, index_avatar, insert_media,
+    media_ref_from_document, media_ref_from_photo,
 };
 use mono_proto_media::media_location::{MediaLocation, MediaRefreshSource};
 use mono_proto_runtime::api_invoke::invoke_api;
-use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items};
+use mono_proto_types::peers::{PeerKind, require_usable_peer, vector_boxed_items, vector_items};
 
 use crate::{MtprotoError, SavedGifDto, StickerPackDto, UploadItemDto};
 
@@ -53,12 +59,39 @@ pub struct ManagedStickerPackDto {
     pub pack: StickerPackDto,
     pub archived: bool,
     pub installed: bool,
+    /// A cover document is a Premium sticker, so the pack holds Premium stickers.
+    pub premium: bool,
 }
 
 #[derive(uniffi::Record)]
 pub struct FavoriteStickerDto {
     pub document_id: i64,
     pub alt: String,
+    pub premium: bool,
+}
+
+/// One fully loaded sticker set (`messages.getStickerSet`) with the Premium
+/// sticker documents named; catalog rows keep the vendored `StickerPackDto`
+/// because `messages.allStickers` carries no documents to judge.
+#[derive(uniffi::Record)]
+pub struct StickerPackDetailDto {
+    pub id: i64,
+    pub access_hash: i64,
+    pub title: String,
+    pub short_name: String,
+    pub count: i32,
+    pub is_emoji: bool,
+    pub preview_document_ids: Vec<i64>,
+    pub premium_document_ids: Vec<i64>,
+}
+
+/// Sticker suggestions for one emoticon (`messages.getStickers`).
+#[derive(uniffi::Record)]
+pub struct StickerSuggestionListDto {
+    pub hash: i64,
+    pub not_modified: bool,
+    pub document_ids: Vec<i64>,
+    pub premium_document_ids: Vec<i64>,
 }
 
 #[derive(uniffi::Record)]
@@ -356,39 +389,53 @@ fn pack_dto(set: &mono_proto::latest::api::StickerSetConstructor, previews: Vec<
     }
 }
 
+/// A Premium sticker carries its full-screen effect as a `videoSize` of
+/// `type=f` on the sticker document (https://core.telegram.org/api/stickers).
+fn is_premium_sticker(doc: &mono_proto::latest::api::DocumentConstructor) -> bool {
+    let Some(video_thumbs) = doc.video_thumbs.as_ref() else {
+        return false;
+    };
+    vector_boxed_items(video_thumbs.as_ref()).any(|thumb| match thumb {
+        VideoSize::VideoSize(size) => size.type_ == "f",
+        _ => false,
+    })
+}
+
 fn covered_pack(covered: &StickerSetCovered) -> ManagedStickerPackDto {
-    let (set, previews) = match covered {
+    let (set, previews, premium) = match covered {
         StickerSetCovered::StickerSetCovered(body) => {
             let StickerSet::StickerSet(set) = body.set.as_ref();
-            let previews = match body.cover.as_ref() {
-                Document::Document(doc) => vec![doc.id],
-                Document::DocumentEmpty(_) => Vec::new(),
+            let (previews, premium) = match body.cover.as_ref() {
+                Document::Document(doc) => (vec![doc.id], is_premium_sticker(doc)),
+                Document::DocumentEmpty(_) => (Vec::new(), false),
             };
-            (set, previews)
+            (set, previews, premium)
         }
         StickerSetCovered::StickerSetMultiCovered(body) => {
             let StickerSet::StickerSet(set) = body.set.as_ref();
-            let previews = vector_boxed_items(body.covers.as_ref())
+            let docs: Vec<_> = vector_boxed_items(body.covers.as_ref())
                 .filter_map(|doc| match doc {
-                    Document::Document(doc) => Some(doc.id),
+                    Document::Document(doc) => Some(doc),
                     Document::DocumentEmpty(_) => None,
                 })
                 .collect();
-            (set, previews)
+            let premium = docs.iter().any(|doc| is_premium_sticker(doc));
+            (set, docs.iter().map(|doc| doc.id).collect(), premium)
         }
         StickerSetCovered::StickerSetFullCovered(body) => {
             let StickerSet::StickerSet(set) = body.set.as_ref();
-            let previews = vector_boxed_items(body.documents.as_ref())
+            let docs: Vec<_> = vector_boxed_items(body.documents.as_ref())
                 .filter_map(|doc| match doc {
-                    Document::Document(doc) => Some(doc.id),
+                    Document::Document(doc) => Some(doc),
                     Document::DocumentEmpty(_) => None,
                 })
                 .collect();
-            (set, previews)
+            let premium = docs.iter().any(|doc| is_premium_sticker(doc));
+            (set, docs.iter().map(|doc| doc.id).collect(), premium)
         }
         StickerSetCovered::StickerSetNoCovered(body) => {
             let StickerSet::StickerSet(set) = body.set.as_ref();
-            (set, Vec::new())
+            (set, Vec::new(), false)
         }
     };
     let mut previews = previews;
@@ -400,6 +447,7 @@ fn covered_pack(covered: &StickerSetCovered) -> ManagedStickerPackDto {
     ManagedStickerPackDto {
         archived: set.archived.is_some(),
         installed: set.installed_date.is_some(),
+        premium,
         pack: pack_dto(set, previews),
     }
 }
@@ -411,6 +459,162 @@ fn input_sticker_set(set_id: i64, access_hash: i64) -> Box<InputStickerSet> {
             access_hash,
         },
     ))
+}
+
+fn sticker_set_detail(
+    state: &mut ClientState,
+    set_id: i64,
+    access_hash: i64,
+) -> Result<StickerPackDetailDto, MtprotoError> {
+    let response: MessagesStickerSet = invoke(
+        state,
+        MessagesGetStickerSetRequest {
+            stickerset: input_sticker_set(set_id, access_hash),
+            hash: 0,
+        },
+    )?;
+    let MessagesStickerSet::MessagesStickerSet(pack) = response else {
+        return Err(MtprotoError::Message("sticker set not modified".into()));
+    };
+    let StickerSet::StickerSet(set) = pack.set.as_ref();
+    let mut previews = Vec::new();
+    let mut premium = Vec::new();
+    for boxed in vector_items(pack.documents.as_ref()) {
+        let Document::Document(doc) = boxed.as_ref() else {
+            continue;
+        };
+        if !previews.contains(&doc.id) {
+            previews.push(doc.id);
+        }
+        if is_premium_sticker(doc) && !premium.contains(&doc.id) {
+            premium.push(doc.id);
+        }
+        index_document(state, doc);
+    }
+    if previews.is_empty() {
+        if let Some(id) = set.thumb_document_id {
+            previews.push(id);
+        }
+        for row in vector_boxed_items(pack.packs.as_ref()) {
+            let TlStickerPack::StickerPack(row) = row;
+            for id in vector_items(row.documents.as_ref()).iter().copied() {
+                if !previews.contains(&id) {
+                    previews.push(id);
+                }
+            }
+        }
+    }
+    Ok(StickerPackDetailDto {
+        id: set.id,
+        access_hash: set.access_hash,
+        title: set.title.clone(),
+        short_name: set.short_name.clone(),
+        count: set.count,
+        is_emoji: set.emojis.is_some(),
+        preview_document_ids: previews,
+        premium_document_ids: premium,
+    })
+}
+
+/// `messages.getStickerSet`, with Premium sticker documents named.
+#[uniffi::export]
+pub fn get_sticker_set(
+    handle: u64,
+    set_id: i64,
+    access_hash: i64,
+) -> Result<StickerPackDetailDto, MtprotoError> {
+    with_client_mut(handle, |state| {
+        ensure_ready(state)?;
+        let dto = sticker_set_detail(state, set_id, access_hash)?;
+        // Pack documents are the only file locations for stickers that have no message id.
+        persist(state)?;
+        Ok(dto)
+    })
+}
+
+/// The sticker set one document belongs to (`messages.getStickerSet`).
+#[uniffi::export]
+pub fn get_sticker_pack(
+    handle: u64,
+    document_id: i64,
+) -> Result<StickerPackDetailDto, MtprotoError> {
+    with_client_mut(handle, |state| {
+        ensure_ready(state)?;
+        let indexed = state.media.values().find_map(|item| match &item.location {
+            MediaLocation::Document { id, .. } if *id == document_id => {
+                match (item.sticker_set_id, item.sticker_set_access_hash) {
+                    (Some(id), Some(hash)) => Some((id, hash)),
+                    _ => None,
+                }
+            }
+            _ => None,
+        });
+        let (set_id, access_hash) = match indexed {
+            Some(pair) => pair,
+            None => {
+                let fetched = call_with_migrate(state, |state| {
+                    fetch_custom_emoji(&mut state.snapshot, state.api_id, document_id)
+                })?;
+                match (fetched.sticker_set_id, fetched.sticker_set_access_hash) {
+                    (Some(id), Some(hash)) => (id, hash),
+                    _ => {
+                        return Err(MtprotoError::Message(
+                            "document has no sticker set".into(),
+                        ));
+                    }
+                }
+            }
+        };
+        let dto = sticker_set_detail(state, set_id, access_hash)?;
+        persist(state)?;
+        Ok(dto)
+    })
+}
+
+/// `messages.getStickers` suggestions for one emoticon, Premium named.
+#[uniffi::export]
+pub fn get_stickers(
+    handle: u64,
+    emoticon: String,
+    hash: i64,
+) -> Result<StickerSuggestionListDto, MtprotoError> {
+    with_client_mut(handle, |state| {
+        ensure_ready(state)?;
+        let response: MessagesStickers = invoke(
+            state,
+            MessagesGetStickersRequest { emoticon, hash },
+        )?;
+        match response {
+            MessagesStickers::MessagesStickersNotModified(_) => Ok(StickerSuggestionListDto {
+                hash,
+                not_modified: true,
+                document_ids: Vec::new(),
+                premium_document_ids: Vec::new(),
+            }),
+            MessagesStickers::MessagesStickers(body) => {
+                let mut document_ids = Vec::new();
+                let mut premium_document_ids = Vec::new();
+                for boxed in vector_items(body.stickers.as_ref()) {
+                    let Document::Document(doc) = boxed.as_ref() else {
+                        continue;
+                    };
+                    if !document_ids.contains(&doc.id) {
+                        document_ids.push(doc.id);
+                    }
+                    if is_premium_sticker(doc) && !premium_document_ids.contains(&doc.id) {
+                        premium_document_ids.push(doc.id);
+                    }
+                    index_document(state, doc);
+                }
+                Ok(StickerSuggestionListDto {
+                    hash: body.hash,
+                    not_modified: false,
+                    document_ids,
+                    premium_document_ids,
+                })
+            }
+        }
+    })
 }
 
 /// `messages.installStickerSet`; `archived` installs straight into the archive.
@@ -571,6 +775,7 @@ pub fn get_favorite_stickers(handle: u64) -> Result<Vec<FavoriteStickerDto>, Mtp
                     out.push(FavoriteStickerDto {
                         document_id: doc.id,
                         alt: sticker_alt(doc),
+                        premium: is_premium_sticker(doc),
                     });
                 }
             }
@@ -600,6 +805,7 @@ pub fn get_sticker_candidates(handle: u64) -> Result<Vec<FavoriteStickerDto>, Mt
             .map(|doc| FavoriteStickerDto {
                 document_id: doc.id,
                 alt: sticker_alt(doc),
+                premium: is_premium_sticker(doc),
             })
             .collect())
     })
@@ -1122,3 +1328,7 @@ pub fn upload_self_profile_video(
         })
     })
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/profile_extras_tests.rs"]
+mod tests;

@@ -229,6 +229,7 @@ internal fun DialogExecutor.loadStickerSuggestions(emoticon: String) {
                         Msg.StickerSuggestions(
                             emoticon,
                             result.value.documentIds.filter { it > 0 }.distinct(),
+                            result.value.premiumDocumentIds.filter { it > 0 }.distinct(),
                         )
                     )
                 }
@@ -246,6 +247,7 @@ internal fun DialogExecutor.loadStickerSuggestions(emoticon: String) {
 
 internal fun DialogExecutor.sendSuggestedSticker(documentId: Long) {
     if (documentId <= 0 || documentId !in snapshot().stickerSuggestionIds) return
+    if (knownPremium() == false && documentId in snapshot().stickerSuggestionPremiumIds) return
     work.launch {
         when (val result = client.getStickerPack(documentId)) {
             is Outcome.Ok -> sendSticker(result.value, documentId)

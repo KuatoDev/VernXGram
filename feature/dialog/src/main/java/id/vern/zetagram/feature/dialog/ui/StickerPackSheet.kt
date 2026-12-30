@@ -66,6 +66,7 @@ internal fun StickerPackSheet(
     documentId: Long,
     emojiPack: Boolean,
     client: MtprotoClient,
+    knownPremium: Boolean? = null,
     onDismiss: () -> Unit,
 ) {
     var pack by remember(documentId) { mutableStateOf<StickerPack?>(null) }
@@ -142,7 +143,8 @@ internal fun StickerPackSheet(
                     style = countStyle,
                     color = countColor,
                 )
-                if (info.previewDocumentIds.isNotEmpty()) {
+                val visibleDocumentIds = info.sendableDocumentIds(knownPremium)
+                if (visibleDocumentIds.isNotEmpty()) {
                     val cell = if (info.isEmoji) {
                         PickerMetrics.EmojiPackCell.dp
                     } else {
@@ -159,7 +161,7 @@ internal fun StickerPackSheet(
                         verticalArrangement = Arrangement.spacedBy(packGap),
                         contentPadding = packPadding,
                         ) {
-                            items(info.previewDocumentIds, key = { it }) { id ->
+                            items(visibleDocumentIds, key = { it }) { id ->
                                 Box(
                                     modifier = Modifier
                                         .size(cell)

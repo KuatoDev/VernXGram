@@ -134,8 +134,10 @@ internal fun EmojiStickerGifPanel(
     onInsertCustomEmoji: (Long) -> Unit,
     onOpenPack: (StickerPack) -> Unit,
     onSendSticker: (StickerPack, Long) -> Unit,
+    knownPremium: Boolean? = null,
     stickerSuggestionsEmoticon: String? = null,
     stickerSuggestionIds: List<Long> = emptyList(),
+    stickerSuggestionPremiumIds: List<Long> = emptyList(),
     stickerSuggestionsLoading: Boolean = false,
     stickerSuggestionsError: Boolean = false,
     onLoadStickerSuggestions: (String) -> Unit = {},
@@ -222,6 +224,7 @@ internal fun EmojiStickerGifPanel(
                             ComposerPanels.TAB_STICKERS -> PackBrowser(
                                 packs = stickerSets,
                                 loadedPacks = loadedPacks,
+                                knownPremium = knownPremium,
                                 loaded = stickerLoaded,
                                 error = stickerError,
                                 failedPackIds = failedPackIds,
@@ -290,7 +293,13 @@ internal fun EmojiStickerGifPanel(
                                 onInsertCustomEmoji = onInsertCustomEmoji,
                                 onOpenPack = onOpenPack,
                                 stickerSuggestionsEmoticon = stickerSuggestionsEmoticon,
-                                stickerSuggestionIds = stickerSuggestionIds,
+                                stickerSuggestionIds = if (knownPremium == false) {
+                                    stickerSuggestionIds.filter {
+                                        it !in stickerSuggestionPremiumIds
+                                    }
+                                } else {
+                                    stickerSuggestionIds
+                                },
                                 stickerSuggestionsLoading = stickerSuggestionsLoading,
                                 stickerSuggestionsError = stickerSuggestionsError,
                                 onLoadStickerSuggestions = onLoadStickerSuggestions,
@@ -720,6 +729,7 @@ private fun EmojiPanelGrid(
 internal fun PackBrowser(
     packs: List<StickerPack>,
     loadedPacks: Map<Long, StickerPack>,
+    knownPremium: Boolean? = null,
     loaded: Boolean,
     error: Boolean,
     failedPackIds: Set<Long> = emptySet(),
@@ -733,7 +743,10 @@ internal fun PackBrowser(
     lifecycleStarted: Boolean,
     animations: Boolean,
 ) {
-    if (packs.isEmpty()) {
+    val visiblePackList = packs.filterNot {
+        (loadedPacks[it.id] ?: it).hidesForFree(knownPremium)
+    }
+    if (visiblePackList.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             when {
                 !loaded -> PickerSkeleton(kind = PickerSkeletonKind.Stickers)
@@ -761,8 +774,8 @@ internal fun PackBrowser(
     )
     val playback = rememberPanelGridPlayback(gridState, ready, animations)
     val scope = rememberCoroutineScope()
-    val cells = remember(packs, loadedPacks, failedPackIds) {
-        stickerPanelCells(packs, loadedPacks, failedPackIds)
+    val cells = remember(visiblePackList, loadedPacks, failedPackIds, knownPremium) {
+        stickerPanelCells(visiblePackList, loadedPacks, failedPackIds, knownPremium)
     }
     val packStart = remember(cells) {
         cells.mapIndexedNotNull { index, cell ->
@@ -780,10 +793,10 @@ internal fun PackBrowser(
             )?.packId
         }
     }
-    val visiblePacks by remember(packs, cells, gridState) {
+    val visiblePacks by remember(visiblePackList, cells, gridState) {
         derivedStateOf {
             val visible = gridState.layoutInfo.visibleItemsInfo
-            if (visible.isEmpty()) return@derivedStateOf packs.take(1)
+            if (visible.isEmpty()) return@derivedStateOf visiblePackList.take(1)
             val minIndex = visible.minOf { it.index }
             val maxIndex = visible.maxOf { it.index }
             val ids = cells.subList(
@@ -797,14 +810,14 @@ internal fun PackBrowser(
                     else -> null
                 }
             }.toSet()
-            packs.filter { it.id in ids }
+            visiblePackList.filter { it.id in ids }
         }
     }
-    val visibleChipPacks by remember(packs, previewState) {
+    val visibleChipPacks by remember(visiblePackList, previewState) {
         derivedStateOf {
             val visible = previewState.layoutInfo.visibleItemsInfo
-            if (visible.isEmpty()) packs.take(8) else {
-                visible.mapNotNull { info -> packs.getOrNull(info.index) }
+            if (visible.isEmpty()) visiblePackList.take(8) else {
+                visible.mapNotNull { info -> visiblePackList.getOrNull(info.index) }
             }
         }
     }
@@ -828,7 +841,7 @@ internal fun PackBrowser(
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(packs, key = { it.id }) { pack ->
+            items(visiblePackList, key = { it.id }) { pack ->
                 val selected = selectedId == pack.id
                 PackPreviewButton(
                     pack = pack,
@@ -871,7 +884,7 @@ internal fun PackBrowser(
                 when (val cell = cells[index]) {
                     is PickerHeaderCell -> PickerSectionTitle(
                         text = cell.title.ifBlank {
-                            packs.firstOrNull { it.id == cell.packId }?.shortName.orEmpty()
+                            visiblePackList.firstOrNull { it.id == cell.packId }?.shortName.orEmpty()
                         },
                     )
 
@@ -885,7 +898,7 @@ internal fun PackBrowser(
                     )
 
                     is PickerPlaceholderCell -> {
-                        val pack = packs.firstOrNull { it.id == cell.packId }
+                        val pack = visiblePackList.firstOrNull { it.id == cell.packId }
                         Box(
                             modifier = Modifier
                                 .size(PickerMetrics.StickerCell.dp)

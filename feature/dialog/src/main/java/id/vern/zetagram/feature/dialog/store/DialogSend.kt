@@ -480,6 +480,7 @@ internal fun DialogExecutor.sendSavedGif(documentId: Long) {
 internal fun DialogExecutor.sendSticker(pack: StickerPack, documentId: Long) {
     val current = snapshot()
     if (!current.canSendComposerContent || current.sending) return
+    if (knownPremium() == false && pack.isPremiumDocument(documentId)) return
     val randomId = pendingRandomId()
     val (replyId, topId) = ForumIo.sendReplyIds(threadTopMsgId, current.composerReplyId)
     val pending = Message(

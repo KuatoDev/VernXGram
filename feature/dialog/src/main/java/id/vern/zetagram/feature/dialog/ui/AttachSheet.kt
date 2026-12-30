@@ -58,8 +58,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -103,9 +101,9 @@ internal data class AttachSheetPickers(
 )
 
 /**
- * Attach sheet: one capsule dock over a media body. The dock is pinned to the visible bottom of the
- * sheet at every offset, so the peek is handle + two tile rows + dock and dragging up grows the grid
- * without ever pulling the dock off screen.
+ * Attach sheet: media body with the action dock below it in the sheet flow. The dock stays at the
+ * visible bottom at every offset, so the peek is handle + tiles + dock and dragging up grows the
+ * grid without ever pulling the dock off screen or floating it over the tiles.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -246,8 +244,6 @@ internal fun AttachSheet(
                     }
                     return@AppCrossfade
                 }
-                var dockHeightPx by remember { mutableIntStateOf(0) }
-                val dockBlock = with(density) { dockHeightPx.toDp() }
                 val tileSizePx = with(density) {
                     ((maxWidth - TileGap * (TileColumns - 1)) / TileColumns).roundToPx()
                 }
@@ -284,7 +280,7 @@ internal fun AttachSheet(
                                         failed = mediaFailed,
                                         selection = selection,
                                         tileSizePx = tileSizePx,
-                                        bottomPadding = dockBlock,
+                                        bottomPadding = 0.dp,
                                         onToggle = toggleSelection,
                                         onLongPress = startSelection,
                                         onRetry = retryPage,
@@ -299,40 +295,37 @@ internal fun AttachSheet(
                                     onClick = { leave { onSendMedia(selection) } },
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
-                                        .padding(end = DockInset, bottom = dockBlock + 12.dp),
+                                        .padding(end = DockInset, bottom = 12.dp),
                                 )
                             }
-                            AttachDock(
-                                current = current,
-                                canSendPhotos = canSendPhotos,
-                                canSendFiles = canSendFiles,
-                                onSelectGallery = { body = AttachBody.Gallery.name },
-                                onPickFile = { leave(onPickFile) },
-                                onPickArchive = onPickArchive?.let { action -> { leave(action) } },
-                                onSendLocation = { leave(onSendLocation) },
-                                onCreatePoll = onCreatePoll?.let { action -> { leave(action) } },
-                                canSendLocation = canSendLocation,
-                                onCreateChecklist = onCreateChecklist?.let { action ->
-                                    {
-                                        leave(
-                                            action
-                                        )
-                                    }
-                                },
-                                onSendContact = onSendContact?.let { action -> { leave(action) } },
-                                onToggleRich = onToggleRich?.let { action -> { leave(action) } },
-                                richSelected = richSelected,
-                                onOpenCamera = onOpenCamera?.let { action -> { leave(action) } },
-                                onRecord = onRecord?.let { action -> { leave(action) } },
-                                onCreateSticker = onCreateSticker?.let { action ->
-                                    { leave(action) }
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .onSizeChanged { dockHeightPx = it.height }
-                                    .blockSheetDrag(),
-                            )
                         }
+                        AttachDock(
+                            current = current,
+                            canSendPhotos = canSendPhotos,
+                            canSendFiles = canSendFiles,
+                            onSelectGallery = { body = AttachBody.Gallery.name },
+                            onPickFile = { leave(onPickFile) },
+                            onPickArchive = onPickArchive?.let { action -> { leave(action) } },
+                            onSendLocation = { leave(onSendLocation) },
+                            onCreatePoll = onCreatePoll?.let { action -> { leave(action) } },
+                            canSendLocation = canSendLocation,
+                            onCreateChecklist = onCreateChecklist?.let { action ->
+                                {
+                                    leave(
+                                        action
+                                    )
+                                }
+                            },
+                            onSendContact = onSendContact?.let { action -> { leave(action) } },
+                            onToggleRich = onToggleRich?.let { action -> { leave(action) } },
+                            richSelected = richSelected,
+                            onOpenCamera = onOpenCamera?.let { action -> { leave(action) } },
+                            onRecord = onRecord?.let { action -> { leave(action) } },
+                            onCreateSticker = onCreateSticker?.let { action ->
+                                { leave(action) }
+                            },
+                            modifier = Modifier.blockSheetDrag(),
+                        )
                     }
                 }
             }

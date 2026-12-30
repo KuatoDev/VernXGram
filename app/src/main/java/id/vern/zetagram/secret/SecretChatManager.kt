@@ -679,11 +679,8 @@ class SecretChatManager internal constructor(
             is Outcome.Ok -> Outcome.Ok(result.value.sets.filter { !it.isEmoji })
         }
 
-    override suspend fun stickerDocuments(pack: StickerPack): Outcome<List<Long>> =
-        when (val result = client.getStickerSet(pack.id, pack.accessHash)) {
-            is Outcome.Err -> result
-            is Outcome.Ok -> Outcome.Ok(result.value.previewDocumentIds)
-        }
+    override suspend fun stickerPackDetail(pack: StickerPack): Outcome<StickerPack> =
+        client.getStickerSet(pack.id, pack.accessHash)
 
     private fun copyIntoMediaDir(filePath: String, fileName: String): File? {
         val dir = mediaDir ?: return null
