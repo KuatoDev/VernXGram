@@ -138,11 +138,16 @@ fun Modifier.navSharedBounds(
         .map { it.value }
     val rank = ranked.indexOfFirst { it.id === owner }
     val top = ranked.firstOrNull()
-    val second = ranked.getOrNull(1)
+    // The top owner always keeps the real key, even while every copy is
+    // inactive (the retained list parked under another chat). Dropping it
+    // to a private key then and taking the real key back on return
+    // re-registered the element against the shared state retained from
+    // its last morph, flashing the previous chat's avatar and title at
+    // the old top-bar bounds over the revealed list. Only the second
+    // owner is conditional: it holds the real key solely as the other
+    // half of an active/inactive pair.
     val realKey = when {
-        ranked.size == 1 -> true
-        rank == 0 && active -> true
-        rank == 0 && second?.active == true -> true
+        rank == 0 -> true
         rank == 1 && active && top?.active == false -> true
         rank == 1 && !active && top?.active == true -> true
         else -> false

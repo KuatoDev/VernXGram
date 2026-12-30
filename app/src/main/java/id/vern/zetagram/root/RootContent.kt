@@ -43,7 +43,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -219,17 +218,19 @@ private fun RootPlaybackContent(
     MessagePlaybackLifecycle(playbackSession)
     val home =
         (currentStack.items.firstOrNull { it.instance is RootComponent.Child.Home }?.instance as? RootComponent.Child.Home)?.component
-    // Derived once per stack change instead of two list scans on every recomposition.
-    val dialogEntry by remember {
-        derivedStateOf { currentStack.items.lastOrNull { it.instance is RootComponent.Child.Dialog } }
-    }
-    val selectedChatId by remember {
-        derivedStateOf {
-            (currentStack.items.lastOrNull {
-                it.configuration is RootComponent.Config.Dialog
-            }?.configuration as? RootComponent.Config.Dialog)?.chatId
-        }
-    }
+    // Read straight from the current stack. A remembered derivedStateOf
+    // here captured the first stack it was composed with (the parameter is
+    // not snapshot state, so it never recalculated): a dialog present in
+    // that first stack stayed the "covered" dialog forever, rendering its
+    // chatroom under Children above the parked chat list, so returning
+    // from any later chat flashed the first chatroom around the exiting
+    // screen until the list was raised again.
+    val dialogEntry =
+        currentStack.items.lastOrNull { it.instance is RootComponent.Child.Dialog }
+    val selectedChatId =
+        (currentStack.items.lastOrNull {
+            it.configuration is RootComponent.Config.Dialog
+        }?.configuration as? RootComponent.Config.Dialog)?.chatId
     val homeState = rememberSaveableStateHolder()
     val recipient by rememberUpdatedState((currentStack.active.instance as? RootComponent.Child.Recipients)?.component)
     val homeContent = remember {
