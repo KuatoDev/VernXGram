@@ -27,6 +27,7 @@ interface WallpaperStore : Store<WallpaperStore.Intent, WallpaperStore.State, No
         val error: Boolean = false,
         val previews: Map<Long, File> = emptyMap(),
         val failedPreviews: Set<Long> = emptySet(),
+        val previewErrors: Map<Long, String> = emptyMap(),
     )
 }
 
@@ -44,9 +45,9 @@ internal class WallpaperStoreFactory(
                     Msg.Failed -> copy(loading = false, error = true)
                     Msg.Stopped -> copy(loading = false)
                     is Msg.Loaded -> copy(wallpapers = msg.wallpapers, loading = msg.refreshing, error = false)
-                    is Msg.Preview -> copy(previews = previews + (msg.id to msg.file), failedPreviews = failedPreviews - msg.id)
-                    is Msg.PreviewFailed -> copy(failedPreviews = failedPreviews + msg.id)
-                    is Msg.PreviewLoading -> copy(failedPreviews = failedPreviews - msg.id)
+                    is Msg.Preview -> copy(previews = previews + (msg.id to msg.file), failedPreviews = failedPreviews - msg.id, previewErrors = previewErrors - msg.id)
+                    is Msg.PreviewFailed -> copy(failedPreviews = failedPreviews + msg.id, previewErrors = previewErrors + (msg.id to msg.message))
+                    is Msg.PreviewLoading -> copy(failedPreviews = failedPreviews - msg.id, previewErrors = previewErrors - msg.id)
                 }
             },
         ) {}
@@ -58,7 +59,7 @@ internal class WallpaperStoreFactory(
         data class Loaded(val wallpapers: List<Wallpaper>, val refreshing: Boolean) : Msg
         data class Preview(val id: Long, val file: File) : Msg
         data class PreviewLoading(val id: Long) : Msg
-        data class PreviewFailed(val id: Long) : Msg
+        data class PreviewFailed(val id: Long, val message: String) : Msg
     }
 
     private inner class Executor : CoroutineExecutor<WallpaperStore.Intent, Nothing, WallpaperStore.State, Msg, Nothing>() {
@@ -113,10 +114,10 @@ internal class WallpaperStoreFactory(
                 try {
                     when (val result = permits.withPermit { repo.preview(wallpaper) }) {
                         is Outcome.Ok -> dispatch(Msg.Preview(id, result.value))
-                        is Outcome.Err -> dispatch(Msg.PreviewFailed(id))
+                        is Outcome.Err -> dispatch(Msg.PreviewFailed(id, result.message))
                     }
                 } catch (cancel: CancellationException) { throw cancel }
-                catch (_: Exception) { dispatch(Msg.PreviewFailed(id)) }
+                catch (error: Exception) { dispatch(Msg.PreviewFailed(id, error.message ?: error.javaClass.simpleName)) }
                 finally {
                     if (previews[id] === kotlinx.coroutines.currentCoroutineContext()[Job]) previews.remove(id)
                 }

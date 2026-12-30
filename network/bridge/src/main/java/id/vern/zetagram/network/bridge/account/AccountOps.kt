@@ -4,7 +4,6 @@ import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.models.AuthState
 import id.vern.zetagram.core.models.ChatThemeOption
 import id.vern.zetagram.core.models.PeerId
-import id.vern.zetagram.core.models.TelegramTheme
 import id.vern.zetagram.core.models.TwoStepState
 
 interface AccountOps {
@@ -50,21 +49,6 @@ interface AccountOps {
         firstName: String,
         lastName: String,
     ): Outcome<AuthState.Authorized> = Outcome.Err("unsupported")
-
-    suspend fun getThemes(): Outcome<List<TelegramTheme>> = Outcome.Err("unsupported")
-
-    suspend fun installTheme(id: Long, accessHash: Long, dark: Boolean): Outcome<Unit> =
-        Outcome.Err("unsupported")
-
-    suspend fun saveTheme(id: Long, accessHash: Long, unsave: Boolean): Outcome<Unit> =
-        Outcome.Err("unsupported")
-
-    suspend fun createTheme(
-        title: String,
-        slug: String,
-        accentColor: Int,
-        dark: Boolean,
-    ): Outcome<TelegramTheme> = Outcome.Err("unsupported")
 
     suspend fun getChatThemes(): Outcome<List<ChatThemeOption>> = Outcome.Err("unsupported")
 

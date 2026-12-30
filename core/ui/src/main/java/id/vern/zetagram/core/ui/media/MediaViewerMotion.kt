@@ -6,12 +6,9 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import id.vern.zetagram.core.common.AccountLocalSettings
 
 /** Viewer motion preference. False snaps transitions to their target state. */
 val LocalMediaViewerMotion = staticCompositionLocalOf { true }
@@ -22,8 +19,6 @@ val LocalMediaViewerMotion = staticCompositionLocalOf { true }
  */
 @Composable
 fun mediaViewerMotionEnabled(): Boolean {
-    val accountLocal by AccountLocalSettings.state.collectAsState()
-    if (!accountLocal.animations) return false
     if (!LocalMediaViewerMotion.current) return false
     val context = LocalContext.current
     return remember(context) { animationsAllowed(context) }

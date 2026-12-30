@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import id.vern.zetagram.core.ui.components.AppModalSheet
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import id.vern.zetagram.core.ui.components.verticalScrollWithFadingEdges
@@ -48,9 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.common.home.ChatHomeShortcut
@@ -622,6 +626,12 @@ private fun WallpaperGridTile(
     }
 }
 
+// Every visible tile used to launch its own full document download and
+// 1080x1920 render at once; the grid flooded the media lanes and memory
+// and every preview failed. The Settings wallpaper grid already bounds
+// the same work to two at a time.
+private val WallpaperPreviewPermits = Semaphore(2)
+
 /** Real rendered preview of one server wallpaper, cached on disk. */
 @Composable
 private fun WallpaperPreviewImage(
@@ -631,10 +641,10 @@ private fun WallpaperPreviewImage(
 ) {
     val context = LocalContext.current
     var preview by remember(wallpaper.id) { mutableStateOf<java.io.File?>(null) }
-    var failed by remember(wallpaper.id) { mutableStateOf(false) }
+    var failure by remember(wallpaper.id) { mutableStateOf<String?>(null) }
     var retryKey by remember(wallpaper.id) { mutableStateOf(0) }
     LaunchedEffect(wallpaper.id, retryKey) {
-        failed = false
+        failure = null
         val directory = java.io.File(context.cacheDir, "wallpapers/chat")
         val digest = withContext(Dispatchers.IO) {
             directory.mkdirs()
@@ -660,32 +670,49 @@ private fun WallpaperPreviewImage(
             null
         }
         try {
-            if (document != null &&
-                !withContext(Dispatchers.IO) { document.isFile && document.length() > 0 }
-            ) {
-                when (
-                    val result = component.client.downloadWallpaper(
-                        wallpaper,
-                        document.absolutePath,
-                    )
-                ) {
-                    is Outcome.Err -> {
-                        failed = true
-                        return@LaunchedEffect
+            WallpaperPreviewPermits.withPermit {
+                if (document != null) {
+                    // The document is transient and deleted below; a leftover
+                    // is a partial from a cancelled download and must never
+                    // skip the download or be rendered on retry.
+                    withContext(Dispatchers.IO) { document.delete() }
+                    when (
+                        val result = component.client.downloadWallpaper(
+                            wallpaper,
+                            document.absolutePath,
+                        )
+                    ) {
+                        is Outcome.Err -> {
+                            failure = result.message
+                            return@withPermit
+                        }
+                        is Outcome.Ok -> Unit
                     }
-                    is Outcome.Ok -> Unit
+                    if (!withContext(Dispatchers.IO) {
+                            document.isFile && document.length() > 0
+                        }
+                    ) {
+                        failure = "Wallpaper download returned an empty file"
+                        return@withPermit
+                    }
+                }
+                withContext(Dispatchers.IO) {
+                    renderWallpaper(wallpaper, document, image)
+                }
+                if (withContext(Dispatchers.IO) { image.isFile && image.length() > 0 }) {
+                    preview = image
+                } else {
+                    failure = "Wallpaper preview render produced no image"
                 }
             }
-            withContext(Dispatchers.IO) {
-                renderWallpaper(wallpaper, document, image)
-            }
-            preview = image
         } catch (cancel: kotlinx.coroutines.CancellationException) {
             throw cancel
-        } catch (_: Exception) {
-            failed = true
+        } catch (error: Exception) {
+            failure = error.message ?: error.javaClass.simpleName
         } finally {
-            withContext(Dispatchers.IO) { document?.delete() }
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                document?.delete()
+            }
         }
     }
     Box(
@@ -696,17 +723,34 @@ private fun WallpaperPreviewImage(
         contentAlignment = Alignment.Center,
     ) {
         val file = preview
+        val error = failure
         when {
             file != null -> AsyncImage(
-                model = file,
+                model = remember(context, file) {
+                    ImageRequest.Builder(context)
+                        .data(file)
+                        .size(360, 640)
+                        .build()
+                },
                 contentDescription = label,
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(),
                 contentScale = ContentScale.Crop,
             )
-            failed -> TextButton(onClick = { retryKey++ }) {
-                Text(stringResource(R.string.dialog_wallpaper_preview_retry))
+            error != null -> Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            ) {
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                )
+                TextButton(onClick = { retryKey++ }) {
+                    Text(stringResource(R.string.dialog_wallpaper_preview_retry))
+                }
             }
             else -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
         }

@@ -1764,20 +1764,3 @@ pub struct ChatThemeDto {
     pub gift_slug: Option<String>,
     pub gift_title: Option<String>,
 }
-
-pub type ThemeDto = mono_proto_client::account::ThemeDto;
-
-#[uniffi::remote(Record)]
-pub struct ThemeDto {
-    pub id: i64,
-    pub access_hash: i64,
-    pub slug: String,
-    pub title: String,
-    pub emoticon: Option<String>,
-    pub installs_count: Option<i32>,
-    pub creator: bool,
-    pub is_default: bool,
-    pub for_chat: bool,
-    pub accent_color: Option<i32>,
-    pub dark: bool,
-}

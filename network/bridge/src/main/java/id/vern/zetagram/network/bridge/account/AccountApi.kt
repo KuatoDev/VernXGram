@@ -5,7 +5,6 @@ import id.vern.zetagram.core.models.AuthSession
 import id.vern.zetagram.core.models.AuthState
 import id.vern.zetagram.core.models.ChatThemeOption
 import id.vern.zetagram.core.models.PeerId
-import id.vern.zetagram.core.models.TelegramTheme
 import id.vern.zetagram.core.models.TwoStepState
 import id.vern.zetagram.network.bridge.session.SessionCore
 
@@ -145,51 +144,6 @@ internal class AccountApi(
         }
     }
 
-    override suspend fun getThemes(): Outcome<List<TelegramTheme>> {
-        when (val result = connected()) {
-            is Outcome.Err -> return result
-            is Outcome.Ok -> Unit
-        }
-        return core.rpcBackground("account.getThemes failed") { handle ->
-            core.native.getThemes(handle).map { it.toModel() }
-        }
-    }
-
-    override suspend fun installTheme(id: Long, accessHash: Long, dark: Boolean): Outcome<Unit> {
-        when (val result = connected()) {
-            is Outcome.Err -> return result
-            is Outcome.Ok -> Unit
-        }
-        return core.rpcWrite("account.installTheme failed") { handle ->
-            core.native.installTheme(handle, id, accessHash, dark)
-        }
-    }
-
-    override suspend fun saveTheme(id: Long, accessHash: Long, unsave: Boolean): Outcome<Unit> {
-        when (val result = connected()) {
-            is Outcome.Err -> return result
-            is Outcome.Ok -> Unit
-        }
-        return core.rpcWrite("account.saveTheme failed") { handle ->
-            core.native.saveTheme(handle, id, accessHash, unsave)
-        }
-    }
-
-    override suspend fun createTheme(
-        title: String,
-        slug: String,
-        accentColor: Int,
-        dark: Boolean,
-    ): Outcome<TelegramTheme> {
-        when (val result = connected()) {
-            is Outcome.Err -> return result
-            is Outcome.Ok -> Unit
-        }
-        return core.rpcWrite("account.createTheme failed") { handle ->
-            core.native.createTheme(handle, title, slug, accentColor, dark).toModel()
-        }
-    }
-
     override suspend fun getChatThemes(): Outcome<List<ChatThemeOption>> {
         when (val result = connected()) {
             is Outcome.Err -> return result
@@ -253,17 +207,3 @@ internal class AccountApi(
         }
     }
 }
-
-private fun uniffi.monogram_mtproto.ThemeDto.toModel() = TelegramTheme(
-    id = id,
-    accessHash = accessHash,
-    slug = slug,
-    title = title,
-    emoticon = emoticon,
-    installsCount = installsCount,
-    creator = creator,
-    isDefault = isDefault,
-    forChat = forChat,
-    accentColor = accentColor,
-    dark = dark,
-)

@@ -401,6 +401,34 @@ fn is_premium_sticker(doc: &mono_proto::latest::api::DocumentConstructor) -> boo
     })
 }
 
+/// Index the cover documents of one covered set so their preview ids are
+/// downloadable; without this the ids named by `covered_pack` have no
+/// native file location and every preview download fails.
+fn index_covered_documents(state: &mut ClientState, covered: &StickerSetCovered) {
+    match covered {
+        StickerSetCovered::StickerSetCovered(body) => {
+            if let Document::Document(doc) = body.cover.as_ref() {
+                index_document(state, doc);
+            }
+        }
+        StickerSetCovered::StickerSetMultiCovered(body) => {
+            for doc in vector_boxed_items(body.covers.as_ref()) {
+                if let Document::Document(doc) = doc {
+                    index_document(state, doc);
+                }
+            }
+        }
+        StickerSetCovered::StickerSetFullCovered(body) => {
+            for doc in vector_boxed_items(body.documents.as_ref()) {
+                if let Document::Document(doc) = doc {
+                    index_document(state, doc);
+                }
+            }
+        }
+        StickerSetCovered::StickerSetNoCovered(_) => {}
+    }
+}
+
 fn covered_pack(covered: &StickerSetCovered) -> ManagedStickerPackDto {
     let (set, previews, premium) = match covered {
         StickerSetCovered::StickerSetCovered(body) => {
@@ -712,9 +740,14 @@ pub fn get_trending_sticker_sets(
             MessagesGetFeaturedStickersRequest { hash: 0 },
         )?;
         match response {
-            MessagesFeaturedStickers::MessagesFeaturedStickers(body) => Ok(
-                vector_boxed_items(body.sets.as_ref()).map(covered_pack).collect(),
-            ),
+            MessagesFeaturedStickers::MessagesFeaturedStickers(body) => {
+                let sets: Vec<_> = vector_boxed_items(body.sets.as_ref()).collect();
+                for covered in sets.iter().copied() {
+                    index_covered_documents(state, covered);
+                }
+                persist(state)?;
+                Ok(sets.into_iter().map(covered_pack).collect())
+            }
             MessagesFeaturedStickers::MessagesFeaturedStickersNotModified(_) => Ok(Vec::new()),
         }
     })
@@ -742,8 +775,13 @@ pub fn get_archived_sticker_sets(
                 },
             )?;
             let MessagesArchivedStickers::MessagesArchivedStickers(body) = response;
+            let sets: Vec<_> = vector_boxed_items(body.sets.as_ref()).collect();
+            for covered in sets.iter().copied() {
+                index_covered_documents(state, covered);
+            }
+            persist(state)?;
             let page: Vec<ManagedStickerPackDto> =
-                vector_boxed_items(body.sets.as_ref()).map(covered_pack).collect();
+                sets.into_iter().map(covered_pack).collect();
             if page.is_empty() {
                 break;
             }

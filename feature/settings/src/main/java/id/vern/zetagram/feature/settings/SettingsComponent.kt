@@ -32,6 +32,7 @@ import id.vern.zetagram.core.common.push.PushRegistration
 import id.vern.zetagram.core.database.OfflineWarmup
 import id.vern.zetagram.core.database.SessionMetadataStore
 import id.vern.zetagram.core.models.PeerId
+import id.vern.zetagram.core.models.StickerPack
 import id.vern.zetagram.feature.settings.ui.ProxySession
 import id.vern.zetagram.network.bridge.MtprotoClient
 import id.vern.zetagram.network.bridge.MtprotoTransportMode
@@ -169,6 +170,30 @@ class SettingsComponent(
     val stickersGifs: StateFlow<StickersGifsStore.State> by lazy { stickersGifsStore.stateFlow }
 
     fun onStickersGifs(intent: StickersGifsStore.Intent) = stickersGifsStore.accept(intent)
+
+    private val packPreviewDocuments = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+
+    /**
+     * First real preview document of [pack], loading the full set once.
+     * Catalog rows (installed, emoji, trending, archived) carry at most a
+     * cover/thumb document id whose native file location was never
+     * indexed, so downloading it directly always failed and every row
+     * fell back to the generic icon. `messages.getStickerSet` indexes
+     * the pack documents natively, which makes the preview download
+     * work; the result is cached per pack for the component's life.
+     */
+    suspend fun stickerPackPreviewDocument(pack: StickerPack): Long? {
+        packPreviewDocuments[pack.id]?.let { return it }
+        val detail = when (val result = client.getStickerSet(pack.id, pack.accessHash)) {
+            is Outcome.Ok -> result.value
+            is Outcome.Err -> return null
+        }
+        val documentId = pack.previewDocumentIds.firstOrNull { it in detail.previewDocumentIds }
+            ?: detail.previewDocumentIds.firstOrNull()
+            ?: return null
+        packPreviewDocuments[pack.id] = documentId
+        return documentId
+    }
 
     private val wallpaperStore by lazy {
         instanceKeeper.getStore("wallpapers") {

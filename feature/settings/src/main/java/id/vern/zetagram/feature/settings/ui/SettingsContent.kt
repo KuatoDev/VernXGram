@@ -333,9 +333,6 @@ fun SettingsContent(
             stringResource(R.string.settings_account)
         }
 
-        SettingsPage.Themes -> {
-            stringResource(R.string.settings_theme_catalog)
-        }
     }
 
     AppScaffold(
@@ -885,12 +882,6 @@ fun SettingsContent(
                             )
                         }
 
-                        SettingsPage.Themes -> {
-                            ThemeCatalogSettings(
-                                component = component,
-                                innerPadding = innerPadding,
-                            )
-                        }
                     }
                 }
                 }
@@ -1071,7 +1062,6 @@ internal fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.NotificationExceptions -> "notifications:exceptions"
     SettingsPage.NotificationDebug -> "notifications:debug"
     SettingsPage.Account -> "account"
-    SettingsPage.Themes -> "themes"
 }
 
 private class MultiBackHandler(

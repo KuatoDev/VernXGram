@@ -982,8 +982,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_request_control(
     ): Int
-    external fun uniffi_monogram_mtproto_checksum_func_create_theme(
-    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_vpx_decoder(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_create_waveform(
@@ -1250,8 +1248,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_stories_archive(
     ): Int
-    external fun uniffi_monogram_mtproto_checksum_func_get_themes(
-    ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_two_step_email(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_get_two_step_state(
@@ -1277,8 +1273,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_init_passkey_login(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_init_passkey_registration(
-    ): Int
-    external fun uniffi_monogram_mtproto_checksum_func_install_theme(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_invite_channel_members(
     ): Int
@@ -1399,8 +1393,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_monogram_mtproto_checksum_func_save_cloud_draft(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_save_rich_cloud_draft(
-    ): Int
-    external fun uniffi_monogram_mtproto_checksum_func_save_theme(
     ): Int
     external fun uniffi_monogram_mtproto_checksum_func_search_call_history(
     ): Int
@@ -2115,8 +2107,6 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_request_control(uniffi_out_err: UniffiRustCallStatus,
     ): Long
-    external fun uniffi_monogram_mtproto_fn_func_create_theme(`handle`: Long,`title`: RustBuffer.ByValue,`slug`: RustBuffer.ByValue,`accentColor`: Int,`dark`: Byte,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_create_vpx_decoder(uniffi_out_err: UniffiRustCallStatus,
     ): Long
     external fun uniffi_monogram_mtproto_fn_func_create_waveform(`durationUs`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -2383,8 +2373,6 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_stories_archive(`handle`: Long,`peerId`: Long,`offsetId`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_monogram_mtproto_fn_func_get_themes(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
-    ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_two_step_email(`handle`: Long,`currentPassword`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_get_two_step_state(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -2411,8 +2399,6 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_init_passkey_registration(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_monogram_mtproto_fn_func_install_theme(`handle`: Long,`id`: Long,`accessHash`: Long,`dark`: Byte,uniffi_out_err: UniffiRustCallStatus,
-    ): Unit
     external fun uniffi_monogram_mtproto_fn_func_invite_channel_members(`handle`: Long,`chatId`: Long,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_monogram_mtproto_fn_func_is_authorized(`handle`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -2532,8 +2518,6 @@ internal object UniffiLib {
     external fun uniffi_monogram_mtproto_fn_func_save_cloud_draft(`handle`: Long,`draft`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_save_rich_cloud_draft(`handle`: Long,`draft`: RustBuffer.ByValue,`markdown`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
-    ): Unit
-    external fun uniffi_monogram_mtproto_fn_func_save_theme(`handle`: Long,`id`: Long,`accessHash`: Long,`unsave`: Byte,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_monogram_mtproto_fn_func_search_call_history(`handle`: Long,`missedOnly`: Byte,`offsetId`: Int,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -3474,9 +3458,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_request_control() and 0xFFFF) != 3332) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_monogram_mtproto_checksum_func_create_theme() and 0xFFFF) != 2800) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_create_vpx_decoder() and 0xFFFF) != 63512) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3876,9 +3857,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_stories_archive() and 0xFFFF) != 31296) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_monogram_mtproto_checksum_func_get_themes() and 0xFFFF) != 13982) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_monogram_mtproto_checksum_func_get_two_step_email() and 0xFFFF) != 43412) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3916,9 +3894,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_init_passkey_registration() and 0xFFFF) != 40051) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_monogram_mtproto_checksum_func_install_theme() and 0xFFFF) != 35135) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_invite_channel_members() and 0xFFFF) != 32818) {
@@ -4099,9 +4074,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_save_rich_cloud_draft() and 0xFFFF) != 64094) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_monogram_mtproto_checksum_func_save_theme() and 0xFFFF) != 64419) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_monogram_mtproto_checksum_func_search_call_history() and 0xFFFF) != 9718) {
@@ -15972,89 +15944,6 @@ public object FfiConverterTypeTextToolsConfigDto: FfiConverterRustBuffer<TextToo
 
 
 
-data class ThemeDto (
-    var `id`: kotlin.Long
-    ,
-    var `accessHash`: kotlin.Long
-    ,
-    var `slug`: kotlin.String
-    ,
-    var `title`: kotlin.String
-    ,
-    var `emoticon`: kotlin.String?
-    ,
-    var `installsCount`: kotlin.Int?
-    ,
-    var `creator`: kotlin.Boolean
-    ,
-    var `isDefault`: kotlin.Boolean
-    ,
-    var `forChat`: kotlin.Boolean
-    ,
-    var `accentColor`: kotlin.Int?
-    ,
-    var `dark`: kotlin.Boolean
-
-){
-
-
-
-
-
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeThemeDto: FfiConverterRustBuffer<ThemeDto> {
-    override fun read(buf: ByteBuffer): ThemeDto {
-        return ThemeDto(
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterOptionalInt.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterOptionalInt.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: ThemeDto) = (
-            FfiConverterLong.allocationSize(value.`id`) +
-            FfiConverterLong.allocationSize(value.`accessHash`) +
-            FfiConverterString.allocationSize(value.`slug`) +
-            FfiConverterString.allocationSize(value.`title`) +
-            FfiConverterOptionalString.allocationSize(value.`emoticon`) +
-            FfiConverterOptionalInt.allocationSize(value.`installsCount`) +
-            FfiConverterBoolean.allocationSize(value.`creator`) +
-            FfiConverterBoolean.allocationSize(value.`isDefault`) +
-            FfiConverterBoolean.allocationSize(value.`forChat`) +
-            FfiConverterOptionalInt.allocationSize(value.`accentColor`) +
-            FfiConverterBoolean.allocationSize(value.`dark`)
-    )
-
-    override fun write(value: ThemeDto, buf: ByteBuffer) {
-            FfiConverterLong.write(value.`id`, buf)
-            FfiConverterLong.write(value.`accessHash`, buf)
-            FfiConverterString.write(value.`slug`, buf)
-            FfiConverterString.write(value.`title`, buf)
-            FfiConverterOptionalString.write(value.`emoticon`, buf)
-            FfiConverterOptionalInt.write(value.`installsCount`, buf)
-            FfiConverterBoolean.write(value.`creator`, buf)
-            FfiConverterBoolean.write(value.`isDefault`, buf)
-            FfiConverterBoolean.write(value.`forChat`, buf)
-            FfiConverterOptionalInt.write(value.`accentColor`, buf)
-            FfiConverterBoolean.write(value.`dark`, buf)
-    }
-}
-
-
-
 data class TranscriptionDto (
     var `text`: kotlin.String
     ,
@@ -21551,34 +21440,6 @@ public object FfiConverterSequenceTypeTextToolTextDto: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeThemeDto: FfiConverterRustBuffer<List<ThemeDto>> {
-    override fun read(buf: ByteBuffer): List<ThemeDto> {
-        val len = buf.getInt()
-        return List<ThemeDto>(len) {
-            FfiConverterTypeThemeDto.read(buf)
-        }
-    }
-
-    override fun allocationSize(value: List<ThemeDto>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeThemeDto.allocationSize(it) }.sum()
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<ThemeDto>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterTypeThemeDto.write(it, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
 public object FfiConverterSequenceTypeUpdateBatchDto: FfiConverterRustBuffer<List<UpdateBatchDto>> {
     override fun read(buf: ByteBuffer): List<UpdateBatchDto> {
         val len = buf.getInt()
@@ -23840,22 +23701,6 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
     }
 
 
-    @Throws(MtprotoException::class) fun `createTheme`(`handle`: kotlin.ULong, `title`: kotlin.String, `slug`: kotlin.String, `accentColor`: kotlin.Int, `dark`: kotlin.Boolean): ThemeDto {
-            return FfiConverterTypeThemeDto.lift(
-    uniffiRustCallWithError(MtprotoException) { _status ->
-    UniffiLib.uniffi_monogram_mtproto_fn_func_create_theme(
-
-
-        FfiConverterULong.lower(`handle`),
-        FfiConverterString.lower(`title`),
-        FfiConverterString.lower(`slug`),
-        FfiConverterInt.lower(`accentColor`),
-        FfiConverterBoolean.lower(`dark`),_status)
-}
-    )
-    }
-
-
     @Throws(MtprotoException::class) fun `createVpxDecoder`(): kotlin.ULong {
             return FfiConverterULong.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -25743,18 +25588,6 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
     }
 
 
-    @Throws(MtprotoException::class) fun `getThemes`(`handle`: kotlin.ULong): List<ThemeDto> {
-            return FfiConverterSequenceTypeThemeDto.lift(
-    uniffiRustCallWithError(MtprotoException) { _status ->
-    UniffiLib.uniffi_monogram_mtproto_fn_func_get_themes(
-
-
-        FfiConverterULong.lower(`handle`),_status)
-}
-    )
-    }
-
-
     @Throws(MtprotoException::class) fun `getTwoStepEmail`(`handle`: kotlin.ULong, `currentPassword`: kotlin.String): kotlin.String? {
             return FfiConverterOptionalString.lift(
     uniffiRustCallWithError(MtprotoException) { _status ->
@@ -25933,20 +25766,6 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
 }
     )
     }
-
-
-    @Throws(MtprotoException::class) fun `installTheme`(`handle`: kotlin.ULong, `id`: kotlin.Long, `accessHash`: kotlin.Long, `dark`: kotlin.Boolean)
-        =
-    uniffiRustCallWithError(MtprotoException) { _status ->
-    UniffiLib.uniffi_monogram_mtproto_fn_func_install_theme(
-
-
-        FfiConverterULong.lower(`handle`),
-        FfiConverterLong.lower(`id`),
-        FfiConverterLong.lower(`accessHash`),
-        FfiConverterBoolean.lower(`dark`),_status)
-}
-
 
 
         /**
@@ -26782,20 +26601,6 @@ public object FfiConverterSequenceSequenceDouble: FfiConverterRustBuffer<List<Li
         FfiConverterULong.lower(`handle`),
         FfiConverterTypeCloudDraft.lower(`draft`),
         FfiConverterString.lower(`markdown`),_status)
-}
-
-
-
-    @Throws(MtprotoException::class) fun `saveTheme`(`handle`: kotlin.ULong, `id`: kotlin.Long, `accessHash`: kotlin.Long, `unsave`: kotlin.Boolean)
-        =
-    uniffiRustCallWithError(MtprotoException) { _status ->
-    UniffiLib.uniffi_monogram_mtproto_fn_func_save_theme(
-
-
-        FfiConverterULong.lower(`handle`),
-        FfiConverterLong.lower(`id`),
-        FfiConverterLong.lower(`accessHash`),
-        FfiConverterBoolean.lower(`unsave`),_status)
 }
 
 

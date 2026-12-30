@@ -458,23 +458,6 @@ object MtprotoNativeUniFfi : MtprotoNative {
         lastName: String,
     ) = uniffi.monogram_mtproto.signUp(handle.toULong(), phone, phoneCodeHash, firstName, lastName)
 
-    override fun getThemes(handle: Long) =
-        uniffi.monogram_mtproto.getThemes(handle.toULong())
-
-    override fun installTheme(handle: Long, id: Long, accessHash: Long, dark: Boolean) =
-        uniffi.monogram_mtproto.installTheme(handle.toULong(), id, accessHash, dark)
-
-    override fun saveTheme(handle: Long, id: Long, accessHash: Long, unsave: Boolean) =
-        uniffi.monogram_mtproto.saveTheme(handle.toULong(), id, accessHash, unsave)
-
-    override fun createTheme(
-        handle: Long,
-        title: String,
-        slug: String,
-        accentColor: Int,
-        dark: Boolean,
-    ) = uniffi.monogram_mtproto.createTheme(handle.toULong(), title, slug, accentColor, dark)
-
     override fun getChatThemes(handle: Long) =
         uniffi.monogram_mtproto.getChatThemes(handle.toULong())
 

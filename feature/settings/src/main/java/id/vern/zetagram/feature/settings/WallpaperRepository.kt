@@ -59,13 +59,25 @@ internal class WallpaperRepository(private val directory: File, private val clie
         if (image.isFile && image.length() > 0) return@withContext Outcome.Ok(image)
         val document = if (wallpaper.documentId != null) File(directory, "$digest.document") else null
         try {
-            if (document != null && !document.isFile) {
+            if (document != null) {
+                // The document is transient and deleted below; a leftover is
+                // a partial from a cancelled download and must never be
+                // rendered or skip the download on retry.
+                document.delete()
                 when (val result = client.downloadWallpaper(wallpaper, document.absolutePath)) {
                     is Outcome.Err -> return@withContext result
                     is Outcome.Ok -> Unit
                 }
+                if (!document.isFile || document.length() == 0L) {
+                    return@withContext Outcome.Err(
+                        "Wallpaper download returned an empty file",
+                    )
+                }
             }
             renderWallpaper(wallpaper, document, image)
+            if (!image.isFile || image.length() == 0L) {
+                return@withContext Outcome.Err("Wallpaper preview render produced no image")
+            }
             Outcome.Ok(image)
         } finally {
             document?.delete()

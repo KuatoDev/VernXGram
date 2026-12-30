@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,6 +44,7 @@ import id.vern.zetagram.core.ui.FolderTagPalette
 import id.vern.zetagram.core.ui.components.ItemPosition
 import id.vern.zetagram.core.ui.components.SectionHeader
 import id.vern.zetagram.core.ui.components.SettingsCard
+import id.vern.zetagram.core.ui.components.SettingsGroupGap
 import id.vern.zetagram.core.ui.components.toUiMessage
 import id.vern.zetagram.feature.folders.R
 
@@ -121,6 +123,7 @@ internal fun FolderTagsAndSuggestedSection(
         }
         if (tags?.tagsEnabled == true) {
             folders.filter { it.id > 1 }.forEach { folder ->
+                Spacer(Modifier.height(SettingsGroupGap))
                 SettingsCard(position = ItemPosition.STANDALONE) {
                     Row(
                         modifier = Modifier
@@ -182,7 +185,10 @@ internal fun FolderTagsAndSuggestedSection(
         }
         if (suggested.isNotEmpty()) {
             SectionHeader(text = stringResource(R.string.folders_suggested_heading))
-            suggested.forEach { item ->
+            suggested.forEachIndexed { index, item ->
+                if (index > 0) {
+                    Spacer(Modifier.height(SettingsGroupGap))
+                }
                 SettingsCard(position = ItemPosition.STANDALONE) {
                     Row(
                         modifier = Modifier
@@ -191,12 +197,23 @@ internal fun FolderTagsAndSuggestedSection(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Folder,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.primary
+                                        .copy(alpha = 0.16f),
+                                    shape = CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Folder,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                         Spacer(Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

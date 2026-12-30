@@ -65,9 +65,6 @@ sealed interface SettingsPage {
     data object Account : SettingsPage
 
     @Serializable
-    data object Themes : SettingsPage
-
-    @Serializable
     data object Notifications : SettingsPage
 
     /** Notification rules for one peer kind: `users`, `chats` or `broadcasts`. */

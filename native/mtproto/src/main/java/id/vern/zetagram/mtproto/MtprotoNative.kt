@@ -189,23 +189,6 @@ interface MtprotoNative {
         lastName: String,
     ): AuthSignedIn = throw UnsupportedOperationException("sign up")
 
-    fun getThemes(handle: Long): List<uniffi.monogram_mtproto.ThemeDto> =
-        throw UnsupportedOperationException("themes")
-
-    fun installTheme(handle: Long, id: Long, accessHash: Long, dark: Boolean): Unit =
-        throw UnsupportedOperationException("themes")
-
-    fun saveTheme(handle: Long, id: Long, accessHash: Long, unsave: Boolean): Unit =
-        throw UnsupportedOperationException("themes")
-
-    fun createTheme(
-        handle: Long,
-        title: String,
-        slug: String,
-        accentColor: Int,
-        dark: Boolean,
-    ): uniffi.monogram_mtproto.ThemeDto = throw UnsupportedOperationException("themes")
-
     fun getChatThemes(handle: Long): List<uniffi.monogram_mtproto.ChatThemeDto> =
         throw UnsupportedOperationException("chat themes")
 

@@ -10,12 +10,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import id.vern.zetagram.core.common.AccountLocalSettings
 import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.models.Chat
 import id.vern.zetagram.core.models.ChatThemeOption
 import id.vern.zetagram.core.models.PeerId
-import id.vern.zetagram.core.models.TelegramTheme
 import id.vern.zetagram.core.models.TwoStepState
 import id.vern.zetagram.core.models.Wallpaper
 import id.vern.zetagram.network.bridge.DialogOffset
@@ -25,7 +23,7 @@ interface AccountStore : Store<AccountStore.Intent, AccountStore.State, Nothing>
     sealed interface Intent {
         data object Refresh : Intent
 
-        data object RefreshThemes : Intent
+        data object RefreshChatThemes : Intent
 
         data class UpdateTwoStep(
             val currentPassword: String?,
@@ -43,17 +41,6 @@ interface AccountStore : Store<AccountStore.Intent, AccountStore.State, Nothing>
         data class SendChangePhoneCode(val phone: String) : Intent
 
         data class ChangePhone(val phone: String, val code: String) : Intent
-
-        data class InstallTheme(val theme: TelegramTheme) : Intent
-
-        data class SaveTheme(val theme: TelegramTheme, val unsave: Boolean) : Intent
-
-        data class CreateTheme(
-            val title: String,
-            val slug: String,
-            val accentColor: Int,
-            val dark: Boolean,
-        ) : Intent
 
         data class SetChatTheme(
             val chatId: PeerId,
@@ -77,8 +64,6 @@ interface AccountStore : Store<AccountStore.Intent, AccountStore.State, Nothing>
 
         data object ClearInvite : Intent
 
-        data object ConsumeAppliedTheme : Intent
-
         data object ClearExport : Intent
 
         /** Local UI outcome (file write/read) surfaced like a store message. */
@@ -98,7 +83,6 @@ interface AccountStore : Store<AccountStore.Intent, AccountStore.State, Nothing>
         val twoStepEmail: String? = null,
         val ttlDays: Int? = null,
         val changePhoneHash: String? = null,
-        val themes: List<TelegramTheme> = emptyList(),
         val chatThemes: List<ChatThemeOption> = emptyList(),
         val chats: List<Chat> = emptyList(),
         /** The last full chat-list load failed; [chats] may be missing entries. */
@@ -111,9 +95,6 @@ interface AccountStore : Store<AccountStore.Intent, AccountStore.State, Nothing>
         val inviteNeedsCreate: PeerId? = null,
         val exportJson: String? = null,
         val exportTruncated: Boolean = false,
-        /** Set only after the server confirms install/create (Outcome.Ok). */
-        val appliedThemeDark: Boolean? = null,
-        val appliedThemeAccent: Int? = null,
     )
 }
 
@@ -147,10 +128,6 @@ internal class AccountStoreFactory(
                     dispatch(state().copy(message = null, error = null))
                 AccountStore.Intent.ClearInvite ->
                     dispatch(state().copy(inviteLink = null, inviteNeedsCreate = null))
-                AccountStore.Intent.ConsumeAppliedTheme ->
-                    dispatch(
-                        state().copy(appliedThemeDark = null, appliedThemeAccent = null),
-                    )
                 AccountStore.Intent.ClearExport ->
                     dispatch(state().copy(exportJson = null, exportTruncated = false))
                 is AccountStore.Intent.LocalMessage ->
@@ -161,7 +138,6 @@ internal class AccountStoreFactory(
             }
             if (intent == AccountStore.Intent.DismissMessage ||
                 intent == AccountStore.Intent.ClearInvite ||
-                intent == AccountStore.Intent.ConsumeAppliedTheme ||
                 intent == AccountStore.Intent.ClearExport ||
                 intent is AccountStore.Intent.LocalMessage ||
                 intent is AccountStore.Intent.LocalError
@@ -173,7 +149,7 @@ internal class AccountStoreFactory(
                     dispatch(state().copy(loading = true, error = null))
                     when (intent) {
                         AccountStore.Intent.Refresh -> refresh()
-                        AccountStore.Intent.RefreshThemes -> refreshThemes()
+                        AccountStore.Intent.RefreshChatThemes -> refreshChatThemes()
                         is AccountStore.Intent.UpdateTwoStep ->
                             when (
                                 val result = client.updateTwoStep(
@@ -251,88 +227,6 @@ internal class AccountStoreFactory(
                                 }
                             }
                         }
-                        is AccountStore.Intent.InstallTheme ->
-                            when (
-                                val result = client.installTheme(
-                                    intent.theme.id,
-                                    intent.theme.accessHash,
-                                    intent.theme.dark,
-                                )
-                            ) {
-                                is Outcome.Ok ->
-                                    dispatch(
-                                        state().copy(
-                                            message = "theme_installed",
-                                            appliedThemeDark = intent.theme.dark,
-                                            appliedThemeAccent = intent.theme.accentColor,
-                                        ),
-                                    )
-                                is Outcome.Err -> failure(result)
-                            }
-                        is AccountStore.Intent.SaveTheme ->
-                            when (
-                                val result = client.saveTheme(
-                                    intent.theme.id,
-                                    intent.theme.accessHash,
-                                    intent.unsave,
-                                )
-                            ) {
-                                is Outcome.Ok -> {
-                                    // The server catalog carries no saved flag,
-                                    // so the bookmark is a device-local mirror
-                                    // flipped only after the server confirms.
-                                    AccountLocalSettings.setThemeSaved(
-                                        intent.theme.id,
-                                        saved = !intent.unsave,
-                                    )
-                                    dispatch(
-                                        state().copy(
-                                            message = if (intent.unsave) {
-                                                "theme_unsaved"
-                                            } else {
-                                                "theme_saved"
-                                            },
-                                        ),
-                                    )
-                                }
-                                is Outcome.Err -> failure(result)
-                            }
-                        is AccountStore.Intent.CreateTheme ->
-                            when (
-                                val result = client.createTheme(
-                                    intent.title,
-                                    intent.slug,
-                                    intent.accentColor,
-                                    intent.dark,
-                                )
-                            ) {
-                                is Outcome.Ok -> {
-                                    val created = result.value
-                                    dispatch(
-                                        state().copy(
-                                            themes = listOf(created) + state().themes,
-                                            message = "theme_created",
-                                        ),
-                                    )
-                                    when (
-                                        val installed = client.installTheme(
-                                            created.id,
-                                            created.accessHash,
-                                            created.dark,
-                                        )
-                                    ) {
-                                        is Outcome.Ok -> dispatch(
-                                            state().copy(
-                                                appliedThemeDark = created.dark,
-                                                appliedThemeAccent =
-                                                    created.accentColor ?: intent.accentColor,
-                                            ),
-                                        )
-                                        is Outcome.Err -> failure(installed)
-                                    }
-                                }
-                                is Outcome.Err -> failure(result)
-                            }
                         is AccountStore.Intent.SetChatTheme ->
                             when (
                                 val result =
@@ -405,7 +299,6 @@ internal class AccountStoreFactory(
                         is AccountStore.Intent.ExportData -> exportData(intent.chatId)
                         AccountStore.Intent.DismissMessage,
                         AccountStore.Intent.ClearInvite,
-                        AccountStore.Intent.ConsumeAppliedTheme,
                         AccountStore.Intent.ClearExport,
                         is AccountStore.Intent.LocalMessage,
                         is AccountStore.Intent.LocalError -> Unit
@@ -427,11 +320,7 @@ internal class AccountStoreFactory(
             loadChats()
         }
 
-        private suspend fun refreshThemes() {
-            when (val result = client.getThemes()) {
-                is Outcome.Ok -> dispatch(state().copy(themes = result.value))
-                is Outcome.Err -> failure(result)
-            }
+        private suspend fun refreshChatThemes() {
             when (val result = client.getChatThemes()) {
                 is Outcome.Ok -> dispatch(state().copy(chatThemes = result.value))
                 is Outcome.Err -> failure(result)

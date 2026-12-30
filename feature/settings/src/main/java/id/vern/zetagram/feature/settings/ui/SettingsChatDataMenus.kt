@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Animation
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.EmojiEmotions
@@ -36,7 +35,6 @@ import id.vern.zetagram.core.ui.components.SettingsCard
 import id.vern.zetagram.feature.settings.AccountStore
 import id.vern.zetagram.feature.settings.R
 import id.vern.zetagram.feature.settings.SettingsComponent
-import id.vern.zetagram.feature.settings.SettingsPage
 
 /**
  * Rows that belong to Chats / Data and Storage, not Account. They keep the
@@ -48,7 +46,7 @@ private enum class ChatMenuDialog { ChatTheme, Night }
 
 private enum class DataMenuDialog { KeepMedia, CallData }
 
-/** Theme catalog, chat theme, and auto night rows inside the Color theme card. */
+/** Chat theme and auto night rows inside the Color theme card. */
 @Composable
 internal fun ColorThemeMenuRows(component: SettingsComponent) {
     val state by component.account.collectAsStateWithLifecycle()
@@ -59,16 +57,9 @@ internal fun ColorThemeMenuRows(component: SettingsComponent) {
     LaunchedEffect(component) {
         AccountLocalSettings.install(context)
         component.onAccount(AccountStore.Intent.Refresh)
-        component.onAccount(AccountStore.Intent.RefreshThemes)
+        component.onAccount(AccountStore.Intent.RefreshChatThemes)
     }
 
-    SettingsCardDivider()
-    AccountRow(
-        icon = Icons.Outlined.Palette,
-        title = stringResource(R.string.settings_theme_catalog),
-        subtitle = stringResource(R.string.settings_theme_catalog_sub),
-        onClick = { component.openPage(SettingsPage.Themes) },
-    )
     SettingsCardDivider()
     AccountRow(
         icon = Icons.Outlined.Palette,
@@ -153,13 +144,6 @@ internal fun AppearanceMenuCard() {
             title = stringResource(R.string.settings_in_app_browser),
             checked = local.inAppBrowser,
             onCheckedChange = AccountLocalSettings::setInAppBrowser,
-        )
-        AccountDivider()
-        AccountSwitchRow(
-            icon = Icons.Outlined.Animation,
-            title = stringResource(R.string.settings_animations),
-            checked = local.animations,
-            onCheckedChange = AccountLocalSettings::setAnimations,
         )
         AccountDivider()
         AccountSwitchRow(

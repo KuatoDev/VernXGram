@@ -19,7 +19,6 @@ class SettingsSearchIndexTest {
         R.string.settings_notifications_sound to "Sound",
         R.string.settings_premium to "Telegram Premium",
         R.string.settings_archive to "Archive Settings",
-        R.string.settings_theme_catalog to "Theme catalog",
         R.string.settings_language to "Language",
         R.string.settings_large_emoji to "Large emoji",
         R.string.settings_save_to_gallery to "Save to gallery",
@@ -126,7 +125,6 @@ class SettingsSearchIndexTest {
     @Test
     fun relocatedMenusFindTheirNewPages() {
         val chats = mapOf(
-            "theme catalog" to R.string.settings_theme_catalog,
             "language" to R.string.settings_language,
             "large emoji" to R.string.settings_large_emoji,
         )

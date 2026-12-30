@@ -6,22 +6,15 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import id.vern.zetagram.core.common.AccountLocalSettings
 
 /**
- * The Animations toggle (AccountLocalSettings.animations), observed so flipping
- * it recomposes list motion at once. Reading state.value directly never
- * recomposed, so the toggle appeared dead for lists already on screen.
+ * Animations are always on; there is no setting that can turn list
+ * motion off.
  */
 @Composable
-fun animationsEnabled(): Boolean {
-    val local by AccountLocalSettings.state.collectAsStateWithLifecycle()
-    return local.animations
-}
+fun animationsEnabled(): Boolean = true
 
 /**
  * Stagger step per row, only for the first screenful: delay plus the 300ms
@@ -40,8 +33,7 @@ private fun placementSpring() = spring(
 
 /**
  * Staggered fade-in plus spring placement for one lazy row. The modifier is
- * always attached with the row's stable key; Animations off only nulls the
- * specs, which snaps placement and appearance with no stagger.
+ * always attached with the row's stable key.
  */
 @Composable
 fun LazyItemScope.listItemMotion(
@@ -63,7 +55,7 @@ fun LazyItemScope.listItemMotion(
 
 /**
  * Chat rows: staggered fade-in and spring placement, so a chat jumping to the
- * top on a new message glides instead of teleporting. Animations off snaps.
+ * top on a new message glides instead of teleporting.
  */
 @Composable
 fun LazyItemScope.chatListItemMotion(index: Int = 0): Modifier {

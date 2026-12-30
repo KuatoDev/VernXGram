@@ -586,6 +586,7 @@ fun FoldersEditorScreen(
         if (folder.id > 0 && accountUserId != null) {
             item(key = "icon-row") {
                 SettingsTile(
+                    modifier = Modifier.padding(top = SettingsGroupGap),
                     icon = currentFolderIcon.imageVector,
                     title = stringResource(R.string.folders_folder_icon_change),
                     iconColor = MaterialTheme.colorScheme.primary,

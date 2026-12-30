@@ -419,8 +419,21 @@ private fun TelegramWallpapers(component: SettingsComponent, onDismiss: () -> Un
                                     AsyncImage(previewRequest, label,
                                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 }
-                                "failed" -> IconButton(onClick = { component.onPreviewWallpaper(wallpaper) }) {
-                                    Icon(Icons.Outlined.Refresh, stringResource(R.string.settings_wallpaper_retry))
+                                "failed" -> Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                ) {
+                                    state.previewErrors[wallpaper.id]?.let { message ->
+                                        Text(
+                                            text = message,
+                                            color = MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        )
+                                    }
+                                    IconButton(onClick = { component.onPreviewWallpaper(wallpaper) }) {
+                                        Icon(Icons.Outlined.Refresh, stringResource(R.string.settings_wallpaper_retry))
+                                    }
                                 }
                                 else -> SettingsCircularLoading()
                             } }

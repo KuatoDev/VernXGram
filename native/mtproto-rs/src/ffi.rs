@@ -4713,42 +4713,6 @@ pub fn sign_up(
 }
 
 #[uniffi::export]
-pub fn get_themes(handle: u64) -> Result<Vec<crate::ThemeDto>, MtprotoError> {
-    mono_proto_client::account::get_themes(handle)
-}
-
-#[uniffi::export]
-pub fn install_theme(
-    handle: u64,
-    id: i64,
-    access_hash: i64,
-    dark: bool,
-) -> Result<(), MtprotoError> {
-    mono_proto_client::account::install_theme(handle, id, access_hash, dark)
-}
-
-#[uniffi::export]
-pub fn save_theme(
-    handle: u64,
-    id: i64,
-    access_hash: i64,
-    unsave: bool,
-) -> Result<(), MtprotoError> {
-    mono_proto_client::account::save_theme(handle, id, access_hash, unsave)
-}
-
-#[uniffi::export]
-pub fn create_theme(
-    handle: u64,
-    title: String,
-    slug: String,
-    accent_color: i32,
-    dark: bool,
-) -> Result<crate::ThemeDto, MtprotoError> {
-    mono_proto_client::account::create_theme(handle, title, slug, accent_color, dark)
-}
-
-#[uniffi::export]
 pub fn get_chat_themes(handle: u64) -> Result<Vec<crate::ChatThemeDto>, MtprotoError> {
     crate::chat_themes::get_chat_themes(handle)
 }

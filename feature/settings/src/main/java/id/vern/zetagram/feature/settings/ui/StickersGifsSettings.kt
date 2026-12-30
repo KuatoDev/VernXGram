@@ -71,6 +71,8 @@ import coil.compose.AsyncImage
 import id.vern.zetagram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.models.FavoriteSticker
@@ -537,8 +539,8 @@ private fun PackRow(
             iconColor = MaterialTheme.colorScheme.primary,
             leadingContent = {
                 PackPreview(
-                    documentId = pack.previewDocumentIds.firstOrNull(),
-                    mediaRepository = component.mediaRepository,
+                    component = component,
+                    pack = pack,
                 )
             },
             trailingContent = {
@@ -628,15 +630,57 @@ private fun packSubtitle(pack: StickerPack): String {
     return if (pack.shortName.isBlank()) count else "$count · ${pack.shortName}"
 }
 
+// Visible rows resolve their pack preview through the full-set load;
+// bound that work like the dialog picker bounds pack loads.
+private val PackPreviewPermits = Semaphore(3)
+
 @Composable
-private fun PackPreview(documentId: Long?, mediaRepository: MediaRepository?) {
+private fun PackPreview(component: SettingsComponent, pack: StickerPack) {
+    val mediaRepository = component.mediaRepository
+    var file by remember(mediaRepository, pack.id) { mutableStateOf<File?>(null) }
+    LaunchedEffect(mediaRepository, pack.id) {
+        val repo = mediaRepository ?: return@LaunchedEffect
+        suspend fun download(documentId: Long): File? {
+            repo.cachedFile("emoji:$documentId")?.let { return it }
+            val result = repo.ensureCustomEmoji(documentId, MediaPriority.THUMB)
+            return (result as? Outcome.Ok)?.value
+        }
+        pack.previewDocumentIds.firstOrNull()?.let { file = download(it) }
+        if (file == null) {
+            val documentId = PackPreviewPermits.withPermit {
+                component.stickerPackPreviewDocument(pack)
+            }
+            if (documentId != null) file = download(documentId)
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (file != null) {
+            EmojiStatusMark(file = file, size = 36.dp)
+        } else {
+            Icon(
+                Icons.Outlined.EmojiEmotions,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StickerPreview(documentId: Long?, mediaRepository: MediaRepository?) {
     var file by remember(mediaRepository, documentId) { mutableStateOf<File?>(null) }
     LaunchedEffect(mediaRepository, documentId) {
         val repo = mediaRepository ?: return@LaunchedEffect
         val id = documentId ?: return@LaunchedEffect
         file = repo.cachedFile("emoji:$id")
         if (file == null) {
-            val result = repo.ensureCustomEmoji(id, MediaPriority.IDLE)
+            val result = repo.ensureCustomEmoji(id, MediaPriority.THUMB)
             if (result is Outcome.Ok) file = result.value
         }
     }
@@ -734,7 +778,7 @@ private fun StickerGrid(
                     .padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PackPreview(
+                StickerPreview(
                     documentId = sticker.documentId,
                     mediaRepository = mediaRepository,
                 )

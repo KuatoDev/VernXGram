@@ -2,8 +2,6 @@ package id.vern.zetagram.core.ui.theme
 
 import android.app.Activity
 import android.os.Build
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -15,20 +13,14 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import id.vern.zetagram.core.common.AccountLocalSettings
 import id.vern.zetagram.core.ui.AccentPreset
 import id.vern.zetagram.core.ui.IncognitoKeyboard
-import id.vern.zetagram.core.ui.LocalAnimationsEnabled
-import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
 
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryDark,
@@ -133,27 +125,10 @@ fun MonogramTheme(
             else -> LightColorScheme.withAccent(accentPreset, dark = false)
         }
     }
-    // Animations setting: off snaps every Material 3 motion spec through
-    // the motion scheme and publishes LocalAnimationsEnabled so custom
-    // screen/panel transitions drop to no animation as well. The media
-    // loop local is published here too, so every render path (active
-    // dialog, expanded home, sheets) parks looping media when off;
-    // narrower providers may still hold loops for covered screens.
-    val animations by AccountLocalSettings.state.collectAsState()
-    val motionScheme = remember(animations.animations) {
-        if (animations.animations) {
-            MotionScheme.expressive()
-        } else {
-            object : MotionScheme {
-                override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = snap()
-                override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = snap()
-                override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = snap()
-                override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = snap()
-                override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = snap()
-                override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = snap()
-            }
-        }
-    }
+    // Animations are always on: the Aplikasi-HD expressive motion scheme
+    // is mandatory and no setting can snap it off. Looping media keeps
+    // its narrower providers for covered screens.
+    val motionScheme = MotionScheme.expressive()
     val typography = remember(fontWeightDelta, fontWidth, fontRoundness) {
         expressiveTypography(fontWeightDelta, fontWidth, fontRoundness)
     }
@@ -178,12 +153,7 @@ fun MonogramTheme(
         motionScheme = motionScheme,
     ) {
         IncognitoKeyboard {
-            CompositionLocalProvider(
-                LocalAnimationsEnabled provides animations.animations,
-                LocalMediaAnimationEnabled provides animations.animations,
-            ) {
-                content()
-            }
+            content()
         }
     }
 }

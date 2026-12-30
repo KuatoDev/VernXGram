@@ -201,7 +201,7 @@ internal fun AccountSettings(
                     SettingsSecondaryButton(
                         onClick = {
                             component.onAccount(AccountStore.Intent.Refresh)
-                            component.onAccount(AccountStore.Intent.RefreshThemes)
+                            component.onAccount(AccountStore.Intent.RefreshChatThemes)
                         },
                         enabled = !state.loading,
                     ) {
@@ -229,7 +229,7 @@ internal fun AccountSettings(
             SectionHeader(stringResource(R.string.settings_account_section_profile))
         }
         item(key = "account-qr") {
-            SettingsCard(position = ItemPosition.TOP) {
+            SettingsCard(position = ItemPosition.STANDALONE) {
                 AccountRow(
                     icon = Icons.Outlined.QrCode2,
                     title = stringResource(R.string.settings_account_qr),
@@ -456,10 +456,6 @@ internal fun accountMessageText(message: String): String = stringResource(
         "ttl_updated" -> R.string.settings_ttl_updated
         "change_phone_code_sent" -> R.string.settings_change_phone_code_sent
         "phone_changed" -> R.string.settings_phone_changed
-        "theme_installed" -> R.string.settings_theme_installed
-        "theme_saved" -> R.string.settings_theme_saved
-        "theme_unsaved" -> R.string.settings_theme_unsaved
-        "theme_created" -> R.string.settings_theme_created
         "chat_theme_set" -> R.string.settings_chat_theme_set
         "chat_wallpaper_set" -> R.string.settings_chat_wallpaper_set
         "history_imported" -> R.string.settings_history_imported

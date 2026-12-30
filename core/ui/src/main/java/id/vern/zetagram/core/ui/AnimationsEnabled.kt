@@ -26,24 +26,19 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 
 /**
- * Animations setting, provided by the theme root. Material 3 motion
- * specs already snap through the theme motion scheme; every custom
- * transition in the app goes through the App* wrappers below (or the
- * ifAnimations helpers) so turning Animations off really stops them:
- * visibility/content transitions become [EnterTransition.None] /
- * [ExitTransition.None] and value animations snap.
+ * Animations are always on: the Aplikasi-HD motion is mandatory and has
+ * no setting that can turn it off. Every custom transition goes through
+ * the App* wrappers below (or the ifAnimations helpers), which always
+ * run their real specs.
  */
-val LocalAnimationsEnabled = compositionLocalOf { true }
-
 @Composable
-fun animationsEnabled(): Boolean = LocalAnimationsEnabled.current
+fun animationsEnabled(): Boolean = true
 
 fun EnterTransition.ifAnimations(enabled: Boolean): EnterTransition =
     if (enabled) this else EnterTransition.None

@@ -46,7 +46,15 @@ internal class MediaApi(
             is Outcome.Ok -> Unit
         }
         AppLog.api("wallpaper download", "start")
-        return core.rpc("wallpaper download failed") { handle ->
+        // A wallpaper document is a media transfer, not a read RPC: it runs
+        // on the visible-media lane like every other document download, and
+        // one failed preview must not degrade the home session for the rest
+        // of the grid.
+        return core.rpc(
+            "wallpaper download failed",
+            DispatchClass.VISIBLE_MEDIA,
+            degradeHome = false,
+        ) { handle ->
             core.native.downloadWallpaper(handle, wallpaper.id, wallpaper.accessHash, destPath)
                 .also { AppLog.api("wallpaper download", "ok") }
         }

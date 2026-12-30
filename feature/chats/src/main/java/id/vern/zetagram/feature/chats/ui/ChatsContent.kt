@@ -1513,6 +1513,12 @@ fun ChatsContent(
                             .ifAnimations(animations),
                         modifier = Modifier.align(Alignment.BottomEnd),
                     ) {
+                        // Shadow room inside the AnimatedVisibility layer
+                        // bounds, which otherwise cut the FAB's 6.dp
+                        // elevation shadow at its top and start edges. The
+                        // FAB padding below compensates by the same 12.dp,
+                        // so the FAB keeps its exact position and size.
+                        Box(modifier = Modifier.padding(12.dp)) {
                         FloatingActionButton(
                             onClick = { contactsOpen = true },
                             shape = CircleShape,
@@ -1531,7 +1537,10 @@ fun ChatsContent(
                             ),
                             modifier = Modifier
                                 .navigationBarsPadding()
-                                .padding(end = 16.dp, bottom = fabBottom)
+                                .padding(
+                                    end = 4.dp,
+                                    bottom = (fabBottom - 12.dp).coerceAtLeast(0.dp),
+                                )
                                 // Diameter pinned to the floating bar/pill
                                 // height; the Material3 default is not
                                 // relied on for the shared top/bottom edge.
@@ -1541,6 +1550,7 @@ fun ChatsContent(
                                 imageVector = Icons.Outlined.Edit,
                                 contentDescription = stringResource(R.string.chats_new_message),
                             )
+                        }
                         }
                     }
                 }
@@ -2028,18 +2038,20 @@ private fun FloatingFolderBar(
                 // gap) on both sides: the bar or pill then centers on the
                 // screen itself, and its capped width keeps its end edge at
                 // least 12.dp clear of the FAB.
+                // Minus the 12.dp shadow room inside the bar/pill bounds,
+                // so the bar keeps its exact position and width.
                 .padding(
                     start = if (reserveFabSpace) {
-                        16.dp + FolderFloatingTabBarHeight + 12.dp
+                        16.dp + FolderFloatingTabBarHeight
                     } else {
-                        12.dp
+                        0.dp
                     },
                     end = if (reserveFabSpace) {
-                        16.dp + FolderFloatingTabBarHeight + 12.dp
+                        16.dp + FolderFloatingTabBarHeight
                     } else {
-                        12.dp
+                        0.dp
                     },
-                    bottom = FloatingBarBottomInset + miniPlayerPad,
+                    bottom = FloatingBarBottomInset + miniPlayerPad - 12.dp,
                 ),
     ) {
         Box(modifier = Modifier.align(Alignment.Center)) {
@@ -2149,14 +2161,20 @@ private fun CompactFolderPill(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val animations = animationsEnabled()
+    // Shadow room inside the animateContentSize bounds, as on the tab
+    // bar; the caller compensates its outer padding by the same 12.dp.
+    Box(
+        modifier = Modifier
+            .animateContentSize(
+                animationSpec = if (animations) {
+                    spring<IntSize>(dampingRatio = 0.85f, stiffness = 400f)
+                } else {
+                    snap<IntSize>()
+                },
+            )
+            .padding(12.dp),
+    ) {
     Surface(
-        modifier = Modifier.animateContentSize(
-            animationSpec = if (animations) {
-                spring<IntSize>(dampingRatio = 0.85f, stiffness = 400f)
-            } else {
-                snap<IntSize>()
-            },
-        ),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         // 6.dp tonal matches the compose FAB's elevation beside the pill, so
@@ -2230,6 +2248,7 @@ private fun CompactFolderPill(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
     }
 }
 

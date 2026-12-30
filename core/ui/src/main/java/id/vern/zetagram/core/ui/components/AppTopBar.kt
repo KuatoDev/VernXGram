@@ -136,6 +136,58 @@ private fun AppTopBarDefaults.blurAndroidRenderEffect(radiusPx: Float): AndroidR
 fun AppTopBarDefaults.blurRenderEffect(radiusPx: Float): RenderEffect =
     blurAndroidRenderEffect(radiusPx).asComposeRenderEffect()
 
+/** The AppTopBar refractive-lens shader, or null below API 33. */
+@Composable
+fun rememberAppTopBarLensShader(): RuntimeShader? = remember {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        AppTopBarDefaults.RefractionHeight > 0f &&
+        AppTopBarDefaults.RefractionAmount > 0f
+    ) {
+        RuntimeShader(TopBarRefractionShader)
+    } else {
+        null
+    }
+}
+
+/**
+ * The AppTopBar frosted effect chain for a bar other than the top bar:
+ * vibrancy, then blur, then the refractive lens on API 33+ when
+ * [lensShader] is present, with the bar's own [cornerRadiiPx] in
+ * top-start, top-end, bottom-end, bottom-start order. The refraction
+ * values are the caller's, taken from [AppTopBarDefaults] exactly as
+ * [AppTopBarSurface] computes them.
+ */
+@RequiresApi(Build.VERSION_CODES.S)
+fun AppTopBarDefaults.frostedBarRenderEffect(
+    radiusPx: Float,
+    lensShader: RuntimeShader?,
+    widthPx: Float,
+    heightPx: Float,
+    paddingPx: Float,
+    refractionHeightPx: Float,
+    refractionAmountPx: Float,
+    cornerRadiiPx: FloatArray,
+): RenderEffect {
+    val blurEffect = blurAndroidRenderEffect(radiusPx)
+    return if (lensShader != null &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    ) {
+        lensRenderEffect(
+            inner = blurEffect,
+            shader = lensShader,
+            widthPx = widthPx,
+            heightPx = heightPx,
+            paddingPx = paddingPx,
+            refractionHeightPx = refractionHeightPx,
+            refractionAmountPx = refractionAmountPx,
+            depthEffect = true,
+            cornerRadiiPx = cornerRadiiPx,
+        )
+    } else {
+        blurEffect.asComposeRenderEffect()
+    }
+}
+
 private const val TopBarRefractionShader = """
 uniform shader content;
 
@@ -180,7 +232,7 @@ float circleMap(float x) {
 half4 main(float2 coord) {
     float2 halfSize = size * 0.5;
     float2 centeredCoord = (coord + offset) - halfSize;
-    float radius = radiusAt(coord, cornerRadii);
+    float radius = radiusAt(centeredCoord, cornerRadii);
 
     float sd = sdRoundedRect(centeredCoord, halfSize, radius);
     if (-sd >= refractionHeight) {
@@ -208,10 +260,17 @@ private fun lensRenderEffect(
     refractionHeightPx: Float,
     refractionAmountPx: Float,
     depthEffect: Boolean,
+    cornerRadiiPx: FloatArray = floatArrayOf(0f, 0f, 0f, 0f),
 ): RenderEffect {
     shader.setFloatUniform("size", widthPx, heightPx)
     shader.setFloatUniform("offset", -paddingPx, -paddingPx)
-    shader.setFloatUniform("cornerRadii", 0f, 0f, 0f, 0f)
+    shader.setFloatUniform(
+        "cornerRadii",
+        cornerRadiiPx[0],
+        cornerRadiiPx[1],
+        cornerRadiiPx[2],
+        cornerRadiiPx[3],
+    )
     shader.setFloatUniform("refractionHeight", refractionHeightPx)
     shader.setFloatUniform("refractionAmount", -refractionAmountPx)
     shader.setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)

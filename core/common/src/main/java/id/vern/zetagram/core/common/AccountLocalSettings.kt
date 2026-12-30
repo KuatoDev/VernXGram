@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 /**
  * Local account options that have no server counterpart: the global passcode
  * lock, scheduled night mode, in-app language, the in-app browser switch and
- * the data/animation toggles. Only a salted PBKDF2 hash of the passcode is
+ * the data toggles. Only a salted PBKDF2 hash of the passcode is
  * stored, never the passcode itself.
  */
 object AccountLocalSettings {
@@ -24,7 +24,6 @@ object AccountLocalSettings {
         val fingerprintUnlock: Boolean = true,
         val screenshotBlock: Boolean = false,
         val incognitoKeyboard: Boolean = false,
-        val animations: Boolean = true,
         val largeEmoji: Boolean = true,
         val saveToGallery: Boolean = false,
         val downloadFolder: String = "",
@@ -36,8 +35,6 @@ object AccountLocalSettings {
         val nightStartMinutes: Int = 22 * 60,
         val nightEndMinutes: Int = 7 * 60,
         val inAppBrowser: Boolean = true,
-        /** Device-local mirror of saved themes; the server catalog carries no saved flag. */
-        val savedThemeIds: Set<Long> = emptySet(),
     )
 
     sealed interface VerifyResult {
@@ -75,7 +72,6 @@ object AccountLocalSettings {
             fingerprintUnlock = store.getBoolean("fingerprint_unlock", true),
             screenshotBlock = store.getBoolean("screenshot_block", false),
             incognitoKeyboard = store.getBoolean("incognito_keyboard", false),
-            animations = store.getBoolean("animations", true),
             largeEmoji = store.getBoolean("large_emoji", true),
             saveToGallery = store.getBoolean("save_to_gallery", false),
             downloadFolder = store.getString("download_folder", "").orEmpty(),
@@ -87,8 +83,6 @@ object AccountLocalSettings {
             nightStartMinutes = store.getInt("night_start", 22 * 60),
             nightEndMinutes = store.getInt("night_end", 7 * 60),
             inAppBrowser = store.getBoolean("in_app_browser", true),
-            savedThemeIds = store.getStringSet("saved_theme_ids", emptySet())
-                .orEmpty().mapNotNull { it.toLongOrNull() }.toSet(),
         )
     }
 
@@ -201,10 +195,6 @@ object AccountLocalSettings {
         it.copy(incognitoKeyboard = enabled)
     }
 
-    fun setAnimations(enabled: Boolean) = update("animations", enabled) {
-        it.copy(animations = enabled)
-    }
-
     fun setLargeEmoji(enabled: Boolean) = update("large_emoji", enabled) {
         it.copy(largeEmoji = enabled)
     }
@@ -250,17 +240,6 @@ object AccountLocalSettings {
 
     fun setInAppBrowser(enabled: Boolean) = update("in_app_browser", enabled) {
         it.copy(inAppBrowser = enabled)
-    }
-
-    /** Records a server-confirmed theme save/unsave in the device-local mirror. */
-    fun setThemeSaved(themeId: Long, saved: Boolean) {
-        val ids = if (saved) {
-            mutable.value.savedThemeIds + themeId
-        } else {
-            mutable.value.savedThemeIds - themeId
-        }
-        prefs?.edit { putStringSet("saved_theme_ids", ids.map { it.toString() }.toSet()) }
-        mutable.update { it.copy(savedThemeIds = ids) }
     }
 
     /** True while this window must stay FLAG_SECURE for account-local reasons. */

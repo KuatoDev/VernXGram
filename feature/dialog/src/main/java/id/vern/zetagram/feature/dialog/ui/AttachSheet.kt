@@ -45,6 +45,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,9 +57,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -101,9 +105,10 @@ internal data class AttachSheetPickers(
 )
 
 /**
- * Attach sheet: media body with the action dock below it in the sheet flow. The dock stays at the
- * visible bottom at every offset, so the peek is handle + tiles + dock and dragging up grows the
- * grid without ever pulling the dock off screen or floating it over the tiles.
+ * Attach sheet: media body with the frosted action dock over its bottom edge. The dock stays at
+ * the visible bottom at every offset, so the peek is handle + tiles + dock and dragging up grows
+ * the grid without ever pulling the dock off screen; the grid rests above the dock through its
+ * bottom content padding and scrolls under the frosted bar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -204,6 +209,10 @@ internal fun AttachSheet(
     ) {
         val composerGap = composerSheetBottomGap()
         if (composerGap > 0.dp) LeaveComposerClear(composerGap)
+        // The sheet window already ends above the composer, whose height
+        // includes the navigation bar inset, so the dock must not add the
+        // inset again: that double count was the tall gap below the bar.
+        val dockBottomInset = if (composerGap > 0.dp) 12.dp else navBarInset() + 12.dp
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val density = LocalDensity.current
             // The permission hand-off and the fallback itself crossfade instead of popping.
@@ -240,10 +249,14 @@ internal fun AttachSheet(
                             onOpenCamera = onOpenCamera?.let { action -> { leave(action) } },
                             onRecord = onRecord?.let { action -> { leave(action) } },
                             onCreateSticker = onCreateSticker?.let { action -> { leave(action) } },
+                            bottomInset = dockBottomInset,
                         )
                     }
                     return@AppCrossfade
                 }
+                val backdropLayer = rememberGraphicsLayer()
+                var dockHeightPx by remember { mutableIntStateOf(0) }
+                val dockBlock = with(density) { dockHeightPx.toDp() }
                 val tileSizePx = with(density) {
                     ((maxWidth - TileGap * (TileColumns - 1)) / TileColumns).roundToPx()
                 }
@@ -255,7 +268,7 @@ internal fun AttachSheet(
                         .fillMaxWidth()
                         .height(tallHeight)
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .sheetVisibleSlice(sheetState, containerHeightPx, tallHeightPx)
@@ -263,8 +276,11 @@ internal fun AttachSheet(
                     ) {
                         Box(
                             modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
+                                .fillMaxSize()
+                                .drawWithContent {
+                                    backdropLayer.record { this@drawWithContent.drawContent() }
+                                    drawContent()
+                                }
                         ) {
                             // Body swaps crossfade instead of popping.
                             AppCrossfade(
@@ -280,7 +296,7 @@ internal fun AttachSheet(
                                         failed = mediaFailed,
                                         selection = selection,
                                         tileSizePx = tileSizePx,
-                                        bottomPadding = 0.dp,
+                                        bottomPadding = dockBlock,
                                         onToggle = toggleSelection,
                                         onLongPress = startSelection,
                                         onRetry = retryPage,
@@ -295,7 +311,7 @@ internal fun AttachSheet(
                                     onClick = { leave { onSendMedia(selection) } },
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
-                                        .padding(end = DockInset, bottom = 12.dp),
+                                        .padding(end = DockInset, bottom = dockBlock + 12.dp),
                                 )
                             }
                         }
@@ -324,7 +340,12 @@ internal fun AttachSheet(
                             onCreateSticker = onCreateSticker?.let { action ->
                                 { leave(action) }
                             },
-                            modifier = Modifier.blockSheetDrag(),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .onSizeChanged { dockHeightPx = it.height }
+                                .blockSheetDrag(),
+                            backdropLayer = backdropLayer,
+                            bottomInset = dockBottomInset,
                         )
                     }
                 }

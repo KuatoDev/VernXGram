@@ -300,11 +300,15 @@ fun FolderFloatingTabBar(
         val labelMaxWidth = if (maxWidth == Dp.Infinity) {
             160.dp
         } else {
-            (maxWidth - fixedWidth).coerceIn(24.dp, 160.dp)
+            // The 12.dp shadow room on both sides is inside maxWidth.
+            (maxWidth - fixedWidth - 24.dp).coerceIn(24.dp, 160.dp)
         }
-        Surface(
-            // Pinned, not derived from the 44.dp tabs plus barPadding above
-            // and below, so the bar height stays FolderFloatingTabBarHeight.
+        // animateContentSize clips to its animated bounds, which cut the
+        // bar's 6.dp elevation shadow off in a straight line at the bar
+        // edge. The shadow room padding lives inside those bounds; the
+        // caller compensates its outer padding by the same 12.dp, so the
+        // bar itself keeps its exact position and size.
+        Box(
             modifier = Modifier
                 .animateContentSize(
                     animationSpec = if (animations) {
@@ -313,7 +317,12 @@ fun FolderFloatingTabBar(
                         snap<IntSize>()
                     },
                 )
-                .height(FolderFloatingTabBarHeight),
+                .padding(12.dp),
+        ) {
+        Surface(
+            // Pinned, not derived from the 44.dp tabs plus barPadding above
+            // and below, so the bar height stays FolderFloatingTabBarHeight.
+            modifier = Modifier.height(FolderFloatingTabBarHeight),
             shape = CircleShape,
             color = barColor,
             // 6.dp tonal matches the compose FAB's elevation beside the bar, so
@@ -372,6 +381,7 @@ fun FolderFloatingTabBar(
                     }
                 }
             }
+        }
         }
     }
 }

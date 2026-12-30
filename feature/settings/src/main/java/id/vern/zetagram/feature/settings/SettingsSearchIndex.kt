@@ -274,12 +274,6 @@ internal fun settingsSearchIndex(
 
         add(
             SettingsSearchEntry(
-                R.string.settings_theme_catalog, R.string.settings_theme_catalog_sub,
-                appearance, SettingsPage.Appearance, "theme catalog themes browse create",
-            ),
-        )
-        add(
-            SettingsSearchEntry(
                 R.string.settings_chat_theme, R.string.settings_chat_theme_sub,
                 appearance, SettingsPage.Appearance, "chat theme wallpaper per chat",
             ),
@@ -300,12 +294,6 @@ internal fun settingsSearchIndex(
             SettingsSearchEntry(
                 R.string.settings_in_app_browser, null,
                 appearance, SettingsPage.Appearance, "in-app browser open links inside",
-            ),
-        )
-        add(
-            SettingsSearchEntry(
-                R.string.settings_animations, null,
-                appearance, SettingsPage.Appearance, "animations motion effects",
             ),
         )
         add(

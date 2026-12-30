@@ -423,7 +423,6 @@ private fun RootPlaybackContent(
                 dialogEntry != null && currentStack.active.instance !is RootComponent.Child.Dialog
             // Leave loops running through the screen change, then park them on frame 0.
             val homeMediaHeld = rememberDelayedHold(homeCovered)
-            val accountLocal by AccountLocalSettings.state.collectAsState()
             val dialogMediaHeld = rememberDelayedHold(dialogCovered)
             Layout(
                 content = {
@@ -548,7 +547,7 @@ private fun RootPlaybackContent(
                             ) {
                                 CompositionLocalProvider(
                                     LocalMediaAnimationEnabled provides
-                                        (!dialogMediaHeld && accountLocal.animations),
+                                        !dialogMediaHeld,
                                     LocalNavSharedDepth provides 1,
                                     LocalNavSharedActive provides false,
                                 ) {
@@ -745,7 +744,7 @@ private fun RootPlaybackContent(
                             ) {
                                 CompositionLocalProvider(
                                     LocalMediaAnimationEnabled provides
-                                        (!homeMediaHeld && accountLocal.animations),
+                                        !homeMediaHeld,
                                     LocalNavSharedDepth provides 0,
                                     LocalNavSharedActive provides !homeCovered,
                                 ) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -208,13 +214,20 @@ internal fun EmojiStickerGifPanel(
                     else -> emojiSets.joinToString(",") { it.id.toString() }
                 },
             )
+            val backdropLayer = rememberGraphicsLayer()
+            var tabBarOffset by remember { mutableStateOf(Offset.Zero) }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(panelHeight),
             ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .drawWithContent {
+                            backdropLayer.record { this@drawWithContent.drawContent() }
+                            drawContent()
+                        },
                 ) {
                     CompositionLocalProvider(
                         LocalPickerBottomInset provides PickerTabInset,
@@ -321,14 +334,24 @@ internal fun EmojiStickerGifPanel(
                         .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
                         .widthIn(min = 220.dp, max = 360.dp)
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(48.dp)
+                        .onGloballyPositioned { tabBarOffset = it.positionInParent() },
                     shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                    color = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     tonalElevation = 0.dp,
                     shadowElevation = 2.dp,
                 ) {
-                    Row(
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        FrostedBarBackdrop(
+                            backdropLayer = backdropLayer,
+                            barOffset = tabBarOffset,
+                            lineAtTop = true,
+                            topCornerRadius = 26.dp,
+                            bottomCornerRadius = 26.dp,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                        Row(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(4.dp),
@@ -363,6 +386,7 @@ internal fun EmojiStickerGifPanel(
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }

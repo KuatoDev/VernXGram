@@ -26,6 +26,7 @@ import id.vern.zetagram.core.ui.ChatSwipeAction
 import id.vern.zetagram.core.ui.components.ItemPosition
 import id.vern.zetagram.core.ui.components.SectionHeader
 import id.vern.zetagram.core.ui.components.SettingsDropdownTile
+import id.vern.zetagram.core.ui.components.SettingsGroupGap
 import id.vern.zetagram.core.ui.components.SettingsTile
 import id.vern.zetagram.feature.settings.ArchiveSettingsStore
 import id.vern.zetagram.feature.settings.R
@@ -146,6 +147,7 @@ private fun ArchiveSettingsBody(
         },
         subtitle = stringResource(R.string.settings_swipe_action_sub),
         position = ItemPosition.STANDALONE,
+        modifier = Modifier.padding(top = SettingsGroupGap),
     )
     state.error?.let { error ->
         Text(
