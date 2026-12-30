@@ -99,9 +99,19 @@ fun Modifier.navSharedBounds(
     depth: Int? = null,
     // Settings titles morph by bounds alone: the enter/exit fade dipped
     // the title to invisible while the bounds were still travelling,
-    // which read as a flash on every sub-page open and back. Chat
-    // avatar/title keep the fade (the default).
+    // which read as a flash on every sub-page open and back.
     crossFade: Boolean = true,
+    // Chat list -> chat room avatar/title: one solid element travels.
+    // The symmetric 220ms crossfade made both copies ghost at half
+    // alpha mid-travel while the screen slide (same spring) finished
+    // around them, so the morph was declared but not felt. Solid
+    // travel brings the destination in opaque almost at once, holds
+    // the source opaque under it, then fades the source out late
+    // (its online dot / emphasised title weight leave mid-travel,
+    // never as a pop at landing), and slows the bounds spring so the
+    // element is still gliding into the top bar after the screen
+    // slide has settled. Settles inside the 50-600ms budget.
+    solidTravel: Boolean = false,
 ): Modifier {
     val state = LocalNavSharedState.current ?: return this
     val active = LocalNavSharedActive.current
@@ -167,16 +177,33 @@ fun Modifier.navSharedBounds(
         }
     }
     val motion = animationsEnabled()
-    val spatial: FiniteAnimationSpec<Rect> = if (motion) navSpringSpec() else snap()
+    val spatial: FiniteAnimationSpec<Rect> = when {
+        !motion -> snap()
+        solidTravel -> spring(dampingRatio = 0.92f, stiffness = 150f)
+        else -> navSpringSpec()
+    }
     val effects: FiniteAnimationSpec<Float> =
         if (motion) tween(durationMillis = 220) else snap()
+    val enter = when {
+        solidTravel && motion -> fadeIn(tween(durationMillis = 90))
+        solidTravel -> EnterTransition.None
+        crossFade -> fadeIn(effects)
+        else -> EnterTransition.None
+    }
+    val exit = when {
+        solidTravel && motion ->
+            fadeOut(tween(durationMillis = 180, delayMillis = 260))
+        solidTravel -> ExitTransition.None
+        crossFade -> fadeOut(effects)
+        else -> ExitTransition.None
+    }
     return with(state.scope) {
         this@navSharedBounds.sharedBounds(
             sharedContentState = rememberSharedContentState(sharedKey),
             animatedVisibilityScope = visibility,
             boundsTransform = BoundsTransform { _, _ -> spatial },
-            enter = if (crossFade) fadeIn(effects) else EnterTransition.None,
-            exit = if (crossFade) fadeOut(effects) else ExitTransition.None,
+            enter = enter,
+            exit = exit,
             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
             zIndexInOverlay = 2f,
         )
