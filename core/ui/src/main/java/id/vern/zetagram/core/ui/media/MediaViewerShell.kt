@@ -49,6 +49,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -59,9 +62,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import id.vern.zetagram.core.ui.FileLeases
 import id.vern.zetagram.core.ui.R
 import kotlin.math.absoluteValue
 import id.vern.zetagram.core.ui.AppAnimatedVisibility
@@ -239,16 +247,77 @@ fun MediaViewerShell(
     )
     val mediaLayer = rememberGraphicsLayer()
     var mediaPosition by remember { mutableStateOf(Offset.Zero) }
+    // The bottom bar cannot sample the pager recording: the photo page is an
+    // ImageView and the video page a SurfaceView, and AndroidView content is
+    // not drawn into a GraphicsLayer, so that recording is transparent where
+    // the media is and the bar showed the sharp media through its container
+    // tint. The bottom bar samples its own layer instead: the viewer
+    // background with the current item's preview fitted exactly where the
+    // media sits, recorded below and blurred by the same AppTopBarSurface.
+    val bottomBackdropLayer = rememberGraphicsLayer()
+    var bottomBackdropRevision by remember { mutableIntStateOf(0) }
+    var bottomBackdropImage by remember(current.id, current.preview, current.spoiler) {
+        mutableStateOf<ImageBitmap?>(null)
+    }
+    LaunchedEffect(current.id, current.preview, current.spoiler) {
+        val preview = current.preview ?: return@LaunchedEffect
+        val decoded = withContext(Dispatchers.IO) {
+            if (current.spoiler) decodeSpoilerPreview(preview)
+            else decodeBackdropPreview(preview)
+        }
+        bottomBackdropImage = decoded?.asImageBitmap()
+    }
+    LaunchedEffect(bottomBackdropImage) { bottomBackdropRevision++ }
+    val viewerBackground = MaterialTheme.colorScheme.surfaceContainerLowest
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .background(viewerBackground)
             .onSizeChanged { rootHeight = it.height.toFloat().coerceAtLeast(1f) }
             .graphicsLayer {
                 translationY = settledDrag
                 alpha = 1f - (settledDrag.absoluteValue / rootHeight * 0.45f).coerceIn(0f, 0.45f)
             },
     ) {
+        // Records the bottom bar's backdrop and paints nothing itself: the
+        // viewer background (the letterbox around the media) plus the
+        // current preview fitted and centered like the media page. Without
+        // a preview the layer is the background alone, so the bar is a
+        // frosted tint over the media, never clear. First child, so the
+        // recording lands before the bar samples it in the same frame.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@drawWithContent
+                    val image = bottomBackdropImage
+                    bottomBackdropLayer.record(
+                        IntSize(
+                            size.width.toInt().coerceAtLeast(1),
+                            size.height.toInt().coerceAtLeast(1),
+                        ),
+                    ) {
+                        drawRect(viewerBackground)
+                        if (image != null && image.width > 0 && image.height > 0) {
+                            val scale = minOf(
+                                size.width / image.width,
+                                size.height / image.height,
+                            )
+                            val fittedWidth = (image.width * scale).toInt().coerceAtLeast(1)
+                            val fittedHeight = (image.height * scale).toInt().coerceAtLeast(1)
+                            drawImage(
+                                image = image,
+                                dstOffset = IntOffset(
+                                    ((size.width - fittedWidth) / 2f).toInt(),
+                                    ((size.height - fittedHeight) / 2f).toInt(),
+                                ),
+                                dstSize = IntSize(fittedWidth, fittedHeight),
+                                filterQuality = FilterQuality.Medium,
+                            )
+                        }
+                    }
+                },
+        )
         HorizontalPager(
             state = pagerState,
             beyondViewportPageCount = 1,
@@ -406,9 +475,9 @@ fun MediaViewerShell(
         }
 
         // Caption, timeline, transport and filmstrip share ONE frosted surface, the same
-        // AppTopBarSurface as the top bar over the same recorded media layer, so the
-        // caption reads as part of the viewer chrome instead of a strip floating over the
-        // media. Everything here hides together with the chrome.
+        // AppTopBarSurface as the top bar over the bottom backdrop layer recorded above,
+        // so the caption reads as part of the viewer chrome instead of a strip floating
+        // over the media. Everything here hides together with the chrome.
         Column(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
         ) {
@@ -421,8 +490,12 @@ fun MediaViewerShell(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.fillMaxWidth().animateContentSize(MediaMotion.quick(motion))) {
-                    CompositionLocalProvider(LocalTopBarBackdropLayer provides mediaLayer) {
-                    AppTopBarSurface(lineAtTop = true, backdropOrigin = mediaPosition) {
+                    CompositionLocalProvider(LocalTopBarBackdropLayer provides bottomBackdropLayer) {
+                    AppTopBarSurface(
+                        lineAtTop = true,
+                        backdropOrigin = mediaPosition,
+                        backdropRevision = bottomBackdropRevision,
+                    ) {
                     CompositionLocalProvider(
                         LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                     ) {
@@ -572,3 +645,32 @@ private fun pageLabel(
     val sender = item.senderName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.media_sender_unknown)
     return stringResource(R.string.media_viewer_page_item, position, kindAndHdr, sender, item.dateLabel.orEmpty())
 }
+
+/**
+ * The bottom bar's blur source: the item preview decoded small, since the
+ * bar blurs it at 16.dp and a full-size decode would only cost memory.
+ * Null when the preview does not decode; the bar then frosts over the
+ * viewer background alone.
+ */
+private fun decodeBackdropPreview(file: java.io.File): android.graphics.Bitmap? =
+    FileLeases.hold(file) {
+        val bounds = android.graphics.BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        try {
+            android.graphics.BitmapFactory.decodeFile(file.absolutePath, bounds)
+        } catch (_: IllegalArgumentException) {
+            return@hold null
+        }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@hold null
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 320) sample *= 2
+        try {
+            android.graphics.BitmapFactory.decodeFile(
+                file.absolutePath,
+                android.graphics.BitmapFactory.Options().apply { inSampleSize = sample },
+            )
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }

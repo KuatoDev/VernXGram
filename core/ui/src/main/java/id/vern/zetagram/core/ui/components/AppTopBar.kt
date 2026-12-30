@@ -300,7 +300,9 @@ private class TopBarEffectCache {
  * line sits on the edge facing the content, and [backdropOrigin], the
  * window position of the external backdrop layer's origin, so the
  * blurred sample lines up with the content behind a bar that is not at
- * the window origin.
+ * the window origin. [backdropRevision] is bumped by a caller whose
+ * external layer is re-recorded outside the scaffold's generation, so
+ * the bar redraws and samples the new recording.
  */
 @SuppressLint("NewApi")
 @Composable
@@ -308,6 +310,7 @@ fun AppTopBarSurface(
     modifier: Modifier = Modifier,
     lineAtTop: Boolean = false,
     backdropOrigin: Offset? = null,
+    backdropRevision: Int = 0,
     content: @Composable () -> Unit,
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -422,6 +425,10 @@ fun AppTopBarSurface(
                     }
                     .drawWithContent {
                         backdropState?.generation?.intValue
+                        // A bumped revision recomposes the surface with
+                        // a new draw lambda, so this draw runs again and
+                        // re-samples an externally re-recorded layer.
+                        backdropRevision
                         // The strip layer's origin is the sampled bounds'
                         // top-left. An external layer (media viewer) keeps
                         // the pre-strip translate exactly and never reads
