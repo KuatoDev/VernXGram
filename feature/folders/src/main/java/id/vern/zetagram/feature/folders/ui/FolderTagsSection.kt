@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,7 @@ import id.vern.zetagram.core.common.telegram.TelegramError
 import id.vern.zetagram.core.models.Folder
 import id.vern.zetagram.core.models.FolderTags
 import id.vern.zetagram.core.models.SuggestedFolder
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.FolderTagPalette
 import id.vern.zetagram.core.ui.components.ItemPosition
 import id.vern.zetagram.core.ui.components.SectionHeader
@@ -74,8 +76,14 @@ internal fun FolderTagsAndSuggestedSection(
     }
 
     LaunchedEffect(Unit) { reload() }
+    // Folder tags are a Premium feature: hidden only for a known free
+    // account; unknown status and an already-enabled value stay visible.
+    // Suggested folders below are not Premium and always stay.
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
+    val showTags = showFolderTags(download.premium, tags?.tagsEnabled == true)
 
     Column {
+        if (showTags) {
         SectionHeader(text = stringResource(R.string.folders_tags_heading))
         SettingsCard(position = ItemPosition.STANDALONE) {
             Row(
@@ -171,6 +179,7 @@ internal fun FolderTagsAndSuggestedSection(
                 }
             }
         }
+        }
         if (suggested.isNotEmpty()) {
             SectionHeader(text = stringResource(R.string.folders_suggested_heading))
             suggested.forEach { item ->
@@ -236,3 +245,7 @@ internal fun FolderTagsAndSuggestedSection(
         }
     }
 }
+
+/** Folder tags hide only for a known free account; unknown never hides. */
+internal fun showFolderTags(premium: Boolean?, tagsEnabled: Boolean): Boolean =
+    premium != false || tagsEnabled

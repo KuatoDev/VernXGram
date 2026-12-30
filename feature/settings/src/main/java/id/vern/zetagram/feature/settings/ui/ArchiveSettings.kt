@@ -33,7 +33,7 @@ import id.vern.zetagram.feature.settings.SettingsComponent
 
 internal fun LazyListScope.archiveSettingsItems(
     component: SettingsComponent,
-    isPremium: Boolean,
+    isPremium: Boolean?,
 ) {
     item(key = "archive-settings-body") {
         ArchiveSettingsBody(component, isPremium)
@@ -43,7 +43,7 @@ internal fun LazyListScope.archiveSettingsItems(
 @Composable
 private fun ArchiveSettingsBody(
     component: SettingsComponent,
-    isPremium: Boolean,
+    isPremium: Boolean?,
 ) {
     val state by component.archiveSettings.collectAsStateWithLifecycle()
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
@@ -80,23 +80,26 @@ private fun ArchiveSettingsBody(
             },
         )
     }
-    SectionHeader(stringResource(R.string.settings_archive_section_noncontacts))
     // Telegram also unlocks this through the app config flag
     // `autoarchive_available`, which this client does not fetch, so the gate
-    // here is Premium only. An already-enabled value can still be turned off.
+    // here is Premium only. Hidden only for a known free account; unknown
+    // status and an already-enabled value stay visible.
     val autoArchive = settings?.archiveAndMuteNewNoncontactPeers == true
+    val autoArchiveVisible = showAutoArchive(isPremium, autoArchive)
+    if (autoArchiveVisible) {
+    SectionHeader(stringResource(R.string.settings_archive_section_noncontacts))
     ArchiveToggle(
         icon = Icons.Outlined.PersonOff,
         title = stringResource(R.string.settings_archive_autoarchive),
         subtitle = stringResource(
-            if (isPremium || autoArchive) {
+            if (autoArchiveVisible) {
                 R.string.settings_archive_autoarchive_sub
             } else {
                 R.string.settings_archive_autoarchive_premium_sub
             },
         ),
         checked = autoArchive,
-        enabled = serverEnabled && (isPremium || autoArchive),
+        enabled = serverEnabled && autoArchiveVisible,
         position = ItemPosition.STANDALONE,
         onCheckedChange = {
             component.onArchiveSettings(
@@ -104,6 +107,7 @@ private fun ArchiveSettingsBody(
             )
         },
     )
+    }
     SectionHeader(stringResource(R.string.settings_archive_section_local))
     ArchiveToggle(
         icon = Icons.Outlined.VisibilityOff,
@@ -208,3 +212,7 @@ private fun ArchiveToggle(
         },
     )
 }
+
+/** Auto-archive hides only for a known free account; unknown never hides. */
+internal fun showAutoArchive(isPremium: Boolean?, autoArchive: Boolean): Boolean =
+    isPremium != false || autoArchive

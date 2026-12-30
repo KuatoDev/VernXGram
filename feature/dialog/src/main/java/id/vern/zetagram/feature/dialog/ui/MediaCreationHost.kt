@@ -299,7 +299,7 @@ internal fun MediaCreationHost(
 @Composable
 private fun EffectPickerSheet(
     state: DialogStore.State,
-    premium: Boolean,
+    premium: Boolean?,
     onPick: (Long) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
@@ -340,7 +340,7 @@ private fun EffectPickerSheet(
                     }
                 }
 
-                creation.effects.isEmpty() -> Text(
+                creation.effects.none { effectVisible(premium, it.premiumRequired) } -> Text(
                     text = stringResource(R.string.dialog_mc_effects_empty),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -354,11 +354,13 @@ private fun EffectPickerSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(creation.effects, key = { it.id }) { effect ->
-                            val locked = effect.premiumRequired && !premium
+                        items(
+                            creation.effects.filter { effectVisible(premium, it.premiumRequired) },
+                            key = { it.id },
+                        ) { effect ->
                             Column(
                                 modifier = Modifier
-                                    .clickable(enabled = !locked) { onPick(effect.id) }
+                                    .clickable { onPick(effect.id) }
                                     .padding(8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
@@ -366,15 +368,6 @@ private fun EffectPickerSheet(
                                     text = effect.emoticon,
                                     style = MaterialTheme.typography.headlineMedium,
                                 )
-                                if (locked) {
-                                    Text(
-                                        text = stringResource(
-                                            R.string.dialog_mc_effects_premium_required,
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
                             }
                         }
                     }
@@ -728,3 +721,7 @@ internal fun scaleBitmapToMaxSide(source: Bitmap, maxSide: Int): Bitmap {
         true,
     )
 }
+
+/** Premium effects hide only for a known free account; unknown never hides. */
+internal fun effectVisible(premium: Boolean?, premiumRequired: Boolean): Boolean =
+    premium != false || !premiumRequired

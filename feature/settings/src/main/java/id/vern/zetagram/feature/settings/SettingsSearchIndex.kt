@@ -29,6 +29,9 @@ internal fun settingsSearchIndex(
     debugNotifications: Boolean,
     logsEnabled: Boolean,
     debugStatsEnabled: Boolean,
+    // Server-reported Premium status; null = not loaded yet. Premium feature
+    // entries hide only for a known free account, never on unknown.
+    isPremium: Boolean? = null,
 ): List<SettingsSearchEntry> {
     val home = listOf(R.string.settings_title)
     val appearance = home + R.string.settings_storage_chats
@@ -59,6 +62,7 @@ internal fun settingsSearchIndex(
             ),
         )
 
+        if (isPremium != false) {
         add(
             SettingsSearchEntry(
                 R.string.settings_premium, null, home, SettingsPage.Premium,
@@ -137,6 +141,7 @@ internal fun settingsSearchIndex(
                 premium, SettingsPage.Premium, "premium all telegram limits",
             ),
         )
+        }
 
         add(
             SettingsSearchEntry(
@@ -415,13 +420,15 @@ internal fun settingsSearchIndex(
                 "archive keep archived chats from folders new messages",
             ),
         )
-        add(
-            SettingsSearchEntry(
-                R.string.settings_archive_autoarchive, null,
-                archive, SettingsPage.Archive,
-                "archive mute new non-contacts premium autoarchive",
-            ),
-        )
+        if (isPremium != false) {
+            add(
+                SettingsSearchEntry(
+                    R.string.settings_archive_autoarchive, null,
+                    archive, SettingsPage.Archive,
+                    "archive mute new non-contacts premium autoarchive",
+                ),
+            )
+        }
         add(
             SettingsSearchEntry(
                 R.string.settings_archive_hide, R.string.settings_archive_hide_sub,

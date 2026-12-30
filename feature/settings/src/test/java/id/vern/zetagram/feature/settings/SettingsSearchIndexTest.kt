@@ -30,11 +30,13 @@ class SettingsSearchIndexTest {
         debugNotifications: Boolean = true,
         logsEnabled: Boolean = true,
         debugStatsEnabled: Boolean = true,
+        isPremium: Boolean? = null,
     ): List<ResolvedSettingsSearchEntry> =
         settingsSearchIndex(
             debugNotifications = debugNotifications,
             logsEnabled = logsEnabled,
             debugStatsEnabled = debugStatsEnabled,
+            isPremium = isPremium,
         ).map { entry ->
             ResolvedSettingsSearchEntry(
                 entry = entry,
@@ -142,6 +144,19 @@ class SettingsSearchIndexTest {
             assertEquals(title, results.first().entry.titleRes)
             assertEquals(SettingsPage.Data, results.first().entry.page)
         }
+    }
+
+    @Test
+    fun premiumEntriesHideOnlyForKnownFreeAccount() {
+        val free = resolved(isPremium = false).map { it.entry }
+        assertTrue(free.none { it.page == SettingsPage.Premium })
+        assertTrue(free.none { it.titleRes == R.string.settings_archive_autoarchive })
+        // The subscribe path (Commerce) stays reachable for a free account.
+        assertTrue(free.any { it.page == SettingsPage.Commerce })
+        val premium = resolved(isPremium = true).map { it.entry }
+        assertTrue(premium.any { it.page == SettingsPage.Premium })
+        val unknown = resolved(isPremium = null).map { it.entry }
+        assertTrue(unknown.any { it.page == SettingsPage.Premium })
     }
 
     @Test

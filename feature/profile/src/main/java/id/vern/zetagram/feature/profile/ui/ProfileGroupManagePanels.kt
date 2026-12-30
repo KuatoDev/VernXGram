@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,6 +40,7 @@ import id.vern.zetagram.core.models.StarRefBot
 import id.vern.zetagram.core.models.StarsRevenue
 import id.vern.zetagram.core.models.GroupStarsStatus
 import id.vern.zetagram.core.models.SuggestedStarRefBot
+import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.PeerPickerRow
 import androidx.compose.foundation.lazy.items
 import id.vern.zetagram.feature.profile.ProfileStore
@@ -571,9 +573,15 @@ internal fun GmSendAsDialog(context: GmContext, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) {
         peers = writer.load { context.client.getSendAsPeers(context.peerId) }
     }
+    val download by DownloadSettings.state.collectAsStateWithLifecycle()
     val visible = peers.orEmpty().filter { peer ->
-        query.isBlank() || peer.title.contains(query, ignoreCase = true) ||
-            peer.username?.contains(query, ignoreCase = true) == true
+        gmSendAsPeerVisible(
+            premium = download.premium,
+            premiumRequired = peer.premiumRequired,
+            isDefault = peer.peerId == context.settings.defaultSendAsId,
+        ) &&
+            (query.isBlank() || peer.title.contains(query, ignoreCase = true) ||
+                peer.username?.contains(query, ignoreCase = true) == true)
     }
     GmPeerSheet(
         title = stringResource(R.string.gm_send_as),
@@ -1426,3 +1434,10 @@ internal fun GmSuggestedPostsDialog(context: GmContext, onDismiss: () -> Unit) {
         }
     }
 }
+
+/** Premium send-as peers hide only for a known free account; unknown never hides. */
+internal fun gmSendAsPeerVisible(
+    premium: Boolean?,
+    premiumRequired: Boolean,
+    isDefault: Boolean,
+): Boolean = premium != false || !premiumRequired || isDefault

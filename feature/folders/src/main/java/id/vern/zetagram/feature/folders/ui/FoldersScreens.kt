@@ -103,6 +103,7 @@ private val FolderRowHeight = 64.dp
 @Composable
 fun FoldersListScreen(
     state: FoldersStore.State,
+    accountUserId: Long?,
     innerPadding: PaddingValues,
     onMove: (Int, Int) -> Unit,
     onCommitOrder: () -> Unit,
@@ -116,6 +117,13 @@ fun FoldersListScreen(
     addSuggestedFolder: (suspend (String) -> id.vern.zetagram.core.common.Outcome<Unit>)? = null,
 ) {
     val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    remember(context) { FolderIconSettings.install(context.applicationContext) }
+    val folderIconRevision by FolderIconSettings.revision.collectAsStateWithLifecycle()
+    val folderIcons =
+        remember(folderIconRevision, accountUserId) {
+            accountUserId?.let { FolderIconSettings.iconsFor(it) } ?: emptyMap()
+        }
     val rows = state.reorderableFolders
     AppTopBarScrollLayout(
         modifier = modifier.fillMaxSize(),
@@ -231,6 +239,7 @@ fun FoldersListScreen(
                                     }
                                 FolderRow(
                                     folder = folder,
+                                    icon = folderIcons[folder.id]?.imageVector ?: Icons.Outlined.Folder,
                                     count = count,
                                     canReorder = rows.size > 1,
                                     onMove = { delta -> onMove(index, index + delta) },
@@ -266,6 +275,7 @@ fun FoldersListScreen(
 @Composable
 private fun FolderRow(
     folder: Folder,
+    icon: ImageVector,
     count: Int,
     canReorder: Boolean,
     onMove: (Int) -> Unit,
@@ -303,7 +313,7 @@ private fun FolderRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Folder,
+                    imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary,

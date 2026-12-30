@@ -74,6 +74,8 @@ class DialogComponent(
     private val isForum: Boolean? = null,
     val markup: MarkupParser = KotlinMarkupParser(),
     private val isPremium: () -> Boolean = { false },
+    /** Known Premium status for hide gates; null = unknown, never treated as free. */
+    private val knownPremium: () -> Boolean? = { null },
     private val onBack: () -> Unit,
     private val onOpenProfile: (PeerId) -> Unit = {},
     private val onOpenChat: (PeerId, Int, Int) -> Unit = { _, _, _ -> },
@@ -565,7 +567,7 @@ class DialogComponent(
     fun onMediaCreation(action: MediaCreationAction) =
         store.accept(DialogStore.Intent.MediaCreation(action))
 
-    val premiumAvailable: Boolean get() = isPremium()
+    val premiumAvailable: Boolean? get() = knownPremium()
     fun onBlockStateChanged(blocked: Boolean) =
         store.accept(DialogStore.Intent.BlockStateChanged(blocked))
     fun onLoadAutoDelete() = store.accept(DialogStore.Intent.LoadAutoDelete)

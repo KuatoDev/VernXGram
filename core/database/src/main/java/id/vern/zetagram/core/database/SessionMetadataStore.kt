@@ -61,7 +61,13 @@ open class SessionMetadataStore(
         db?.metaDao()?.upsert(MetaEntity(KEY_PREMIUM, if (premium) "1" else "0"))
     }
 
-    open suspend fun readPremium(): Boolean = db?.metaDao()?.get(KEY_PREMIUM)?.value == "1"
+    /** Cached Premium status; null = unknown (no cache), never treated as free. */
+    open suspend fun readPremium(): Boolean? =
+        when (db?.metaDao()?.get(KEY_PREMIUM)?.value) {
+            "1" -> true
+            "0" -> false
+            else -> null
+        }
 
     open suspend fun clearAuthorized() {
         val database = db ?: return

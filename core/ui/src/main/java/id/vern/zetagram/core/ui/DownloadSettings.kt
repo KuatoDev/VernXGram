@@ -171,7 +171,8 @@ data class AutoDownloadPreset(
 }
 
 data class DownloadState(
-    val premium: Boolean = false,
+    /** Server-reported Premium status; null = unknown, hides nothing and keeps free lanes. */
+    val premium: Boolean? = null,
     val wifi: AutoDownloadPreset = AutoDownloadPreset.WIFI,
     val mobile: AutoDownloadPreset = AutoDownloadPreset.MOBILE,
     val roaming: AutoDownloadPreset = AutoDownloadPreset.ROAMING,
@@ -185,7 +186,7 @@ data class DownloadState(
      * User-configurable lane overrides were removed so admission honors account tier caps enforced
      * per account by native `TransferPolicy`, pending Free-account flood-wait A/B verification.
      */
-    val effectiveLanes: Int get() = effectiveLanesFor(premium)
+    val effectiveLanes: Int get() = effectiveLanesFor(premium == true)
 
     /** Returns the tier-managed download lane cap for an individual account's premium status. */
     fun effectiveLanesFor(isPremium: Boolean): Int = if (isPremium) 4 else 2
@@ -244,7 +245,7 @@ object DownloadSettings {
 
     fun activePreset(): AutoDownloadPreset = mutable.value.presetFor(network.value)
 
-    fun setPremium(premium: Boolean) {
+    fun setPremium(premium: Boolean?) {
         if (mutable.value.premium == premium) return
         mutable.update { it.copy(premium = premium) }
     }

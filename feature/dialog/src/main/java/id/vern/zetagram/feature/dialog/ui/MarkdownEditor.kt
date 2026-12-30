@@ -461,12 +461,6 @@ internal fun MarkdownEditorScreen(
                                 checked = markdownEnabled,
                                 onCheckedChange = onMarkdownEnabled,
                             )
-                        } else {
-                            Text(
-                                stringResource(R.string.dialog_editor_premium),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurfaceVariant,
-                            )
                         }
                     }
                 }

@@ -1011,7 +1011,7 @@ class RootComponent(
         onAccountWorkStop()
         stopLiveLocations()
         knownPremium = null
-        accountState.isPremium = false
+        accountState.isPremium = null
         // Destroy account screens and their collectors before clearing their cache.
         MediaPlaybackHolder.peek()?.stop()
         navigation.replaceAll(Config.Auth)
@@ -1156,7 +1156,8 @@ class RootComponent(
                     threadTopMsgId = config.threadTopMsgId,
                     isForum = config.isForum,
                     markup = NativeMarkupParser(),
-                    isPremium = { accountState.isPremium },
+                    isPremium = { accountState.isPremium == true },
+                    knownPremium = { accountState.isPremium },
                     onBack = ::onBack,
                     onOpenScheduledQueue = {
                         if (ChatLock.blocksOpen(config.chatId)) {

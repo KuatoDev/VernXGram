@@ -43,6 +43,7 @@ import id.vern.zetagram.feature.dialog.R
 internal fun SendAsPickerSheet(
     peers: List<PeerRef>,
     loading: Boolean,
+    premium: Boolean? = null,
     onSelect: (PeerRef) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -66,7 +67,8 @@ internal fun SendAsPickerSheet(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
-                if (!loading && peers.isEmpty()) {
+                val visiblePeers = peers.filter { sendAsPeerVisible(premium, it.premiumRequired) }
+                if (!loading && visiblePeers.isEmpty()) {
                     Text(
                         text = stringResource(R.string.dialog_send_as_empty),
                         style = MaterialTheme.typography.bodyMedium,
@@ -81,7 +83,7 @@ internal fun SendAsPickerSheet(
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
                         items(
-                            peers,
+                            visiblePeers,
                             key = { it.peerId.value },
                             contentType = { "send-as-peer" },
                         ) { peer ->
@@ -380,3 +382,7 @@ private fun BotPeerRow(
         }
     }
 }
+
+/** Premium send-as peers hide only for a known free account; unknown never hides. */
+internal fun sendAsPeerVisible(premium: Boolean?, premiumRequired: Boolean): Boolean =
+    premium != false || !premiumRequired

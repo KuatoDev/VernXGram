@@ -170,7 +170,11 @@ internal fun LazyListScope.homeItems(
             onClick = onAddAccount,
         )
     }
+    // Premium feature doors stay hidden for a known free account; unknown
+    // (profile not loaded yet) keeps them so a Premium user never loses them.
+    // The Commerce row below is the subscribe path and always stays.
     item(key = "settings-section-premium") { SectionHeader(stringResource(R.string.settings_premium), modifier = listItemMotion(animateAppearance = false, index = 3 + accountCount)) }
+    if (isPremium != false) {
     item(key = "settings-premium") {
         SettingsTile(
             modifier = listItemMotion(animateAppearance = false, index = 4 + accountCount),
@@ -190,13 +194,14 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
+    }
     item(key = "settings-commerce") {
         SettingsTile(
             modifier = listItemMotion(animateAppearance = false, index = 5 + accountCount),
             icon = Icons.Outlined.WorkspacePremium,
             title = stringResource(R.string.settings_commerce),
             iconColor = MaterialTheme.colorScheme.primary,
-            position = ItemPosition.BOTTOM,
+            position = if (isPremium == false) ItemPosition.STANDALONE else ItemPosition.BOTTOM,
             onClick = { onOpen(SettingsPage.Commerce) },
             sharedKey = navSettingsTitleKey("commerce"),
             trailingContent = { Chevron() },

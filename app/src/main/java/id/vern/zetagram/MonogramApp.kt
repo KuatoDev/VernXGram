@@ -919,7 +919,7 @@ class MonogramApp : Application() {
             val premium = runtime.sessionStore.readPremium()
             if (runtime.isValid() && client === runtime.client) {
                 DownloadSettings.setPremium(premium)
-                applyDownloadSettingsToClient(runtime.client, DownloadSettings.state.value, isPremium = premium)
+                applyDownloadSettingsToClient(runtime.client, DownloadSettings.state.value, isPremium = premium == true)
             }
         }
     }
@@ -1613,7 +1613,7 @@ class MonogramApp : Application() {
                                         applyDownloadSettingsToClient(
                                             runtime.client,
                                             DownloadSettings.state.value,
-                                            isPremium = premium,
+                                            isPremium = premium == true,
                                         )
                                     }
                                     startAccountPushes(setOf(account.userId), reregister = false)
@@ -1720,8 +1720,8 @@ internal fun shouldRecreateAfterAuthorization(
 
 internal suspend fun installAndApplyDownloadSettings(
     install: () -> Unit,
-    readPremium: suspend () -> Boolean,
-    setPremium: (Boolean) -> Unit,
+    readPremium: suspend () -> Boolean?,
+    setPremium: (Boolean?) -> Unit,
     readState: () -> DownloadState,
     applyToClient: (DownloadState) -> Unit,
 ) {
@@ -1733,9 +1733,9 @@ internal suspend fun installAndApplyDownloadSettings(
 internal fun applyDownloadSettingsToClient(
     targetClient: MtprotoClient,
     state: DownloadState,
-    isPremium: Boolean = state.premium,
+    isPremium: Boolean? = state.premium,
 ) {
-    targetClient.applyDownloadConcurrency(state.effectiveLanesFor(isPremium), state.parts)
+    targetClient.applyDownloadConcurrency(state.effectiveLanesFor(isPremium == true), state.parts)
     targetClient.setFilePartKib(state.filePartKib)
     targetClient.setDownloadChunkKib(256)
 }
@@ -1752,7 +1752,7 @@ internal fun observeDownloadSettingsConcurrency(
 internal fun observePerAccountDownloadSettingsConcurrency(
     scope: CoroutineScope,
     states: Flow<DownloadState>,
-    clients: suspend (DownloadState) -> List<Pair<MtprotoClient, Boolean>>,
+    clients: suspend (DownloadState) -> List<Pair<MtprotoClient, Boolean?>>,
 ): Job =
     scope.launch {
         states

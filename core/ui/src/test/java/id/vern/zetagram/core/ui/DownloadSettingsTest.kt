@@ -3,6 +3,7 @@ package id.vern.zetagram.core.ui
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,6 +21,18 @@ class DownloadSettingsTest {
         val premium = DownloadState(premium = true)
         assertEquals(DownloadConcurrency(4, 8), premium.concurrency)
         assertEquals(512, premium.filePartKib)
+    }
+
+    @Test
+    fun unknownPremiumKeepsFreeLanesAndStaysUnknown() {
+        // Unknown must not hide Premium doors, and lanes keep free semantics.
+        val unknown = DownloadState()
+        assertNull(unknown.premium)
+        assertEquals(DownloadConcurrency(2, 8), unknown.concurrency)
+        DownloadSettings.setPremium(false)
+        assertEquals(false, DownloadSettings.state.value.premium)
+        DownloadSettings.setPremium(null)
+        assertNull(DownloadSettings.state.value.premium)
     }
 
     @Test

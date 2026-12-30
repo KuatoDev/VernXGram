@@ -50,6 +50,7 @@ fun rememberSettingsFolderHost(component: FoldersComponent): SettingsFolderHost 
                 } else {
                     FoldersListScreen(
                         state = state,
+                        accountUserId = component.accountUserId(),
                         innerPadding = innerPadding,
                         onMove = component::onMoveFolder,
                         onCommitOrder = component::onCommitFolderOrder,

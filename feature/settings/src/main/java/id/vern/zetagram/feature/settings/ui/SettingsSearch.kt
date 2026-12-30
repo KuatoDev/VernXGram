@@ -54,13 +54,15 @@ import id.vern.zetagram.feature.settings.settingsSearchIndex
 internal fun SettingsSearch(
     component: SettingsComponent,
     innerPadding: PaddingValues,
+    isPremium: Boolean? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val entries = remember(component.debugNotifications) {
+    val entries = remember(component.debugNotifications, isPremium) {
         settingsSearchIndex(
             debugNotifications = component.debugNotifications,
             logsEnabled = DebugLog.enabled,
             debugStatsEnabled = DebugStats.enabled,
+            isPremium = isPremium,
         )
     }
     val resolved = entries.map { entry ->

@@ -527,6 +527,7 @@ fun SettingsContent(
                             SettingsSearch(
                                 component,
                                 innerPadding,
+                                isPremium = profile?.isPremium,
                             )
                         }
 
@@ -856,7 +857,7 @@ fun SettingsContent(
                             SettingsPageList(innerPadding) {
                                 archiveSettingsItems(
                                     component,
-                                    isPremium = profile?.isPremium == true,
+                                    isPremium = profile?.isPremium,
                                 )
                             }
                         }

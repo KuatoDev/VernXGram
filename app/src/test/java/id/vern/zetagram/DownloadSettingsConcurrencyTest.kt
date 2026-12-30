@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.DownloadState
@@ -88,6 +89,18 @@ class DownloadSettingsConcurrencyTest {
                 applyToClient = { state -> applyDownloadSettingsToClient(premium.client, state) },
             )
             assertEquals(listOf(RecordedCall(lanes = 4, parts = 8, filePartKib = 512, downloadChunkKib = 256)), premium.calls)
+
+            // Unknown cached status stays unknown (doors must not hide) with free lanes.
+            val unknown = RecordingClient()
+            installAndApplyDownloadSettings(
+                install = { DownloadSettings.resetForTests() },
+                readPremium = { null },
+                setPremium = DownloadSettings::setPremium,
+                readState = { DownloadSettings.state.value },
+                applyToClient = { state -> applyDownloadSettingsToClient(unknown.client, state) },
+            )
+            assertNull(DownloadSettings.state.value.premium)
+            assertEquals(listOf(RecordedCall(lanes = 2, parts = 8, filePartKib = 512, downloadChunkKib = 256)), unknown.calls)
         }
 
     @Test

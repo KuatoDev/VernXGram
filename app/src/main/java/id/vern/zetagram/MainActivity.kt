@@ -567,7 +567,7 @@ open class MainActivity : ComponentActivity() {
                         IncomingShareStager.stage(
                             this@MainActivity,
                             intent,
-                            isPremium = DownloadSettings.state.value.premium,
+                            isPremium = DownloadSettings.state.value.premium == true,
                         )
                     } ?: return@launch
                 pendingIncomingShare = share

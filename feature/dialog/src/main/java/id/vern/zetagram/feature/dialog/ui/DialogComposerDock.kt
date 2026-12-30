@@ -614,6 +614,7 @@ internal fun DialogComposerDock(
         SendAsPickerSheet(
             peers = peers,
             loading = dockState.sendAsLoading,
+            premium = component.premiumAvailable,
             onSelect = { peer ->
                 component.onClearSendAsPeers()
                 component.onSendWithOptions(

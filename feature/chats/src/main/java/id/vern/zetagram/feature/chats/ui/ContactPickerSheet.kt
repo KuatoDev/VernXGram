@@ -218,11 +218,6 @@ internal fun ContactPickerSheet(
                     text = stringResource(R.string.chats_new_secret_chat),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Text(
-                    text = stringResource(R.string.chats_new_secret_chat_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Switch(
                 checked = secretMode,
