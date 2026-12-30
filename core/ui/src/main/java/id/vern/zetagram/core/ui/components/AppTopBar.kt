@@ -295,10 +295,19 @@ private class TopBarEffectCache {
     var effect: RenderEffect? = null
 }
 
+/**
+ * The frosted bar surface. A bottom bar passes [lineAtTop] so the 1.dp
+ * line sits on the edge facing the content, and [backdropOrigin], the
+ * window position of the external backdrop layer's origin, so the
+ * blurred sample lines up with the content behind a bar that is not at
+ * the window origin.
+ */
 @SuppressLint("NewApi")
 @Composable
 fun AppTopBarSurface(
     modifier: Modifier = Modifier,
+    lineAtTop: Boolean = false,
+    backdropOrigin: Offset? = null,
     content: @Composable () -> Unit,
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -419,6 +428,9 @@ fun AppTopBarSurface(
                         // the scaffold's sampled bounds.
                         val sampledBounds = scaffoldBackdropState?.sampledBounds?.value
                         val translate = when {
+                            backdropOrigin != null ->
+                                backdropOrigin - surfacePosition.value +
+                                    Offset(effectPaddingPx, effectPaddingPx)
                             sampledBounds != null ->
                                 sampledBounds.topLeft - surfacePosition.value +
                                     Offset(effectPaddingPx, effectPaddingPx)
@@ -457,7 +469,7 @@ fun AppTopBarSurface(
         content()
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (lineAtTop) Alignment.TopCenter else Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(1.dp)
                 .background(

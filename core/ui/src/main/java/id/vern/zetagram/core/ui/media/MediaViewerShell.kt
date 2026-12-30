@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,9 +48,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -63,6 +67,7 @@ import kotlin.math.absoluteValue
 import id.vern.zetagram.core.ui.AppAnimatedVisibility
 import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.appAnimateFloatAsState
+import id.vern.zetagram.core.ui.components.AppTopBarSurface
 import id.vern.zetagram.core.ui.components.LocalTopBarBackdropLayer
 
 /** Chrome auto-hide delay, per the Telegram convention. */
@@ -233,6 +238,7 @@ fun MediaViewerShell(
         label = "dragSettle",
     )
     val mediaLayer = rememberGraphicsLayer()
+    var mediaPosition by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -249,6 +255,7 @@ fun MediaViewerShell(
             key = { page -> album.items[page].id },
             modifier = Modifier
                 .fillMaxSize()
+                .onGloballyPositioned { mediaPosition = it.positionInWindow() }
                 .drawWithContent {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         mediaLayer.record { this@drawWithContent.drawContent() }
@@ -398,7 +405,8 @@ fun MediaViewerShell(
             }
         }
 
-        // Caption, timeline, transport and filmstrip share ONE contained surface, so the
+        // Caption, timeline, transport and filmstrip share ONE frosted surface, the same
+        // AppTopBarSurface as the top bar over the same recorded media layer, so the
         // caption reads as part of the viewer chrome instead of a strip floating over the
         // media. Everything here hides together with the chrome.
         Column(
@@ -413,11 +421,10 @@ fun MediaViewerShell(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.fillMaxWidth().animateContentSize(MediaMotion.quick(motion))) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        shape = androidx.compose.ui.graphics.RectangleShape,
-                        modifier = Modifier.fillMaxWidth(),
+                    CompositionLocalProvider(LocalTopBarBackdropLayer provides mediaLayer) {
+                    AppTopBarSurface(lineAtTop = true, backdropOrigin = mediaPosition) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides MaterialTheme.colorScheme.onSurface,
                     ) {
                         Column(
                             Modifier.windowInsetsPadding(
@@ -474,6 +481,8 @@ fun MediaViewerShell(
                                 )
                             }
                         }
+                    }
+                    }
                     }
                 }
             }
