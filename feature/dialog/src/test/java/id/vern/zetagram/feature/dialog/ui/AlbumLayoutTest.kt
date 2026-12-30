@@ -107,6 +107,44 @@ class AlbumLayoutTest {
     }
 
     @Test
+    fun undownloadedFallbackRatiosTileWithoutOverlap() {
+        // Before any thumbnail downloads, cells use the fallback ratios
+        // (photo 4:3, video 16:9); every count must tile the mosaic with
+        // fixed, non-overlapping cells inside the plan bounds.
+        for (count in 2..10) {
+            val ratioSets = listOf(
+                List(count) { 4f / 3f },
+                List(count) { 16f / 9f },
+                List(count) { index -> if (index % 2 == 0) 4f / 3f else 16f / 9f },
+            )
+            for (ratios in ratioSets) {
+                val plan = layoutAlbum(ratios)
+                assertEquals(count, plan.cells.size)
+                plan.cells.forEach { cell ->
+                    assertTrue(cell.left >= -0.5f)
+                    assertTrue(cell.top >= -0.5f)
+                    assertTrue(cell.right <= plan.width + 0.5f)
+                    assertTrue(cell.bottom <= plan.height + 0.5f)
+                    assertTrue(cell.width > 1f)
+                    assertTrue(cell.height > 1f)
+                }
+                for (i in plan.cells.indices) {
+                    for (j in i + 1 until plan.cells.size) {
+                        val a = plan.cells[i]
+                        val b = plan.cells[j]
+                        val overlapX = minOf(a.right, b.right) - maxOf(a.left, b.left)
+                        val overlapY = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+                        assertTrue(
+                            "cells $i and $j overlap for $ratios",
+                            overlapX <= 0.5f || overlapY <= 0.5f,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun portraitLeadUsesTallLeftColumn() {
         val plan = layoutAlbum(listOf(0.7f, 16f / 9f, 16f / 9f))
         assertEquals(3, plan.cells.size)

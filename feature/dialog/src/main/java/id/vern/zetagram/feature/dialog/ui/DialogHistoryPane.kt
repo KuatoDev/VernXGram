@@ -70,6 +70,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -1470,16 +1471,42 @@ private fun BoxScope.HistoryDateOverlay(
 ) {
     var overlayDay by remember { mutableStateOf<Pair<LocalDate, Long>?>(null) }
     var dateOverlayVisible by remember { mutableStateOf(false) }
+    var inlineSeparatorInBand by remember { mutableStateOf(false) }
     val overlayZone = remember { ZoneId.systemDefault() }
     val latestHeads = rememberUpdatedState(messageHeads)
-    LaunchedEffect(listState, overlayZone) {
+    val density = LocalDensity.current
+    val overlayBandTopPx = with(density) {
+        (topContentPadding + if (showPinned) 88.dp else 8.dp).roundToPx()
+    }
+    val separatorHeightPx = with(density) { DateSeparatorHeight.roundToPx() }
+    LaunchedEffect(listState, overlayZone, overlayBandTopPx, separatorHeightPx) {
         snapshotFlow {
             val scrolling = listState.isScrollInProgress
-            val topIndex =
-                listState.layoutInfo.visibleItemsInfo.maxByOrNull { it.index }?.index
-            val date = topIndex?.let { latestHeads.value.getOrNull(it)?.second?.date }
-            scrolling to date
-        }.collect { (scrolling, date) ->
+            val layoutInfo = listState.layoutInfo
+            val visibleItems = layoutInfo.visibleItemsInfo
+            val topIndex = visibleItems.maxByOrNull { it.index }?.index
+            val heads = latestHeads.value
+            val date = topIndex?.let { heads.getOrNull(it)?.second?.date }
+            // The floating chip sits in the same top-center band the inline
+            // day separator scrolls through; while a separator is in that
+            // band the two chips stack (e.g. Sunday over Saturday), so the
+            // floating chip yields to the inline one until it passes.
+            val separatorInBand = visibleItems.any { item ->
+                val head = heads.getOrNull(item.index)?.second
+                val older = heads.getOrNull(item.index + 1)?.second
+                head != null &&
+                    (older == null || !DialogTime.sameLocalDay(head.date, older.date, overlayZone)) &&
+                    dateSeparatorOverlapsOverlayBand(
+                        itemOffsetPx = item.offset,
+                        itemSizePx = item.size,
+                        viewportEndOffsetPx = layoutInfo.viewportEndOffset,
+                        bandTopPx = overlayBandTopPx,
+                        separatorHeightPx = separatorHeightPx,
+                    )
+            }
+            Triple(scrolling, date, separatorInBand)
+        }.collect { (scrolling, date, separatorInBand) ->
+            inlineSeparatorInBand = separatorInBand
             if (date != null) {
                 val day = Instant.ofEpochSecond(date).atZone(overlayZone).toLocalDate()
                 if (overlayDay?.first != day) {
@@ -1495,7 +1522,7 @@ private fun BoxScope.HistoryDateOverlay(
         }
     }
     AppAnimatedVisibility(
-        visible = dateOverlayVisible && overlayDay != null,
+        visible = dateOverlayVisible && overlayDay != null && !inlineSeparatorInBand,
         enter = fadeIn().ifAnimations(animationsEnabled()),
         exit = fadeOut().ifAnimations(animationsEnabled()),
         modifier = Modifier
@@ -1506,4 +1533,34 @@ private fun BoxScope.HistoryDateOverlay(
             DialogDateSeparator(epochSeconds = epoch, zone = overlayZone)
         }
     }
+}
+
+/** Inline day separator slot: 10.dp vertical padding around the chip. */
+internal val DateSeparatorHeight = 48.dp
+
+/**
+ * True while a row whose first element is the inline day separator passes
+ * through the floating date chip's band at the top of the list.
+ *
+ * The history list is `reverseLayout = true`, so [itemOffsetPx] is measured
+ * from the start of the list in scroll direction, which is the visual
+ * bottom: it grows as the row moves up, and a row in the top band has an
+ * offset near [viewportEndOffsetPx], not near zero. The row's visual top
+ * edge is therefore `viewportEndOffsetPx - itemOffsetPx - itemSizePx`
+ * (viewportEndOffset is the layout height minus the before-content
+ * padding, here the bottom padding). The separator occupies the first
+ * [separatorHeightPx] of its row, so its visual span starts at that top
+ * edge; [itemSizePx] also counts the inter-row spacing above the row,
+ * which shifts the span up by that spacing at most.
+ */
+internal fun dateSeparatorOverlapsOverlayBand(
+    itemOffsetPx: Int,
+    itemSizePx: Int,
+    viewportEndOffsetPx: Int,
+    bandTopPx: Int,
+    separatorHeightPx: Int,
+): Boolean {
+    val separatorTopPx = viewportEndOffsetPx - itemOffsetPx - itemSizePx
+    return separatorTopPx < bandTopPx + separatorHeightPx &&
+        separatorTopPx + separatorHeightPx > bandTopPx
 }

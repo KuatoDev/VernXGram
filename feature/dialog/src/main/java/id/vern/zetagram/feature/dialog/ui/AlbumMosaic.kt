@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -140,14 +141,26 @@ fun AlbumMosaic(
                         .mediaMosaicSharedBounds("${message.id.chatId.value}:${message.id.id}")
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 ) {
-                    MessageMedia(
-                        message = message,
-                        mediaRepository = mediaRepository,
-                        fillBounds = true,
-                        previewOnly = true,
-                        onLongPress = onLongPress,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    // The cell is measured at its fixed mosaic size; clipping
+                    // the content to that size keeps a not-yet-downloaded
+                    // placeholder or stripped preview inside its own cell
+                    // instead of painting over the neighbouring thumbnails.
+                    // The clip sits inside the shared bounds so opening the
+                    // viewer still animates the cell to the full bounds.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clipToBounds(),
+                    ) {
+                        MessageMedia(
+                            message = message,
+                            mediaRepository = mediaRepository,
+                            fillBounds = true,
+                            previewOnly = true,
+                            onLongPress = onLongPress,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
             }
