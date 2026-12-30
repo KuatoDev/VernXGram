@@ -285,7 +285,13 @@ internal fun ChatsLazyList(
     }
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = topContentPadding),
+        // No topInset: the viewport already reaches the top of the screen
+        // and scrolled rows pass behind the frosted top bar, so the top
+        // fade belongs at the screen's top edge. An inset of the header
+        // height masked rows out below the bar instead, leaving the bar
+        // sampling empty surface. topContentPadding still sets the
+        // resting position below the header.
+        modifier = Modifier.fillMaxSize().verticalFadingEdges(listState),
         contentPadding =
             PaddingValues(
                 top = topContentPadding,

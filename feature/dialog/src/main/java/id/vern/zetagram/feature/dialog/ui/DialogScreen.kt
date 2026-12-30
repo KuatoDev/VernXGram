@@ -663,11 +663,6 @@ internal fun DialogScreen(
                 LocalComposerChrome provides composerChrome,
                 LocalComposerFillsScreen provides composerFillsScreen,
             ) {
-                val sponsoredState = rememberSponsoredState(
-                    client = component.client,
-                    chatId = state.chatId,
-                    isChannel = state.isChannel,
-                )
                 // The history viewport fills the screen and scrolls
                 // behind the frosted top bar; the pinned rows stay in
                 // the header, whose measured height is the history's
@@ -744,7 +739,6 @@ internal fun DialogScreen(
                                     )
                                 }
                                 if (archiving) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                SponsoredNotice(sponsoredState)
                             }
                         }
                     },
@@ -1164,7 +1158,6 @@ internal fun DialogScreen(
                                 peerListFilter = peerListFilter,
                                 clipboard = clipboard,
                                 attachScope = attachScope,
-                                sponsoredState = sponsoredState,
                                 modifier = Modifier.weight(1f),
                                 topContentPadding = headerHeight,
                             )
