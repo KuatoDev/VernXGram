@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ import id.vern.zetagram.core.models.Profile
 import id.vern.zetagram.core.ui.ExpressiveDefaults
 import id.vern.zetagram.core.ui.components.EmojiStatusMark
 import id.vern.zetagram.core.ui.components.PeerAvatar
+import id.vern.zetagram.core.ui.components.RollingNumberText
 import id.vern.zetagram.core.ui.components.SponsorBadge
 import id.vern.zetagram.core.ui.components.isPeerOnline
 import id.vern.zetagram.core.ui.components.navChatAvatarKey
@@ -177,20 +179,16 @@ internal fun ProfileHeader(
             }
             if (!profile.isSelf) {
                 val presenceNow = rememberPeerStatusNow(profile.status, profile.statusAt)
-                val subtitle = profileSubtitle(profile, presenceNow)
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isPeerOnline(profile.status, profile.statusAt, presenceNow)) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+                ProfileSubtitle(
+                    profile = profile,
+                    nowMillis = presenceNow,
+                    color = if (isPeerOnline(profile.status, profile.statusAt, presenceNow)) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
             if (profile.isScam) {
                 Text(
@@ -235,44 +233,123 @@ internal fun ProfileHeader(
     }
 }
 
+/**
+ * Header subtitle. Presence and kind labels stay plain text; the
+ * member/subscriber/online counts roll digit by digit when they change,
+ * formatted through the same string resources, in the same style, so
+ * the header layout is unchanged.
+ */
 @Composable
-private fun profileSubtitle(
+private fun ProfileSubtitle(
     profile: Profile,
     nowMillis: Long,
-): String? {
-    peerStatusLabel(profile.status, profile.statusAt, nowMillis)?.let { return it }
-    if (profile.isBot) return stringResource(R.string.profile_kind_bot)
-    return when (profile.kind) {
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+) {
+    val style = MaterialTheme.typography.bodySmall
+    val context = LocalContext.current
+    peerStatusLabel(profile.status, profile.statusAt, nowMillis)?.let { presence ->
+        Text(
+            text = presence,
+            style = style,
+            color = color,
+            textAlign = TextAlign.Center,
+            modifier = modifier,
+        )
+        return
+    }
+    if (profile.isBot) {
+        Text(
+            text = stringResource(R.string.profile_kind_bot),
+            style = style,
+            color = color,
+            textAlign = TextAlign.Center,
+            modifier = modifier,
+        )
+        return
+    }
+    when (profile.kind) {
         "channel" -> {
-            profile.membersCount?.let {
-                stringResource(R.string.profile_subscribers_count, it)
-            } ?: stringResource(R.string.profile_kind_channel)
+            val subscribers = profile.membersCount
+            if (subscribers != null) {
+                RollingNumberText(
+                    value = subscribers.toLong(),
+                    modifier = modifier,
+                    format = { value ->
+                        context.getString(
+                            R.string.profile_subscribers_count,
+                            value.toInt(),
+                        )
+                    },
+                    style = style,
+                    color = color,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.profile_kind_channel),
+                    style = style,
+                    color = color,
+                    textAlign = TextAlign.Center,
+                    modifier = modifier,
+                )
+            }
         }
 
         "chat", "group" -> {
             val members = profile.membersCount
             val online = profile.onlineCount?.takeIf { it > 0 }
             when {
-                members != null && online != null -> stringResource(
-                    R.string.profile_members_online_count,
-                    members,
-                    online,
+                members != null && online != null -> RollingNumberText(
+                    value = members.toLong(),
+                    modifier = modifier,
+                    format = { value ->
+                        context.getString(
+                            R.string.profile_members_online_count,
+                            value.toInt(),
+                            online,
+                        )
+                    },
+                    style = style,
+                    color = color,
                 )
-                members != null -> stringResource(
-                    R.string.profile_members_count,
-                    members,
+
+                members != null -> RollingNumberText(
+                    value = members.toLong(),
+                    modifier = modifier,
+                    format = { value ->
+                        context.getString(
+                            R.string.profile_members_count,
+                            value.toInt(),
+                        )
+                    },
+                    style = style,
+                    color = color,
                 )
-                online != null -> stringResource(
-                    R.string.profile_online_count,
-                    online,
+
+                online != null -> RollingNumberText(
+                    value = online.toLong(),
+                    modifier = modifier,
+                    format = { value ->
+                        context.getString(
+                            R.string.profile_online_count,
+                            value.toInt(),
+                        )
+                    },
+                    style = style,
+                    color = color,
                 )
-                else -> stringResource(R.string.profile_kind_group)
+
+                else -> Text(
+                    text = stringResource(R.string.profile_kind_group),
+                    style = style,
+                    color = color,
+                    textAlign = TextAlign.Center,
+                    modifier = modifier,
+                )
             }
         }
 
-        else -> {
-            null
-        }
+        else -> Unit
     }
 }
 

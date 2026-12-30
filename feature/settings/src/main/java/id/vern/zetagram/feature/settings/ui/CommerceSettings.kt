@@ -73,6 +73,7 @@ import id.vern.zetagram.core.ui.components.AppAlertDialog
 import id.vern.zetagram.core.ui.components.ControlMotion
 import id.vern.zetagram.core.ui.components.EmojiStatusMark
 import id.vern.zetagram.core.ui.components.PeerAvatar
+import id.vern.zetagram.core.ui.components.RollingNumberText
 import id.vern.zetagram.core.ui.components.animationsEnabled
 import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.listStaggerDelayMillis
@@ -270,6 +271,7 @@ private suspend fun <T> Outcome<T>.andThen(block: suspend () -> Outcome<*>): Out
 private fun CommerceTile(
     title: String,
     subtitle: String? = null,
+    subtitleContent: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
     position: ItemPosition = ItemPosition.STANDALONE,
     onClick: (() -> Unit)? = null,
@@ -278,10 +280,26 @@ private fun CommerceTile(
         icon = Icons.Outlined.CardGiftcard,
         title = title,
         subtitle = subtitle?.takeIf { it.isNotBlank() },
+        subtitleContent = subtitleContent,
         iconColor = MaterialTheme.colorScheme.primary,
         position = position,
         onClick = onClick,
         enabled = enabled,
+    )
+}
+
+/**
+ * A balance subtitle whose digits roll when the value changes, in the
+ * exact style the plain subtitle text used, so the tile layout is
+ * unchanged.
+ */
+@Composable
+private fun RollingBalanceSubtitle(value: Long, format: (Long) -> String) {
+    RollingNumberText(
+        value = value,
+        format = format,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -1217,9 +1235,18 @@ internal fun CommerceSettings(
                     title = stringResource(
                         R.string.settings_commerce_stars_balance_of, owner,
                     ),
-                    subtitle = state.stars?.let {
-                        "${starsBalanceText(it.balance, it.nanos)} Stars"
-                    } ?: stringResource(R.string.settings_commerce_loading),
+                    subtitle = if (state.stars == null) {
+                        stringResource(R.string.settings_commerce_loading)
+                    } else {
+                        null
+                    },
+                    subtitleContent = state.stars?.let { stars ->
+                        {
+                            RollingBalanceSubtitle(stars.balance) { balance ->
+                                "${starsBalanceText(balance, stars.nanos)} Stars"
+                            }
+                        }
+                    },
                     position = if (state.ton != null) {
                         ItemPosition.TOP
                     } else {
@@ -1229,7 +1256,11 @@ internal fun CommerceSettings(
                 state.ton?.let { ton ->
                     CommerceTile(
                         title = stringResource(R.string.settings_commerce_ton_balance),
-                        subtitle = "${ton.balance} TON",
+                        subtitleContent = {
+                            RollingBalanceSubtitle(ton.balance) { balance ->
+                                "$balance TON"
+                            }
+                        },
                         position = ItemPosition.BOTTOM,
                     )
                 }
@@ -1873,7 +1904,11 @@ internal fun CommerceSettings(
                 state.revenue?.let { revenue ->
                     CommerceTile(
                         title = revenueLabel,
-                        subtitle = "$revenue Stars",
+                        subtitleContent = {
+                            RollingBalanceSubtitle(revenue) { value ->
+                                "$value Stars"
+                            }
+                        },
                     )
                 }
                 ActionButtons(!state.loading, buildList {

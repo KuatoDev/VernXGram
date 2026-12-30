@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CollectionsBookmark
@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import java.io.File
 import java.text.DateFormat
@@ -128,10 +129,10 @@ internal fun ProfileMusicAlbumsSection(
             )
             val listState = rememberLazyListState()
             LazyRow(modifier = Modifier.horizontalFadingEdges(listState), state = listState, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                items(shownAlbums, key = { it.id }) { album ->
+                itemsIndexed(shownAlbums, key = { _, album -> album.id }) { index, album ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
+                        modifier = listItemMotion(index = index)
                             .width(72.dp)
                             .clickable { openAlbum = album }
                             .padding(vertical = 4.dp),
@@ -340,9 +341,12 @@ private fun StoryAlbumSheet(
                 else -> {
                     val listState2 = rememberLazyListState()
                     LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges(listState2), state = listState2) {
-                        items(loaded, key = { it.storyId }) { story ->
+                        itemsIndexed(
+                            loaded,
+                            key = { _, story -> story.storyId },
+                        ) { index, story ->
                             Column(
-                                modifier = Modifier
+                                modifier = listItemMotion(index = index)
                                     .fillMaxWidth()
                                     .clickable(enabled = downloadingId == null) {
                                         if (story.mediaKind != StoryMediaKind.Photo &&

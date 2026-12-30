@@ -375,10 +375,16 @@ fun ProfileContent(
             showEdit = false
             editBackProgress.snapTo(0f)
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            editBackProgress.animateTo(
-                0f,
-                spring(dampingRatio = 0.85f, stiffness = 380f),
-            )
+            // The gesture coroutine is already cancelled here, so an
+            // animateTo in it would throw before moving and leave the
+            // edit screen shifted and faded. Settle in the composition
+            // scope instead, the InstantView pattern.
+            scope.launch {
+                editBackProgress.animateTo(
+                    0f,
+                    spring(dampingRatio = 0.85f, stiffness = 380f),
+                )
+            }
             throw cancelled
         }
     }

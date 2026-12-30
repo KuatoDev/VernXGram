@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import id.vern.zetagram.core.ui.R
 import id.vern.zetagram.core.ui.components.gatedMotionScheme
+import id.vern.zetagram.core.ui.components.gridItemMotion
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
 import id.vern.zetagram.core.ui.components.mediaTime
 import id.vern.zetagram.core.ui.appAnimateFloatAsState
@@ -100,7 +102,7 @@ internal fun Filmstrip(
                 label = "filmstripAlpha",
             )
             Box(
-                modifier = Modifier
+                modifier = listItemMotion(index = index)
                     .size(64.dp)
                     .semantics {
                         this.selected = selected
@@ -156,7 +158,7 @@ internal fun AlbumOverview(
                     val selected = index == album.index || marked
                     val label = albumItemLabel(item, index, items.size)
                     Box(
-                        modifier = Modifier
+                        modifier = gridItemMotion(index = index)
                             .fillMaxWidth()
                             .aspectRatio(1f)
                             .semantics {

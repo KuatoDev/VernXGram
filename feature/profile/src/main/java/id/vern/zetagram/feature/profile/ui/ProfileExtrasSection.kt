@@ -22,10 +22,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -75,6 +75,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.ui.DownloadSettings
+import id.vern.zetagram.core.ui.components.gridItemMotion
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -314,11 +316,14 @@ private fun EmojiStatusEditor(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(
+                    itemsIndexed(
                         state.emojiStatusOptions,
-                        key = { "${it.documentId}:${it.collectibleId ?: 0}" },
-                    ) { option ->
+                        key = { _, option ->
+                            "${option.documentId}:${option.collectibleId ?: 0}"
+                        },
+                    ) { index, option ->
                         EmojiStatusCell(
+                            modifier = gridItemMotion(index = index),
                             option = option,
                             selected = option.documentId == currentId &&
                                 option.collectibleId == currentCollectible,
@@ -339,6 +344,7 @@ private fun EmojiStatusEditor(
 
 @Composable
 private fun EmojiStatusCell(
+    modifier: Modifier = Modifier,
     option: EmojiStatusOption,
     selected: Boolean,
     enabled: Boolean,
@@ -346,7 +352,7 @@ private fun EmojiStatusCell(
     onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .aspectRatio(1f)
             .clip(MaterialTheme.shapes.large)
             .background(
@@ -681,6 +687,7 @@ private fun PersonalChannelEditor(
                 if (query.isBlank()) {
                     item(key = "personal-channel-none", contentType = "personal-channel") {
                         PeerPickerRow(
+                            modifier = listItemMotion(index = 0),
                             title = stringResource(
                                 R.string.profile_extras_personal_channel_none,
                             ),
@@ -699,6 +706,7 @@ private fun PersonalChannelEditor(
                 if (query.isBlank() && currentPeerId != null && selectedChat == null) {
                     item(key = "personal-channel-current", contentType = "personal-channel") {
                         PeerPickerRow(
+                            modifier = listItemMotion(index = 0),
                             title = currentLabel,
                             subtitle = stringResource(R.string.profile_kind_channel),
                             selected = true,
@@ -714,18 +722,19 @@ private fun PersonalChannelEditor(
                         )
                     }
                 }
-                items(
+                itemsIndexed(
                     state.channelCandidates.filter { chat ->
                         query.isBlank() || chat.title.contains(query, ignoreCase = true)
                     },
-                    key = { it.id.value },
-                    contentType = { "personal-channel" },
-                ) { chat ->
+                    key = { _, chat -> chat.id.value },
+                    contentType = { _, _ -> "personal-channel" },
+                ) { index, chat ->
                     val selected = currentId != null &&
                         chat.id.value == -(CHANNEL_PEER_OFFSET + currentId)
                     val (avatarFile, avatarPreview) =
                         rememberChannelAvatar(chat, mediaRepository)
                     PeerPickerRow(
+                        modifier = listItemMotion(index = index),
                         title = chat.title.ifBlank { unknownChannel },
                         subtitle = stringResource(R.string.profile_kind_channel),
                         selected = selected,
@@ -1010,10 +1019,13 @@ private fun ColorEditor(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(backgroundEmojis, key = { it }) { emojiId ->
+                        itemsIndexed(
+                            backgroundEmojis,
+                            key = { _, emojiId -> emojiId },
+                        ) { index, emojiId ->
                             val selected = emojiId == backgroundEmojiId
                             Box(
-                                modifier = Modifier
+                                modifier = gridItemMotion(index = index)
                                     .aspectRatio(1f)
                                     .clip(MaterialTheme.shapes.large)
                                     .background(

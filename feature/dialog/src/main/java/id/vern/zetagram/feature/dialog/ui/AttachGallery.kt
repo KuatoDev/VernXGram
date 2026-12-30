@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
+import id.vern.zetagram.core.ui.components.gridItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -131,9 +132,9 @@ internal fun GalleryBody(
         contentPadding = PaddingValues(bottom = bottomPadding + 12.dp, top = 8.dp),
     ) {
         if (showPlaceholders) {
-            items(PlaceholderTiles) {
+            items(PlaceholderTiles) { index ->
                 Box(
-                    modifier = Modifier
+                    modifier = gridItemMotion(index = index)
                         .aspectRatio(1f)
                         .clip(MaterialTheme.shapes.extraSmall)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -144,8 +145,9 @@ internal fun GalleryBody(
             }
             return@LazyVerticalGrid
         }
-        itemsIndexed(items = media, key = { _, item -> item.uri }) { _, item ->
+        itemsIndexed(items = media, key = { _, item -> item.uri }) { index, item ->
             MediaTile(
+                modifier = gridItemMotion(index = index),
                 item = item,
                 tileSizePx = tileSizePx,
                 isSelected = item.uri.toString() in selectedUris,
@@ -159,6 +161,7 @@ internal fun GalleryBody(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MediaTile(
+    modifier: Modifier = Modifier,
     item: DeviceMediaItem,
     tileSizePx: Int,
     isSelected: Boolean,
@@ -198,7 +201,7 @@ private fun MediaTile(
         if (item.kind == "video") R.string.dialog_attach_video else R.string.dialog_attach_photo,
     )
     Box(
-        modifier = Modifier
+        modifier = modifier
             .aspectRatio(1f)
             .clip(MaterialTheme.shapes.extraSmall)
             .combinedClickable(

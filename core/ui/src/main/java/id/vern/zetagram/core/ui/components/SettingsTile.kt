@@ -326,6 +326,7 @@ fun SettingsCardRow(
     iconColor: Color,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleContent: @Composable (() -> Unit)? = null,
     iconTint: Color? = null,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     enabled: Boolean = true,
@@ -396,7 +397,9 @@ fun SettingsCardRow(
                     Modifier
                 },
             )
-            if (subtitle != null) {
+            if (subtitleContent != null) {
+                subtitleContent()
+            } else if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
@@ -459,6 +462,7 @@ fun SettingsTile(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    subtitleContent: @Composable (() -> Unit)? = null,
     iconColor: Color,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     position: ItemPosition = ItemPosition.STANDALONE,
@@ -485,6 +489,7 @@ fun SettingsTile(
             iconColor = iconColor,
             title = title,
             subtitle = subtitle,
+            subtitleContent = subtitleContent,
             titleColor = titleColor,
             // The card alpha above fades a disabled tile once; the row must not fade again.
             enabled = true,

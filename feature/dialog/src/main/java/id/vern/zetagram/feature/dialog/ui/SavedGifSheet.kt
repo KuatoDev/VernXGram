@@ -35,6 +35,7 @@ import id.vern.zetagram.core.ui.loading.MonogramLoadingInlineSize
 import id.vern.zetagram.core.ui.mp4File
 import id.vern.zetagram.core.ui.webmFile
 import id.vern.zetagram.feature.dialog.PanelBucket
+import id.vern.zetagram.feature.dialog.panelAnimationAdmitted
 import id.vern.zetagram.feature.dialog.R
 import id.vern.zetagram.network.http.GifMediaSource
 import id.vern.zetagram.network.http.MediaPriority
@@ -59,7 +60,18 @@ internal fun SavedGifCell(
         posterReady to Modifier
     }
     val admitPoster = posterReady ?: viewportVisible
-    val play = animationEnabled && (panelLoop ?: viewportVisible)
+    // The one admission gate for panel animation: ready (poster admitted),
+    // animations on, cell visible, and the playback lease (the panel's
+    // active band, or plain viewport visibility outside a panel). This is
+    // exactly the old animationEnabled && lease conjunction at both call
+    // sites: in the composer the lease band sits inside the visible range
+    // that admits the poster, and standalone every term is viewportVisible.
+    val play = panelAnimationAdmitted(
+        ready = admitPoster,
+        animations = animationEnabled,
+        visible = viewportVisible,
+        lease = panelLoop ?: viewportVisible,
+    )
     val key = gif.cacheKey
     val thumbKey = gif.thumbCacheKey ?: mediaThumbCacheKey(key)
     val cacheChanges = remember(mediaRepository, key, thumbKey) {

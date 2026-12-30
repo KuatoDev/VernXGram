@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.zetagram.core.models.Message
 import id.vern.zetagram.core.models.ProfileTab
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.loading.MonogramLoading
 import id.vern.zetagram.core.ui.loading.MonogramLoadingListSize
 import id.vern.zetagram.feature.profile.ProfileComponent
@@ -59,12 +60,13 @@ internal fun ProfilePanelStrip(state: ProfileStore.State, onSelect: (ProfilePane
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(start = 4.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
     ) {
-        items(
+        itemsIndexed(
             items = state.panels,
-            key = { panel -> panelKey(panel) },
-        ) { panel ->
+            key = { _, panel -> panelKey(panel) },
+        ) { index, panel ->
             val selected = panel == state.selectedPanel
             FilterChip(
+                modifier = listItemMotion(index = index),
                 selected = selected,
                 onClick = { onSelect(panel) },
                 label = { Text(profilePanelLabel(panel, state)) },

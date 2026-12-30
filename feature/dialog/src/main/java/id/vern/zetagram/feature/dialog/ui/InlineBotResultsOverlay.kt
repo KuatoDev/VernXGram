@@ -15,9 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +38,8 @@ import coil.compose.AsyncImage
 import id.vern.zetagram.core.models.InlineBotResult
 import id.vern.zetagram.core.models.InlineBotResults
 import id.vern.zetagram.core.models.SavedGif
+import id.vern.zetagram.core.ui.components.gridItemMotion
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import id.vern.zetagram.feature.dialog.InlineBotQuery
 import id.vern.zetagram.feature.dialog.R
@@ -156,8 +158,12 @@ internal fun InlineBotResultsOverlay(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        items(page.results, key = { it.id }) { item ->
+                        itemsIndexed(
+                            page.results,
+                            key = { _, item -> item.id },
+                        ) { index, item ->
                             InlineResultThumb(
+                                modifier = gridItemMotion(index = index),
                                 item = item,
                                 mediaRepository = mediaRepository,
                                 onClick = { onSelect(item.id) },
@@ -168,11 +174,13 @@ internal fun InlineBotResultsOverlay(
                                 key = "inline-page-status",
                                 span = { GridItemSpan(maxLineSpan) },
                             ) {
-                                InlinePageStatus(
-                                    loading = loading,
-                                    error = error,
-                                    onRetry = onLoadMore,
-                                )
+                                Box(gridItemMotion(index = page.results.size)) {
+                                    InlinePageStatus(
+                                        loading = loading,
+                                        error = error,
+                                        onRetry = onLoadMore,
+                                    )
+                                }
                             }
                         }
                     }
@@ -199,7 +207,10 @@ internal fun InlineBotResultsOverlay(
                             .weight(1f)
                             .fillMaxWidth().verticalFadingEdges(listState),
                     ) {
-                        items(page.results, key = { it.id }) { item ->
+                        itemsIndexed(
+                            page.results,
+                            key = { _, item -> item.id },
+                        ) { index, item ->
                             ListItem(
                                 leadingContent = {
                                     InlineResultThumb(
@@ -211,18 +222,21 @@ internal fun InlineBotResultsOverlay(
                                 supportingContent = item.description?.takeIf { it.isNotBlank() }?.let {
                                     { Text(it) }
                                 },
-                                modifier = Modifier.clickable { onSelect(item.id) },
+                                modifier = listItemMotion(index = index)
+                                    .clickable { onSelect(item.id) },
                             ) {
                                 Text(item.title?.ifBlank { item.kind } ?: item.kind)
                             }
                         }
                         if (loading || error) {
                             item(key = "inline-page-status") {
-                                InlinePageStatus(
-                                    loading = loading,
-                                    error = error,
-                                    onRetry = onLoadMore,
-                                )
+                                Box(listItemMotion(index = page.results.size)) {
+                                    InlinePageStatus(
+                                        loading = loading,
+                                        error = error,
+                                        onRetry = onLoadMore,
+                                    )
+                                }
                             }
                         }
                     }
@@ -280,6 +294,7 @@ private fun InlinePageStatus(
 
 @Composable
 internal fun InlineResultThumb(
+    modifier: Modifier = Modifier,
     item: InlineBotResult,
     mediaRepository: MediaRepository?,
     onClick: () -> Unit,
@@ -288,6 +303,7 @@ internal fun InlineResultThumb(
     val cacheKey = item.thumbCacheKey
     when {
         !cacheKey.isNullOrBlank() && cacheKey.isHttpUrl() -> HttpInlineThumb(
+            modifier = modifier,
             url = cacheKey,
             label = item.title?.ifBlank { null } ?: item.kind,
             onClick = onClick,
@@ -300,9 +316,10 @@ internal fun InlineResultThumb(
             ),
             mediaRepository = mediaRepository,
             onClick = onClick,
+            modifier = modifier.size(PickerMetrics.GifCell.dp),
         )
         else -> Box(
-            modifier = Modifier
+            modifier = modifier
                 .size(88.dp)
                 .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
@@ -323,12 +340,13 @@ private fun String.isHttpUrl(): Boolean =
 
 @Composable
 private fun HttpInlineThumb(
+    modifier: Modifier = Modifier,
     url: String,
     label: String,
     onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(88.dp)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)

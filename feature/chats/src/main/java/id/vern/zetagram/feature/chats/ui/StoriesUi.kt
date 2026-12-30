@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -77,6 +77,7 @@ import id.vern.zetagram.core.ui.components.AppAlertDialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.ui.components.gatedMotionScheme
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import id.vern.zetagram.core.ui.components.verticalScrollWithFadingEdges
 import java.io.File
@@ -273,7 +274,7 @@ internal fun StoriesBar(component: ChatsComponent) {
             item(key = "my-story") {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
+                    modifier = listItemMotion(index = 0)
                         .width(68.dp)
                         .clickable(enabled = !myStoryLoading) { openMyStory() },
                 ) {
@@ -323,10 +324,13 @@ internal fun StoriesBar(component: ChatsComponent) {
                     )
                 }
             }
-            items(peers.filter { it.stories.isNotEmpty() }, key = { it.peerId.value }) { peer ->
+            itemsIndexed(
+                peers.filter { it.stories.isNotEmpty() },
+                key = { _, peer -> peer.peerId.value },
+            ) { index, peer ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
+                    modifier = listItemMotion(index = index + 1)
                         .width(68.dp)
                         .clickable { viewing = peer },
                 ) {
@@ -370,12 +374,17 @@ internal fun StoriesBar(component: ChatsComponent) {
             }
             if (loading) {
                 item(key = "stories-loading") {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(
+                        modifier = listItemMotion(index = 0).size(24.dp),
+                    )
                 }
             }
             if (hasMore && !loading && feedError == null) {
                 item(key = "stories-more") {
-                    TextButton(onClick = { load(true) }) {
+                    TextButton(
+                        onClick = { load(true) },
+                        modifier = listItemMotion(index = 0),
+                    ) {
                         Text(stringResource(R.string.stories_load_more))
                     }
                 }
@@ -1235,16 +1244,17 @@ private fun StoryPostSheet(
                 )
                     }
                 }
-                    items(
+                    itemsIndexed(
                         contacts.filter { contact ->
                             contactQuery.isBlank() ||
                                 contact.title.contains(contactQuery, ignoreCase = true) ||
                                 contact.username?.contains(contactQuery, ignoreCase = true) == true
                         },
-                        key = { it.id.value },
-                        contentType = { "contact" },
-                    ) { contact ->
+                        key = { _, contact -> contact.id.value },
+                        contentType = { _, _ -> "contact" },
+                    ) { index, contact ->
                         PeerPickerRow(
+                            modifier = listItemMotion(index = index),
                             title = contact.title,
                             subtitle = contact.username?.takeIf { it.isNotBlank() }
                                 ?.let { "@$it" },
@@ -1765,15 +1775,22 @@ private fun StoryViewersDialog(
                 else -> {
                     val listState3 = rememberLazyListState()
                     LazyColumn(modifier = Modifier.weight(1f).verticalFadingEdges(listState3), state = listState3) {
-                        items(viewers, key = { it.userId.value }) { viewer ->
-                            StoryViewerRow(viewer, mediaRepository)
+                        itemsIndexed(
+                            viewers,
+                            key = { _, viewer -> viewer.userId.value },
+                        ) { index, viewer ->
+                            StoryViewerRow(
+                                viewer,
+                                mediaRepository,
+                                modifier = listItemMotion(index = index),
+                            )
                         }
                         if (nextOffset != null) {
                             item(key = "viewers-more") {
                                 TextButton(
                                     onClick = { load(reset = false) },
                                     enabled = !loading,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = listItemMotion(index = 0).fillMaxWidth(),
                                 ) {
                                     Text(stringResource(R.string.stories_load_more))
                                 }
@@ -1784,7 +1801,8 @@ private fun StoryViewersDialog(
                                 Text(
                                     text = failure.toUiMessage(),
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    modifier = listItemMotion(index = 0)
+                                        .padding(vertical = 8.dp),
                                 )
                             }
                         }
@@ -1796,7 +1814,11 @@ private fun StoryViewersDialog(
 }
 
 @Composable
-private fun StoryViewerRow(viewer: StoryViewer, mediaRepository: MediaRepository?) {
+private fun StoryViewerRow(
+    viewer: StoryViewer,
+    mediaRepository: MediaRepository?,
+    modifier: Modifier = Modifier,
+) {
     val title = viewer.title?.takeIf { it.isNotBlank() }
         ?: viewer.username?.takeIf { it.isNotBlank() }?.let { "@$it" }
         ?: stringResource(R.string.stories_viewer_unknown)
@@ -1810,7 +1832,7 @@ private fun StoryViewerRow(viewer: StoryViewer, mediaRepository: MediaRepository
             ?: (repo.ensureLocalAvatar(viewer.userId, key) as? Outcome.Ok)?.value
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

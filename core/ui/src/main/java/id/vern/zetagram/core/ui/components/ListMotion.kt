@@ -5,6 +5,7 @@ import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
@@ -68,5 +69,28 @@ fun LazyItemScope.chatListItemMotion(index: Int = 0): Modifier {
         },
         fadeOutSpec = if (animations) tween(durationMillis = 120) else null,
         placementSpec = if (animations) placementSpring() else null,
+    )
+}
+
+/**
+ * Grid twin of [listItemMotion]: same staggered fade-in plus spring
+ * placement, for lazy grids (attach gallery, composer panels, filmstrip
+ * overview) whose item scope cannot call the list version.
+ */
+@Composable
+fun LazyGridItemScope.gridItemMotion(
+    index: Int = 0,
+    animateAppearance: Boolean = true,
+    animatePlacement: Boolean = true,
+): Modifier {
+    val animations = animationsEnabled()
+    return Modifier.animateItem(
+        fadeInSpec = if (animateAppearance && animations) {
+            tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))
+        } else {
+            null
+        },
+        fadeOutSpec = if (animateAppearance && animations) tween(durationMillis = 140) else null,
+        placementSpec = if (animatePlacement && animations) placementSpring() else null,
     )
 }

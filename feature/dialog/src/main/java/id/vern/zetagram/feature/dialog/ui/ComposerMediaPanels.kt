@@ -25,9 +25,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,7 +73,9 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import id.vern.zetagram.core.ui.components.gridItemMotion
 import id.vern.zetagram.core.ui.components.horizontalFadingEdges
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -591,8 +593,12 @@ private fun EmojiPreviewRow(
         horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        items(categories, key = { "category:${it.kind}" }) { category ->
+        itemsIndexed(
+            categories,
+            key = { _, category -> "category:${category.kind}" },
+        ) { index, category ->
             PreviewButton(
+                modifier = listItemMotion(index = index),
                 selected = selectedPackId == null && selectedCategory == category.kind,
                 description = emojiCategoryLabel(category.kind),
                 onClick = { onCategory(category.kind) },
@@ -604,12 +610,16 @@ private fun EmojiPreviewRow(
             packs.isNotEmpty() -> {
                 if (categories.isNotEmpty()) {
                     item(key = "pack-gap") {
-                        Spacer(modifier = Modifier.width(PickerMetrics.GridSpacing.dp))
+                        Spacer(
+                            modifier = listItemMotion(index = categories.size)
+                                .width(PickerMetrics.GridSpacing.dp),
+                        )
                     }
                 }
-                items(packs, key = { "pack:${it.id}" }) { pack ->
+                itemsIndexed(packs, key = { _, pack -> "pack:${pack.id}" }) { index, pack ->
                     val selected = selectedPackId == pack.id
                     PackPreviewButton(
+                        modifier = listItemMotion(index = index + packIndexOffset),
                         pack = pack,
                         loadedPack = loadedPacks[pack.id],
                         selected = selected,
@@ -627,9 +637,10 @@ private fun EmojiPreviewRow(
             packsLoading -> items(
                 count = PickerMetrics.PlaceholderChips,
                 key = { "pack-placeholder:$it" },
-            ) {
+            ) { index ->
                 MonogramPlaceholder(
-                    modifier = Modifier.size(PickerMetrics.ChipSize.dp),
+                    modifier = listItemMotion(index = index + packIndexOffset)
+                        .size(PickerMetrics.ChipSize.dp),
                     shape = RoundedCornerShape(percent = 50),
                 )
             }
@@ -676,6 +687,7 @@ private fun EmojiPanelGrid(
         ) { index ->
             when (val cell = cells[index]) {
                 is PickerHeaderCell -> PickerSectionTitle(
+                    modifier = gridItemMotion(index = index),
                     text = when {
                         cell.recent -> stringResource(R.string.dialog_emoji_recent)
                         cell.category != null -> emojiCategoryLabel(cell.category)
@@ -685,7 +697,7 @@ private fun EmojiPanelGrid(
                 )
 
                 is PickerGlyphCell -> Box(
-                    modifier = Modifier
+                    modifier = gridItemMotion(index = index)
                         .size(PickerMetrics.EmojiCell.dp)
                         .clip(MaterialTheme.shapes.small)
                         .combinedClickable(
@@ -702,6 +714,7 @@ private fun EmojiPanelGrid(
                 }
 
                 is PickerDocumentCell -> PickerDocumentButton(
+                    modifier = gridItemMotion(index = index),
                     documentId = cell.documentId,
                     cell = PickerMetrics.EmojiPackCell,
                     playback = playback.cell(index, PanelBucket.KeyboardEmoji),
@@ -712,7 +725,7 @@ private fun EmojiPanelGrid(
                     val title = cells.filterIsInstance<PickerHeaderCell>()
                         .firstOrNull { it.packId == cell.packId }?.title.orEmpty()
                     Box(
-                        modifier = Modifier
+                        modifier = gridItemMotion(index = index)
                             .size(PickerMetrics.EmojiPackCell.dp)
                             .clip(MaterialTheme.shapes.small)
                             .clickable { onTogglePack(cell.packId) }
@@ -724,7 +737,7 @@ private fun EmojiPanelGrid(
                 }
 
                 is PickerPlaceholderCell -> Box(
-                    modifier = Modifier
+                    modifier = gridItemMotion(index = index)
                         .size(PickerMetrics.EmojiPackCell.dp)
                         .clip(MaterialTheme.shapes.small)
                         .clickable(enabled = cell.failed) { onRetryPack(cell.packId) },
@@ -864,9 +877,10 @@ internal fun PackBrowser(
             horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(visiblePackList, key = { it.id }) { pack ->
+            itemsIndexed(visiblePackList, key = { _, pack -> pack.id }) { index, pack ->
                 val selected = selectedId == pack.id
                 PackPreviewButton(
+                    modifier = listItemMotion(index = index),
                     pack = pack,
                     loadedPack = loadedPacks[pack.id],
                     selected = selected,
@@ -906,12 +920,14 @@ internal fun PackBrowser(
             ) { index ->
                 when (val cell = cells[index]) {
                     is PickerHeaderCell -> PickerSectionTitle(
+                        modifier = gridItemMotion(index = index),
                         text = cell.title.ifBlank {
                             visiblePackList.firstOrNull { it.id == cell.packId }?.shortName.orEmpty()
                         },
                     )
 
                     is PickerDocumentCell -> PickerDocumentButton(
+                        modifier = gridItemMotion(index = index),
                         documentId = cell.documentId,
                         cell = PickerMetrics.StickerCell,
                         playback = playback.cell(index, PanelBucket.KeyboardSticker),
@@ -923,7 +939,7 @@ internal fun PackBrowser(
                     is PickerPlaceholderCell -> {
                         val pack = visiblePackList.firstOrNull { it.id == cell.packId }
                         Box(
-                            modifier = Modifier
+                            modifier = gridItemMotion(index = index)
                                 .size(PickerMetrics.StickerCell.dp)
                                 .clip(MaterialTheme.shapes.small)
                                 .clickable(enabled = cell.failed && pack != null) {
@@ -955,6 +971,7 @@ internal fun PackBrowser(
 
 @Composable
 private fun PackPreviewButton(
+    modifier: Modifier = Modifier,
     pack: StickerPack,
     loadedPack: StickerPack?,
     selected: Boolean,
@@ -969,6 +986,7 @@ private fun PackPreviewButton(
     val previewId = preferred?.takeIf { documents == null || it in documents }
         ?: documents?.firstOrNull()
     PreviewButton(
+        modifier = modifier,
         selected = selected,
         description = pack.title.ifBlank { pack.shortName },
         onClick = onClick,
@@ -991,6 +1009,7 @@ private fun PackPreviewButton(
 
 @Composable
 private fun PreviewButton(
+    modifier: Modifier = Modifier,
     selected: Boolean,
     description: String,
     onClick: () -> Unit,
@@ -998,7 +1017,7 @@ private fun PreviewButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .size(PickerMetrics.ChipSize.dp)
             .semantics { contentDescription = description },
         shape = RoundedCornerShape(percent = 50),
@@ -1099,8 +1118,17 @@ internal fun SavedGifBrowser(
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            items(rows, key = { it.id }, contentType = { "gif-row" }) { row ->
-                Row(Modifier.fillMaxWidth().height(row.height.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            itemsIndexed(
+                rows,
+                key = { _, row -> row.id },
+                contentType = { _, _ -> "gif-row" },
+            ) { index, row ->
+                Row(
+                    listItemMotion(index = index)
+                        .fillMaxWidth()
+                        .height(row.height.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     row.gifs.forEachIndexed { offset, gif ->
                         val index = row.start + offset
                         androidx.compose.runtime.key(gif.documentId) {
@@ -1215,6 +1243,7 @@ private fun chipPlayback(
 
 @Composable
 private fun PickerSectionTitle(
+    modifier: Modifier = Modifier,
     text: String,
     onClick: (() -> Unit)? = null,
 ) {
@@ -1222,7 +1251,7 @@ private fun PickerSectionTitle(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
+        modifier = modifier
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     )
@@ -1230,13 +1259,14 @@ private fun PickerSectionTitle(
 
 @Composable
 private fun PickerDocumentButton(
+    modifier: Modifier = Modifier,
     documentId: Long,
     cell: Int,
     playback: PanelCellPlayback,
     onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(cell.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick),
@@ -1342,8 +1372,9 @@ internal fun GifSearchBrowser(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(results.results, key = { it.id }) { item ->
+                itemsIndexed(results.results, key = { _, item -> item.id }) { index, item ->
                     InlineResultThumb(
+                        modifier = gridItemMotion(index = index),
                         item = item,
                         mediaRepository = mediaRepository,
                         onClick = { onSendResult(item.id) },
@@ -1353,7 +1384,8 @@ internal fun GifSearchBrowser(
                     item(key = "gif-search-more", span = { GridItemSpan(maxLineSpan) }) {
                         if (loading) {
                             Box(
-                                Modifier.fillMaxWidth(),
+                                gridItemMotion(index = results.results.size)
+                                    .fillMaxWidth(),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 CircularProgressIndicator()
@@ -1361,7 +1393,8 @@ internal fun GifSearchBrowser(
                         } else {
                             Button(
                                 onClick = if (error) onRetry else onLoadMore,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = gridItemMotion(index = results.results.size)
+                                    .fillMaxWidth(),
                             ) {
                                 Text(
                                     stringResource(
@@ -1428,8 +1461,12 @@ private fun StickerSuggestionRow(
                     horizontalArrangement = Arrangement.spacedBy(PickerMetrics.GridSpacing.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    items(documentIds, key = { "suggestion:$it" }) { documentId ->
+                    itemsIndexed(
+                        documentIds,
+                        key = { _, documentId -> "suggestion:$documentId" },
+                    ) { index, documentId ->
                         PickerDocumentButton(
+                            modifier = listItemMotion(index = index),
                             documentId = documentId,
                             cell = PickerMetrics.StickerCell,
                             playback = chipPlayback(

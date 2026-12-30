@@ -39,6 +39,7 @@ import id.vern.zetagram.core.models.ProfileTab
 import id.vern.zetagram.core.ui.components.ItemPosition
 import id.vern.zetagram.core.ui.components.MediaPreviewViewer
 import id.vern.zetagram.core.ui.components.SettingsTile
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.loading.MonogramLoading
 import id.vern.zetagram.core.ui.loading.MonogramLoadingInlineSize
 import id.vern.zetagram.core.ui.rememberCacheGeneration
@@ -60,16 +61,22 @@ internal fun LazyListScope.sharedMediaPanel(
     val messages = state.sharedMedia[tab].orEmpty()
     val loading = tab in state.sharedMediaLoading
     if (messages.isEmpty() && loading) {
-        item(key = "media-loading") { PanelLoading() }
+        item(key = "media-loading") {
+            Box(listItemMotion(index = 0)) { PanelLoading() }
+        }
         return
     }
     if (messages.isEmpty()) {
         val empty = state.sharedMediaError != null
         item(key = "media-empty") {
-            if (empty) {
-                PanelError(onRetry = { component.onLoadMore(ProfilePanel.SharedMedia(tab)) })
-            } else {
-                PanelEmpty(stringResource(R.string.profile_panel_empty))
+            Box(listItemMotion(index = 0)) {
+                if (empty) {
+                    PanelError(
+                        onRetry = { component.onLoadMore(ProfilePanel.SharedMedia(tab)) },
+                    )
+                } else {
+                    PanelEmpty(stringResource(R.string.profile_panel_empty))
+                }
             }
         }
         return
@@ -86,7 +93,7 @@ internal fun LazyListScope.sharedMediaPanel(
                 val end = minOf(start + 3, messages.size)
                 val countInRow = end - start
                 Row(
-                    modifier = Modifier
+                    modifier = listItemMotion(index = rowIndex)
                         .fillMaxWidth()
                         .padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -112,6 +119,7 @@ internal fun LazyListScope.sharedMediaPanel(
                 contentType = { _, _ -> "media-file-row" },
             ) { index, message ->
                 SettingsTile(
+                    modifier = listItemMotion(index = index),
                     icon = panelIcon(ProfilePanel.SharedMedia(tab)) ?: Icons.Outlined.Description,
                     title = message.fileName ?: message.text?.lines()?.firstOrNull()
                         ?.takeIf { it.isNotBlank() }
@@ -127,11 +135,13 @@ internal fun LazyListScope.sharedMediaPanel(
         }
     }
     item(key = "media-more") {
-        PanelLoadMore(
-            loading = loading,
-            end = tab in state.sharedMediaEnd,
-            onLoadMore = { component.onLoadMore(ProfilePanel.SharedMedia(tab)) },
-        )
+        Box(listItemMotion(index = 0)) {
+            PanelLoadMore(
+                loading = loading,
+                end = tab in state.sharedMediaEnd,
+                onLoadMore = { component.onLoadMore(ProfilePanel.SharedMedia(tab)) },
+            )
+        }
     }
 }
 

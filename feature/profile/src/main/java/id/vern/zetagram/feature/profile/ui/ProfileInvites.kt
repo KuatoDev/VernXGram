@@ -1,6 +1,7 @@
 package id.vern.zetagram.feature.profile.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -49,6 +50,7 @@ import id.vern.zetagram.core.ui.R as CoreR
 import id.vern.zetagram.core.ui.components.AppAlertDialog
 import id.vern.zetagram.core.ui.components.PeerPickerRow
 import id.vern.zetagram.core.ui.components.PeerPickerSheet
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.feature.profile.ProfileComponent
 import id.vern.zetagram.feature.profile.ProfileStore
 import id.vern.zetagram.feature.profile.R
@@ -100,53 +102,70 @@ internal fun LazyListScope.invitesPanel(
     component: ProfileComponent,
 ) {
     item(key = "invites-header") {
-        InvitesHeader(state, component)
+        Box(listItemMotion(index = 0)) { InvitesHeader(state, component) }
     }
     if (state.invites.isEmpty() && state.invitesLoading) {
-        item(key = "invites-loading") { PanelLoading() }
+        item(key = "invites-loading") {
+            Box(listItemMotion(index = 0)) { PanelLoading() }
+        }
     } else if (state.invites.isEmpty()) {
         item(key = "invites-empty") {
-            PanelEmpty(stringResource(R.string.profile_invites_empty))
+            Box(listItemMotion(index = 0)) {
+                PanelEmpty(stringResource(R.string.profile_invites_empty))
+            }
         }
     } else {
-        items(
+        itemsIndexed(
             items = state.invites,
-            key = { invite -> "invite:${invite.publicJoinRequests}:${invite.link}" },
-            contentType = { "invite" },
-        ) { invite ->
-            InviteRow(invite, state, component)
+            key = { _, invite -> "invite:${invite.publicJoinRequests}:${invite.link}" },
+            contentType = { _, _ -> "invite" },
+        ) { index, invite ->
+            InviteRow(invite, state, component, modifier = listItemMotion(index = index))
         }
         item(key = "invites-more") {
-            PanelLoadMore(
-                loading = state.invitesLoading,
-                end = state.invites.size >= state.invitesCount,
-                onLoadMore = component::onLoadMoreInvites,
-            )
+            Box(listItemMotion(index = 0)) {
+                PanelLoadMore(
+                    loading = state.invitesLoading,
+                    end = state.invites.size >= state.invitesCount,
+                    onLoadMore = component::onLoadMoreInvites,
+                )
+            }
         }
     }
     item(key = "join-requests-header") {
-        JoinRequestsHeader(state, component)
+        Box(listItemMotion(index = 0)) { JoinRequestsHeader(state, component) }
     }
     if (state.joinRequests.isEmpty() && state.joinRequestsLoading) {
-        item(key = "join-requests-loading") { PanelLoading() }
+        item(key = "join-requests-loading") {
+            Box(listItemMotion(index = 0)) { PanelLoading() }
+        }
     } else if (state.joinRequests.isEmpty()) {
         item(key = "join-requests-empty") {
-            PanelEmpty(stringResource(R.string.profile_join_requests_empty))
+            Box(listItemMotion(index = 0)) {
+                PanelEmpty(stringResource(R.string.profile_join_requests_empty))
+            }
         }
     } else {
-        items(
+        itemsIndexed(
             items = state.joinRequests,
-            key = { request -> "join-request:${request.userId.value}" },
-            contentType = { "join-request" },
-        ) { request ->
-            JoinRequestRow(request, state, component)
+            key = { _, request -> "join-request:${request.userId.value}" },
+            contentType = { _, _ -> "join-request" },
+        ) { index, request ->
+            JoinRequestRow(
+                request,
+                state,
+                component,
+                modifier = listItemMotion(index = index),
+            )
         }
         item(key = "join-requests-more") {
-            PanelLoadMore(
-                loading = state.joinRequestsLoading,
-                end = state.joinRequests.size >= state.joinRequestsCount,
-                onLoadMore = component::onLoadMoreJoinRequests,
-            )
+            Box(listItemMotion(index = 0)) {
+                PanelLoadMore(
+                    loading = state.joinRequestsLoading,
+                    end = state.joinRequests.size >= state.joinRequestsCount,
+                    onLoadMore = component::onLoadMoreJoinRequests,
+                )
+            }
         }
     }
 }
@@ -218,12 +237,13 @@ private fun InviteRow(
     invite: ChatInviteLink,
     state: ProfileStore.State,
     component: ProfileComponent,
+    modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var showEdit by remember(invite.link) { mutableStateOf(false) }
     var showDelete by remember(invite.link) { mutableStateOf(false) }
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(
             text = when {
                 invite.publicJoinRequests ->
@@ -432,8 +452,9 @@ private fun JoinRequestRow(
     request: ChatInviteImporter,
     state: ProfileStore.State,
     component: ProfileComponent,
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         ImporterRow(request, component)
         Row(
             modifier = Modifier.padding(start = 76.dp),
@@ -456,8 +477,13 @@ private fun JoinRequestRow(
 }
 
 @Composable
-private fun ImporterRow(importer: ChatInviteImporter, component: ProfileComponent) {
+private fun ImporterRow(
+    importer: ChatInviteImporter,
+    component: ProfileComponent,
+    modifier: Modifier = Modifier,
+) {
     PeerPickerRow(
+        modifier = modifier,
         title = importer.name.ifBlank {
             importer.username?.let { "@$it" }
                 ?: stringResource(R.string.profile_unknown_user)
@@ -506,22 +532,27 @@ private fun ImportersDialog(state: ProfileStore.State, component: ProfileCompone
     ) {
         when {
             state.importers.isEmpty() && state.importersLoading -> item(key = "importers-loading") {
-                PanelLoading()
+                Box(listItemMotion(index = 0)) { PanelLoading() }
             }
             visible.isEmpty() -> item(key = "importers-empty") {
                 Text(
                     text = stringResource(R.string.profile_invite_importers_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                    modifier = listItemMotion(index = 0)
+                        .padding(horizontal = 24.dp, vertical = 24.dp),
                 )
             }
-            else -> items(
+            else -> itemsIndexed(
                 items = visible,
-                key = { importer -> importer.userId.value },
-                contentType = { "importer" },
-            ) { importer ->
-                ImporterRow(importer, component)
+                key = { _, importer -> importer.userId.value },
+                contentType = { _, _ -> "importer" },
+            ) { index, importer ->
+                ImporterRow(
+                    importer,
+                    component,
+                    modifier = listItemMotion(index = index),
+                )
             }
         }
         if (state.importers.size < state.importersCount) {
@@ -529,7 +560,7 @@ private fun ImportersDialog(state: ProfileStore.State, component: ProfileCompone
                 TextButton(
                     onClick = component::onLoadMoreImporters,
                     enabled = !state.importersLoading,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = listItemMotion(index = 0).fillMaxWidth(),
                 ) {
                     if (state.importersLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp))
