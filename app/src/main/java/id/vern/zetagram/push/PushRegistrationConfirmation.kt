@@ -57,9 +57,17 @@ internal class PushRegistrationConfirmation(
         !stopped && attempt.generation == generation && attempt.key == request
 
     @Synchronized
-    fun isConfirmed(attempt: Attempt, nowMs: Long): Boolean {
+    fun isConfirmed(attempt: Attempt, nowMs: Long): Boolean =
+        isCurrent(attempt) && confirmedFresh(nowMs)
+
+    /** Fresh confirmation for the prepared request, before its token is fetched again. */
+    @Synchronized
+    fun hasFreshConfirmation(expectedGeneration: Long, nowMs: Long): Boolean =
+        !stopped && expectedGeneration == generation && request != null && confirmedFresh(nowMs)
+
+    private fun confirmedFresh(nowMs: Long): Boolean {
         val confirmed = confirmedAtMs ?: return false
-        return isCurrent(attempt) && nowMs >= confirmed && nowMs - confirmed < RENEW_AFTER_MS
+        return nowMs >= confirmed && nowMs - confirmed < RENEW_AFTER_MS
     }
 
     @Synchronized

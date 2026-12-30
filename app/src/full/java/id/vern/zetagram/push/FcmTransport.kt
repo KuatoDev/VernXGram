@@ -3,8 +3,11 @@ package id.vern.zetagram.push
 import android.content.Context
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
+import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.messaging.FirebaseMessaging
+import id.vern.zetagram.core.common.push.isFirebaseInstallationsAuthError
 import id.vern.zetagram.core.common.push.isTransientFcmTokenError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -46,10 +49,11 @@ internal object FcmTransport {
         // this app has no such setting, so token fetch always re-enables it.
         if (!messaging.isAutoInitEnabled) messaging.isAutoInitEnabled = true
         var lastError: Exception? = null
+        var installationReset = false
         for (attempt in 0 until TOKEN_ATTEMPTS) {
             try {
-                val token = withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitToken(messaging) }
-                if (token.isBlank()) throw IOException("FCM returned an empty token")
+                val token = withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitTask(messaging.token) }
+                if (token.isNullOrBlank()) throw IOException("FCM returned an empty token")
                 return token
             } catch (timeout: TimeoutCancellationException) {
                 currentCoroutineContext().ensureActive()
@@ -61,10 +65,43 @@ internal object FcmTransport {
             } catch (error: Exception) {
                 lastError = error
                 if (!isTransientFcmTokenError(error)) throw error
+                if (!installationReset && isFirebaseInstallationsAuthError(error)) {
+                    // The stored installation auth is rejected; fetching again
+                    // against the same installation fails identically forever.
+                    // Delete token and installation once so the next attempt
+                    // registers a fresh installation and gets a fresh token.
+                    installationReset = true
+                    resetInstallation(messaging)
+                }
             }
             if (attempt < TOKEN_ATTEMPTS - 1) delay(TOKEN_RETRY_BACKOFF_MS[attempt])
         }
         throw lastError ?: IOException("FCM token fetch failed without an error")
+    }
+
+    private suspend fun resetInstallation(messaging: FirebaseMessaging) {
+        // Best effort: if a delete itself fails, the retry still runs and the
+        // original token error stays the named failure.
+        try {
+            withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitTask(messaging.deleteToken()) }
+        } catch (timeout: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            Unit
+        }
+        try {
+            withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) {
+                awaitTask(FirebaseInstallations.getInstance().delete())
+            }
+        } catch (timeout: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            Unit
+        }
     }
 
     private fun ensureFirebaseInitialized(context: Context) {
@@ -78,15 +115,16 @@ internal object FcmTransport {
             )
     }
 
-    private suspend fun awaitToken(messaging: FirebaseMessaging): String =
+    private suspend fun <T> awaitTask(task: Task<T>): T? =
         suspendCancellableCoroutine { cont ->
-            messaging.token.addOnCompleteListener { task ->
+            task.addOnCompleteListener { completed ->
                 if (!cont.isActive) return@addOnCompleteListener
-                if (task.isSuccessful) {
-                    cont.resume(task.result.orEmpty())
+                if (completed.isSuccessful) {
+                    cont.resume(completed.result)
                 } else {
                     cont.resumeWithException(
-                        task.exception ?: IOException("FCM token task failed without an exception"),
+                        completed.exception
+                            ?: IOException("FCM token task failed without an exception"),
                     )
                 }
             }

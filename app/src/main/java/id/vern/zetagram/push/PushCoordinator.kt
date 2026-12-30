@@ -66,6 +66,7 @@ import id.vern.zetagram.core.common.push.notificationPeerKind
 import id.vern.zetagram.core.common.push.parsePushPayload
 import id.vern.zetagram.core.common.push.planPushProvider
 import id.vern.zetagram.core.common.push.pushRegistrationChange
+import id.vern.zetagram.core.common.push.pushRegistrationFailureStatus
 import id.vern.zetagram.core.common.push.shouldRefreshDialogsOnWake
 import id.vern.zetagram.core.common.push.shouldSyncOnWake
 import id.vern.zetagram.core.common.push.simplePushEndpoint
@@ -230,6 +231,7 @@ class PushCoordinator(
     private val mediaLookups: MutableSet<Pair<Long, Int>> = Collections.synchronizedSet(HashSet())
     private val wakeGate = PushWakeGate()
     private val registrationMutex = Mutex()
+    private val reregisterMutex = Mutex()
     private val registrationConfirmation = PushRegistrationConfirmation(client::setUpdatesPushRegistration)
     private var wakeJob: Job? = null
 
@@ -477,8 +479,10 @@ class PushCoordinator(
                         reregister()
                     } catch (cancelled: CancellationException) {
                         throw cancelled
-                    } catch (_: Exception) {
-                        AppLog.warn("push", "scheduled registration failed")
+                    } catch (error: Exception) {
+                        val status = pushRegistrationFailureStatus(error)
+                        AppLog.warn("push", status)
+                        store.setLastRegister(status)
                     }
                 }
             }
@@ -730,12 +734,23 @@ class PushCoordinator(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                AppLog.warn("push", "account registration failed")
+                val status = pushRegistrationFailureStatus(error)
+                AppLog.warn("push", status)
+                store.setLastRegister(status)
             }
         }
     }
 
     override suspend fun reregister() {
+        // Serialized: startup, resume, and the Retry tile all trigger this,
+        // and a token fetch can take over a minute when Play services is
+        // failing. Concurrent runs used to invalidate each other's
+        // generation, so every attempt's result was dropped and the stale
+        // status from an older build stayed on screen forever.
+        reregisterMutex.withLock { reregisterLocked() }
+    }
+
+    private suspend fun reregisterLocked() {
         NotificationChannels.ensure(context, folders)
         val plan =
             planPushProvider(
@@ -774,6 +789,14 @@ class PushCoordinator(
     private fun unifiedPushAvailable(): Boolean = runCatching { UnifiedPush.getDistributors(context).isNotEmpty() }.getOrDefault(false)
 
     private suspend fun registerFcm(generation: Long) {
+        // Resume re-runs this while the previous registration is still
+        // confirmed; writing "fetching" then would erase "fcm ok" and the
+        // confirmed fast path in registerToken would never restore it.
+        if (generation == registrationConfirmation.currentGeneration() &&
+            !registrationConfirmation.hasFreshConfirmation(generation, elapsedRealtime())
+        ) {
+            store.setLastRegister("fcm token fetching")
+        }
         val token =
             try {
                 FcmTransport.fetchToken(context)
@@ -952,7 +975,12 @@ class PushCoordinator(
                 registrationConfirmation.invalidate()
                 return
             }
-            if (registrationConfirmation.isConfirmed(attempt, elapsedRealtime())) return
+            if (registrationConfirmation.isConfirmed(attempt, elapsedRealtime())) {
+                registrationConfirmation.ifCurrent(attempt) {
+                    store.setLastRegister("${type.name.lowercase()} ok")
+                }
+                return
+            }
             try {
                 val change =
                     pushRegistrationChange(

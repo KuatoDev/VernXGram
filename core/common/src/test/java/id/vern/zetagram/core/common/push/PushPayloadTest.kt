@@ -158,6 +158,17 @@ class PushPayloadTest {
             "fcm token unavailable: IOException: FIS_AUTH_ERROR",
             fcmTokenFailureStatus(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))),
         )
+        assertTrue(isFirebaseInstallationsAuthError(java.io.IOException("FIS_AUTH_ERROR")))
+        assertTrue(
+            isFirebaseInstallationsAuthError(
+                RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR")),
+            ),
+        )
+        assertFalse(isFirebaseInstallationsAuthError(unavailable))
+        assertEquals(
+            "push registration failed: IllegalStateException: channels broken",
+            pushRegistrationFailureStatus(IllegalStateException("channels broken")),
+        )
     }
 
     @Test

@@ -272,6 +272,7 @@ dependencies {
     implementation(libs.ktor.serialization.json)
     "fullImplementation"(platform(libs.firebase.bom))
     "fullImplementation"(libs.firebase.messaging)
+    "fullImplementation"(libs.firebase.installations)
     "fullImplementation"(libs.play.services.base)
     // Passkey provider backed by Play services; the foss flavor relies on the
     // platform Credential Manager and third-party providers instead.

@@ -77,16 +77,31 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
     return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
 }
 
-/** Honest one-line status for the Notifications Retry tile: deepest cause, named. */
-fun fcmTokenFailureStatus(error: Throwable): String {
+/**
+ * Firebase Installations rejected the installation auth token. Retrying the
+ * same installation keeps failing; the installation must be deleted so the
+ * next token fetch creates a fresh one with fresh auth.
+ */
+fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
+    generateSequence(error) { it.cause }
+        .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
+
+private fun deepestCauseDetail(error: Throwable): String {
     val cause = generateSequence(error) { it.cause }
         .lastOrNull { !it.message.isNullOrBlank() } ?: error
-    val detail = "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}"
+    return "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}"
         .replace(Regex("\\s+"), " ")
         .trim()
         .take(180)
-    return "fcm token unavailable: $detail"
 }
+
+/** Honest one-line status for the Notifications Retry tile: deepest cause, named. */
+fun fcmTokenFailureStatus(error: Throwable): String =
+    "fcm token unavailable: ${deepestCauseDetail(error)}"
+
+/** Named status for a registration failure outside token fetch; never silent. */
+fun pushRegistrationFailureStatus(error: Throwable): String =
+    "push registration failed: ${deepestCauseDetail(error)}"
 
 /** Force FCM and Off ignore distributor endpoints. Auto accepts one only when the plan selected UnifiedPush. */
 fun acceptsUnifiedPushEndpoint(mode: PushProviderMode, register: PushTransport?): Boolean = when (mode) {

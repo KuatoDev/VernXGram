@@ -161,11 +161,20 @@ class PushRegistrationConfirmationTest {
         repeat(3) {
             val generation = state.prepare(key())
             assertEquals(attempt.generation, generation)
+            assertTrue(state.hasFreshConfirmation(generation, 101 + it.toLong()))
+            assertFalse(state.hasFreshConfirmation(generation + 1, 101 + it.toLong()))
             val resumed = checkNotNull(state.begin(key(), generation))
             assertTrue(state.isConfirmed(resumed, 101 + it.toLong()))
         }
         assertEquals(1, wakes)
-        val expired = checkNotNull(state.begin(key(), state.prepare(key())))
+        val expiredGeneration = state.prepare(key())
+        assertFalse(
+            state.hasFreshConfirmation(
+                expiredGeneration,
+                100 + PushRegistrationConfirmation.REFRESH_INTERVAL_MS,
+            ),
+        )
+        val expired = checkNotNull(state.begin(key(), expiredGeneration))
         assertFalse(state.isConfirmed(expired, 100 + PushRegistrationConfirmation.REFRESH_INTERVAL_MS))
     }
 
