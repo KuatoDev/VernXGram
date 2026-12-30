@@ -5,8 +5,6 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.using
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -216,8 +214,11 @@ private fun barSwap(
     fade: FiniteAnimationSpec<Float>,
     size: FiniteAnimationSpec<IntSize>,
 ): ContentTransform =
-    (fadeIn(fade) togetherWith fadeOut(fade)) using
-        SizeTransform(clip = false) { _, _ -> size }
+    ContentTransform(
+        targetContentEnter = fadeIn(fade),
+        initialContentExit = fadeOut(fade),
+        sizeTransform = SizeTransform(clip = false) { _, _ -> size },
+    )
 
 /** The one title the bar is showing; see [AppBarTitle] for why the text rides in the state. */
 private sealed interface AppBarShownTitle {
