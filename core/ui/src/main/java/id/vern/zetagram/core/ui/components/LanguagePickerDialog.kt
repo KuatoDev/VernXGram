@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -200,10 +200,10 @@ private fun LanguagePickerContent(
                     .then(inset).verticalFadingEdges(listState),
                 state = listState,
             ) {
-                items(filtered, key = { code -> code }) { code ->
+                itemsIndexed(filtered, key = { _, code -> code }) { index, code ->
                     val checked = code in selected
                     Row(
-                        modifier = Modifier
+                        modifier = listItemMotion(index = index)
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))

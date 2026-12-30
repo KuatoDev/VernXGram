@@ -46,6 +46,9 @@ import id.vern.zetagram.core.ui.components.EmojiStatusMark
 import id.vern.zetagram.core.ui.components.PeerAvatar
 import id.vern.zetagram.core.ui.components.SponsorBadge
 import id.vern.zetagram.core.ui.components.isPeerOnline
+import id.vern.zetagram.core.ui.components.navChatAvatarKey
+import id.vern.zetagram.core.ui.components.navChatTitleKey
+import id.vern.zetagram.core.ui.components.navSharedBounds
 import id.vern.zetagram.core.ui.components.peerStatusLabel
 import id.vern.zetagram.core.ui.components.rememberPeerStatusNow
 import id.vern.zetagram.core.ui.loading.MonogramLoading
@@ -92,6 +95,15 @@ internal fun ProfileHeader(
         Box(
             modifier = Modifier
                 .size(ProfileAvatarSize)
+                // Shared-element destination (root depth 2): the chat
+                // top-bar avatar, or the chat-list row avatar when the
+                // profile opens straight from the list, morphs into
+                // this header avatar instead of the screen only sliding.
+                .navSharedBounds(
+                    navChatAvatarKey(profile.id.value),
+                    enterFromShared = true,
+                    solidTravel = true,
+                )
                 .graphicsLayer {
                     val scale = avatarScale.value
                     scaleX = scale
@@ -143,6 +155,11 @@ internal fun ProfileHeader(
                     text = profile.title,
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.navSharedBounds(
+                        navChatTitleKey(profile.id.value),
+                        enterFromShared = true,
+                        solidTravel = true,
+                    ),
                 )
                 ProfileEmojiStatus(
                     documentId = profile.emojiStatusDocumentId,

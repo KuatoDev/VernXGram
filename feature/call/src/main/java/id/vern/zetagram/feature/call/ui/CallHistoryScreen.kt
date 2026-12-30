@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -56,6 +56,7 @@ import java.text.DateFormat
 import java.util.Date
 import id.vern.zetagram.core.models.CallHistoryEntry
 import id.vern.zetagram.core.ui.components.PeerAvatar
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.toUiMessage
 import id.vern.zetagram.feature.call.CallHistoryComponent
 import id.vern.zetagram.feature.call.R
@@ -219,15 +220,16 @@ fun CallHistoryScreen(component: CallHistoryComponent, modifier: Modifier = Modi
                             bottom = padding.calculateBottomPadding(),
                         ),
                     ) {
-                        items(
+                        itemsIndexed(
                             state.entries,
                             // Message ids repeat across peers; the row key is
                             // the (peerId, messageId) pair.
-                            key = { it.peerId.value to it.messageId },
-                        ) { entry ->
+                            key = { _, entry -> entry.peerId.value to entry.messageId },
+                        ) { index, entry ->
                             val locked = entry.peerId.value in chatLock.lockedIds &&
                                 !chatLock.sessionUnlocked
                             CallHistoryRow(
+                                modifier = listItemMotion(index = index),
                                 entry = entry,
                                 locked = locked,
                                 title = if (locked) {
@@ -310,6 +312,7 @@ private fun HistoryFilterChip(label: String, selected: Boolean, onClick: () -> U
 
 @Composable
 private fun CallHistoryRow(
+    modifier: Modifier = Modifier,
     entry: CallHistoryEntry,
     locked: Boolean,
     title: String,
@@ -324,7 +327,7 @@ private fun CallHistoryRow(
     }
     val status = callHistoryStatus(entry)
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onOpenChat)
             .padding(horizontal = 16.dp, vertical = 10.dp),

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -31,6 +31,7 @@ import id.vern.zetagram.core.models.PeerId
 import id.vern.zetagram.core.models.peerAvatarCacheKey
 import id.vern.zetagram.core.ui.components.AppModalSheet
 import id.vern.zetagram.core.ui.components.PeerPickerRow
+import id.vern.zetagram.core.ui.components.listItemMotion
 import id.vern.zetagram.core.ui.components.peerStatusLabel
 import id.vern.zetagram.core.ui.components.rememberPeerStatusNow
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
@@ -127,12 +128,13 @@ fun ForwardPickerSheet(
                         state = listState,
                         contentPadding = PaddingValues(vertical = 4.dp),
                     ) {
-                        items(
+                        itemsIndexed(
                             shown,
-                            key = { it.id.value },
-                            contentType = { "forward-chat" },
-                        ) { chat ->
+                            key = { _, chat -> chat.id.value },
+                            contentType = { _, _ -> "forward-chat" },
+                        ) { index, chat ->
                             ForwardChatRow(
+                                modifier = listItemMotion(index = index),
                                 chat = chat,
                                 mediaRepository = mediaRepository,
                                 enabled = !forwarding,
@@ -148,6 +150,7 @@ fun ForwardPickerSheet(
 
 @Composable
 private fun ForwardChatRow(
+    modifier: Modifier = Modifier,
     chat: Chat,
     mediaRepository: MediaRepository?,
     enabled: Boolean,
@@ -171,6 +174,7 @@ private fun ForwardChatRow(
     )
     val presenceNow = rememberPeerStatusNow(chat.peerStatus, chat.peerStatusAt)
     PeerPickerRow(
+        modifier = modifier,
         title = chat.title,
         subtitle = peerStatusLabel(chat.peerStatus, chat.peerStatusAt, presenceNow)
             ?: chat.lastMessagePreview?.takeIf { it.isNotBlank() },

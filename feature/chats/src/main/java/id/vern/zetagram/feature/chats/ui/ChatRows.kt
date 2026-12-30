@@ -816,9 +816,10 @@ private fun ChatPreviewLine(
         return
     }
     val animations = animationsEnabled()
+    val offsetSpec = id.vern.zetagram.core.ui.components.ControlMotion.offset()
     AppAnimatedContent(
         targetState = chat,
-        transitionSpec = { liveActionTransition(animations) },
+        transitionSpec = { liveActionTransition(animations, offsetSpec) },
         contentKey = { row ->
             row.typingAction?.let { action -> "t:$action:${row.typingName}" }
                 ?: "p:${row.lastMessageId}:${row.lastMessagePreview}:${row.lastMessageMediaKind}:${row.lastMessageOutgoing}:${row.lastMessageSenderName}"

@@ -1,9 +1,8 @@
 package id.vern.zetagram.feature.profile.ui
 
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -37,20 +36,19 @@ internal fun ProfileTopBar(
     showEditAction: Boolean = false,
     onEdit: () -> Unit = {},
 ) {
-    val enterFade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val enterScale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val exitFade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val exitScale = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    // Crossfade only, one symmetric effects spec: a scale on the
+    // expressive spatial spring pulses a left-aligned title and drifts
+    // its left edge, the same defect the chat-list title had.
+    val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val size = MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.unit.IntSize>()
     AppTopBar(
         windowInsets = WindowInsets.statusBars,
         title = {
             AppAnimatedContent(
                 targetState = !atTop && !title.isNullOrBlank(),
                 transitionSpec = {
-                    (fadeIn(enterFade) + scaleIn(initialScale = 0.98f, animationSpec = enterScale))
-                        .togetherWith(
-                            fadeOut(exitFade) + scaleOut(targetScale = 0.98f, animationSpec = exitScale),
-                        )
+                    (fadeIn(fade) togetherWith fadeOut(fade)) using
+                        SizeTransform(clip = false) { _, _ -> size }
                 },
                 label = "profileBarTitle",
             ) { showTitle ->

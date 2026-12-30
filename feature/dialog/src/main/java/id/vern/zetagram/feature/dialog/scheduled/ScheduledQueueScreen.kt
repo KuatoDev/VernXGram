@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import id.vern.zetagram.core.ui.components.AppScaffold
+import id.vern.zetagram.core.ui.components.listItemMotion
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -242,10 +243,11 @@ internal fun ScheduledQueueScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                items(state.messages, key = { it.message.id.id }) { scheduled ->
+                itemsIndexed(state.messages, key = { _, scheduled -> scheduled.message.id.id }) { index, scheduled ->
                     val message = scheduled.message
                     val id = message.id.id
                     ListItem(
+                        modifier = listItemMotion(index = index),
                         leadingContent = if (scheduled.canPreviewMedia && onPreview != null) ({
                             ScheduledQueueMediaThumb(scheduled, mediaRepository) { onPreview(id) }
                         }) else null,

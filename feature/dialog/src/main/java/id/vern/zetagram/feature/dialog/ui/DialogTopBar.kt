@@ -797,12 +797,13 @@ private fun DialogStatusLine(
             else -> null
         }
     val animations = animationsEnabled()
+    val offsetSpec = id.vern.zetagram.core.ui.components.ControlMotion.offset()
     AppAnimatedContent(
         targetState = typing?.action to (typing?.names ?: emptyList()) to fallback,
         transitionSpec = {
             val typingNow = targetState.first.first != null || initialState.first.first != null
             if (typingNow) {
-                liveActionTransition(animations)
+                liveActionTransition(animations, offsetSpec)
             } else {
                 fadeIn(tween(if (animations) 220 else 0)) togetherWith
                     fadeOut(tween(if (animations) 160 else 0))

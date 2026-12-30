@@ -1,6 +1,7 @@
 package id.vern.zetagram.core.ui.components
 
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -8,18 +9,22 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.stringResource
 import id.vern.zetagram.core.models.ChatActionKind
 import id.vern.zetagram.core.models.TypingLabel
 import id.vern.zetagram.core.models.typingLabel
 import id.vern.zetagram.core.ui.R
 
-fun liveActionTransition(enabled: Boolean): ContentTransform =
+fun liveActionTransition(
+    enabled: Boolean,
+    offsetSpec: FiniteAnimationSpec<IntOffset>,
+): ContentTransform =
     ContentTransform(
         targetContentEnter = fadeIn(tween(if (enabled) 180 else 0)) +
-            slideInVertically(tween(if (enabled) 180 else 0)) { it / 3 },
+            slideInVertically(offsetSpec) { it / 3 },
         initialContentExit = fadeOut(tween(if (enabled) 140 else 0)) +
-            slideOutVertically(tween(if (enabled) 140 else 0)) { -it / 3 },
+            slideOutVertically(offsetSpec) { -it / 3 },
         sizeTransform = null,
     )
 

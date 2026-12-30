@@ -103,6 +103,7 @@ import id.vern.zetagram.core.models.ReplyMarkupKind
 import id.vern.zetagram.core.models.TextToolText
 import id.vern.zetagram.core.models.peerAvatarCacheKey
 import id.vern.zetagram.core.ui.components.PeerAvatar
+import id.vern.zetagram.core.ui.media.mediaMosaicSharedBounds
 import id.vern.zetagram.core.ui.loading.MonogramLoading
 import id.vern.zetagram.core.ui.loading.MonogramLoadingInlineSize
 import id.vern.zetagram.core.ui.localizedServiceMessage
@@ -696,11 +697,21 @@ fun MessageBubble(
                                     }
                                 },
                                 modifier = if (singleVisualMedia) {
-                                    Modifier.bleedBubbleMedia(
-                                        horizontal = 0.dp,
-                                        bleedTop = mediaBleedTop,
-                                        bleedBottom = mediaBleedBottom,
-                                    )
+                                    // Shared-element source for a single
+                                    // photo/video/gif, the same bounds
+                                    // the album mosaic cells carry: the
+                                    // bubble media morphs into the
+                                    // viewer instead of the viewer only
+                                    // fading in over it.
+                                    Modifier
+                                        .mediaMosaicSharedBounds(
+                                            "${message.id.chatId.value}:${message.id.id}",
+                                        )
+                                        .bleedBubbleMedia(
+                                            horizontal = 0.dp,
+                                            bleedTop = mediaBleedTop,
+                                            bleedBottom = mediaBleedBottom,
+                                        )
                                 } else {
                                     Modifier
                                 },

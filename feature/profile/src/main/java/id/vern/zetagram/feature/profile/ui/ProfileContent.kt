@@ -1,7 +1,6 @@
 package id.vern.zetagram.feature.profile.ui
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -41,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
@@ -71,6 +71,7 @@ import id.vern.zetagram.network.http.MediaPriority
 import id.vern.zetagram.network.http.MediaRepository
 import id.vern.zetagram.network.http.peerPhotoSmallCacheKey
 import id.vern.zetagram.core.ui.AppAnimatedContent
+import id.vern.zetagram.core.ui.AppAnimatedVisibility
 
 private val ProfileAtTopTolerance = 12
 private const val ProfileAvatarPullRefreshGraceMillis = 700L
@@ -362,10 +363,27 @@ fun ProfileContent(
         onDialogChange = { managementDialog = it },
     )
     // Edit profile is a full screen over the own profile, the way Telegram
-    // navigates to it, not a dialog. Back closes the screen first.
-    BackHandler(enabled = showEdit && !state.editSaving) { showEdit = false }
+    // navigates to it, not a dialog. Back closes the screen first, and the
+    // predictive gesture drags it with the finger: progress moves and
+    // fades the edit screen, cancel springs it back, commit closes it.
+    val editBackProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+    PredictiveBackHandler(enabled = showEdit && !state.editSaving) { events ->
+        try {
+            events.collect { event ->
+                editBackProgress.snapTo(event.progress.coerceIn(0f, 1f))
+            }
+            showEdit = false
+            editBackProgress.snapTo(0f)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            editBackProgress.animateTo(
+                0f,
+                spring(dampingRatio = 0.85f, stiffness = 380f),
+            )
+            throw cancelled
+        }
+    }
     val editAnimations = animationsEnabled()
-    AnimatedVisibility(
+    AppAnimatedVisibility(
         visible = showEdit && profile != null && profile.isSelf,
         enter = if (editAnimations) {
             slideInVertically(
@@ -386,6 +404,15 @@ fun ProfileContent(
     ) {
         if (profile != null) {
             val extrasState by component.extrasState.collectAsStateWithLifecycle()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val progress = editBackProgress.value
+                        translationY = progress * size.height / 6f
+                        alpha = 1f - progress * 0.5f
+                    },
+            ) {
             ProfileEditScreen(
                 profile = profile,
                 avatarFile = avatarFile,
@@ -398,6 +425,7 @@ fun ProfileContent(
                 mediaRepository = component.mediaRepository,
                 onExtrasIntent = component::onProfileExtras,
             )
+            }
         }
     }
     if (showAvatar) {

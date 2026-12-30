@@ -1,5 +1,6 @@
 package id.vern.zetagram.feature.dialog.ui
 
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -90,6 +91,7 @@ fun MessageSeenByRow(
     if (viewers !is MessageViewers.Ready && viewers != MessageViewers.Loading) return
     val contentEnterSpec = AppMenuMotion.ContentEnterSpec
     val contentExitSpec = AppMenuMotion.ContentExitSpec
+    val resizeSpec = AppMenuMotion.ResizeSpec
     AppMenuSurface(modifier = modifier) {
         AppAnimatedContent(
             targetState = viewers to expanded,
@@ -102,7 +104,11 @@ fun MessageSeenByRow(
                 }
             },
             transitionSpec = {
-                fadeIn(contentEnterSpec) togetherWith fadeOut(contentExitSpec)
+                // Summary <-> people morphs the menu size on the menu
+                // resize spring instead of the surface jumping to the
+                // new height in one frame.
+                (fadeIn(contentEnterSpec) togetherWith fadeOut(contentExitSpec)) using
+                    SizeTransform(clip = false) { _, _ -> resizeSpec }
             },
             label = "messageViewers",
         ) { (viewers, open) ->
