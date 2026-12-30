@@ -2,6 +2,9 @@ package id.vern.zetagram.core.ui.loading
 
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -10,10 +13,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -48,6 +54,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import id.vern.zetagram.core.ui.appAnimateDpAsState
 import id.vern.zetagram.core.ui.components.ControlMotion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -117,6 +126,7 @@ fun MonogramBusyButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     status: String? = null,
     done: Boolean = false,
+    morphToCircle: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val body: @Composable RowScope.() -> Unit = {
@@ -141,30 +151,58 @@ fun MonogramBusyButton(
             },
         )
     }
-    if (shapes != null) {
-        Button(
-            onClick = onClick,
-            shapes = shapes,
-            modifier = modifier.animateContentSize(ControlMotion.size()),
-            enabled = enabled && !busy && !done,
-            colors = colors,
-            elevation = elevation,
-            border = border,
-            contentPadding = contentPadding,
-            content = body,
-        )
+    val button: @Composable (Modifier, PaddingValues) -> Unit = { buttonModifier, padding ->
+        if (shapes != null) {
+            Button(
+                onClick = onClick,
+                shapes = shapes,
+                modifier = buttonModifier,
+                enabled = enabled && !busy && !done,
+                colors = colors,
+                elevation = elevation,
+                border = border,
+                contentPadding = padding,
+                content = body,
+            )
+        } else {
+            Button(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = enabled && !busy && !done,
+                shape = shape,
+                colors = colors,
+                elevation = elevation,
+                border = border,
+                contentPadding = padding,
+                content = body,
+            )
+        }
+    }
+    if (morphToCircle) {
+        // Aplikasi-HD login morph: the pill shrinks to a centered circle
+        // holding the circular progress, then morphs back. The caller's
+        // modifier bounds the morph; its height is the circle diameter.
+        BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+            if (maxHeight == Dp.Infinity) {
+                button(Modifier, contentPadding)
+            } else {
+                val width by appAnimateDpAsState(
+                    targetValue = if (busy || done) maxHeight else maxWidth,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                        visibilityThreshold = Dp.VisibilityThreshold,
+                    ),
+                    label = "monoBusyMorphWidth",
+                )
+                button(
+                    Modifier.width(width).height(maxHeight),
+                    if (busy || done) PaddingValues(10.dp) else contentPadding,
+                )
+            }
+        }
     } else {
-        Button(
-            onClick = onClick,
-            modifier = modifier.animateContentSize(ControlMotion.size()),
-            enabled = enabled && !busy && !done,
-            shape = shape,
-            colors = colors,
-            elevation = elevation,
-            border = border,
-            contentPadding = contentPadding,
-            content = body,
-        )
+        button(modifier.animateContentSize(ControlMotion.size()), contentPadding)
     }
 }
 

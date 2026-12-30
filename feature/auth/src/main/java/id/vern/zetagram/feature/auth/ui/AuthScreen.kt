@@ -192,6 +192,7 @@ fun AuthScreen(
                 .height(56.dp)
                 .testTag(AuthTestTags.PRIMARY),
             shapes = ExpressiveDefaults.largeButtonShapes(),
+            morphToCircle = true,
         ) {
             Text(actionLabel)
         }
