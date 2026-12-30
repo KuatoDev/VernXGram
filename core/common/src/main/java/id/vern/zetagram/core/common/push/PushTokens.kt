@@ -55,6 +55,39 @@ fun endpointHost(token: String, type: PushTokenType?): String {
 
 fun acceptsFcmToken(register: PushTransport?): Boolean = register == PushTransport.Fcm
 
+private val TRANSIENT_FCM_TOKEN_MARKERS =
+    listOf(
+        "SERVICE_NOT_AVAILABLE",
+        "MISSING_INSTANCEID_SERVICE",
+        "FIS_AUTH_ERROR",
+        "TOO_MANY_REGISTRATIONS",
+        "INTERNAL_SERVER_ERROR",
+    )
+
+/**
+ * Token fetch failures worth retrying: Play services / Firebase Installations
+ * being briefly unreachable, most often on a fresh install before the first
+ * installation auth token exists. Config and init errors are permanent and
+ * must surface immediately instead of being retried into silence.
+ */
+fun isTransientFcmTokenError(error: Throwable): Boolean {
+    if (error is java.io.IOException || error is java.util.concurrent.TimeoutException) return true
+    val text = generateSequence(error) { it.cause }
+        .joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
+    return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
+}
+
+/** Honest one-line status for the Notifications Retry tile: deepest cause, named. */
+fun fcmTokenFailureStatus(error: Throwable): String {
+    val cause = generateSequence(error) { it.cause }
+        .lastOrNull { !it.message.isNullOrBlank() } ?: error
+    val detail = "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}"
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .take(180)
+    return "fcm token unavailable: $detail"
+}
+
 /** Force FCM and Off ignore distributor endpoints. Auto accepts one only when the plan selected UnifiedPush. */
 fun acceptsUnifiedPushEndpoint(mode: PushProviderMode, register: PushTransport?): Boolean = when (mode) {
     PushProviderMode.Off, PushProviderMode.ForceFcm -> false

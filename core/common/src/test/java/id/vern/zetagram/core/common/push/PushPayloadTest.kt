@@ -144,6 +144,23 @@ class PushPayloadTest {
     }
 
     @Test
+    fun fcmTokenFailureNamesTheCauseAndClassifiesTransientErrors() {
+        val unavailable = java.io.IOException("SERVICE_NOT_AVAILABLE")
+        assertTrue(isTransientFcmTokenError(unavailable))
+        assertTrue(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
+        assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
+        assertFalse(isTransientFcmTokenError(IllegalStateException("FirebaseApp is not initialized")))
+        assertEquals(
+            "fcm token unavailable: IOException: SERVICE_NOT_AVAILABLE",
+            fcmTokenFailureStatus(unavailable),
+        )
+        assertEquals(
+            "fcm token unavailable: IOException: FIS_AUTH_ERROR",
+            fcmTokenFailureStatus(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))),
+        )
+    }
+
+    @Test
     fun simplePushUsesGatewayOnlyWithoutKeys() {
         val (webType, webToken) = webPushRegistration("https://up.example/a", "p256", "auth")
         assertEquals(PushTokenType.WebPush, webType)

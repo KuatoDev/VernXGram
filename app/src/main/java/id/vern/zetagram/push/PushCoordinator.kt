@@ -56,6 +56,7 @@ import id.vern.zetagram.core.common.push.acceptsUnifiedPushEndpoint
 import id.vern.zetagram.core.common.push.actionFor
 import id.vern.zetagram.core.common.push.channelKindFor
 import id.vern.zetagram.core.common.push.decideNotification
+import id.vern.zetagram.core.common.push.fcmTokenFailureStatus
 import id.vern.zetagram.core.common.push.formatLocKey
 import id.vern.zetagram.core.common.push.historyReadUpTo
 import id.vern.zetagram.core.common.push.liveMessagePayload
@@ -775,19 +776,19 @@ class PushCoordinator(
     private suspend fun registerFcm(generation: Long) {
         val token =
             try {
-                FcmTransport.fetchToken()
+                FcmTransport.fetchToken(context)
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                null
+            } catch (error: Exception) {
+                if (generation != registrationConfirmation.currentGeneration()) return
+                val status = fcmTokenFailureStatus(error)
+                AppLog.warn("push", status)
+                registrationConfirmation.providerFailed(generation) {
+                    store.setLastRegister(status)
+                }
+                return
             }
         if (generation != registrationConfirmation.currentGeneration()) return
-        if (token.isNullOrBlank()) {
-            registrationConfirmation.providerFailed(generation) {
-                store.setLastRegister("fcm token unavailable")
-            }
-            return
-        }
         registerToken(PushTokenType.Fcm, token, generation)
     }
 
