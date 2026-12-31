@@ -20,14 +20,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 
 /**
  * Navigation shared-element transform (Aplikasi-HD animation rules): the avatar
@@ -45,10 +50,10 @@ val LocalNavSharedActive = staticCompositionLocalOf { true }
  * Length of the chat list <-> chat room morph window. One transition runs
  * exactly one main animation, the avatar/title morph, so everything that
  * would otherwise animate inside the chat room during this window (message
- * stagger, pinned bar, status subtitle) stays static, and the screens
- * themselves neither slide nor fade. The root keeps the exiting screen
- * composed, opaque and unmoving, for the same window so the morph overlay
- * travels over it and the screen swap is a cut after the element lands.
+ * stagger, pinned bar, status subtitle) stays static. The screen itself
+ * slides with the exact same spring as the bounds, so slide and morph are
+ * one movement and land together; the root keeps the exiting screen
+ * composed for the window so the morph overlay travels over it.
  */
 const val NAV_MORPH_WINDOW_MILLIS = 550
 
@@ -96,12 +101,39 @@ private class NavSharedState(val scope: SharedTransitionScope) {
 
 private val LocalNavSharedState = staticCompositionLocalOf<NavSharedState?> { null }
 
+/**
+ * Signed pixel translation of the front chat screen while it slides, published
+ * by the root animator (open/close) and the predictive-back animatable
+ * (gesture commit finish). The shared-element overlay sits at the root, outside
+ * the sliding screen's layer, so the chat pair reads this to offset its overlay
+ * copy with the screen instead of detaching from the top-bar slot it morphs
+ * into. Zero whenever no chat screen is sliding.
+ */
+val LocalNavChatSlideTranslationPx = compositionLocalOf<MutableFloatState?> { null }
+
+/**
+ * True only for the actual compact Home <-> Dialog transition, published by
+ * the root when its animator selector picks that pair (predictive-back
+ * selector at gesture start, fallback selector otherwise) and held until
+ * the next transition selector or a predictive cancel. The owner pair alone
+ * cannot prove the transition: Dialog -> Dialog and CallHistory -> Dialog
+ * also leave a depth-1 dialog over the depth-0 list, and that pair forms
+ * again in the tail of a profile close once the profile owner leaves.
+ */
+val LocalNavChatPairTransition = compositionLocalOf<MutableState<Boolean>?> { null }
+
 /** Both the source row and the destination screen must be descendants of this one layout. */
 @Composable
 fun NavSharedRoot(content: @Composable () -> Unit) {
     SharedTransitionLayout(Modifier.fillMaxSize()) {
         val state = remember(this) { NavSharedState(this) }
-        CompositionLocalProvider(LocalNavSharedState provides state) { content() }
+        val chatSlideTranslationPx = remember { mutableFloatStateOf(0f) }
+        val chatPairTransition = remember { mutableStateOf(false) }
+        CompositionLocalProvider(
+            LocalNavSharedState provides state,
+            LocalNavChatSlideTranslationPx provides chatSlideTranslationPx,
+            LocalNavChatPairTransition provides chatPairTransition,
+        ) { content() }
     }
 }
 
@@ -130,17 +162,24 @@ fun Modifier.navSharedBounds(
     // the title to invisible while the bounds were still travelling,
     // which read as a flash on every sub-page open and back.
     crossFade: Boolean = true,
-    // Chat list -> chat room avatar/title: one solid element travels.
-    // The symmetric 220ms crossfade made both copies ghost at half
-    // alpha mid-travel while the screen slide (same spring) finished
-    // around them, so the morph was declared but not felt. Solid
+    // Profile header avatar/title: one solid element travels. Solid
     // travel brings the destination in opaque almost at once, holds
     // the source opaque under it, then fades the source out late
     // (its online dot / emphasised title weight leave mid-travel,
     // never as a pop at landing), and slows the bounds spring so the
-    // element is still gliding into the top bar after the screen
+    // element is still gliding into the header after the screen
     // slide has settled. Settles inside the 50-600ms budget.
     solidTravel: Boolean = false,
+    // Chat list <-> chat room avatar/title only, separate from the
+    // profile spec above: bounds use the exact same spring as the
+    // screen slide so slide and morph are one movement, and exactly
+    // one copy is drawn for the whole morph (destination opaque at
+    // once, source gone at once; any crossfade drew both copies at
+    // the same bounds as a ghost). The overlay copy is offset with
+    // the sliding screen below. Outside the chat pair (profile over
+    // the chat, settings over the list, expanded panes) these
+    // elements keep the solid-travel spec exactly.
+    chatPairTravel: Boolean = false,
 ): Modifier {
     val state = LocalNavSharedState.current ?: return this
     val active = LocalNavSharedActive.current
@@ -228,27 +267,62 @@ fun Modifier.navSharedBounds(
             override val transition = transition
         }
     }
+    // The owner pair only identifies the counterpart (depth-1 chat
+    // screen against the depth-0 list, one side active); the root
+    // state identifies the transition. Both must hold: without the
+    // root gate, Dialog -> Dialog, CallHistory -> Dialog, and the
+    // tail of a profile close (profile owner gone, dialog over list
+    // again) all read as the chat pair and took the single-copy
+    // slide spec instead of solid travel. The root state is latched
+    // when the transition starts, so owner changes mid-flight
+    // cannot flip the spec. A profile counterpart (top depth 2),
+    // both panes active (expanded), or no counterpart at all keeps
+    // the solid-travel spec exactly.
+    val second = ranked.getOrNull(1)
+    val chatPairTransition = LocalNavChatPairTransition.current?.value == true
+    val chatPair = chatPairTravel && chatPairTransition &&
+        top != null && second != null &&
+        top.depth == 1 && second.depth == 0 && top.active != second.active
+    val solid = solidTravel || (chatPairTravel && !chatPair)
     val spatial: FiniteAnimationSpec<Rect> = when {
         !motion -> snap()
-        solidTravel -> spring(dampingRatio = 0.92f, stiffness = 150f)
+        chatPair -> navSpringSpec()
+        solid -> spring(dampingRatio = 0.92f, stiffness = 150f)
         else -> navSpringSpec()
     }
     val effects: FiniteAnimationSpec<Float> =
         if (motion) tween(durationMillis = 220) else snap()
     val enter = when {
-        solidTravel && motion -> fadeIn(tween(durationMillis = 90))
-        solidTravel -> EnterTransition.None
+        // One copy only: the destination is opaque from the first
+        // frame and the source is gone from the first frame below,
+        // so nothing crossfades at the travelling bounds.
+        chatPair -> EnterTransition.None
+        solid && motion -> fadeIn(tween(durationMillis = 90))
+        solid -> EnterTransition.None
         crossFade -> fadeIn(effects)
         else -> EnterTransition.None
     }
     val exit = when {
-        solidTravel && motion ->
+        chatPair && motion -> fadeOut(snap())
+        chatPair -> ExitTransition.None
+        solid && motion ->
             fadeOut(tween(durationMillis = 180, delayMillis = 260))
-        solidTravel -> ExitTransition.None
+        solid -> ExitTransition.None
         crossFade -> fadeOut(effects)
         else -> ExitTransition.None
     }
-    return with(state.scope) {
+    // Morph progress on the same spring as the bounds and the screen
+    // slide, for the overlay offset below. Only chat-pair elements
+    // carry it; every other element keeps its exact old transition.
+    val morphProgress = if (chatPairTravel) {
+        transition.animateFloat(
+            transitionSpec = { if (motion) navSpringSpec() else snap() },
+            label = "navChatMorphProgress",
+        ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+    } else {
+        null
+    }
+    val shared = with(state.scope) {
         this@navSharedBounds.sharedBounds(
             sharedContentState = rememberSharedContentState(sharedKey),
             animatedVisibilityScope = visibility,
@@ -258,5 +332,34 @@ fun Modifier.navSharedBounds(
             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
             zIndexInOverlay = 2f,
         )
+    }
+    if (!chatPairTravel) return shared
+    // The overlay copy is rendered at the root, outside the sliding
+    // screen's layer, while the slot it morphs into (top bar on open,
+    // row on close) rides that slide: unoffset, the avatar/title
+    // detached from the screen for the whole travel. Offset the
+    // overlay content (inside sharedBounds, so it is part of the
+    // recorded overlay copy; RemeasureToBounds keeps the offset in
+    // unscaled pixels) by the screen translation weighted by the
+    // morph: on open the element interpolates from the static row
+    // to the still-sliding top-bar slot, offset = translation * p;
+    // on close and predictive commit it interpolates from the
+    // sliding top-bar slot to the static row, offset =
+    // translation * (1 - p), so it starts exactly under the finger
+    // and lands exactly on the row. Only while the morph runs: at
+    // rest, and during the undecided predictive gesture, the element
+    // sits in its placeholder inside the screen and already rides
+    // the slide, so any offset would double it.
+    val slideTranslationPx = LocalNavChatSlideTranslationPx.current
+    val morphRunning = transition.isRunning
+    val opening = (ownerDepth == 1) == active
+    return shared.graphicsLayer {
+        val progress = morphProgress?.value ?: 0f
+        val p = if (target == EnterExitState.Visible) progress else 1f - progress
+        translationX = if (chatPair && morphRunning) {
+            (slideTranslationPx?.floatValue ?: 0f) * if (opening) p else 1f - p
+        } else {
+            0f
+        }
     }
 }

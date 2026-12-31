@@ -231,7 +231,7 @@ internal fun DialogTopBar(
                                 modifier = Modifier.navSharedBounds(
                                     navChatAvatarKey(state.chatId.value),
                                     enterFromShared = true,
-                                    solidTravel = true,
+                                    chatPairTravel = true,
                                 ),
                                 size = 38.dp,
                                 imageFile = chatAvatar,
@@ -264,7 +264,7 @@ internal fun DialogTopBar(
                                         .navSharedBounds(
                                             navChatTitleKey(state.chatId.value),
                                             enterFromShared = true,
-                                            solidTravel = true,
+                                            chatPairTravel = true,
                                         ),
                                 )
                                 SponsorBadge(peerId = state.chatId.value, size = 18.dp)

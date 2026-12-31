@@ -59,6 +59,37 @@ class TelegramLinksTest {
     }
 
     @Test
+    fun parsesBotAppAndStartApp() {
+        val app = parseTelegramLink("https://t.me/mybot/myapp?startapp=payload")
+            as TelegramLink.Username
+        assertEquals("mybot", app.username)
+        assertEquals("myapp", app.appShortName)
+        assertEquals("payload", app.startApp)
+        assertNull(app.messageId)
+        val main = parseTelegramLink("https://t.me/mybot?startapp=payload")
+            as TelegramLink.Username
+        assertNull(main.appShortName)
+        assertEquals("payload", main.startApp)
+        val bareApp = parseTelegramLink("https://t.me/mybot/myapp?startapp")
+            as TelegramLink.Username
+        assertEquals("myapp", bareApp.appShortName)
+        assertEquals("", bareApp.startApp)
+        val tg = parseTelegramLink("tg://resolve?domain=mybot&appname=myapp&startapp=payload")
+            as TelegramLink.Username
+        assertEquals("myapp", tg.appShortName)
+        assertEquals("payload", tg.startApp)
+        val tgMain = parseTelegramLink("tg://resolve?domain=mybot&startapp=payload")
+            as TelegramLink.Username
+        assertNull(tgMain.appShortName)
+        assertEquals("payload", tgMain.startApp)
+        // A numeric second segment stays a message id, not an app name.
+        val post = parseTelegramLink("https://t.me/mybot/12") as TelegramLink.Username
+        assertEquals(12, post.messageId)
+        assertNull(post.appShortName)
+        assertNull(post.startApp)
+    }
+
+    @Test
     fun shareAndStartParam() {
         val share = parseTelegramLink("https://t.me/share/url?url=hello") as TelegramLink.Share
         assertEquals("hello", share.text)

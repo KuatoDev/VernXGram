@@ -3840,6 +3840,106 @@ class DialogForumStoreTest {
         }
 
     @Test
+    fun botAppStartAppAndStartLinksStayInThisChatroom() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val client =
+                FakeClient().apply {
+                    profileUsername = "samplebot"
+                    botWebViewUrl = "https://example.com/app"
+                    history =
+                        listOf(
+                            topicMessage(4).copy(
+                                id = MessageId(PeerId(99), 4),
+                                senderId = PeerId(99),
+                            ),
+                        )
+                }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup = null,
+                    sessionStore = null,
+                    chatId = PeerId(99),
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            fun press(button: id.vern.zetagram.core.models.ReplyButton) {
+                store.accept(
+                    DialogStore.Intent.BotButton(
+                        messageId = 4,
+                        button = button,
+                        fromKeyboard = false,
+                        buttonIndex = 0,
+                    ),
+                )
+                advanceUntilIdle()
+            }
+            fun urlButton(url: String) =
+                id.vern.zetagram.core.models.ReplyButton(
+                    id.vern.zetagram.core.models.ReplyButtonType.Url,
+                    "Open",
+                    url = url,
+                )
+            try {
+                advanceUntilIdle()
+                // Named mini app: requestAppWebView in this chatroom, the
+                // WebApp session shows, no deep-link reopen.
+                press(urlButton("https://t.me/samplebot/myapp?startapp=payload"))
+                assertEquals(
+                    listOf("99", "99", "app", "", "payload", "myapp", "android"),
+                    client.lastBotWebView,
+                )
+                assertEquals("https://example.com/app", store.state.botWebApp?.url)
+                assertNull(store.state.botUrl)
+                assertNull(store.state.botBusyMessageId)
+                // startapp alone: the bot's main mini app.
+                press(urlButton("https://t.me/samplebot?startapp=mainpayload"))
+                assertEquals(
+                    listOf("99", "99", "main", "", "mainpayload", "", "android"),
+                    client.lastBotWebView,
+                )
+                assertNull(store.state.botUrl)
+                // A callback answer carrying an app link behaves the same.
+                client.callbackUrl = "tg://resolve?domain=samplebot&appname=myapp&startapp=cb"
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.Callback,
+                        "Go",
+                        dataHex = "6162",
+                    ),
+                )
+                assertEquals(
+                    listOf("99", "99", "app", "", "cb", "myapp", "android"),
+                    client.lastBotWebView,
+                )
+                assertNull(store.state.botUrl)
+                // start= for this same bot sends /start here.
+                press(urlButton("https://t.me/samplebot?start=hello"))
+                assertEquals(listOf("/start hello"), client.sentTexts)
+                assertNull(store.state.botUrl)
+                // start= for a different bot and ordinary URLs keep BotUrl.
+                client.resolvePeerId = 77
+                press(urlButton("https://t.me/otherbot?start=hello"))
+                assertEquals("https://t.me/otherbot?start=hello", store.state.botUrl)
+                press(urlButton("https://example.com/page"))
+                assertEquals("https://example.com/page", store.state.botUrl)
+                // A failed WebView request is a named failure, not a reopen.
+                client.resolvePeerId = 99
+                client.botWebViewError = "boom"
+                press(urlButton("https://t.me/samplebot/myapp?startapp=payload"))
+                assertTrue(
+                    store.state.botNotice!!.startsWith("FAILED bot-app-webview"),
+                )
+                assertNull(store.state.botBusyMessageId)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
     fun botTextButtonWhileSendingKeepsDraftAndSingleUseKeyboard() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
@@ -9389,6 +9489,9 @@ class DialogForumStoreTest {
         var lastCallback: Pair<Int, String>? = null
         var botMenuButton: id.vern.zetagram.core.models.CommerceRow? = null
         var botWebViewUrl: String = ""
+        var botWebViewError: String? = null
+        var lastBotWebView: List<String>? = null
+        var callbackUrl: String? = null
 
         override suspend fun getBotMenuButton(
             botPeerId: Long,
@@ -9403,10 +9506,15 @@ class DialogForumStoreTest {
             startParam: String,
             appShortName: String,
             platform: String,
-        ): Outcome<id.vern.zetagram.core.models.BotWebView> =
-            Outcome.Ok(
+        ): Outcome<id.vern.zetagram.core.models.BotWebView> {
+            lastBotWebView = listOf(
+                peerId.toString(), botPeerId.toString(), mode, url,
+                startParam, appShortName, platform,
+            )
+            return botWebViewError?.let { Outcome.Err(it) } ?: Outcome.Ok(
                 id.vern.zetagram.core.models.BotWebView(botWebViewUrl, null, false),
             )
+        }
         var lastTodoToggle: Triple<Int, List<Int>, List<Int>>? = null
         var history: List<Message> = emptyList()
         var lastUpload: id.vern.zetagram.core.models.UploadItem? = null
@@ -9415,6 +9523,7 @@ class DialogForumStoreTest {
         var uploadError: String? = null
         var lastResolve: String? = null
         var resolveIsBot: Boolean = true
+        var resolvePeerId: Long = 99
         var lastMembersQuery: String? = null
         var lastContactsQuery: String? = null
         var members: List<ProfileMember> =
@@ -9680,7 +9789,7 @@ class DialogForumStoreTest {
             lastResolve = username
             return Outcome.Ok(
                 id.vern.zetagram.core.models.ResolvedPeer(
-                    peerId = PeerId(99),
+                    peerId = PeerId(resolvePeerId),
                     username = username,
                     title = username,
                     isBot = resolveIsBot,
@@ -9804,7 +9913,7 @@ class DialogForumStoreTest {
             lastCallback = messageId to dataHex
             return Outcome.Ok(
                 id.vern.zetagram.core.models
-                    .BotCallbackAnswer(message = "pong"),
+                    .BotCallbackAnswer(message = "pong", url = callbackUrl),
             )
         }
 

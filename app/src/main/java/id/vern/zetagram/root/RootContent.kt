@@ -43,11 +43,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,6 +108,8 @@ import id.vern.zetagram.core.ui.ifAnimations
 import id.vern.zetagram.core.ui.components.AppAlertDialog
 import id.vern.zetagram.core.ui.collectWhenActive
 import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
+import id.vern.zetagram.core.ui.components.LocalNavChatPairTransition
+import id.vern.zetagram.core.ui.components.LocalNavChatSlideTranslationPx
 import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.LocalNavSharedDepth
 import id.vern.zetagram.core.ui.components.NAV_MORPH_WINDOW_MILLIS
@@ -275,7 +280,28 @@ private fun RootPlaybackContent(
     val backHandler = remember(component, gestureDispatcher) {
         GestureBackHandler(component.backHandler, gestureDispatcher)
     }
-    val animation = remember(backHandler, direction, motion) {
+    // Front chat screen slide translation in pixels, published for the
+    // shared-element overlay offset: the overlay renders at the root,
+    // outside the sliding screen's layer. Width is only known inside
+    // BoxWithConstraints below, so it is published there and read by
+    // the animators when a transition actually runs.
+    val chatSlideTranslationPx = LocalNavChatSlideTranslationPx.current
+    val chatSlideWidthPx = remember { mutableFloatStateOf(0f) }
+    // Actual transition pair for the shared-element gate: published by
+    // the animator selectors below when a transition (or predictive
+    // gesture) starts, Home <-> Dialog in compact only. The elements
+    // must not infer the pair from their owners, which also forms on
+    // Dialog -> Dialog, CallHistory -> Dialog, and in the tail of a
+    // profile close.
+    val chatPairTransition = LocalNavChatPairTransition.current
+    val animation = remember(
+        backHandler,
+        direction,
+        motion,
+        chatSlideTranslationPx,
+        chatSlideWidthPx,
+        chatPairTransition,
+    ) {
         // Spring physics instead of a fixed tween: the incoming screen
         // settles with a slight overshoot inside the 50-600ms budget. The
         // Animations toggle off snaps.
@@ -291,6 +317,8 @@ private fun RootPlaybackContent(
         // rounded corners, shadow) over the static back screen, so what
         // shows around it is always the other screen, never background.
         val screenSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
+            // No chat overlay offset outside the chat pair slide.
+            SideEffect { chatSlideTranslationPx?.floatValue = 0f }
             content(
                 Modifier.graphicsLayer {
                     val width = size.width
@@ -316,24 +344,54 @@ private fun RootPlaybackContent(
                 },
             )
         }
-        // Chat list <-> chat room has exactly one main animation: the
-        // avatar/title shared-element morph. The screens themselves do
-        // not animate at all, neither the old full-width slide plus
-        // scale/corner/shadow morph nor a full-screen fade: both ran
-        // frame-for-frame with the morph and stacked a second animation
-        // on the one transform. For this pair both screens stay static
-        // and opaque, the chat room covering the retained list on open
-        // and still covering it on close, while the morph overlay
-        // travels over them; the screen swap is a cut once the element
-        // has landed. The animator still runs for the morph window so
-        // the exiting screen (and its top-bar element, the morph
-        // source on close) stays composed until the morph ends;
-        // removing it instantly would kill the return morph and flash
-        // the list under a travelling avatar.
-        val chatStaticSpec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
-            if (motion) tween(durationMillis = NAV_MORPH_WINDOW_MILLIS) else snap()
-        val chatStatic = stackAnimator(animationSpec = chatStaticSpec) { _, _, content ->
-            content(Modifier)
+        // Chat list <-> chat room is one unified movement: the screen
+        // slides by translation only (no scale/corner/shadow, which
+        // would be a second screen morph) with the exact same spring
+        // as the avatar/title bounds, so slide and morph land
+        // together instead of racing, and the back screen stays
+        // static and opaque under it. Holding the screens frozen and
+        // swapping them with a cut after the morph read as broken,
+        // however clean the element travel was.
+        val chatSlide = stackAnimator(animationSpec = spec) { factor, animDirection, content ->
+            // Publish the front screen's slide translation so the
+            // avatar/title overlay copy rides the slide instead of
+            // detaching from the slot it morphs into. The back screen
+            // stays static and must not overwrite it.
+            if (animDirection == Direction.ENTER_FRONT ||
+                animDirection == Direction.EXIT_FRONT
+            ) {
+                SideEffect {
+                    chatSlideTranslationPx?.floatValue =
+                        direction * chatSlideWidthPx.floatValue * factor
+                }
+            }
+            content(
+                Modifier.graphicsLayer {
+                    when (animDirection) {
+                        Direction.ENTER_FRONT, Direction.EXIT_FRONT ->
+                            translationX = direction * size.width * factor
+                        Direction.ENTER_BACK, Direction.EXIT_BACK -> Unit
+                    }
+                },
+            )
+        }
+        // One pair test for both selectors, published for the
+        // shared-element gate at the moment the selector runs, so the
+        // spec is latched to the transition that actually starts.
+        // Expanded list-detail is out of the morph scope: both panes
+        // stay active there, the row/top-bar pair never forms, and
+        // the pair keeps its old slide exactly.
+        fun publishChatPairTransition(
+            from: RootComponent.Child,
+            to: RootComponent.Child,
+        ): Boolean {
+            val chatPair = !expandedState.value &&
+                ((from is RootComponent.Child.Home &&
+                    to is RootComponent.Child.Dialog) ||
+                    (from is RootComponent.Child.Dialog &&
+                        to is RootComponent.Child.Home))
+            chatPairTransition?.value = chatPair
+            return chatPair
         }
         predictiveBackAnimation<RootComponent.Config, RootComponent.Child>(
             backHandler = backHandler,
@@ -341,37 +399,27 @@ private fun RootPlaybackContent(
             // other screen; their old fade+slide dipped to the
             // background on open and close.
             fallbackAnimation = stackAnimation { from, to, _ ->
-                // Expanded list-detail is out of the morph scope: both
-                // panes stay active there, the row/top-bar pair never
-                // forms, and the pair keeps its old slide exactly.
-                val chatPair = !expandedState.value &&
-                    ((from.instance is RootComponent.Child.Home &&
-                        to.instance is RootComponent.Child.Dialog) ||
-                        (from.instance is RootComponent.Child.Dialog &&
-                            to.instance is RootComponent.Child.Home))
-                if (chatPair) chatStatic else screenSlide
+                if (publishChatPairTransition(from.instance, to.instance)) {
+                    chatSlide
+                } else {
+                    screenSlide
+                }
             },
             selector = { event, from, to ->
-                // Expanded list-detail is out of the morph scope: both
-                // panes stay active there, the row/top-bar pair never
-                // forms, and the pair keeps its old slide exactly.
-                val chatPair = !expandedState.value &&
-                    ((from.instance is RootComponent.Child.Home &&
-                        to.instance is RootComponent.Child.Dialog) ||
-                        (from.instance is RootComponent.Child.Dialog &&
-                            to.instance is RootComponent.Child.Home))
-                if (chatPair) {
+                if (publishChatPairTransition(from.instance, to.instance)) {
                     // Translation follows the finger while the gesture is
-                    // undecided, then freezes at commit: the default
-                    // animatable keeps translating the screen out after
-                    // the stack pops, exactly while the avatar/title
-                    // morph back, two movements at once. The chat pair
-                    // animatable below stops the screen and lets the
-                    // morph be the only movement after commit.
+                    // undecided, then continues out after commit with
+                    // the same spring as the avatar/title morph back,
+                    // one movement. The chat pair animatable below
+                    // carries that finish; the default animatable's
+                    // scale/corner/shadow would stack a second morph.
                     ChatPairPredictiveBackAnimatable(
                         initialBackEvent = event,
                         direction = direction,
                         motion = motion,
+                        slideTranslationPx = chatSlideTranslationPx,
+                        slideWidthPx = chatSlideWidthPx,
+                        chatPairTransition = chatPairTransition,
                     )
                 } else {
                     predictiveBackAnimatable(
@@ -481,6 +529,7 @@ private fun RootPlaybackContent(
             SideEffect {
                 component.setListDetailVisible(expanded)
                 expandedState.value = expanded
+                chatSlideWidthPx.floatValue = maxWidth.value * density.density
             }
             // Both playback bars flip visible exactly on the chat pair
             // push/pop, so their slide+fade ran frame-for-frame with the
@@ -498,6 +547,25 @@ private fun RootPlaybackContent(
             }
             val morphGate = remember { ChatMorphGate() }
             val gateNow = android.os.SystemClock.uptimeMillis()
+            // Publish the same pair synchronously on the active-instance
+            // change, before the Layout children below compose with
+            // flipped active flags, so the first flipped frame already
+            // carries the latched spec whichever order Children runs
+            // its selector in. Identity, not kind: Dialog -> Dialog
+            // and CallHistory -> Dialog publish false here, and a
+            // predictive gesture (active instance unchanged until
+            // commit) never overwrites the selector's publish.
+            val activeInstance = currentStack.active.instance
+            if (morphGate.activeInstance !== activeInstance) {
+                val previousInstance = morphGate.activeInstance
+                morphGate.activeInstance = activeInstance
+                chatPairTransition?.value = !expanded &&
+                    previousInstance != null &&
+                    ((previousInstance is RootComponent.Child.Home &&
+                        activeInstance is RootComponent.Child.Dialog) ||
+                        (previousInstance is RootComponent.Child.Dialog &&
+                            activeInstance is RootComponent.Child.Home))
+            }
             if (morphGate.activeKind != activeKind) {
                 val previousKind = morphGate.activeKind
                 morphGate.activeKind = activeKind
@@ -853,37 +921,21 @@ private fun RootPlaybackContent(
                             // the exit spring has settled, then raise it
                             // so it receives touches again.
                             var homeRaised by remember { mutableStateOf(!homeCovered) }
-                            // The chat pair exit is static for the whole
-                            // morph window, longer than the 450ms the
-                            // sliding screens need: raising the list at
-                            // 450ms would cover the still-morphing chat
-                            // room and cut the screen swap in mid-morph.
-                            // Raise it exactly when the animator (and the
-                            // predictive finish) discards the exiting
-                            // room at the window end, not after it: the
-                            // old +50ms left the list at zIndex -1 under
-                            // the detail box with the room already gone.
-                            // With Home active the detail box is
-                            // transparent, so the list shows through the
-                            // empty Home
-                            // box even if this raise lands a frame after
-                            // the discard; no blank frame either order.
-                            var coveredByDialog by remember { mutableStateOf(false) }
+                            // The chat pair slides out on the same spring
+                            // as every other screen now, settling in
+                            // roughly 400ms, so the same 450ms raise
+                            // delay applies. With Home active the detail
+                            // box is transparent, so the list shows
+                            // through the empty Home box even if this
+                            // raise lands a frame after the discard; no
+                            // blank frame either order.
                             LaunchedEffect(homeCovered, motion) {
                                 if (homeCovered) {
                                     homeRaised = false
-                                    coveredByDialog =
-                                        currentStack.active.instance is RootComponent.Child.Dialog
                                 } else if (!motion) {
                                     homeRaised = true
                                 } else {
-                                    delay(
-                                        if (coveredByDialog) {
-                                            NAV_MORPH_WINDOW_MILLIS.toLong()
-                                        } else {
-                                            450L
-                                        },
-                                    )
+                                    delay(450L)
                                     homeRaised = true
                                 }
                             }
@@ -1025,26 +1077,26 @@ private fun RootPlaybackContent(
 /** Last active screen kind and the end of the chat morph window, for the playback bar gate. */
 private class ChatMorphGate {
     var activeKind: Int = -1
+    var activeInstance: RootComponent.Child? = null
     var staticUntilMillis: Long = 0L
 }
 
 /**
  * Predictive back for the chat list <-> chat room pair only. The screen
  * follows the finger while the gesture is undecided (translation only, no
- * scale/corner/shadow morph), but [finish] does not continue the
- * translation after commit: the stack has popped by then and the
- * avatar/title shared-element morph is running, so a screen still sliding
- * out would be a second movement stacked on it. The screen freezes where
- * the finger left it, stays composed for the morph window so the top-bar
- * element remains the morph source, and is then cut away with the avatar
- * already landed on its row. Cancel is the one phase with no morph
- * running, so the screen slides back alone there.
+ * scale/corner/shadow morph), and [finish] continues the translation out
+ * after commit with the same spring as the avatar/title morph back, so
+ * slide and morph are one movement and land together. Cancel is the one
+ * phase with no morph running, so the screen slides back alone there.
  */
 @OptIn(ExperimentalDecomposeApi::class)
 private class ChatPairPredictiveBackAnimatable(
     initialBackEvent: BackEvent,
     private val direction: Float,
     private val motion: Boolean,
+    private val slideTranslationPx: MutableFloatState?,
+    private val slideWidthPx: MutableFloatState,
+    private val chatPairTransition: MutableState<Boolean>?,
 ) : PredictiveBackAnimatable {
     private val progress = Animatable(if (motion) initialBackEvent.progress else 0f)
 
@@ -1060,19 +1112,40 @@ private class ChatPairPredictiveBackAnimatable(
 
     override val enterModifier: Modifier = Modifier
 
+    // Publish the slide translation for the avatar/title overlay
+    // offset, on commit exactly as during the gesture, so the morph
+    // copy starts under the finger and rides the screen out.
+    private fun publishSlideTranslation(value: Float) {
+        slideTranslationPx?.floatValue = direction * slideWidthPx.floatValue * value
+    }
+
     override suspend fun animate(event: BackEvent) {
         progress.snapTo(if (motion) event.progress else 0f)
+        publishSlideTranslation(progress.value)
     }
 
     override suspend fun finish() {
-        if (motion) delay(NAV_MORPH_WINDOW_MILLIS.toLong())
+        if (motion) {
+            progress.animateTo(1f, navSpringSpec()) {
+                publishSlideTranslation(value)
+            }
+        } else {
+            progress.snapTo(1f)
+            publishSlideTranslation(1f)
+        }
     }
 
     override suspend fun cancel() {
+        // No transition runs after a cancel, so the latched pair the
+        // selector published at gesture start must not stay armed.
+        chatPairTransition?.value = false
         if (motion) {
-            progress.animateTo(0f, tween(250, easing = FastOutSlowInEasing))
+            progress.animateTo(0f, tween(250, easing = FastOutSlowInEasing)) {
+                publishSlideTranslation(value)
+            }
         } else {
             progress.snapTo(0f)
+            publishSlideTranslation(0f)
         }
     }
 }

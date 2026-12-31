@@ -395,7 +395,7 @@ internal fun ChatRow(
                                 } else {
                                     ""
                                 },
-                            solidTravel = true,
+                            chatPairTravel = true,
                         )
                         .then(if (avatarClick != null) Modifier.clickable(onClick = avatarClick) else Modifier),
             ) {
@@ -484,7 +484,7 @@ internal fun ChatRow(
                                     } else {
                                         ""
                                     },
-                                solidTravel = true,
+                                chatPairTravel = true,
                             )
                             .heightIn(min = ChatRowTitleLineHeight),
                 )

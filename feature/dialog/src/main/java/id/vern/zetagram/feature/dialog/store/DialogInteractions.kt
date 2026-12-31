@@ -4,6 +4,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.common.telegram.TelegramError
+import id.vern.zetagram.core.common.telegram.TelegramLink
+import id.vern.zetagram.core.common.telegram.parseTelegramLink
 import id.vern.zetagram.core.database.encodeLocationSend
 import id.vern.zetagram.core.database.entity.OutgoingTextSendEntity
 import id.vern.zetagram.core.database.toEntity
@@ -401,8 +403,23 @@ internal fun DialogExecutor.pressBotButton(
         }
 
         // Empty URL goes through BotUrl so the screen shows its named
-        // empty-link failure instead of the click doing nothing.
-        ReplyButtonType.Url -> emit(Msg.BotUrl(button.url.orEmpty()))
+        // empty-link failure instead of the click doing nothing. A bot
+        // app/startapp/start link must not go through BotUrl: opening it
+        // as a deep link just reopens this chatroom.
+        ReplyButtonType.Url -> {
+            val url = button.url.orEmpty()
+            if (botButtonLink(url) == null) {
+                emit(Msg.BotUrl(url))
+            } else {
+                work.launch {
+                    withBotButtonBusy(messageId, buttonIndex) {
+                        if (!openBotButtonLink(button.text, url)) {
+                            emit(Msg.BotUrl(url))
+                        }
+                    }
+                }
+            }
+        }
         ReplyButtonType.Copy -> {
             emit(Msg.CopyText(button.copyText ?: button.text))
             emit(Msg.BotNotice("copied"))
@@ -654,7 +671,13 @@ internal fun DialogExecutor.pressBotButton(
                 withBotButtonBusy(messageId, buttonIndex) {
                     when (val result = client.getBotCallbackAnswer(chatId, messageId, data)) {
                         is Outcome.Ok -> {
-                            result.value.url?.let { emit(Msg.BotUrl(it)) }
+                            // Same bot app/startapp/start handling as a Url
+                            // button, inside this press's busy spinner.
+                            result.value.url?.let { url ->
+                                if (!openBotButtonLink(button.text, url)) {
+                                    emit(Msg.BotUrl(url))
+                                }
+                            }
                             result.value.message?.let {
                                 emit(Msg.BotNotice(it, alert = result.value.alert))
                             }
@@ -673,6 +696,145 @@ internal fun DialogExecutor.pressBotButton(
         )
     }
 }
+
+/**
+ * A bot-button URL that must not be opened as a deep link: a mini app link
+ * (`t.me/<bot>/<app>`, `?startapp`) or a `?start=` payload. Null for every
+ * ordinary URL, which keeps the old BotUrl path.
+ */
+private fun botButtonLink(url: String): TelegramLink.Username? {
+    val link = parseTelegramLink(url) as? TelegramLink.Username ?: return null
+    return link.takeIf {
+        it.appShortName != null || it.startApp != null || !it.start.isNullOrBlank()
+    }
+}
+
+/**
+ * Handle a bot app/startapp/start button URL in this chatroom. Returns
+ * false only when the old BotUrl path is still right (ordinary URL, a
+ * `start=` link for a different peer, an app link whose username is not a
+ * bot); every other outcome is handled here, with a named FAILED notice
+ * instead of a silent dead end. Callers hold the button's busy spinner.
+ */
+private suspend fun DialogExecutor.openBotButtonLink(buttonText: String, url: String): Boolean {
+    val link = botButtonLink(url) ?: return false
+    if (link.appShortName == null && link.startApp == null) {
+        // start= only: same bot as this chatroom sends /start here instead
+        // of reopening the chatroom through the deep link.
+        val peerId = when (val resolved = resolveLinkPeer(link.username)) {
+            is Outcome.Ok -> resolved.value
+            is Outcome.Err -> {
+                emit(Msg.BotNotice("FAILED bot-start-link: ${resolved.message}"))
+                return true
+            }
+        }
+        if (peerId != chatId) return false
+        val current = snapshot()
+        if (current.sending) {
+            emit(
+                Msg.BotNotice(
+                    "FAILED bot-start-send: another message is still sending",
+                ),
+            )
+            return true
+        }
+        if (!current.canSendPlain || !current.canSendComposerContent ||
+            current.editing != null || current.pendingAttach.isNotEmpty() ||
+            current.forwardMessage != null
+        ) {
+            emit(
+                Msg.BotNotice(
+                    "FAILED bot-start-send: sending is not allowed in this chat",
+                ),
+            )
+            return true
+        }
+        applyDraft("/start ${link.start}")
+        send()
+        return true
+    }
+    val botId = when (val resolved = resolveLinkBot(link.username)) {
+        // Not a bot: not a bot app link at all, keep the old BotUrl path.
+        is Outcome.Ok -> resolved.value ?: return false
+        is Outcome.Err -> {
+            emit(Msg.BotNotice("FAILED bot-app-link: ${resolved.message}"))
+            return true
+        }
+    }
+    // Named app: messages.requestAppWebView. startapp alone: the bot's
+    // main mini app (messages.requestMainWebView). Peer is this chatroom.
+    val mode = if (link.appShortName != null) "app" else "main"
+    when (
+        val result = client.requestBotWebView(
+            chatId.value,
+            botId.value,
+            mode,
+            "",
+            link.startApp.orEmpty(),
+            link.appShortName.orEmpty(),
+            "android",
+        )
+    ) {
+        is Outcome.Ok -> {
+            if (result.value.url.isBlank()) {
+                emit(
+                    Msg.BotNotice(
+                        "FAILED webview-url: server returned an empty " +
+                            "WebView URL",
+                    ),
+                )
+            } else {
+                emit(
+                    Msg.BotWebApp(
+                        id.vern.zetagram.feature.dialog.BotWebAppSession(
+                            url = result.value.url,
+                            botId = botId,
+                            buttonText = buttonText,
+                            queryId = result.value.queryId,
+                            fullsize = result.value.fullsize,
+                        ),
+                    ),
+                )
+            }
+        }
+
+        is Outcome.Err -> emit(
+            Msg.BotNotice("FAILED bot-app-webview: ${result.message}"),
+        )
+    }
+    return true
+}
+
+private suspend fun DialogExecutor.resolveLinkPeer(
+    username: String,
+): Outcome<id.vern.zetagram.core.models.PeerId> {
+    cachedSenderByUsername(username)?.let { return Outcome.Ok(it.id) }
+    return when (val resolved = client.resolveUsername(username)) {
+        is Outcome.Ok -> Outcome.Ok(resolved.value.peerId)
+        is Outcome.Err -> Outcome.Err(
+            "could not resolve @$username: ${resolved.message}",
+        )
+    }
+}
+
+/** Ok(null) when the username exists but is not a bot. */
+private suspend fun DialogExecutor.resolveLinkBot(
+    username: String,
+): Outcome<id.vern.zetagram.core.models.PeerId?> {
+    cachedSenderByUsername(username)?.let { cached ->
+        return Outcome.Ok(cached.id.takeIf { cached.isBot })
+    }
+    return when (val resolved = client.resolveUsername(username)) {
+        is Outcome.Ok -> Outcome.Ok(
+            resolved.value.peerId.takeIf { resolved.value.isBot },
+        )
+
+        is Outcome.Err -> Outcome.Err(
+            "could not resolve @$username: ${resolved.message}",
+        )
+    }
+}
+
 /** Bot keyboard `request_contact`: resolve the account's own card for a share confirmation. */
 internal fun DialogExecutor.requestOwnContact(
     messageId: Int = -1,

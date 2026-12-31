@@ -13,6 +13,10 @@ sealed class TelegramLink {
         val username: String,
         val messageId: Int? = null,
         val start: String? = null,
+        /** Mini app short name: `t.me/<bot>/<app>`, `tg://resolve?appname=`. */
+        val appShortName: String? = null,
+        /** `startapp` payload; empty string when the parameter carries no value. */
+        val startApp: String? = null,
     ) : TelegramLink()
 
     data class PrivateChannel(
@@ -133,9 +137,18 @@ private fun parseHttps(url: ParsedUrl): TelegramLink? {
         }
         first.lowercase() in RESERVED -> return null
         isUsername(first) -> {
-            val messageId = url.path.getOrNull(1)?.toIntOrNull()
-            val start = url.query["start"]
-            return TelegramLink.Username(first, messageId, start)
+            val second = url.path.getOrNull(1)
+            val messageId = second?.toIntOrNull()
+            // A non-numeric second segment is a mini app short name
+            // (t.me/<bot>/<app>), never a message id.
+            val appShortName = second?.takeIf { messageId == null && isAppShortName(it) }
+            return TelegramLink.Username(
+                first,
+                messageId,
+                url.query["start"],
+                appShortName,
+                url.query["startapp"],
+            )
         }
     }
     return null
@@ -149,7 +162,13 @@ private fun parseTg(url: ParsedUrl): TelegramLink? {
             val domain = query["domain"] ?: return null
             if (!isUsername(domain)) return null
             val post = query["post"]?.toIntOrNull()
-            TelegramLink.Username(domain, post, query["start"])
+            TelegramLink.Username(
+                domain,
+                post,
+                query["start"],
+                query["appname"]?.takeIf { isAppShortName(it) },
+                query["startapp"],
+            )
         }
         "join" -> query["invite"]?.let { TelegramLink.Invite(it) }
         "addtheme" -> null
@@ -159,6 +178,9 @@ private fun parseTg(url: ParsedUrl): TelegramLink? {
         }
     }
 }
+
+private fun isAppShortName(value: String): Boolean =
+    value.isNotEmpty() && value.all { it.isLetterOrDigit() || it == '_' }
 
 private fun isUsername(value: String): Boolean {
     if (value.length !in 4..32) return false
