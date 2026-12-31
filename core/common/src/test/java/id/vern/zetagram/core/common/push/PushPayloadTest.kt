@@ -167,6 +167,14 @@ class PushPayloadTest {
             fcmTokenResetStatus(1, 4, java.io.IOException("FIS_AUTH_ERROR")),
         )
         assertEquals(
+            "fcm installation reset: delete Firebase installation failed: " +
+                "IOException: FIS_AUTH_ERROR",
+            fcmInstallationResetFailureStatus(
+                "delete Firebase installation",
+                java.io.IOException("FIS_AUTH_ERROR"),
+            ),
+        )
+        assertEquals(
             "fcm token unavailable: IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenFailureStatus(unavailable),
         )

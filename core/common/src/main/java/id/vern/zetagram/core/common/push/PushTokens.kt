@@ -77,8 +77,10 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
 
 /**
  * Firebase Installations rejected the installation auth token. The caller
- * deletes the installation once and retries once; a second FIS_AUTH_ERROR
- * stops with this error named instead of deleting in a loop.
+ * deletes the installation once per token fetch and retries once; a second
+ * FIS_AUTH_ERROR in the same fetch stops with this error named instead of
+ * deleting in a loop. The next fetch, including a manual Retry, may reset
+ * again: an automatic startup fetch must not spend the only reset.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
@@ -109,6 +111,14 @@ fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): S
 fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
     "fcm token attempt $attempt/$total failed: ${deepestCauseDetail(error)}; " +
         "resetting Firebase installation once"
+
+/**
+ * Named status for a failed step inside the installation reset. A failed
+ * delete leaves the stored installation untouched, so it must surface
+ * instead of letting every retry fail identically in silence.
+ */
+fun fcmInstallationResetFailureStatus(step: String, error: Throwable): String =
+    "fcm installation reset: $step failed: ${deepestCauseDetail(error)}"
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =
