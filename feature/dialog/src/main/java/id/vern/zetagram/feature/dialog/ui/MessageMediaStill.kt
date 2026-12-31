@@ -37,27 +37,31 @@ import id.vern.zetagram.core.ui.components.MonogramPlaceholder
 import id.vern.zetagram.core.ui.components.PreviewBlurTransformation
 import id.vern.zetagram.core.ui.loading.MonogramMediaLoadingOverlay
 import id.vern.zetagram.feature.dialog.R
+import id.vern.zetagram.network.http.MediaDownloadProgress
 import java.io.File
 
 @Composable
 internal fun MediaProgressOverlay(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    downloadProgress: Flow<Long> = flowOf(0L),
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
     total: Long? = null,
     uploading: Boolean = false,
 ) {
-    val bytes by downloadProgress.collectAsStateWithLifecycle(initialValue = 0L)
-    val fraction = downloadProgressFraction(bytes, total)
+    val entry by downloadProgress.collectAsStateWithLifecycle(
+        initialValue = MediaDownloadProgress(),
+    )
+    val fraction = entry.fraction ?: downloadProgressFraction(entry.bytes, total)
     MonogramMediaLoadingOverlay(
         visible = visible,
         modifier = modifier,
         progress = fraction?.let { { fraction } },
-        size = 36.dp,
+        size = 44.dp,
         scrim = Color.Black.copy(alpha = 0.28f),
         color = Color.White,
         trackColor = Color.White.copy(alpha = 0.25f),
         status = if (uploading) stringResource(R.string.dialog_media_uploading) else null,
+        showPercent = fraction != null,
     )
 }
 
@@ -89,6 +93,8 @@ internal fun ProgressiveStill(
     modifier: Modifier = Modifier,
     loading: Boolean = false,
     stripped: ByteArray? = null,
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
+    downloadTotal: Long? = null,
 ) {
     val context = LocalContext.current
     val sharp = rememberStillFile(image)
@@ -153,7 +159,11 @@ internal fun ProgressiveStill(
                 onSuccess = { sharpLoaded = true },
             )
         }
-        MediaProgressOverlay(visible = loading && sharp == null && hasFile)
+        MediaProgressOverlay(
+            visible = loading && sharp == null && hasFile,
+            downloadProgress = downloadProgress,
+            total = downloadTotal,
+        )
         if (failed && !hasFile) {
             Text(
                 text = failedText,

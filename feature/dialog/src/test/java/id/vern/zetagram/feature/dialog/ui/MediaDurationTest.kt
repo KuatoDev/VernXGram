@@ -173,7 +173,7 @@ class MediaDurationTest {
 
     @Test
     fun downloadProgressUsesKnownTotal() {
-        assertEquals(0f, downloadProgressFraction(0, 2000)!!, 0.001f)
+        assertEquals(null, downloadProgressFraction(0, 2000))
         assertEquals(0.5f, downloadProgressFraction(1000, 2000)!!, 0.001f)
         assertEquals(null, downloadProgressFraction(500, null))
         assertEquals("1000 B / 2 KB", formatDownloadProgress(1000, 2000))

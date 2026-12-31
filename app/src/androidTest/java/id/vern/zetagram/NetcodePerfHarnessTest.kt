@@ -648,7 +648,7 @@ class NetcodePerfHarnessTest {
                             progressRepository?.let { repository ->
                                 DownloadArmProgress(destinations).also { arm ->
                                     client.setDownloadProgressListener { path, downloaded, total ->
-                                        if (!arm.onProgress(path, downloaded, total)) repository.onNativeProgress(path, downloaded)
+                                        if (!arm.onProgress(path, downloaded, total)) repository.onNativeProgress(path, downloaded, total)
                                     }
                                 }
                             }
@@ -790,7 +790,7 @@ class NetcodePerfHarnessTest {
             } finally {
                 if (app.client === client) {
                     if (progressRepository != null) {
-                        client.setDownloadProgressListener { path, downloaded, _ -> progressRepository.onNativeProgress(path, downloaded) }
+                        client.setDownloadProgressListener { path, downloaded, total -> progressRepository.onNativeProgress(path, downloaded, total) }
                     }
                     client.applyDownloadConcurrency(originalLanes, originalParts)
                 }

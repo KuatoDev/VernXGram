@@ -16,13 +16,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import id.vern.zetagram.core.ui.R
 import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.components.ControlMotion
@@ -139,6 +142,53 @@ fun MonogramLinearProgress(
 }
 
 @Composable
+private fun MediaProgressRing(
+    size: Dp,
+    color: Color,
+    trackColor: Color,
+    eased: Float,
+    determinate: Boolean,
+    showPercent: Boolean,
+) {
+    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+        if (determinate) {
+            CircularProgressIndicator(
+                progress = { eased },
+                modifier = Modifier.size(size),
+                color = color,
+                trackColor = trackColor,
+                strokeWidth = 4.dp,
+            )
+            if (showPercent) {
+                val percent = if (eased >= 0.999f) {
+                    100
+                } else {
+                    (eased * 100).toInt().coerceIn(1, 99)
+                }
+                Text(
+                    text = "$percent%",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = if (size < 36.dp) {
+                        9.sp
+                    } else {
+                        MaterialTheme.typography.labelSmall.fontSize
+                    },
+                    fontWeight = FontWeight.Bold,
+                    color = color,
+                )
+            }
+        } else {
+            CircularProgressIndicator(
+                modifier = Modifier.size(size),
+                color = color,
+                trackColor = trackColor,
+                strokeWidth = 4.dp,
+            )
+        }
+    }
+}
+
+@Composable
 fun MonogramCircularProgress(
     visible: Boolean = true,
     modifier: Modifier = Modifier,
@@ -148,6 +198,7 @@ fun MonogramCircularProgress(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     status: String? = monoDefaultStatus(),
+    showPercent: Boolean = false,
 ) {
     val eased = rememberMonoProgress(generation, progress)
     MonogramOverlayHost(
@@ -159,21 +210,14 @@ fun MonogramCircularProgress(
             status = status,
         ),
     ) {
-        val mark = { eased }
-        if (progress != null) {
-            CircularProgressIndicator(
-                progress = mark,
-                modifier = Modifier.size(size),
-                color = color,
-                trackColor = trackColor,
-            )
-        } else {
-            CircularProgressIndicator(
-                modifier = Modifier.size(size),
-                color = color,
-                trackColor = trackColor,
-            )
-        }
+        MediaProgressRing(
+            size = size,
+            color = color,
+            trackColor = trackColor,
+            eased = eased,
+            determinate = progress != null,
+            showPercent = showPercent,
+        )
     }
 }
 
@@ -204,6 +248,7 @@ fun MonogramMediaLoadingOverlay(
     color: Color = Color.White,
     trackColor: Color = Color.White.copy(alpha = 0.25f),
     status: String? = monoDefaultStatus(),
+    showPercent: Boolean = false,
 ) {
     val eased = rememberMonoProgress(generation, progress)
     MonogramOverlayHost(
@@ -219,21 +264,14 @@ fun MonogramMediaLoadingOverlay(
             modifier = Modifier.fillMaxSize().background(scrim),
             contentAlignment = Alignment.Center,
         ) {
-            val mark = { eased }
-            if (progress != null) {
-                CircularProgressIndicator(
-                    progress = mark,
-                    modifier = Modifier.size(size),
-                    color = color,
-                    trackColor = trackColor,
-                )
-            } else {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(size),
-                    color = color,
-                    trackColor = trackColor,
-                )
-            }
+            MediaProgressRing(
+                size = size,
+                color = color,
+                trackColor = trackColor,
+                eased = eased,
+                determinate = progress != null,
+                showPercent = showPercent,
+            )
         }
     }
 }

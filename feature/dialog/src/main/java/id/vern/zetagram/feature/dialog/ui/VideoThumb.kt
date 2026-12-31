@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import id.vern.zetagram.feature.dialog.R
+import id.vern.zetagram.network.http.MediaDownloadProgress
 import java.io.File
 
 @Composable
@@ -36,7 +37,7 @@ internal fun VideoThumb(
     failed: Boolean,
     loading: Boolean,
     previewLoading: Boolean = false,
-    downloadProgress: Flow<Long> = flowOf(0L),
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
     fileSize: Long? = null,
     onPlay: () -> Unit,
     compact: Boolean = false,
@@ -63,6 +64,8 @@ internal fun VideoThumb(
             failedText = stringResource(R.string.dialog_media_failed),
             loading = previewLoading && !loading,
             modifier = Modifier.fillMaxSize(),
+            downloadProgress = downloadProgress,
+            downloadTotal = fileSize,
         )
         when {
             loading -> VideoDownloadBadge(
@@ -105,17 +108,17 @@ internal fun VideoThumb(
 
 @Composable
 private fun VideoDownloadBadge(
-    progress: Flow<Long>,
+    progress: Flow<MediaDownloadProgress>,
     total: Long?,
     modifier: Modifier,
     color: Color,
     trackColor: Color,
     scrim: Color,
 ) {
-    val bytes by progress.collectAsStateWithLifecycle(initialValue = 0L)
+    val entry by progress.collectAsStateWithLifecycle(initialValue = MediaDownloadProgress())
     DownloadCancelBadge(
-        bytes = bytes,
-        total = total,
+        bytes = entry.bytes,
+        total = entry.total ?: total,
         modifier = modifier,
         color = color,
         trackColor = trackColor,
