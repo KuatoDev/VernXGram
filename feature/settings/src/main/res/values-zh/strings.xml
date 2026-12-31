@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">无法从此设备读取联系人</string>
     <string name="settings_contacts_delete_synced">删除已同步联系人</string>
     <string name="settings_contacts_delete_synced_sub">从 Telegram 服务器移除已导入的联系人</string>
-    <string name="settings_contacts_delete_confirm">从此设备导入的联系人将从您的 Telegram 帐户中移除。此设备上的联系人不会被删除，聊天也不会受影响。如果联系人同步保持开启，它们将在下次同步时再次导入。</string>
+    <string name="settings_contacts_delete_confirm">从此设备导入的联系人将从您的 Telegram 帐户中移除。此设备上的联系人不会被删除，聊天也不会受影响。联系人同步将被关闭，以免它们再次导入。</string>
     <string name="settings_contacts_delete_action">删除</string>
     <string name="settings_contacts_deleting">正在删除已同步联系人…</string>
     <string name="settings_contacts_deleted">已同步联系人已删除</string>

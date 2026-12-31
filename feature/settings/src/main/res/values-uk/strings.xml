@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Не вдалося прочитати контакти з цього пристрою</string>
     <string name="settings_contacts_delete_synced">Видалити синхронізовані контакти</string>
     <string name="settings_contacts_delete_synced_sub">Прибрати імпортовані контакти з серверів Telegram</string>
-    <string name="settings_contacts_delete_confirm">Контакти, імпортовані з цього пристрою, буде видалено з вашого облікового запису Telegram. Контакти на цьому пристрої не видаляються, чати не зачіпаються. Якщо синхронізація контактів залишиться увімкненою, вони будуть імпортовані знову під час наступної синхронізації.</string>
+    <string name="settings_contacts_delete_confirm">Контакти, імпортовані з цього пристрою, буде видалено з вашого облікового запису Telegram. Контакти на цьому пристрої не видаляються, чати не зачіпаються. Синхронізацію контактів буде вимкнено, щоб вони не імпортувалися знову.</string>
     <string name="settings_contacts_delete_action">Видалити</string>
     <string name="settings_contacts_deleting">Видалення синхронізованих контактів…</string>
     <string name="settings_contacts_deleted">Синхронізовані контакти видалено</string>

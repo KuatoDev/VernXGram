@@ -175,7 +175,11 @@ interface MessageOps {
     suspend fun importContacts(contacts: List<ContactImportSpec>): Outcome<ContactImportResult> =
         Outcome.Err("contact import unavailable")
 
-    /** `contacts.resetSaved`: remove previously imported contacts from the account. */
+    /**
+     * Remove previously imported contacts from the account: phone-bearing
+     * contacts via `contacts.deleteContacts`, saved non-Telegram imports
+     * via `contacts.resetSaved`, verified by a read-back.
+     */
     suspend fun deleteSyncedContacts(): Outcome<Unit> =
         Outcome.Err("delete synced contacts unavailable")
 

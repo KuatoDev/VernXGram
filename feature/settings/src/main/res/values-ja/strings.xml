@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">この端末から連絡先を読み取れませんでした</string>
     <string name="settings_contacts_delete_synced">同期済み連絡先を削除</string>
     <string name="settings_contacts_delete_synced_sub">インポートされた連絡先をTelegramサーバーから削除</string>
-    <string name="settings_contacts_delete_confirm">この端末からインポートされた連絡先がTelegramアカウントから削除されます。この端末の連絡先は削除されず、チャットにも影響しません。連絡先の同期がオンのままだと、次回の同期で再びインポートされます。</string>
+    <string name="settings_contacts_delete_confirm">この端末からインポートされた連絡先がTelegramアカウントから削除されます。この端末の連絡先は削除されず、チャットにも影響しません。再びインポートされないよう、連絡先の同期はオフになります。</string>
     <string name="settings_contacts_delete_action">削除</string>
     <string name="settings_contacts_deleting">同期済み連絡先を削除しています…</string>
     <string name="settings_contacts_deleted">同期済み連絡先を削除しました</string>

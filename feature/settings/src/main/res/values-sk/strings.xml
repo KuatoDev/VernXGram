@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Kontakty z tohto zariadenia sa nepodarilo prečítať</string>
     <string name="settings_contacts_delete_synced">Odstrániť synchronizované kontakty</string>
     <string name="settings_contacts_delete_synced_sub">Odstrániť importované kontakty zo serverov Telegramu</string>
-    <string name="settings_contacts_delete_confirm">Kontakty importované z tohto zariadenia sa odstránia z vášho účtu Telegram. Kontakty v tomto zariadení sa neodstránia a čety nebudú ovplyvnené. Ak synchronizácia kontaktov zostane zapnutá, pri ďalšej synchronizácii sa znova importujú.</string>
+    <string name="settings_contacts_delete_confirm">Kontakty importované z tohto zariadenia sa odstránia z vášho účtu Telegram. Kontakty v tomto zariadení sa neodstránia a čety nebudú ovplyvnené. Synchronizácia kontaktov sa vypne, aby sa znova neimportovali.</string>
     <string name="settings_contacts_delete_action">Odstrániť</string>
     <string name="settings_contacts_deleting">Odstraňujú sa synchronizované kontakty…</string>
     <string name="settings_contacts_deleted">Synchronizované kontakty boli odstránené</string>

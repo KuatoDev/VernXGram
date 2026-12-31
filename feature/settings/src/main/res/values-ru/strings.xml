@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Не удалось прочитать контакты с этого устройства</string>
     <string name="settings_contacts_delete_synced">Удалить синхронизированные контакты</string>
     <string name="settings_contacts_delete_synced_sub">Убрать импортированные контакты с серверов Telegram</string>
-    <string name="settings_contacts_delete_confirm">Контакты, импортированные с этого устройства, будут удалены из вашего аккаунта Telegram. Контакты на этом устройстве не удаляются, чаты не затрагиваются. Если синхронизация контактов останется включённой, они будут импортированы снова при следующей синхронизации.</string>
+    <string name="settings_contacts_delete_confirm">Контакты, импортированные с этого устройства, будут удалены из вашего аккаунта Telegram. Контакты на этом устройстве не удаляются, чаты не затрагиваются. Синхронизация контактов будет отключена, чтобы они не импортировались снова.</string>
     <string name="settings_contacts_delete_action">Удалить</string>
     <string name="settings_contacts_deleting">Удаление синхронизированных контактов…</string>
     <string name="settings_contacts_deleted">Синхронизированные контакты удалены</string>

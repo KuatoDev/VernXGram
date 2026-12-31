@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Bu cihazdan kişiler okunamadı</string>
     <string name="settings_contacts_delete_synced">Senkronize edilmiş kişileri sil</string>
     <string name="settings_contacts_delete_synced_sub">İçe aktarılan kişileri Telegram sunucularından kaldır</string>
-    <string name="settings_contacts_delete_confirm">Bu cihazdan içe aktarılan kişiler Telegram hesabınızdan kaldırılacak. Bu cihazdaki kişiler silinmez ve sohbetler etkilenmez. Kişi senkronizasyonu açık kalırsa bir sonraki senkronizasyonda yeniden içe aktarılırlar.</string>
+    <string name="settings_contacts_delete_confirm">Bu cihazdan içe aktarılan kişiler Telegram hesabınızdan kaldırılacak. Bu cihazdaki kişiler silinmez ve sohbetler etkilenmez. Yeniden içe aktarılmamaları için kişi senkronizasyonu kapatılacak.</string>
     <string name="settings_contacts_delete_action">Sil</string>
     <string name="settings_contacts_deleting">Senkronize edilmiş kişiler siliniyor…</string>
     <string name="settings_contacts_deleted">Senkronize edilmiş kişiler silindi</string>
