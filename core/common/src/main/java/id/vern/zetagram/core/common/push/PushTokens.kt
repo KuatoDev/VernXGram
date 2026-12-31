@@ -59,28 +59,26 @@ private val TRANSIENT_FCM_TOKEN_MARKERS =
     listOf(
         "SERVICE_NOT_AVAILABLE",
         "MISSING_INSTANCEID_SERVICE",
-        "FIS_AUTH_ERROR",
         "TOO_MANY_REGISTRATIONS",
         "INTERNAL_SERVER_ERROR",
     )
 
 /**
- * Token fetch failures worth retrying: Play services / Firebase Installations
- * being briefly unreachable, most often on a fresh install before the first
- * installation auth token exists. Config and init errors are permanent and
- * must surface immediately instead of being retried into silence.
+ * Only named Play services failures and a hung token task are worth retrying.
+ * FIS_AUTH_ERROR is handled separately with one installation reset, and a
+ * plain IOException proves nothing transient, so both stop and surface.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
-    if (error is java.io.IOException || error is java.util.concurrent.TimeoutException) return true
+    if (error is java.util.concurrent.TimeoutException) return true
     val text = generateSequence(error) { it.cause }
         .joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
     return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
 }
 
 /**
- * Firebase Installations rejected the installation auth token. Retrying the
- * same installation keeps failing; the installation must be deleted so the
- * next token fetch creates a fresh one with fresh auth.
+ * Firebase Installations rejected the installation auth token. The caller
+ * deletes the installation once and retries once; a second FIS_AUTH_ERROR
+ * stops with this error named instead of deleting in a loop.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
@@ -98,6 +96,19 @@ private fun deepestCauseDetail(error: Throwable): String {
 /** Honest one-line status for the Notifications Retry tile: deepest cause, named. */
 fun fcmTokenFailureStatus(error: Throwable): String =
     "fcm token unavailable: ${deepestCauseDetail(error)}"
+
+/** Per-attempt status written as each attempt starts or fails, never only at the end. */
+fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): String =
+    if (error == null) {
+        "fcm token fetching (attempt $attempt/$total)"
+    } else {
+        "fcm token attempt $attempt/$total failed: ${deepestCauseDetail(error)}"
+    }
+
+/** Named status while the one allowed Firebase installation reset runs. */
+fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
+    "fcm token attempt $attempt/$total failed: ${deepestCauseDetail(error)}; " +
+        "resetting Firebase installation once"
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =

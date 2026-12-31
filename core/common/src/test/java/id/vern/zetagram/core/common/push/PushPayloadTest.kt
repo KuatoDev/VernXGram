@@ -147,9 +147,25 @@ class PushPayloadTest {
     fun fcmTokenFailureNamesTheCauseAndClassifiesTransientErrors() {
         val unavailable = java.io.IOException("SERVICE_NOT_AVAILABLE")
         assertTrue(isTransientFcmTokenError(unavailable))
-        assertTrue(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
+        // FIS_AUTH_ERROR gets one installation reset, not transient retries,
+        // and a plain IOException proves nothing transient.
+        assertFalse(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
+        assertFalse(isTransientFcmTokenError(java.io.IOException("FCM returned an empty token")))
         assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
         assertFalse(isTransientFcmTokenError(IllegalStateException("FirebaseApp is not initialized")))
+        assertEquals(
+            "fcm token fetching (attempt 2/4)",
+            fcmTokenAttemptStatus(2, 4),
+        )
+        assertEquals(
+            "fcm token attempt 2/4 failed: IOException: SERVICE_NOT_AVAILABLE",
+            fcmTokenAttemptStatus(2, 4, unavailable),
+        )
+        assertEquals(
+            "fcm token attempt 1/4 failed: IOException: FIS_AUTH_ERROR; " +
+                "resetting Firebase installation once",
+            fcmTokenResetStatus(1, 4, java.io.IOException("FIS_AUTH_ERROR")),
+        )
         assertEquals(
             "fcm token unavailable: IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenFailureStatus(unavailable),

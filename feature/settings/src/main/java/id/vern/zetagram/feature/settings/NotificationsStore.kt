@@ -6,6 +6,7 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutor
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import id.vern.zetagram.core.common.Outcome
 import id.vern.zetagram.core.common.push.NotificationLocalStore
@@ -290,10 +291,7 @@ internal class NotificationsStoreFactory(
                     }
                     refresh()
                 }
-                NotificationsStore.Intent.Reregister -> scope.launch {
-                    push?.reregister()
-                    dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
-                }
+                NotificationsStore.Intent.Reregister -> reregisterObserving()
                 is NotificationsStore.Intent.Simulate -> {
                     push?.simulate(intent.locKey)
                     dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
@@ -305,39 +303,45 @@ internal class NotificationsStoreFactory(
                 is NotificationsStore.Intent.SetProviderMode -> {
                     local?.providerMode = intent.mode
                     dispatchLocal()
-                    scope.launch {
-                        push?.reregister()
-                        dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
-                    }
+                    reregisterObserving()
                 }
                 is NotificationsStore.Intent.SelectDistributor -> {
                     local?.distributorPackage = intent.packageName
                     dispatchLocal()
-                    scope.launch {
-                        push?.reregister()
-                        dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
-                    }
+                    reregisterObserving()
                 }
                 is NotificationsStore.Intent.SetGateway -> {
                     local?.simplePushGateway = intent.url
                     dispatchLocal()
-                    scope.launch {
-                        push?.reregister()
-                        dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
-                    }
+                    reregisterObserving()
                 }
                 is NotificationsStore.Intent.SetNoMuted -> {
                     local?.noMuted = intent.enabled
                     dispatchLocal()
-                    scope.launch {
-                        push?.reregister()
-                        dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
-                    }
+                    reregisterObserving()
                 }
                 is NotificationsStore.Intent.SetBubbles -> {
                     local?.bubblesEnabled = intent.enabled
                     dispatchLocal()
                 }
+            }
+        }
+
+        /**
+         * Registration runs in the coordinator scope; this only mirrors its
+         * per-attempt status into the screen while it runs, so Retry shows
+         * each attempt and its exact error as it happens. Leaving the screen
+         * stops the mirroring, not the registration.
+         */
+        private fun reregisterObserving() {
+            scope.launch {
+                val registration = async { push?.reregister() }
+                while (registration.isActive) {
+                    dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
+                    delay(400L)
+                }
+                registration.await()
+                dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
             }
         }
 

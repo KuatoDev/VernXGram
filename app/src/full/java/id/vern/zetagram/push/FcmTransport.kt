@@ -7,6 +7,8 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.messaging.FirebaseMessaging
+import id.vern.zetagram.core.common.push.fcmTokenAttemptStatus
+import id.vern.zetagram.core.common.push.fcmTokenResetStatus
 import id.vern.zetagram.core.common.push.isFirebaseInstallationsAuthError
 import id.vern.zetagram.core.common.push.isTransientFcmTokenError
 import kotlinx.coroutines.CancellationException
@@ -18,6 +20,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -35,48 +38,55 @@ internal object FcmTransport {
     fun firebaseConfigured(context: Context): Boolean =
         runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
 
+    // One installation reset per process: deleting on every Retry tap loops
+    // forever against a config Firebase keeps rejecting.
+    private val installationResetDone = AtomicBoolean(false)
+
     /**
-     * Returns the FCM registration token or throws the real failure. Transient
-     * Play services / Firebase Installations errors (the usual first-install
-     * SERVICE_NOT_AVAILABLE / FIS_AUTH_ERROR) are retried with backoff; a hung
-     * token task times out per attempt instead of suspending registration
-     * forever. Nothing is swallowed: the caller names the error in the status.
+     * Returns the FCM registration token or throws the real failure, reporting
+     * every attempt through [onStatus] as it starts and as it fails, so a
+     * multi-attempt fetch never sits on a frozen "fetching" status. Only
+     * transient Play services errors retry with backoff. FIS_AUTH_ERROR gets
+     * one installation reset and one more attempt per process, then stops
+     * with the error named.
      */
-    suspend fun fetchToken(context: Context): String {
+    suspend fun fetchToken(context: Context, onStatus: (String) -> Unit = {}): String {
         ensureFirebaseInitialized(context)
         val messaging = FirebaseMessaging.getInstance()
         // A persisted auto-init opt-out would stop token generation entirely;
         // this app has no such setting, so token fetch always re-enables it.
         if (!messaging.isAutoInitEnabled) messaging.isAutoInitEnabled = true
-        var lastError: Exception? = null
-        var installationReset = false
-        for (attempt in 0 until TOKEN_ATTEMPTS) {
-            try {
-                val token = withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitTask(messaging.token) }
-                if (token.isNullOrBlank()) throw IOException("FCM returned an empty token")
-                return token
-            } catch (timeout: TimeoutCancellationException) {
-                currentCoroutineContext().ensureActive()
-                lastError = TimeoutException(
-                    "FCM token task did not complete within ${TOKEN_ATTEMPT_TIMEOUT_MS}ms",
-                )
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                lastError = error
-                if (!isTransientFcmTokenError(error)) throw error
-                if (!installationReset && isFirebaseInstallationsAuthError(error)) {
-                    // The stored installation auth is rejected; fetching again
-                    // against the same installation fails identically forever.
-                    // Delete token and installation once so the next attempt
-                    // registers a fresh installation and gets a fresh token.
-                    installationReset = true
-                    resetInstallation(messaging)
+        var attempt = 0
+        while (true) {
+            attempt++
+            onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS))
+            val error =
+                try {
+                    val token = withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitTask(messaging.token) }
+                    if (token.isNullOrBlank()) throw IOException("FCM returned an empty token")
+                    return token
+                } catch (timeout: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    TimeoutException(
+                        "FCM token task did not complete within ${TOKEN_ATTEMPT_TIMEOUT_MS}ms",
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    failure
                 }
+            onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS, error))
+            if (isFirebaseInstallationsAuthError(error)) {
+                if (attempt >= TOKEN_ATTEMPTS || !installationResetDone.compareAndSet(false, true)) {
+                    throw error
+                }
+                onStatus(fcmTokenResetStatus(attempt, TOKEN_ATTEMPTS, error))
+                resetInstallation(messaging)
+                continue
             }
-            if (attempt < TOKEN_ATTEMPTS - 1) delay(TOKEN_RETRY_BACKOFF_MS[attempt])
+            if (!isTransientFcmTokenError(error) || attempt >= TOKEN_ATTEMPTS) throw error
+            delay(TOKEN_RETRY_BACKOFF_MS[attempt - 1])
         }
-        throw lastError ?: IOException("FCM token fetch failed without an error")
     }
 
     private suspend fun resetInstallation(messaging: FirebaseMessaging) {

@@ -12,6 +12,6 @@ internal object FcmTransport {
 
     fun firebaseConfigured(context: Context): Boolean = false
 
-    suspend fun fetchToken(context: Context): String =
+    suspend fun fetchToken(context: Context, onStatus: (String) -> Unit = {}): String =
         throw IllegalStateException("FCM is not included in the foss flavor")
 }
