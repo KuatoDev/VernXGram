@@ -832,7 +832,7 @@ class PushCoordinator(
         // confirmed; a fetching status then would erase "fcm ok" only to
         // restore it. Attempt failures still show at once either way.
         val showFetching = !registrationConfirmation.hasFreshConfirmation(generation, elapsedRealtime())
-        val token =
+        val fetched =
             try {
                 FcmTransport.fetchToken(context) { status ->
                     if (generation != registrationConfirmation.currentGeneration()) return@fetchToken
@@ -861,7 +861,9 @@ class PushCoordinator(
             reregisterRunner.requestAgain()
             return
         }
-        registerToken(PushTokenType.Fcm, token, generation)
+        registerToken(PushTokenType.Fcm, fetched.token, generation) {
+            FcmTransport.isTokenCurrent(fetched.token, fetched.resetGeneration)
+        }
     }
 
     private fun registerUnifiedPush(generation: Long) {
@@ -959,9 +961,14 @@ class PushCoordinator(
     }
 
     /** Callback-driven registration has no caller to report to; name the failure in the status. */
-    private suspend fun registerTokenOrReport(type: PushTokenType, token: String, generation: Long) {
+    private suspend fun registerTokenOrReport(
+        type: PushTokenType,
+        token: String,
+        generation: Long,
+        stillCurrent: () -> Boolean = { true },
+    ) {
         try {
-            registerToken(type, token, generation)
+            registerToken(type, token, generation, stillCurrent)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -1009,6 +1016,7 @@ class PushCoordinator(
 
     override fun onFcmToken(
         token: String,
+        tokenGeneration: Long?,
         onComplete: (() -> Unit)?,
     ) {
         val generation = registrationConfirmation.currentGeneration()
@@ -1018,7 +1026,27 @@ class PushCoordinator(
                     AppLog.warn("push", "fcm token ignored: provider plan is not FCM")
                     return@launch
                 }
-                registerTokenOrReport(PushTokenType.Fcm, token, generation)
+                // tokenGeneration was bound when Firebase delivered the
+                // token, before this coroutine ran. A token delivered by
+                // onNewToken/auto-init may predate an installation reset
+                // and belong to the deleted installation; only a token
+                // still in the current reset generation registers directly,
+                // anything else re-runs the fetch, which registers the
+                // authoritative token.
+                if (tokenGeneration == null ||
+                    !FcmTransport.isTokenCurrent(token, tokenGeneration)
+                ) {
+                    AppLog.warn(
+                        "push",
+                        "fcm token from before/during installation reset not " +
+                            "registered directly; fetching current token",
+                    )
+                    reregisterRunner.requestAgain()
+                    return@launch
+                }
+                registerTokenOrReport(PushTokenType.Fcm, token, generation) {
+                    FcmTransport.isTokenCurrent(token, tokenGeneration)
+                }
             }.invokeOnCompletion { onComplete?.invoke() }
     }
 
@@ -1034,7 +1062,12 @@ class PushCoordinator(
             providerConfiguration = listOf(store.providerMode.name, store.distributorPackage, store.simplePushGateway),
         )
 
-    private suspend fun registerToken(type: PushTokenType, token: String, generation: Long) {
+    private suspend fun registerToken(
+        type: PushTokenType,
+        token: String,
+        generation: Long,
+        stillCurrent: () -> Boolean = { true },
+    ) {
         val key = registrationKey(type, token)
         val attempt = registrationConfirmation.begin(key, generation)
         if (attempt == null) {
@@ -1048,6 +1081,12 @@ class PushCoordinator(
             return
         }
         registrationMutex.withLock {
+            // Re-checked under the mutex: a reset that started while this
+            // registration waited must not let a pre-reset token register.
+            if (!stillCurrent()) {
+                reregisterRunner.requestAgain()
+                return
+            }
             if (!registrationConfirmation.isCurrent(attempt)) {
                 reregisterRunner.requestAgain()
                 return
@@ -1095,6 +1134,11 @@ class PushCoordinator(
                     }
                 }
                 currentCoroutineContext().ensureActive()
+                if (!stillCurrent()) {
+                    registrationConfirmation.invalidate()
+                    reregisterRunner.requestAgain()
+                    return
+                }
                 val current =
                     registrationConfirmation.ifCurrent(attempt) {
                         if (change.unregisterUnifiedPush) unregisterUnifiedPushConnector()
@@ -1116,6 +1160,14 @@ class PushCoordinator(
                 currentCoroutineContext().ensureActive()
                 if (key != registrationKey(type, token)) {
                     if (registrationConfirmation.isCurrent(attempt)) registrationConfirmation.invalidate()
+                    reregisterRunner.requestAgain()
+                    return
+                }
+                // A reset that started during registerDevice invalidates
+                // this token: no fcm ok for it, fetch and register the
+                // current token instead.
+                if (!stillCurrent()) {
+                    registrationConfirmation.invalidate()
                     reregisterRunner.requestAgain()
                     return
                 }

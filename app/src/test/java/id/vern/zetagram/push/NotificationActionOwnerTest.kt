@@ -20,7 +20,7 @@ class NotificationActionOwnerTest {
         override fun setForeground(value: Boolean) = Unit
         override suspend fun unregisterPush() = Unit
         override fun stop() = Unit
-        override fun onFcmToken(token: String, onComplete: (() -> Unit)?) = Unit
+        override fun onFcmToken(token: String, tokenGeneration: Long?, onComplete: (() -> Unit)?) = Unit
         override fun handleFcm(payload: String?, onComplete: (() -> Unit)?) = Unit
         override fun decryptFcmPayload(cipher: String): Outcome<String> = Outcome.Err("unused")
         override fun handleDecryptedFcmPayload(json: String, ingress: FcmIngressTiming?, onComplete: (() -> Unit)?) = Unit

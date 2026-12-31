@@ -147,6 +147,66 @@ class PushPayloadTest {
     fun fcmTokenFailureNamesTheCauseAndClassifiesTransientErrors() {
         val unavailable = java.io.IOException("SERVICE_NOT_AVAILABLE")
         assertTrue(isTransientFcmTokenError(unavailable))
+        // Installations classification uses the normalized Status enum
+        // name, not message text: UNAVAILABLE and TOO_MANY_REQUESTS retry,
+        // BAD_CONFIG stops named even when its message sounds transient.
+        val installationsUnavailable = FcmInstallationsException(
+            "UNAVAILABLE",
+            "Firebase Installations Service is unavailable. Please try again later.",
+        )
+        assertTrue(isTransientFcmTokenError(installationsUnavailable))
+        assertTrue(
+            isTransientFcmTokenError(RuntimeException("wrap", installationsUnavailable)),
+        )
+        assertEquals("UNAVAILABLE", fcmInstallationsStatus(installationsUnavailable))
+        assertFalse(isFirebaseInstallationsAuthError(installationsUnavailable))
+        assertTrue(
+            isTransientFcmTokenError(
+                FcmInstallationsException("TOO_MANY_REQUESTS", "too many requests"),
+            ),
+        )
+        val badConfig = FcmInstallationsException(
+            "BAD_CONFIG",
+            "Firebase Installations Service is unavailable. Please try again later.",
+        )
+        assertFalse(isTransientFcmTokenError(badConfig))
+        assertEquals("BAD_CONFIG", fcmInstallationsStatus(badConfig))
+        // Final status names the status and the FIS_AUTH_ERROR wrapper,
+        // never an obfuscated class name.
+        val resetFailure = java.io.IOException(
+            "FIS_AUTH_ERROR installation reset failed: " +
+                "refresh Firebase installation auth token failed",
+            installationsUnavailable,
+        )
+        assertEquals(
+            "fcm token unavailable: IOException: FIS_AUTH_ERROR installation " +
+                "reset failed: refresh Firebase installation auth token failed " +
+                "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
+                "Installations Service is unavailable. Please try again later.",
+            fcmTokenFailureStatus(resetFailure),
+        )
+        // The wrapper keeps the Installations cause and the FIS_AUTH_ERROR
+        // diagnosis, and suppressed non-Installations step failures (a
+        // delete token timeout) also reach the final status.
+        assertTrue(resetFailure.cause === installationsUnavailable)
+        assertTrue(isFirebaseInstallationsAuthError(resetFailure))
+        val withSuppressedTimeout = java.io.IOException(
+            "FIS_AUTH_ERROR installation reset failed: " +
+                "delete Firebase installation failed; delete FCM token failed",
+            installationsUnavailable,
+        )
+        withSuppressedTimeout.addSuppressed(
+            java.util.concurrent.TimeoutException(
+                "delete FCM token did not complete within 15000ms",
+            ),
+        )
+        val suppressedStatus = fcmTokenFailureStatus(withSuppressedTimeout)
+        assertTrue(suppressedStatus.contains("FirebaseInstallationsException(UNAVAILABLE)"))
+        assertTrue(
+            suppressedStatus.contains(
+                "TimeoutException: delete FCM token did not complete within 15000ms",
+            ),
+        )
         // FIS_AUTH_ERROR gets one installation reset, not transient retries,
         // and a plain IOException proves nothing transient.
         assertFalse(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
@@ -193,6 +253,67 @@ class PushPayloadTest {
             "push registration failed: IllegalStateException: channels broken",
             pushRegistrationFailureStatus(IllegalStateException("channels broken")),
         )
+    }
+
+    @Test
+    fun externalFcmTokenGenerationGuardsRegistration() {
+        // First token, no reset yet, currentToken unknown: accepted.
+        assertTrue(
+            acceptsExternalFcmToken(
+                token = "token-a",
+                staleToken = null,
+                currentToken = null,
+                resetGeneration = 0,
+                resetInProgress = false,
+                fetchInProgress = false,
+            ),
+        )
+        // After a reset with no fetch-confirmed current token, an unknown
+        // token cannot register directly.
+        assertFalse(
+            acceptsExternalFcmToken(
+                token = "token-b",
+                staleToken = "token-a",
+                currentToken = null,
+                resetGeneration = 1,
+                resetInProgress = false,
+                fetchInProgress = false,
+            ),
+        )
+        // During reset or fetch, and the known pre-reset token: refused.
+        assertFalse(
+            acceptsExternalFcmToken("token-b", "token-a", "token-b", 1, true, false),
+        )
+        assertFalse(
+            acceptsExternalFcmToken("token-b", "token-a", "token-b", 1, false, true),
+        )
+        assertFalse(
+            acceptsExternalFcmToken("token-a", "token-a", "token-b", 1, false, false),
+        )
+        // Captured in generation 0, reset to 1 before processing: no
+        // longer current, including after registerDevice.
+        assertTrue(isFcmTokenCurrent("token-a", 0, 0, false, "token-a", null))
+        assertFalse(isFcmTokenCurrent("token-a", 0, 1, false, null, "token-a"))
+        assertFalse(isFcmTokenCurrent("token-a", 0, 1, true, null, "token-a"))
+        // Fetched token of the new generation stays current until a reset.
+        assertTrue(isFcmTokenCurrent("token-b", 1, 1, false, "token-b", "token-a"))
+        assertFalse(isFcmTokenCurrent("token-b", 1, 2, false, null, "token-b"))
+        // Sequence: token-a reset, fetch fails (currentToken null), a
+        // second reset keeps token-a as the stale token instead of
+        // forgetting it, fetch then succeeds with token-b. Token-a
+        // delivered afterwards is still refused.
+        assertFalse(
+            acceptsExternalFcmToken(
+                token = "token-a",
+                staleToken = "token-a",
+                currentToken = "token-b",
+                resetGeneration = 2,
+                resetInProgress = false,
+                fetchInProgress = false,
+            ),
+        )
+        assertFalse(isFcmTokenCurrent("token-a", 0, 2, false, "token-b", "token-a"))
+        assertTrue(isFcmTokenCurrent("token-b", 2, 2, false, "token-b", "token-a"))
     }
 
     @Test

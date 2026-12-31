@@ -69,13 +69,14 @@ class AccountPushRouter {
 
     fun onFcmToken(
         token: String,
+        tokenGeneration: Long?,
         onComplete: () -> Unit,
     ) {
         scope.launch {
             try {
                 coordinators.values.toList().forEach { coordinator ->
                     suspendCancellableCoroutine<Unit> { continuation ->
-                        coordinator.onFcmToken(token) {
+                        coordinator.onFcmToken(token, tokenGeneration) {
                             if (continuation.isActive) continuation.resume(Unit)
                         }
                     }

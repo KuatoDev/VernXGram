@@ -55,6 +55,65 @@ fun endpointHost(token: String, type: PushTokenType?): String {
 
 fun acceptsFcmToken(register: PushTransport?): Boolean = register == PushTransport.Fcm
 
+/**
+ * A FirebaseInstallationsException normalized at the Firebase boundary in
+ * app/full, carrying the exception's Status enum name. core/common has no
+ * Firebase dependency, and the real class name is obfuscated in release
+ * builds (it surfaced as "bq4"), so classification and status text use this
+ * type and its [status] instead of message text or class names. The
+ * original exception is deliberately not chained as cause: its obfuscated
+ * class name must never reach a status.
+ */
+class FcmInstallationsException(
+    val status: String,
+    message: String,
+) : Exception(message)
+
+/** A fetched FCM token bound to the installation-reset generation it was fetched in. */
+data class FcmTokenResult(val token: String, val resetGeneration: Long)
+
+/**
+ * Whether a token delivered outside a fetch (onNewToken/auto-init) may
+ * register directly, decided at the moment Firebase delivers it. Refused
+ * while a fetch or reset runs, when it is the known pre-reset token, and
+ * after a reset until a fetch has confirmed the current token
+ * ([currentToken] null with [resetGeneration] > 0): an unknown token then
+ * cannot be told apart from a pre-reset one, so the fetch decides.
+ */
+fun acceptsExternalFcmToken(
+    token: String,
+    staleToken: String?,
+    currentToken: String?,
+    resetGeneration: Long,
+    resetInProgress: Boolean,
+    fetchInProgress: Boolean,
+): Boolean =
+    token.isNotBlank() &&
+        !resetInProgress &&
+        !fetchInProgress &&
+        token != staleToken &&
+        !(resetGeneration > 0 && currentToken == null)
+
+/**
+ * Whether a token bound to [capturedGeneration] is still the current token:
+ * no reset since capture, none running, and still the known current token.
+ * Checked again after registerDevice, before any fcm ok status is written.
+ */
+fun isFcmTokenCurrent(
+    token: String,
+    capturedGeneration: Long,
+    resetGeneration: Long,
+    resetInProgress: Boolean,
+    currentToken: String?,
+    staleToken: String?,
+): Boolean =
+    capturedGeneration == resetGeneration &&
+        !resetInProgress &&
+        token == currentToken &&
+        token != staleToken
+
+private val TRANSIENT_FCM_INSTALLATIONS_STATUSES = setOf("UNAVAILABLE", "TOO_MANY_REQUESTS")
+
 private val TRANSIENT_FCM_TOKEN_MARKERS =
     listOf(
         "SERVICE_NOT_AVAILABLE",
@@ -63,13 +122,26 @@ private val TRANSIENT_FCM_TOKEN_MARKERS =
         "INTERNAL_SERVER_ERROR",
     )
 
+/** The Installations Status name in the cause chain, when one was normalized. */
+fun fcmInstallationsStatus(error: Throwable): String? =
+    generateSequence(error) { it.cause }
+        .filterIsInstance<FcmInstallationsException>()
+        .firstOrNull()
+        ?.status
+
 /**
- * Only named Play services failures and a hung token task are worth retrying.
- * FIS_AUTH_ERROR is handled separately with one installation reset, and a
- * plain IOException proves nothing transient, so both stop and surface.
+ * Only named Play services failures, transient Installations statuses, and
+ * a hung token task are worth retrying. An Installations status decides
+ * exclusively when present: UNAVAILABLE and TOO_MANY_REQUESTS retry,
+ * BAD_CONFIG stops named. FIS_AUTH_ERROR is handled separately with an
+ * installation reset, and a plain IOException proves nothing transient, so
+ * both stop and surface.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
     if (error is java.util.concurrent.TimeoutException) return true
+    fcmInstallationsStatus(error)?.let { status ->
+        return status in TRANSIENT_FCM_INSTALLATIONS_STATUSES
+    }
     val text = generateSequence(error) { it.cause }
         .joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
     return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
@@ -86,30 +158,60 @@ fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
 
-private fun deepestCauseDetail(error: Throwable): String {
-    val cause = generateSequence(error) { it.cause }
-        .lastOrNull { !it.message.isNullOrBlank() } ?: error
-    return "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}"
+/**
+ * One-line error detail naming the deepest cause plus every segment that
+ * carries the diagnosis: an FIS_AUTH_ERROR wrapper, each normalized
+ * Installations failure with its Status, and every suppressed reset-step
+ * failure, Installations or not. Installations segments come right after
+ * the wrapper and the cap leaves room for all three reset steps, so no
+ * step or status is truncated out of the final status.
+ */
+private fun causeDetail(error: Throwable): String {
+    val chain = generateSequence(error) { it.cause }.toList()
+    val deepest = chain.lastOrNull { !it.message.isNullOrBlank() } ?: error
+    val segments = LinkedHashSet<Throwable>()
+    chain.forEach { entry ->
+        if (
+            entry === deepest ||
+            entry is FcmInstallationsException ||
+            "FIS_AUTH_ERROR" in entry.message.orEmpty()
+        ) {
+            segments.add(entry)
+        }
+    }
+    val suppressed = chain.flatMap { it.suppressed.toList() }
+    suppressed.filterIsInstance<FcmInstallationsException>().forEach { segments.add(it) }
+    suppressed.forEach { entry ->
+        if (!entry.message.isNullOrBlank()) segments.add(entry)
+    }
+    return segments
+        .joinToString(" <- ") { entry ->
+            if (entry is FcmInstallationsException) {
+                "FirebaseInstallationsException(${entry.status}): ${entry.message.orEmpty()}"
+            } else {
+                "${entry.javaClass.simpleName}: ${entry.message.orEmpty()}"
+            }
+        }
         .replace(Regex("\\s+"), " ")
         .trim()
-        .take(180)
+        .take(640)
 }
 
-/** Honest one-line status for the Notifications Retry tile: deepest cause, named. */
+/** Honest one-line status for the Notifications Retry tile: cause chain, named. */
 fun fcmTokenFailureStatus(error: Throwable): String =
-    "fcm token unavailable: ${deepestCauseDetail(error)}"
+    "fcm token unavailable: ${causeDetail(error)}"
 
 /** Per-attempt status written as each attempt starts or fails, never only at the end. */
 fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): String =
     if (error == null) {
         "fcm token fetching (attempt $attempt/$total)"
     } else {
-        "fcm token attempt $attempt/$total failed: ${deepestCauseDetail(error)}"
+        "fcm token attempt $attempt/$total failed: ${causeDetail(error)}"
     }
 
 /** Named status while the one allowed Firebase installation reset runs. */
 fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
-    "fcm token attempt $attempt/$total failed: ${deepestCauseDetail(error)}; " +
+    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
         "resetting Firebase installation once"
 
 /**
@@ -118,11 +220,11 @@ fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
  * instead of letting every retry fail identically in silence.
  */
 fun fcmInstallationResetFailureStatus(step: String, error: Throwable): String =
-    "fcm installation reset: $step failed: ${deepestCauseDetail(error)}"
+    "fcm installation reset: $step failed: ${causeDetail(error)}"
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =
-    "push registration failed: ${deepestCauseDetail(error)}"
+    "push registration failed: ${causeDetail(error)}"
 
 /** Force FCM and Off ignore distributor endpoints. Auto accepts one only when the plan selected UnifiedPush. */
 fun acceptsUnifiedPushEndpoint(mode: PushProviderMode, register: PushTransport?): Boolean = when (mode) {

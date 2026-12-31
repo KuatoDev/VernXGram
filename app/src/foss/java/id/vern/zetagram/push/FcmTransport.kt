@@ -1,6 +1,7 @@
 package id.vern.zetagram.push
 
 import android.content.Context
+import id.vern.zetagram.core.common.push.FcmTokenResult
 
 /**
  * FOSS flavor: no Google Play services and no Firebase are linked, so FCM is
@@ -12,6 +13,11 @@ internal object FcmTransport {
 
     fun firebaseConfigured(context: Context): Boolean = false
 
-    suspend fun fetchToken(context: Context, onStatus: (String) -> Unit = {}): String =
+    /** No FCM token exists in this flavor, so none is ever accepted. */
+    fun captureExternalToken(token: String): Long? = null
+
+    fun isTokenCurrent(token: String, generation: Long): Boolean = false
+
+    suspend fun fetchToken(context: Context, onStatus: (String) -> Unit = {}): FcmTokenResult =
         throw IllegalStateException("FCM is not included in the foss flavor")
 }
