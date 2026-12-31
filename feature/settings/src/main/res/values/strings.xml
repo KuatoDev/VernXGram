@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Could not read contacts from this device</string>
     <string name="settings_contacts_delete_synced">Delete synced contacts</string>
     <string name="settings_contacts_delete_synced_sub">Remove imported contacts from Telegram servers</string>
-    <string name="settings_contacts_delete_confirm">Contacts imported from this device will be removed from your Telegram account. Contacts on this device are not deleted, and chats are not affected. If contact sync stays on, they will be imported again on the next sync.</string>
+    <string name="settings_contacts_delete_confirm">Contacts imported from this device will be removed from your Telegram account. Contacts on this device are not deleted, and chats are not affected. Contact sync will be turned off so they are not imported again.</string>
     <string name="settings_contacts_delete_action">Delete</string>
     <string name="settings_contacts_deleting">Deleting synced contacts…</string>
     <string name="settings_contacts_deleted">Synced contacts deleted</string>

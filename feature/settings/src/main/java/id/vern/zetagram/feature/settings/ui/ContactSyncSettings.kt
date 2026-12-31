@@ -262,6 +262,9 @@ internal fun ContactSyncSettings(component: SettingsComponent, innerPadding: Pad
                 SettingsSecondaryButton(
                     onClick = {
                         showDeleteConfirm = false
+                        // Sync off first: with sync still on, reopening
+                        // this screen would import everything back.
+                        if (enabled) disable()
                         accountId?.let {
                             component.onContactSync(
                                 ContactSyncStore.Intent.DeleteSynced(it),

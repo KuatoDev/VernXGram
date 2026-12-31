@@ -446,7 +446,7 @@
     <string name="settings_contacts_read_failed">Չհաջողվեց կարդալ կոնտակտները այս սարքից</string>
     <string name="settings_contacts_delete_synced">Ջնջել համաժամեցված կոնտակտները</string>
     <string name="settings_contacts_delete_synced_sub">Հեռացնել ներմուծված կոնտակտները Telegram-ի սերվերներից</string>
-    <string name="settings_contacts_delete_confirm">Այս սարքից ներմուծված կոնտակտները կհեռացվեն ձեր Telegram հաշվից։ Այս սարքի կոնտակտները չեն ջնջվում, և զրույցները չեն փոխվում։ Եթե կոնտակտների համաժամեցումը մնա միացված, դրանք կրկին կներմուծվեն հաջորդ համաժամեցման ժամանակ։</string>
+    <string name="settings_contacts_delete_confirm">Այս սարքից ներմուծված կոնտակտները կհեռացվեն ձեր Telegram հաշվից։ Այս սարքի կոնտակտները չեն ջնջվում, և զրույցները չեն փոխվում։ Կոնտակտների համաժամեցումը կանջատվի, որպեսզի դրանք կրկին չներմուծվեն։</string>
     <string name="settings_contacts_delete_action">Ջնջել</string>
     <string name="settings_contacts_deleting">Ջնջվում են համաժամեցված կոնտակտները…</string>
     <string name="settings_contacts_deleted">Համաժամեցված կոնտակտները ջնջվել են</string>
