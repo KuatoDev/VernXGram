@@ -67,10 +67,12 @@ import id.vern.zetagram.core.ui.rememberStrippedPreview
 import id.vern.zetagram.feature.dialog.R
 import id.vern.zetagram.feature.dialog.localOutgoingFile
 import id.vern.zetagram.network.http.GifMediaSource
+import id.vern.zetagram.network.http.MediaDownloadProgress
 import id.vern.zetagram.network.http.MediaFetchKind
 import id.vern.zetagram.network.http.MediaPriority
 import id.vern.zetagram.network.http.MediaRepository
 import id.vern.zetagram.network.http.legacyPhotoDisplayCacheKey
+import id.vern.zetagram.network.http.mediaThumbCacheKey
 import id.vern.zetagram.network.http.photoDisplayCacheKey
 import java.io.File
 import id.vern.zetagram.core.ui.appAnimateDpAsState
@@ -440,10 +442,40 @@ private fun MessageMediaContent(
         reconcileCache()
         cacheGenerationFlow?.collect { reconcileCache() }
     }
+    // Mirror the fetch effect below so progress follows the rendition the
+    // bubble is actually waiting for (Display/Thumb, not only Full).
+    val userRequested = requestFull || (playing && kind != "gif")
+    val needFull = (gifStream == null || requestFull) && shouldAutoFetchFullMedia(
+        kind,
+        userRequested,
+        message.fileSize,
+        preset,
+        autoplayVideos = downloadState.autoplayVideos,
+        autoplayGifs = downloadState.autoplayGifs,
+    )
+    val needDisplay = shouldFetchDisplayPreview(
+        kind,
+        userRequested,
+        message.fileSize,
+        preset,
+        autoplayVideos = downloadState.autoplayVideos,
+        autoplayGifs = downloadState.autoplayGifs,
+    )
+    val repoThumbKey = message.thumbCacheKey?.takeIf { it != fullKey }
+        ?: mediaThumbCacheKey(fullKey)
+    val waitingKey = when {
+        fullFile == null && needFull -> fullKey
+        fullFile == null && displayFile == null && needDisplay && displayKey != null -> displayKey
+        thumbFile == null -> repoThumbKey
+        else -> fullKey
+    }
+    val waitingTotal = if (waitingKey == fullKey) message.fileSize else null
     // Other downloads must not invalidate this message's media.
-    val progress = remember(mediaRepository, fullKey) {
-        mediaRepository?.downloadProgress?.map { it[fullKey] ?: 0L }?.distinctUntilChanged()
-            ?: flowOf(0L)
+    val progress = remember(mediaRepository, waitingKey) {
+        mediaRepository?.downloadProgress
+            ?.map { it[waitingKey] ?: MediaDownloadProgress() }
+            ?.distinctUntilChanged()
+            ?: flowOf(MediaDownloadProgress())
     }
 
     val upgradeOnline =
@@ -665,6 +697,8 @@ private fun MessageMediaContent(
                 thumb = stillThumb,
                 image = sharpStill ?: stillThumb.takeIf { !placeholder },
                 loading = !previewFetchDone && !failed,
+                downloadProgress = progress,
+                downloadTotal = waitingTotal,
                 onInstantView = onInstantView,
                 onLongPress = onLongPress,
                 modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)
@@ -876,7 +910,7 @@ private fun MessageMediaContent(
                         failed || (playing && fullFailed),
                     ),
                     downloadProgress = progress,
-                    fileSize = message.fileSize,
+                    fileSize = waitingTotal,
                     onPlay = {
                         if (kind == "video") {
                             openMedia(message, albumMessages, null)
@@ -907,7 +941,9 @@ private fun MessageMediaContent(
                     else -> R.string.dialog_media_photo
                 },
             )
-            val loadingFull = kind == "photo" && requestFull && fullFile == null && !fullFailed
+            val loadingFull = kind == "photo" && !fullFailed &&
+                ((fullFile == null && needFull) ||
+                    (fullFile == null && displayFile == null && needDisplay))
             val stillThumb = thumbFile?.takeIf { stillImageFile(it) }
             val sharpStill = (fullFile ?: displayFile)?.takeIf { stillImageFile(it) }
             val placeholder =
@@ -942,11 +978,13 @@ private fun MessageMediaContent(
                         failed,
                     ),
                     modifier = Modifier.fillMaxSize(),
+                    downloadProgress = progress,
+                    downloadTotal = waitingTotal,
                 )
                 MediaProgressOverlay(
                     visible = loadingFull,
                     downloadProgress = progress,
-                    total = message.fileSize,
+                    total = waitingTotal,
                 )
             }
         }

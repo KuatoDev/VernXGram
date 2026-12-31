@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,6 +58,7 @@ import id.vern.zetagram.core.ui.media.MediaPlaybackHolder
 import id.vern.zetagram.core.ui.media.MediaSource
 import id.vern.zetagram.core.ui.media.preloadVoiceWaveform
 import id.vern.zetagram.feature.dialog.R
+import id.vern.zetagram.network.http.MediaDownloadProgress
 import id.vern.zetagram.network.http.MediaRepository
 import java.io.File
 import id.vern.zetagram.core.ui.appAnimateFloatAsState
@@ -69,7 +71,7 @@ internal fun DocumentBubble(
     size: Long?,
     loading: Boolean,
     failed: Boolean,
-    downloadProgress: Flow<Long> = flowOf(0L),
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
     uploading: Boolean = false,
     onDownload: () -> Unit = {},
     onCancel: () -> Unit = {},
@@ -159,6 +161,7 @@ internal fun DocumentBubble(
                         bytes = 0L,
                         total = null,
                         modifier = Modifier.size(28.dp),
+                        size = 28.dp,
                         uploading = true,
                     )
 
@@ -219,17 +222,17 @@ internal fun DocumentBubble(
 
 @Composable
 private fun LiveDownloadBadge(
-    progress: Flow<Long>,
+    progress: Flow<MediaDownloadProgress>,
     total: Long?,
     modifier: Modifier = Modifier.size(48.dp),
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
     scrim: Color? = null,
 ) {
-    val bytes by progress.collectAsStateWithLifecycle(initialValue = 0L)
+    val entry by progress.collectAsStateWithLifecycle(initialValue = MediaDownloadProgress())
     DownloadCancelBadge(
-        bytes = bytes,
-        total = total,
+        bytes = entry.bytes,
+        total = entry.total ?: total,
         modifier = modifier,
         color = color,
         trackColor = trackColor,
@@ -239,7 +242,7 @@ private fun LiveDownloadBadge(
 
 @Composable
 private fun DocumentSizeLabel(
-    progress: Flow<Long>,
+    progress: Flow<MediaDownloadProgress>,
     size: Long?,
     loading: Boolean,
     file: File?,
@@ -264,9 +267,12 @@ private fun DocumentSizeLabel(
 }
 
 @Composable
-private fun LiveDocumentSize(progress: Flow<Long>, size: Long?) {
-    val bytes by progress.collectAsStateWithLifecycle(initialValue = 0L)
-    DocumentSizeText(text = downloadProgressText(bytes, size), error = false)
+private fun LiveDocumentSize(progress: Flow<MediaDownloadProgress>, size: Long?) {
+    val entry by progress.collectAsStateWithLifecycle(initialValue = MediaDownloadProgress())
+    DocumentSizeText(
+        text = downloadProgressText(entry.bytes, entry.total ?: size),
+        error = false,
+    )
 }
 
 @Composable
@@ -294,7 +300,7 @@ internal fun AudioBubble(
     voice: Boolean,
     loading: Boolean,
     failed: Boolean,
-    downloadProgress: Flow<Long> = flowOf(0L),
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
     fileSize: Long? = null,
     onRequest: () -> Unit = {},
     onCancel: () -> Unit = {},
@@ -309,12 +315,16 @@ internal fun AudioBubble(
     val sourceFile = (session.current?.source as? MediaSource.Local)?.file.takeIf { active }
     val cachedFile = sourceFile ?: file
     val downloading = playback?.pendingId == mediaId || (loading && cachedFile == null)
-    val downloadedBytes =
+    val downloadedEntry =
         if (downloading) {
-            downloadProgress.collectAsStateWithLifecycle(initialValue = 0L).value
+            downloadProgress.collectAsStateWithLifecycle(
+                initialValue = MediaDownloadProgress(),
+            ).value
         } else {
-            0L
+            MediaDownloadProgress()
         }
+    val downloadedBytes = downloadedEntry.bytes
+    val downloadedTotal = downloadedEntry.total ?: fileSize
     val failedHere = playback?.failedId == mediaId || failed || (active && session.failed)
     val playing = active && session.playing
     val position = if (active) session.positionMs else 0L
@@ -356,7 +366,7 @@ internal fun AudioBubble(
             when {
                 downloading -> DownloadCancelBadge(
                     downloadedBytes,
-                    fileSize,
+                    downloadedTotal,
                     Modifier.size(40.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                     trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f)
@@ -398,7 +408,7 @@ internal fun AudioBubble(
             )
             Text(
                 when {
-                    downloading -> downloadProgressText(downloadedBytes, fileSize)
+                    downloading -> downloadProgressText(downloadedBytes, downloadedTotal)
                         ?: stringResource(R.string.dialog_media_loading)
 
                     failedHere -> stringResource(R.string.dialog_media_failed)
@@ -424,6 +434,8 @@ internal fun DownloadProgressIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
     uploading: Boolean = false,
+    size: androidx.compose.ui.unit.Dp = 38.dp,
+    showPercent: Boolean = false,
 ) {
     val fraction = downloadProgressFraction(bytes, total)
     val description = when {
@@ -447,9 +459,11 @@ internal fun DownloadProgressIndicator(
         modifier = modifier,
         progress = fraction?.let { { fraction } },
         generation = generation,
+        size = size,
         color = color,
         trackColor = trackColor,
         status = description,
+        showPercent = showPercent && fraction != null,
     )
 }
 
@@ -462,7 +476,7 @@ internal fun DownloadCancelBadge(
     trackColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
     scrim: Color? = null,
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier.then(
             if (scrim != null) Modifier
                 .clip(CircleShape)
@@ -470,18 +484,24 @@ internal fun DownloadCancelBadge(
         ),
         contentAlignment = Alignment.Center,
     ) {
+        val ringSize = (maxWidth - 8.dp).coerceAtLeast(28.dp)
+        val determinate = downloadProgressFraction(bytes, total) != null
         DownloadProgressIndicator(
             bytes = bytes,
             total = total,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(ringSize),
             color = color,
             trackColor = trackColor,
+            size = ringSize,
+            showPercent = determinate,
         )
-        Icon(
-            imageVector = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.dialog_media_cancel),
-            tint = color,
-            modifier = Modifier.size(14.dp),
-        )
+        if (!determinate) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = stringResource(R.string.dialog_media_cancel),
+                tint = color,
+                modifier = Modifier.size(14.dp),
+            )
+        }
     }
 }

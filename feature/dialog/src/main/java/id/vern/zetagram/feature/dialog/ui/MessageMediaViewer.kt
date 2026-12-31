@@ -551,10 +551,9 @@ private fun MessageMediaViewer(
             ttlSeconds = message.mediaTtlSeconds,
             width = message.mediaWidth,
             height = message.mediaHeight,
-            progress = message.fileSize?.takeIf { it > 0L }?.let { size ->
-                downloadProgress[message.mediaCacheKey]?.let {
-                    (it.toDouble() / size).toFloat().coerceIn(0f, 1f)
-                }
+            progress = downloadProgress[message.mediaCacheKey]?.let { entry ->
+                entry.fraction ?: message.fileSize?.takeIf { it > 0L && entry.bytes > 0L }
+                    ?.let { size -> (entry.bytes.toDouble() / size).toFloat().coerceIn(0f, 1f) }
             },
             aspectRatio = mediaAspectRatio(message.mediaWidth, message.mediaHeight),
             senderName = chatTitle ?: message.senderName,

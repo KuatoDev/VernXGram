@@ -35,6 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.vern.zetagram.core.models.WebpagePreview
 import id.vern.zetagram.feature.dialog.R
+import id.vern.zetagram.network.http.MediaDownloadProgress
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.io.File
 
 @Composable
@@ -43,6 +46,8 @@ internal fun WebpagePreviewCard(
     thumb: File?,
     image: File?,
     loading: Boolean = false,
+    downloadProgress: Flow<MediaDownloadProgress> = flowOf(MediaDownloadProgress()),
+    downloadTotal: Long? = null,
     onInstantView: ((WebpagePreview) -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -106,6 +111,8 @@ internal fun WebpagePreviewCard(
                             failedText = "",
                             loading = loading && preview?.type != "video",
                             modifier = Modifier.fillMaxSize(),
+                            downloadProgress = downloadProgress,
+                            downloadTotal = downloadTotal,
                         )
                         if (preview?.type == "video") {
                             Box(

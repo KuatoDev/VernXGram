@@ -42,6 +42,7 @@ internal data class IvMediaFiles(
     val loading: Boolean = false,
     val failed: Boolean = false,
     val bytes: Long = 0L,
+    val total: Long? = null,
     val cacheKey: String = "",
     val retry: () -> Unit = {},
     val requestFull: () -> Unit = {},
@@ -96,7 +97,7 @@ internal fun InstantViewPhoto(
         } else if (media.loading && sharp == null) {
             DownloadCancelBadge(
                 bytes = media.bytes,
-                total = null,
+                total = media.total,
                 modifier = Modifier
                     .size(48.dp)
                     .clickable {
@@ -202,7 +203,8 @@ internal fun rememberIvMedia(
         image = image,
         loading = !fetchDone && !failed,
         failed = failed,
-        bytes = progressMap[cacheKey] ?: progressMap[thumbKey] ?: 0L,
+        bytes = (progressMap[cacheKey] ?: progressMap[thumbKey])?.bytes ?: 0L,
+        total = (progressMap[cacheKey] ?: progressMap[thumbKey])?.total,
         cacheKey = cacheKey,
         retry = {
             autoTries = 0

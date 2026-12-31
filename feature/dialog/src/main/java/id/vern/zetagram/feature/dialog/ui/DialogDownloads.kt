@@ -21,17 +21,19 @@ import androidx.compose.ui.unit.dp
 import id.vern.zetagram.core.ui.components.AppModalSheet
 import id.vern.zetagram.core.ui.loading.MonogramLinearProgress
 import id.vern.zetagram.feature.dialog.R
+import id.vern.zetagram.network.http.MediaDownloadProgress
 import id.vern.zetagram.network.http.UserDownload
 
 @Composable
 internal fun DialogDownloadProgressBar(
     downloads: Map<String, UserDownload>,
-    progress: Map<String, Long>,
+    progress: Map<String, MediaDownloadProgress>,
     modifier: Modifier = Modifier,
 ) {
     if (downloads.isEmpty()) return
-    val received = downloads.keys.sumOf { progress[it] ?: 0L }
-    val total = downloads.values.mapNotNull { it.totalBytes }.sum().takeIf { it > 0L }
+    val received = downloads.keys.sumOf { progress[it]?.bytes ?: 0L }
+    val total = downloads.values.mapNotNull { it.totalBytes ?: progress[it.key]?.total }
+        .sum().takeIf { it > 0L }
     val fraction = downloadProgressFraction(received, total)
     MonogramLinearProgress(
         visible = true,
@@ -45,7 +47,7 @@ internal fun DialogDownloadProgressBar(
 @Composable
 internal fun DialogDownloadsSheet(
     downloads: Map<String, UserDownload>,
-    progress: Map<String, Long>,
+    progress: Map<String, MediaDownloadProgress>,
     onCancel: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -74,7 +76,8 @@ internal fun DialogDownloadsSheet(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
             )
             downloads.values.forEach { item ->
-                val bytes = progress[item.key] ?: 0L
+                val entry = progress[item.key]
+                val bytes = entry?.bytes ?: 0L
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -93,7 +96,7 @@ internal fun DialogDownloadsSheet(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        val total = item.totalBytes
+                        val total = item.totalBytes ?: entry?.total
                         Text(
                             text = downloadProgressText(bytes, total)
                                 ?: stringResource(R.string.dialog_media_loading),

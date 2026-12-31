@@ -116,6 +116,7 @@ private fun InstantViewAudio(
                 loaded = playing != null,
                 failed = media.failed,
                 bytes = media.bytes,
+                total = media.total,
                 loadedIcon = Icons.Filled.MusicNote,
                 idleIcon = Icons.Filled.PlayArrow,
                 label = if (playing == null) {
@@ -207,6 +208,7 @@ private fun InstantViewFile(
             loaded = cached != null,
             failed = media.failed,
             bytes = media.bytes,
+            total = media.total,
             loadedIcon = Icons.Outlined.OpenInNew,
             idleIcon = Icons.Outlined.Download,
             label = if (cached == null) {
@@ -253,6 +255,7 @@ private fun MediaLeadButton(
     loaded: Boolean,
     failed: Boolean,
     bytes: Long,
+    total: Long? = null,
     loadedIcon: ImageVector,
     idleIcon: ImageVector,
     label: String,
@@ -278,7 +281,7 @@ private fun MediaLeadButton(
         when {
             loading && downloading -> DownloadCancelBadge(
                 bytes = bytes,
-                total = null,
+                total = total,
                 modifier = Modifier.size(38.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),

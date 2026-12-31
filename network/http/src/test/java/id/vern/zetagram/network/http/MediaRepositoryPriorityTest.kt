@@ -444,7 +444,7 @@ class MediaRepositoryPriorityTest {
                 }
             started.await()
             delay(30)
-            assertEquals(8192L, repo.downloadProgress.value["photo:1"])
+            assertEquals(8192L, repo.downloadProgress.value["photo:1"]?.bytes)
             release.complete(Unit)
             assertTrue(job.await() is Outcome.Ok)
             repo.shutdown()
@@ -477,7 +477,7 @@ class MediaRepositoryPriorityTest {
                 }
             started.await()
             delay(20)
-            assertEquals(8192L, repo.downloadProgress.value["photo:throttle"])
+            assertEquals(8192L, repo.downloadProgress.value["photo:throttle"]?.bytes)
             release.complete(Unit)
             assertTrue(job.await() is Outcome.Ok)
             repo.shutdown()

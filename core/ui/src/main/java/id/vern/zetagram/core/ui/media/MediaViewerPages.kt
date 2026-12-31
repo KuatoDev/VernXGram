@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -90,18 +91,41 @@ import id.vern.zetagram.core.ui.appAnimateFloatAsState
 
 @Composable
 private fun ViewerLoadingIndicator(progress: Float?, modifier: Modifier = Modifier) {
-    val bounded = progress?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)
-    if (bounded != null) {
-        androidx.compose.material3.CircularProgressIndicator(
-            progress = { bounded },
-            modifier = modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-        )
-    } else {
-        androidx.compose.material3.CircularProgressIndicator(
-            modifier = modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-        )
+    // Zero means no byte has arrived yet: spin instead of drawing an empty ring.
+    val bounded = progress?.takeIf { it.isFinite() && it > 0f }?.coerceIn(0f, 1f)
+    Box(
+        modifier = modifier
+            .size(56.dp)
+            .background(Color.Black.copy(alpha = 0.45f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (bounded != null) {
+            androidx.compose.material3.CircularProgressIndicator(
+                progress = { bounded },
+                modifier = Modifier.size(48.dp),
+                color = Color.White,
+                trackColor = Color.White.copy(alpha = 0.25f),
+                strokeWidth = 4.dp,
+            )
+            val percent = if (bounded >= 0.999f) {
+                100
+            } else {
+                (bounded * 100).toInt().coerceIn(1, 99)
+            }
+            Text(
+                text = "$percent%",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = Color.White,
+            )
+        } else {
+            androidx.compose.material3.CircularProgressIndicator(
+                modifier = Modifier.size(48.dp),
+                color = Color.White,
+                trackColor = Color.White.copy(alpha = 0.25f),
+                strokeWidth = 4.dp,
+            )
+        }
     }
 }
 

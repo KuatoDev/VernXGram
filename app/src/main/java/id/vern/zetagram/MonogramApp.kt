@@ -248,6 +248,11 @@ class MonogramApp : Application() {
     @Volatile
     private var bootstrapMediaRepository: MediaRepository? = null
 
+    // The native download-progress listener is process-global, so route each
+    // callback to the account repository that owns the destination path.
+    private val progressRepositories =
+        java.util.concurrent.ConcurrentHashMap<String, MediaRepository>()
+
     private val ready = CompletableDeferred<Unit>()
     private val pushReady = StartupPushReadiness()
     private var downloadSettingsJob: Job? = null
@@ -1217,8 +1222,13 @@ class MonogramApp : Application() {
                 accountPremium =
                     database.metaDao().observe(SessionMetadataStore.KEY_PREMIUM).map { it?.value == "1" },
             )
-        client.setDownloadProgressListener { path, downloaded, _ ->
-            repository.onNativeProgress(path, downloaded)
+        progressRepositories[root.absolutePath] = repository
+        client.setDownloadProgressListener { path, downloaded, total ->
+            val owner = progressRepositories.entries
+                .filter { (rootPath, _) -> path.startsWith(rootPath + File.separator) }
+                .maxByOrNull { (rootPath, _) -> rootPath.length }
+                ?.value ?: repository
+            owner.onNativeProgress(path, downloaded, total)
         }
         return repository
     }

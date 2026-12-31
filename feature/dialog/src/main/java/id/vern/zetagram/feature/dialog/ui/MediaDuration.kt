@@ -28,7 +28,8 @@ internal fun formatFileSize(bytes: Long): String {
 }
 
 internal fun downloadProgressFraction(bytes: Long, total: Long?): Float? {
-    if (total == null || total <= 0L || bytes < 0L) return null
+    // No byte yet means indeterminate, never a determinate empty ring/bar.
+    if (total == null || total <= 0L || bytes <= 0L) return null
     return (bytes.toFloat() / total.toFloat()).coerceIn(0f, 1f)
 }
 

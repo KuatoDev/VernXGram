@@ -102,6 +102,17 @@ data class UserDownload(
     val totalBytes: Long? = null,
 )
 
+/** Bytes received for one rendition and its total, when the server reported one. */
+data class MediaDownloadProgress(
+    val bytes: Long = 0L,
+    val total: Long? = null,
+) {
+    /** Null until bytes arrive with a known total; never a determinate zero. */
+    val fraction: Float?
+        get() = total?.takeIf { it > 0L && bytes > 0L }
+            ?.let { (bytes.toDouble() / it).toFloat().coerceIn(0f, 1f) }
+}
+
 /** One owner's attachment to a deduplicated transfer. */
 class MediaConsumer internal constructor(
     internal val id: Long,
@@ -230,7 +241,7 @@ class MediaRepository(
             enforceSize = cacheLimitBytes != null,
         )
     val gifPosters = GifPosterCache(File(cacheRoot, "gif-posters"))
-    private val progress = MutableStateFlow<Map<String, Long>>(emptyMap())
+    private val progress = MutableStateFlow<Map<String, MediaDownloadProgress>>(emptyMap())
     private val generation = MutableStateFlow(0L)
     private val cacheClearedGeneration = MutableStateFlow(0L)
     private val keyedGenerations = ConcurrentHashMap<String, KeyedGeneration>()
@@ -243,7 +254,7 @@ class MediaRepository(
     private var lastRetentionAtMs = 0L
 
     init {
-        progressSink = { path, downloaded -> onNativeProgress(path, downloaded) }
+        progressSink = { path, downloaded, total -> onNativeProgress(path, downloaded, total) }
         scope.launch {
             cacheWorkThread = Thread.currentThread()
             cache.maintain()
@@ -309,7 +320,7 @@ class MediaRepository(
     private val progressPaths = ConcurrentHashMap<String, String>()
     private val lastProgressAtNs = ConcurrentHashMap<String, Long>()
 
-    val downloadProgress: StateFlow<Map<String, Long>> = progress.asStateFlow()
+    val downloadProgress: StateFlow<Map<String, MediaDownloadProgress>> = progress.asStateFlow()
     private val userDownloadsState = MutableStateFlow<Map<String, UserDownload>>(emptyMap())
     val userDownloads: StateFlow<Map<String, UserDownload>> = userDownloadsState.asStateFlow()
     val cacheGeneration: StateFlow<Long> = generation.asStateFlow()
@@ -427,7 +438,7 @@ class MediaRepository(
         val collectors = AtomicInteger(0)
     }
 
-    fun progressBytes(key: String): Long = progress.value[key] ?: 0L
+    fun progressBytes(key: String): Long = progress.value[key]?.bytes ?: 0L
 
     private val queueDelegate =
         lazy {
@@ -1189,7 +1200,7 @@ class MediaRepository(
                 if (isCancelled(key)) {
                     return@enqueueTelegram Outcome.Err("cancelled")
                 }
-                setProgress(key, maxOf(progressBytes(key), part.length()))
+                setProgress(key, maxOf(progressBytes(key), part.length()), totalBytes)
                 // The native side pipelines parts on one session; this is a cache wrapper.
                 val fetcher =
                     telegramFetcher
@@ -1785,6 +1796,7 @@ class MediaRepository(
     fun onNativeProgress(
         destPath: String,
         downloaded: Long,
+        total: Long = 0L,
     ) {
         if (downloaded <= 0L) return
         val key =
@@ -1795,20 +1807,34 @@ class MediaRepository(
                     )
                 }?.value ?: return
         val bytes = maxOf(progressBytes(key), downloaded)
-        if (bytes == progressBytes(key)) return
+        val knownTotal = total.takeIf { it > 0L }
+        if (bytes == progressBytes(key) &&
+            (knownTotal == null || knownTotal == progress.value[key]?.total)
+        ) {
+            return
+        }
         val nowNs = System.nanoTime()
         val lastNs = lastProgressAtNs[key]
-        if (lastNs != null && nowNs - lastNs < PROGRESS_THROTTLE_NS) return
+        if (lastNs != null && nowNs - lastNs < PROGRESS_THROTTLE_NS &&
+            knownTotal == progress.value[key]?.total
+        ) {
+            return
+        }
         lastProgressAtNs[key] = nowNs
-        setProgress(key, bytes)
+        setProgress(key, bytes, knownTotal)
     }
 
     private fun setProgress(
         key: String,
         bytes: Long,
+        total: Long? = null,
     ) {
         progress.update { current ->
-            if (current[key] == bytes) current else current + (key to bytes)
+            val next = MediaDownloadProgress(
+                bytes = bytes,
+                total = total?.takeIf { it > 0L } ?: current[key]?.total,
+            )
+            if (current[key] == next) current else current + (key to next)
         }
     }
 
@@ -1878,7 +1904,7 @@ class MediaRepository(
         private const val PROGRESS_THROTTLE_NS = 80_000_000L
 
         @Volatile
-        var progressSink: ((String, Long) -> Unit)? = null
+        var progressSink: ((String, Long, Long) -> Unit)? = null
 
         fun isVideoAvatarKey(key: String): Boolean = key.endsWith(":video")
     }
