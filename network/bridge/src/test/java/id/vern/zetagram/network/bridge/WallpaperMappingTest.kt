@@ -4,6 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import uniffi.monogram_mtproto.WallpaperCatalogDto
 import uniffi.monogram_mtproto.WallpaperDto
+import id.vern.zetagram.network.bridge.media.isWallpaperSessionChanged
 import id.vern.zetagram.network.bridge.media.toModel
 
 class WallpaperMappingTest {
@@ -19,6 +20,11 @@ class WallpaperMappingTest {
         assertEquals(135, wallpaper.rotation)
         assertTrue(wallpaper.pattern && wallpaper.dark && wallpaper.blur && wallpaper.motion)
         assertEquals(3L, wallpaper.documentId)
+    }
+
+    @Test fun sessionChangedDownloadRetriesWithFreshSession() {
+        assertTrue(isWallpaperSessionChanged("request cancelled: session changed"))
+        assertFalse(isWallpaperSessionChanged("wallpaper download failed"))
     }
 
     @Test fun notModifiedIsNotAnEmptyCatalogReplacement() {
