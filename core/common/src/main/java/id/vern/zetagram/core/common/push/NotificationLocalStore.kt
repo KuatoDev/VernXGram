@@ -414,8 +414,11 @@ class NotificationLocalStore(
         prefs.edit { putInt(TOKEN_TYPE, type.code).putString(TOKEN, token) }
     }
 
+    fun lastRegister(): String = prefs.getString(LAST_REGISTER, "").orEmpty()
+
     fun setLastRegister(result: String) {
-        prefs.edit { putString(LAST_REGISTER, result.take(120)) }
+        // Attempt statuses carry the exact error; 120 chars cut the name off.
+        prefs.edit { putString(LAST_REGISTER, result.take(260)) }
     }
 
     fun recordPayload(payload: PushPayload) {

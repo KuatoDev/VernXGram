@@ -85,9 +85,39 @@ jobs:
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
           KEYS: ${{ secrets.KEYS }}
           KEYSTORE: ${{ secrets.KEYSTORE }}
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           set +x
-          if [ -n "$GOOGLE_SERVICES" ] && printf '%s' "$GOOGLE_SERVICES" | grep -q 'id.vern.zetagram'; then
+          set -o pipefail
+          # A full release without a google-services.json for this exact
+          # package ships with dead FCM and no build error. Fail hard
+          # instead; a substring match is not a package match.
+          if [ "$BUILD_TYPE" = release ] || [ "$BUILD_TYPE" = both ]; then
+            if [ -z "$GOOGLE_SERVICES" ]; then
+              echo "::error::GOOGLE_SERVICES secret is missing; full release requires google-services.json for id.vern.zetagram" >&2
+              exit 1
+            fi
+            printf '%s' "$GOOGLE_SERVICES" | python3 -c '
+          import json, sys
+          try:
+              config = json.load(sys.stdin)
+          except Exception as error:
+              print(f"::error::GOOGLE_SERVICES is not valid JSON: {error}", file=sys.stderr)
+              sys.exit(1)
+          packages = [
+              client.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for client in config.get("client", [])
+          ]
+          if "id.vern.zetagram" not in packages:
+              print(
+                  "::error::google-services.json has no client for package "
+                  f"id.vern.zetagram (found: {packages}); FCM would be dead in this release",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          '
+            printf '%s\n' "$GOOGLE_SERVICES" > app/google-services.json
+          elif [ -n "$GOOGLE_SERVICES" ] && printf '%s' "$GOOGLE_SERVICES" | grep -q 'id.vern.zetagram'; then
             printf '%s\n' "$GOOGLE_SERVICES" > app/google-services.json
           fi
           if [ -n "$KEYS" ]; then

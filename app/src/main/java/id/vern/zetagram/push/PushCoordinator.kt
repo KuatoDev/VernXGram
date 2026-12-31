@@ -231,8 +231,12 @@ class PushCoordinator(
     private val mediaLookups: MutableSet<Pair<Long, Int>> = Collections.synchronizedSet(HashSet())
     private val wakeGate = PushWakeGate()
     private val registrationMutex = Mutex()
-    private val reregisterMutex = Mutex()
     private val registrationConfirmation = PushRegistrationConfirmation(client::setUpdatesPushRegistration)
+
+    // Registration belongs to this coordinator's scope, never to a screen:
+    // leaving Notifications mid-fetch must not cancel it, and repeated
+    // Retry taps join the one running fetch instead of queueing more.
+    private val reregisterRunner = CoalescingRunner(scope) { runReregister() }
     private var wakeJob: Job? = null
 
     @Volatile
@@ -728,29 +732,48 @@ class PushCoordinator(
     }
 
     fun requestReregister() {
-        scope.launch {
-            try {
-                reregister()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                val status = pushRegistrationFailureStatus(error)
-                AppLog.warn("push", status)
-                store.setLastRegister(status)
-            }
+        if (scope.coroutineContext[Job]?.isActive != true) {
+            writeStatusIfInProgress("push registration cancelled: coordinator stopped")
+            return
         }
+        reregisterRunner.request()
     }
 
     override suspend fun reregister() {
-        // Serialized: startup, resume, and the Retry tile all trigger this,
-        // and a token fetch can take over a minute when Play services is
-        // failing. Concurrent runs used to invalidate each other's
-        // generation, so every attempt's result was dropped and the stale
-        // status from an older build stayed on screen forever.
-        reregisterMutex.withLock { reregisterLocked() }
+        // Awaiting the coordinator-owned run: cancelling the caller (the
+        // settings screen going away) stops the wait, not the registration.
+        reregisterRunner.request().await()
+    }
+
+    private suspend fun runReregister() {
+        try {
+            reregisterLocked()
+        } catch (cancelled: CancellationException) {
+            writeStatusIfInProgress("push registration cancelled")
+            throw cancelled
+        } catch (error: Exception) {
+            val status = pushRegistrationFailureStatus(error)
+            AppLog.warn("push", status)
+            store.setLastRegister(status)
+        }
+    }
+
+    /** A cancelled or superseded run must not leave a fetching status frozen, nor erase a confirmed one. */
+    private fun writeStatusIfInProgress(status: String) {
+        val current = store.lastRegister()
+        if (current.isBlank() || current.startsWith("fcm token fetching") ||
+            current.startsWith("fcm token attempt")
+        ) {
+            AppLog.warn("push", status)
+            store.setLastRegister(status)
+        }
     }
 
     private suspend fun reregisterLocked() {
+        if (accountUserId <= 0L) {
+            store.setLastRegister("push registration skipped: no signed-in account")
+            return
+        }
         NotificationChannels.ensure(context, folders)
         val plan =
             planPushProvider(
@@ -767,19 +790,35 @@ class PushCoordinator(
         }
         val key = type?.takeIf { compatible && store.token().isNotBlank() }?.let { registrationKey(it, store.token()) }
         val generation = registrationConfirmation.prepare(key)
-        when (plan.register) {
-            PushTransport.Fcm -> {
-                registerFcm(generation)
-            }
+        try {
+            when (plan.register) {
+                PushTransport.Fcm -> {
+                    registerFcm(generation)
+                }
 
-            PushTransport.UnifiedPush -> {
-                plan.status?.let { store.setLastRegister(it) }
-                registerUnifiedPush(generation)
-            }
+                PushTransport.UnifiedPush -> {
+                    plan.status?.let { store.setLastRegister(it) }
+                    registerUnifiedPush(generation)
+                }
 
-            null -> {
-                unregisterPush()
-                store.setLastRegister(plan.status ?: NO_PUSH_STATUS)
+                null -> {
+                    unregisterPush()
+                    store.setLastRegister(plan.status ?: NO_PUSH_STATUS)
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (generation != registrationConfirmation.currentGeneration()) {
+                // Superseded mid-run: the newer inputs get their own run
+                // instead of this error overwriting their status.
+                reregisterRunner.requestAgain()
+            } else {
+                val status = pushRegistrationFailureStatus(error)
+                AppLog.warn("push", status)
+                registrationConfirmation.providerFailed(generation) {
+                    store.setLastRegister(status)
+                }
             }
         }
     }
@@ -790,20 +829,27 @@ class PushCoordinator(
 
     private suspend fun registerFcm(generation: Long) {
         // Resume re-runs this while the previous registration is still
-        // confirmed; writing "fetching" then would erase "fcm ok" and the
-        // confirmed fast path in registerToken would never restore it.
-        if (generation == registrationConfirmation.currentGeneration() &&
-            !registrationConfirmation.hasFreshConfirmation(generation, elapsedRealtime())
-        ) {
-            store.setLastRegister("fcm token fetching")
-        }
+        // confirmed; a fetching status then would erase "fcm ok" only to
+        // restore it. Attempt failures still show at once either way.
+        val showFetching = !registrationConfirmation.hasFreshConfirmation(generation, elapsedRealtime())
         val token =
             try {
-                FcmTransport.fetchToken(context)
+                FcmTransport.fetchToken(context) { status ->
+                    if (generation != registrationConfirmation.currentGeneration()) return@fetchToken
+                    if (!showFetching && status.startsWith("fcm token fetching")) return@fetchToken
+                    if ("failed" in status) AppLog.warn("push", status)
+                    store.setLastRegister(status)
+                }
             } catch (cancelled: CancellationException) {
+                writeStatusIfInProgress("fcm token fetch cancelled")
                 throw cancelled
             } catch (error: Exception) {
-                if (generation != registrationConfirmation.currentGeneration()) return
+                if (generation != registrationConfirmation.currentGeneration()) {
+                    // Inputs changed during the fetch; run once more with
+                    // them instead of dropping this result in silence.
+                    reregisterRunner.requestAgain()
+                    return
+                }
                 val status = fcmTokenFailureStatus(error)
                 AppLog.warn("push", status)
                 registrationConfirmation.providerFailed(generation) {
@@ -811,7 +857,10 @@ class PushCoordinator(
                 }
                 return
             }
-        if (generation != registrationConfirmation.currentGeneration()) return
+        if (generation != registrationConfirmation.currentGeneration()) {
+            reregisterRunner.requestAgain()
+            return
+        }
         registerToken(PushTokenType.Fcm, token, generation)
     }
 
@@ -909,6 +958,23 @@ class PushCoordinator(
         )
     }
 
+    /** Callback-driven registration has no caller to report to; name the failure in the status. */
+    private suspend fun registerTokenOrReport(type: PushTokenType, token: String, generation: Long) {
+        try {
+            registerToken(type, token, generation)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (generation != registrationConfirmation.currentGeneration()) {
+                reregisterRunner.requestAgain()
+            } else {
+                val status = pushRegistrationFailureStatus(error)
+                AppLog.warn("push", status)
+                store.setLastRegister(status)
+            }
+        }
+    }
+
     fun onWebPushEndpoint(
         endpoint: String,
         p256dh: String?,
@@ -916,14 +982,17 @@ class PushCoordinator(
     ) {
         val generation = registrationConfirmation.currentGeneration()
         scope.launch {
-            if (!acceptsUnifiedPushEndpoint()) return@launch
+            if (!acceptsUnifiedPushEndpoint()) {
+                AppLog.warn("push", "unifiedpush endpoint ignored: provider plan is not UnifiedPush")
+                return@launch
+            }
             val (type, token) = webPushRegistration(endpoint, p256dh, auth)
             if (type == PushTokenType.Simple) {
                 val simple = simplePushEndpoint(token, store.simplePushGateway)
                 simple.warning?.let { store.setLastRegister(it) }
-                registerToken(type, simple.token, generation)
+                registerTokenOrReport(type, simple.token, generation)
             } else {
-                registerToken(type, token, generation)
+                registerTokenOrReport(type, token, generation)
             }
         }
     }
@@ -945,8 +1014,11 @@ class PushCoordinator(
         val generation = registrationConfirmation.currentGeneration()
         scope
             .launch {
-                if (!acceptsFcmToken(currentPlan().register)) return@launch
-                registerToken(PushTokenType.Fcm, token, generation)
+                if (!acceptsFcmToken(currentPlan().register)) {
+                    AppLog.warn("push", "fcm token ignored: provider plan is not FCM")
+                    return@launch
+                }
+                registerTokenOrReport(PushTokenType.Fcm, token, generation)
             }.invokeOnCompletion { onComplete?.invoke() }
     }
 
@@ -964,21 +1036,41 @@ class PushCoordinator(
 
     private suspend fun registerToken(type: PushTokenType, token: String, generation: Long) {
         val key = registrationKey(type, token)
-        val attempt = registrationConfirmation.begin(key, generation) ?: return
+        val attempt = registrationConfirmation.begin(key, generation)
+        if (attempt == null) {
+            when {
+                generation != registrationConfirmation.currentGeneration() -> reregisterRunner.requestAgain()
+                accountUserId <= 0L ->
+                    store.setLastRegister("push registration skipped: no signed-in account")
+                token.isBlank() -> store.setLastRegister("push registration failed: empty token")
+                else -> writeStatusIfInProgress("push registration cancelled")
+            }
+            return
+        }
         registrationMutex.withLock {
-            if (!registrationConfirmation.isCurrent(attempt)) return
+            if (!registrationConfirmation.isCurrent(attempt)) {
+                reregisterRunner.requestAgain()
+                return
+            }
             if (key != registrationKey(type, token)) {
                 registrationConfirmation.invalidate()
+                reregisterRunner.requestAgain()
+                return
+            }
+            if (registrationConfirmation.isConfirmed(attempt, elapsedRealtime())) {
+                if (!registrationConfirmation.ifCurrent(attempt) {
+                        store.setLastRegister("${type.name.lowercase()} ok")
+                    }
+                ) {
+                    reregisterRunner.requestAgain()
+                }
                 return
             }
             if (client.isLocallyAuthorized() != Outcome.Ok(true)) {
                 registrationConfirmation.invalidate()
-                return
-            }
-            if (registrationConfirmation.isConfirmed(attempt, elapsedRealtime())) {
-                registrationConfirmation.ifCurrent(attempt) {
-                    store.setLastRegister("${type.name.lowercase()} ok")
-                }
+                val status = "push registration skipped: account not authorized yet"
+                AppLog.warn("push", status)
+                store.setLastRegister(status)
                 return
             }
             try {
@@ -998,8 +1090,8 @@ class PushCoordinator(
                         )
                     } catch (cancelled: CancellationException) {
                         throw cancelled
-                    } catch (_: Exception) {
-                        Unit
+                    } catch (error: Exception) {
+                        AppLog.warn("push", "previous token unregister failed: ${pushRegistrationFailureStatus(error)}")
                     }
                 }
                 currentCoroutineContext().ensureActive()
@@ -1008,7 +1100,10 @@ class PushCoordinator(
                         if (change.unregisterUnifiedPush) unregisterUnifiedPushConnector()
                         store.setToken(type, token)
                     }
-                if (!current) return
+                if (!current) {
+                    reregisterRunner.requestAgain()
+                    return
+                }
                 val result =
                     client.registerDevice(
                         tokenType = type,
@@ -1021,16 +1116,24 @@ class PushCoordinator(
                 currentCoroutineContext().ensureActive()
                 if (key != registrationKey(type, token)) {
                     if (registrationConfirmation.isCurrent(attempt)) registrationConfirmation.invalidate()
+                    reregisterRunner.requestAgain()
                     return
                 }
-                registrationConfirmation.finish(attempt, result is Outcome.Ok, elapsedRealtime()) {
+                val finished = registrationConfirmation.finish(attempt, result is Outcome.Ok, elapsedRealtime()) {
                     store.setLastRegister(
                         when (result) {
                             is Outcome.Ok -> "${type.name.lowercase()} ok"
-                            is Outcome.Err -> result.telegram?.type ?: "error"
+                            is Outcome.Err ->
+                                "push registration failed: " +
+                                    result.message.ifBlank { result.telegram?.type ?: "unknown Telegram error" }
                         },
                     )
                 }
+                if (!finished) reregisterRunner.requestAgain()
+            } catch (cancelled: CancellationException) {
+                registrationConfirmation.finish(attempt, false, elapsedRealtime())
+                writeStatusIfInProgress("push registration cancelled")
+                throw cancelled
             } catch (error: Exception) {
                 registrationConfirmation.finish(attempt, false, elapsedRealtime())
                 throw error

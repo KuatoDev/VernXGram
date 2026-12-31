@@ -766,7 +766,7 @@ class RootComponent(
                             it,
                         )
                     }
-                    runCatching { pushRegistration?.reregister() }
+                    pushRegistration?.reregister()
                 }
             }
         }
@@ -1082,7 +1082,7 @@ class RootComponent(
                             startLiveLocations()
                             pushRegistration?.setAccountUserId(session.userId.value)
                             refreshAccountFlags()
-                            runCatching { pushRegistration?.reregister() }
+                            pushRegistration?.reregister()
                         }
                     },
                 )
