@@ -3,6 +3,8 @@ package id.vern.zetagram.feature.dialog.ui
 import android.net.ConnectivityManager
 import android.os.Build
 import android.net.Network
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +58,7 @@ import id.vern.zetagram.core.models.Message
 import id.vern.zetagram.core.models.WebpagePreview
 import id.vern.zetagram.core.ui.DownloadSettings
 import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.components.MediaPlaceholder
 import id.vern.zetagram.core.ui.media.MediaTtlCountdowns
 import id.vern.zetagram.core.ui.mp4File
@@ -324,8 +328,12 @@ private fun MessageMediaContent(
     }
     val durationAtStart =
         edgeToEdge && !shouldShowMessageCaption(message.mediaKind, message.text, message.fileName)
-    val frameW by appAnimateDpAsState(photoSize.first.dp, tween(220), label = "mediaFrameW")
-    val frameH by appAnimateDpAsState(photoSize.second.dp, tween(220), label = "mediaFrameH")
+    // Frame size is final inside the chat morph window; a size change
+    // landing then snaps instead of resizing alongside the morph.
+    val frameSpec: FiniteAnimationSpec<Dp> =
+        if (navMorphWindowActive()) snap() else tween(220)
+    val frameW by appAnimateDpAsState(photoSize.first.dp, frameSpec, label = "mediaFrameW")
+    val frameH by appAnimateDpAsState(photoSize.second.dp, frameSpec, label = "mediaFrameH")
     val stickerClick = if (sticker && onStickerClick != null) {
         MediaTapModifier(onTap = onStickerClick, onLongPress = onLongPress)
     } else {

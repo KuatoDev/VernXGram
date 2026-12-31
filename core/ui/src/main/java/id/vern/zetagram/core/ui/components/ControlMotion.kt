@@ -144,7 +144,7 @@ object ControlMotion {
 fun Modifier.controlSelectedScale(selected: Boolean, selectedScale: Float = 1.04f): Modifier {
     val scale by appAnimateFloatAsState(
         targetValue = if (selected) selectedScale else 1f,
-        // Static inside the chat morph window (folder chip, composer send).
+        // Static inside the chat morph window (composer send button).
         animationSpec = if (navMorphWindowActive()) snap() else ControlMotion.morph(),
         label = "controlSelectedScale",
     )
@@ -166,13 +166,20 @@ fun <T> ControlMorphContent(
     val morph = ControlMotion.morph<Float>()
     val effects = ControlMotion.effects<Float>()
     val size = ControlMotion.size()
+    // A control flip inside the chat morph window (composer slot/send
+    // icons) lands statically instead of morphing alongside it.
+    val morphWindow = navMorphWindowActive()
     AppAnimatedContent(
         targetState = state,
         modifier = modifier,
         transitionSpec = {
-            (fadeIn(effects) + scaleIn(morph, initialScale = 0.72f)) togetherWith
-                (fadeOut(effects) + scaleOut(morph, targetScale = 0.72f)) using
-                SizeTransform(clip = false) { _, _ -> size }
+            if (morphWindow) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                (fadeIn(effects) + scaleIn(morph, initialScale = 0.72f)) togetherWith
+                    (fadeOut(effects) + scaleOut(morph, targetScale = 0.72f)) using
+                    SizeTransform(clip = false) { _, _ -> size }
+            }
         },
         contentAlignment = contentAlignment,
         label = label,
@@ -200,8 +207,6 @@ fun RollingNumberText(
         else -> 1
     }
     if (previous[0] != value) previous[0] = value
-    // A badge count changing inside the chat morph window lands on its
-    // new digits statically instead of rolling alongside the morph.
     val morphWindow = navMorphWindowActive()
     val rolling = ControlMotion.rolling<Float>()
     val rollingOffset = ControlMotion.rolling<IntOffset>()

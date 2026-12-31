@@ -12,6 +12,8 @@ import coil.compose.AsyncImage
 import java.io.File
 import id.vern.zetagram.core.ui.GeneratedWallpaperStyle
 import id.vern.zetagram.core.ui.WallpaperMode
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import id.vern.zetagram.core.ui.AppCrossfade
@@ -25,11 +27,18 @@ fun ChatWallpaper(
     modifier: Modifier = Modifier,
     generatedStyle: GeneratedWallpaperStyle = GeneratedWallpaperStyle.Gradient,
 ) {
-    val dimming by appAnimateFloatAsState(dim.coerceIn(0f, 0.8f), label = "wallpaper-dim")
+    // Inside the chat morph window the wallpaper is already at its final
+    // state: no crossfade or dim sweep alongside the avatar/title morph.
+    val morphWindow = navMorphWindowActive()
+    val dimming by appAnimateFloatAsState(
+        dim.coerceIn(0f, 0.8f),
+        animationSpec = if (morphWindow) snap() else spring(),
+        label = "wallpaper-dim",
+    )
     Box(modifier.background(MaterialTheme.colorScheme.surface)) {
         AppCrossfade(
             targetState = Triple(mode, path, generatedStyle),
-            animationSpec = tween(220),
+            animationSpec = if (morphWindow) snap() else tween(220),
             label = "wallpaper",
         ) { (visibleMode, visiblePath, visibleStyle) ->
             if (visibleMode == WallpaperMode.Monogram) MonogramWallpaper(Modifier.fillMaxSize())

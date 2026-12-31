@@ -1,6 +1,9 @@
 package id.vern.zetagram.core.ui.components
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -94,9 +97,12 @@ fun ChatComposerLayout(
 ) {
     val scheme = MaterialTheme.colorScheme
     val ios = style == ComposerStyle.IOS
+    // The composer does not morph inside the chat morph window: size,
+    // send color and the trailing/editor slots land statically.
+    val morphWindow = navMorphWindowActive()
     val sendColor by appAnimateColorAsState(
         if (sendEnabled) scheme.primary else scheme.surfaceContainerHighest,
-        ControlMotion.effects(), label = "composerSendColor",
+        if (morphWindow) snap() else ControlMotion.effects(), label = "composerSendColor",
     )
     val actionSize = 48.dp
     val actionGap = 8.dp
@@ -147,7 +153,7 @@ fun ChatComposerLayout(
                 modifier = Modifier
                     .weight(1f)
                     .animateContentSize(
-                        animationSpec = ControlMotion.size(),
+                        animationSpec = if (morphWindow) snap() else ControlMotion.size(),
                         alignment = Alignment.BottomStart,
                     )
                     .heightIn(min = actionSize),
@@ -177,10 +183,18 @@ fun ChatComposerLayout(
                         Row(Modifier.height(actionSize), verticalAlignment = Alignment.CenterVertically) {
                             AppAnimatedVisibility(
                                 visible = showTrailingAction,
-                                enter = fadeIn(ControlMotion.effects()) +
-                                    expandHorizontally(animationSpec = ControlMotion.size()),
-                                exit = fadeOut(ControlMotion.effects()) +
-                                    shrinkHorizontally(animationSpec = ControlMotion.size()),
+                                enter = if (morphWindow) {
+                                    EnterTransition.None
+                                } else {
+                                    fadeIn(ControlMotion.effects()) +
+                                        expandHorizontally(animationSpec = ControlMotion.size())
+                                },
+                                exit = if (morphWindow) {
+                                    ExitTransition.None
+                                } else {
+                                    fadeOut(ControlMotion.effects()) +
+                                        shrinkHorizontally(animationSpec = ControlMotion.size())
+                                },
                             ) {
                                 Box(Modifier.padding(end = toolGap)) { trailingAction?.invoke() }
                             }
@@ -191,10 +205,18 @@ fun ChatComposerLayout(
                         AppAnimatedVisibility(
                             visible = showEditor,
                             modifier = Modifier.align(Alignment.TopEnd).padding(top = iconInset, end = iconInset),
-                            enter = fadeIn(ControlMotion.effects()) +
-                                scaleIn(ControlMotion.morph(), initialScale = 0.85f),
-                            exit = fadeOut(ControlMotion.effects()) +
-                                scaleOut(ControlMotion.exit(), targetScale = 0.85f),
+                            enter = if (morphWindow) {
+                                EnterTransition.None
+                            } else {
+                                fadeIn(ControlMotion.effects()) +
+                                    scaleIn(ControlMotion.morph(), initialScale = 0.85f)
+                            },
+                            exit = if (morphWindow) {
+                                ExitTransition.None
+                            } else {
+                                fadeOut(ControlMotion.effects()) +
+                                    scaleOut(ControlMotion.exit(), targetScale = 0.85f)
+                            },
                         ) {
                             topTrailing?.invoke()
                         }

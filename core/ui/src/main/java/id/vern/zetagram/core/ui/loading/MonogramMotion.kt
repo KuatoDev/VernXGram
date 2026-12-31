@@ -7,6 +7,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import id.vern.zetagram.core.ui.AppAnimatedVisibility
 import id.vern.zetagram.core.ui.animationsEnabled
 import id.vern.zetagram.core.ui.components.controlMotionEnabled
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 
 object MonogramMotion {
 
@@ -90,11 +93,20 @@ internal fun MonogramOverlayHost(
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable () -> Unit,
 ) {
+    val morphWindow = navMorphWindowActive()
     AppAnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn(MonogramMotion.appear) + scaleIn(MonogramMotion.appear, initialScale = MonogramMotion.AppearScale),
-        exit = fadeOut(MonogramMotion.disappear) + scaleOut(MonogramMotion.disappear, targetScale = MonogramMotion.DisappearScale),
+        enter = if (morphWindow) {
+            EnterTransition.None
+        } else {
+            fadeIn(MonogramMotion.appear) + scaleIn(MonogramMotion.appear, initialScale = MonogramMotion.AppearScale)
+        },
+        exit = if (morphWindow) {
+            ExitTransition.None
+        } else {
+            fadeOut(MonogramMotion.disappear) + scaleOut(MonogramMotion.disappear, targetScale = MonogramMotion.DisappearScale)
+        },
     ) {
         Box(modifier = semantics, contentAlignment = contentAlignment) {
             key(generation) { content() }
@@ -110,11 +122,20 @@ internal fun MonogramBarHost(
     semantics: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val morphWindow = navMorphWindowActive()
     AppAnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn(MonogramMotion.appear) + expandVertically(MonogramMotion.barSize, expandFrom = Alignment.Top),
-        exit = fadeOut(MonogramMotion.disappear) + shrinkVertically(MonogramMotion.barSize, shrinkTowards = Alignment.Top),
+        enter = if (morphWindow) {
+            EnterTransition.None
+        } else {
+            fadeIn(MonogramMotion.appear) + expandVertically(MonogramMotion.barSize, expandFrom = Alignment.Top)
+        },
+        exit = if (morphWindow) {
+            ExitTransition.None
+        } else {
+            fadeOut(MonogramMotion.disappear) + shrinkVertically(MonogramMotion.barSize, shrinkTowards = Alignment.Top)
+        },
     ) {
         Box(modifier = semantics) {
             key(generation) { content() }
@@ -129,13 +150,15 @@ internal fun rememberMonoProgress(
 ): Float {
     val target = progress?.invoke()?.coerceIn(0f, 1f) ?: 0f
     val animations = animationsEnabled()
+    val morphWindow = navMorphWindowActive()
     val progressSpec = MonogramMotion.progress
     val animated = remember { Animatable(0f) }
     var seenGeneration by remember { mutableIntStateOf(generation) }
-    LaunchedEffect(generation, target, animations, progressSpec) {
+    LaunchedEffect(generation, target, animations, morphWindow, progressSpec) {
         val fresh = seenGeneration != generation
         seenGeneration = generation
-        if (!animations) {
+        // Visual easing only: the fraction itself keeps updating.
+        if (!animations || morphWindow) {
             animated.snapTo(target)
             return@LaunchedEffect
         }

@@ -2,6 +2,8 @@ package id.vern.zetagram.feature.dialog.ui
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -69,6 +71,7 @@ import id.vern.zetagram.feature.dialog.TextToolsAction
 import id.vern.zetagram.feature.dialog.performComposerSlot
 import id.vern.zetagram.feature.dialog.replaceTextToolSelection
 import id.vern.zetagram.core.ui.AppAnimatedVisibility
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.components.AppDialog
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -295,26 +298,35 @@ internal fun DialogComposerDock(
         SideEffect {
             if (botCommands.isNotEmpty()) retainedBotCommands = botCommands
         }
+        val morphWindow = navMorphWindowActive()
         AppAnimatedVisibility(
             visible = botMenuVisible,
-            enter = expandVertically(
-                animationSpec = spring(dampingRatio = 0.85f, stiffness = 380f),
-                expandFrom = Alignment.Bottom,
-            ) + fadeIn(animationSpec = tween(durationMillis = 200)) +
-                scaleIn(
+            enter = if (morphWindow) {
+                EnterTransition.None
+            } else {
+                expandVertically(
                     animationSpec = spring(dampingRatio = 0.85f, stiffness = 380f),
-                    initialScale = 0.88f,
-                    transformOrigin = TransformOrigin(0.16f, 1f),
-                ),
-            exit = shrinkVertically(
-                animationSpec = spring(dampingRatio = 1f, stiffness = 550f),
-                shrinkTowards = Alignment.Bottom,
-            ) + fadeOut(animationSpec = tween(durationMillis = 140)) +
-                scaleOut(
+                    expandFrom = Alignment.Bottom,
+                ) + fadeIn(animationSpec = tween(durationMillis = 200)) +
+                    scaleIn(
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 380f),
+                        initialScale = 0.88f,
+                        transformOrigin = TransformOrigin(0.16f, 1f),
+                    )
+            },
+            exit = if (morphWindow) {
+                ExitTransition.None
+            } else {
+                shrinkVertically(
                     animationSpec = spring(dampingRatio = 1f, stiffness = 550f),
-                    targetScale = 0.92f,
-                    transformOrigin = TransformOrigin(0.16f, 1f),
-                ),
+                    shrinkTowards = Alignment.Bottom,
+                ) + fadeOut(animationSpec = tween(durationMillis = 140)) +
+                    scaleOut(
+                        animationSpec = spring(dampingRatio = 1f, stiffness = 550f),
+                        targetScale = 0.92f,
+                        transformOrigin = TransformOrigin(0.16f, 1f),
+                    )
+            },
         ) {
             BotCommandMenu(
                 commands = retainedBotCommands,

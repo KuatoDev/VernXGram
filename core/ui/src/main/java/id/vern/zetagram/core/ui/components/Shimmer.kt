@@ -37,8 +37,9 @@ fun Modifier.shimmerBackground(
     val highlight = MaterialTheme.colorScheme.surfaceContainerLow
     val colors = remember(base, highlight) { listOf(base, highlight, base) }
     // Loading shimmer is functional, but Animations off still stops it:
-    // the placeholder stays as a static bar.
-    val offset = if (animationsEnabled()) {
+    // the placeholder stays as a static bar. The chat morph window holds
+    // it static too; the skeleton itself stays visible and resumes after.
+    val offset = if (animationsEnabled() && !navMorphWindowActive()) {
         rememberInfiniteTransition(label = "shared_shimmer").animateFloat(
             initialValue = initialOffset,
             targetValue = targetOffset,

@@ -4,7 +4,11 @@ package id.vern.zetagram.feature.dialog.ui
 
 import android.content.res.Configuration
 import android.net.Uri
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -127,6 +131,7 @@ import id.vern.zetagram.core.ui.ComposerSlotAction
 import id.vern.zetagram.core.ui.ExpressiveDefaults
 import id.vern.zetagram.core.ui.canSend
 import id.vern.zetagram.core.ui.components.ChatComposerLayout
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.components.horizontalScrollWithFadingEdges
 import id.vern.zetagram.core.ui.components.verticalScrollWithFadingEdges
 import id.vern.zetagram.core.ui.theme.MonogramTheme
@@ -233,11 +238,22 @@ internal fun DialogWriteBar(
     val readOnly = remember { MutableTransitionState(!canCompose) }
     readOnly.targetState = !canCompose
     val motion = MaterialTheme.motionScheme
+    // Access often lands inside the chat morph window; the read-only bar
+    // flip then changes statically instead of sliding with the morph.
+    val morphWindow = navMorphWindowActive()
     AppAnimatedVisibility(
         visibleState = readOnly,
         modifier = modifier,
-        enter = fadeIn(motion.fastEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { it / 2 },
-        exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { it / 2 },
+        enter = if (morphWindow) {
+            EnterTransition.None
+        } else {
+            fadeIn(motion.fastEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { it / 2 }
+        },
+        exit = if (morphWindow) {
+            ExitTransition.None
+        } else {
+            fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { it / 2 }
+        },
     ) {
         ReadOnlyActionBar(
             action = readOnlyBarAction(
@@ -484,6 +500,7 @@ internal fun DialogWriteBar(
                             } else {
                                 MaterialTheme.colorScheme.primary
                             },
+                            animationSpec = if (morphWindow) snap() else spring(),
                             label = "botMenuContainer",
                         )
                         val menuContent by appAnimateColorAsState(
@@ -492,10 +509,12 @@ internal fun DialogWriteBar(
                             } else {
                                 MaterialTheme.colorScheme.onPrimary
                             },
+                            animationSpec = if (morphWindow) snap() else spring(),
                             label = "botMenuContent",
                         )
                         val menuIconScale by appAnimateFloatAsState(
                             targetValue = if (botMenuExpanded) 1.18f else 1f,
+                            animationSpec = if (morphWindow) snap() else spring(),
                             label = "botMenuIconScale",
                         )
                         Button(
@@ -755,10 +774,19 @@ private fun LinkPreviewWriteBar(
 ) {
     val showChips = urls.size > 1
     val showCard = loading || hidden || preview?.hasContent == true
+    val morphWindow = navMorphWindowActive()
     AppAnimatedVisibility(
         visible = showChips || showCard,
-        enter = fadeIn(animationSpec = tween(200)) + expandVertically(animationSpec = tween(200)),
-        exit = fadeOut(animationSpec = tween(150)) + shrinkVertically(animationSpec = tween(150)),
+        enter = if (morphWindow) {
+            EnterTransition.None
+        } else {
+            fadeIn(animationSpec = tween(200)) + expandVertically(animationSpec = tween(200))
+        },
+        exit = if (morphWindow) {
+            ExitTransition.None
+        } else {
+            fadeOut(animationSpec = tween(150)) + shrinkVertically(animationSpec = tween(150))
+        },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (showChips) {
@@ -876,6 +904,7 @@ private fun ReadOnlyActionBar(
         },
     )
     val motion = MaterialTheme.motionScheme
+    val morphWindow = navMorphWindowActive()
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -891,9 +920,13 @@ private fun ReadOnlyActionBar(
             AppAnimatedContent(
                 targetState = label,
                 transitionSpec = {
-                    (fadeIn(motion.fastEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { it / 3 }).togetherWith(
-                        fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / 3 },
-                    )
+                    if (morphWindow) {
+                        fadeIn(snap()) togetherWith fadeOut(snap())
+                    } else {
+                        (fadeIn(motion.fastEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { it / 3 }).togetherWith(
+                            fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / 3 },
+                        )
+                    }
                 },
                 label = "readOnlyAction",
             ) { text ->
@@ -1155,14 +1188,23 @@ private fun ComposerFormattingActions(
     draftFormatting: Boolean,
     onDraftFormatting: (Boolean) -> Unit,
 ) {
+    val morphWindow = navMorphWindowActive()
     AppAnimatedVisibility(
         visible = markdownAvailable && (draftHasMarkdown || draftFormatting),
-        enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(
-            MaterialTheme.motionScheme.fastSpatialSpec(),
-        ),
-        exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(
-            MaterialTheme.motionScheme.fastSpatialSpec(),
-        ),
+        enter = if (morphWindow) {
+            EnterTransition.None
+        } else {
+            fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(
+                MaterialTheme.motionScheme.fastSpatialSpec(),
+            )
+        },
+        exit = if (morphWindow) {
+            ExitTransition.None
+        } else {
+            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(
+                MaterialTheme.motionScheme.fastSpatialSpec(),
+            )
+        },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -1,6 +1,7 @@
 package id.vern.zetagram.core.ui.loading
 
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import id.vern.zetagram.core.ui.R
 import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.components.ControlMotion
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 
 @Composable
 internal fun monoDefaultStatus(): String = stringResource(R.string.mono_loading)
@@ -247,13 +249,18 @@ fun <T> MonogramStateSwap(
     val appear = MonogramMotion.appear
     val disappear = MonogramMotion.disappear
     val sizeSpec = ControlMotion.size()
+    val morphWindow = navMorphWindowActive()
     AppAnimatedContent(
         targetState = state,
         modifier = modifier,
         transitionSpec = {
-            (fadeIn(appear) + scaleIn(appear, initialScale = MonogramMotion.AppearScale)) togetherWith
-                (fadeOut(disappear) + scaleOut(disappear, targetScale = MonogramMotion.DisappearScale)) using
-                SizeTransform(clip = false) { _, _ -> sizeSpec }
+            if (morphWindow) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                (fadeIn(appear) + scaleIn(appear, initialScale = MonogramMotion.AppearScale)) togetherWith
+                    (fadeOut(disappear) + scaleOut(disappear, targetScale = MonogramMotion.DisappearScale)) using
+                    SizeTransform(clip = false) { _, _ -> sizeSpec }
+            }
         },
         contentAlignment = contentAlignment,
         label = label,
