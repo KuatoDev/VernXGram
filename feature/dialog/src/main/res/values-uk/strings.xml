@@ -375,7 +375,7 @@
     <string name="dialog_reply_document">Файл</string>
     <string name="dialog_bot_ok">ОК</string>
     <string name="dialog_bot_callback_password">Для цієї кнопки потрібен пароль двоетапної перевірки</string>
-    <string name="dialog_bot_switch_inline">Вбудований режим поки недоступний</string>
+    <string name="dialog_bot_switch_inline">Не вдалося відкрити вбудований режим цього бота</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Назад</string>

@@ -506,6 +506,10 @@ internal object DialogReducer : Reducer<DialogStore.State, Msg> {
         )
 
         is Msg.BotNotice -> copy(botNotice = msg.text, botAlert = msg.alert && msg.text != null)
+        is Msg.BotButtonBusy -> copy(
+            botBusyMessageId = msg.messageId,
+            botBusyButtonIndex = msg.buttonIndex,
+        )
         is Msg.BotUrl -> copy(botUrl = msg.value)
         is Msg.BotPayment -> copy(botPayment = msg.value)
         is Msg.BotLogin -> copy(botLogin = msg.value)

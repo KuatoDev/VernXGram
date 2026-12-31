@@ -388,14 +388,10 @@ fun SettingsCardRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = titleColor,
-                // Tile title morphs into the subpage top-bar title. The key is
-                // fixed per call site, so the modifier is never added or
-                // removed while a transition is running.
-                modifier = if (sharedKey != null) {
-                    Modifier.navSharedBounds(sharedKey, crossFade = false)
-                } else {
-                    Modifier
-                },
+                // No title animation: the tile title stays put instead
+                // of morphing into the subpage top-bar title, so the two
+                // never overlap while a page opens.
+                modifier = Modifier,
             )
             if (subtitleContent != null) {
                 subtitleContent()

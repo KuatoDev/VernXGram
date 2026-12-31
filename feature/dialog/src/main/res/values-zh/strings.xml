@@ -363,7 +363,7 @@
     <string name="dialog_reply_document">文件</string>
     <string name="dialog_bot_ok">确定</string>
     <string name="dialog_bot_callback_password">此按钮需要两步验证密码</string>
-    <string name="dialog_bot_switch_inline">暂不支持内联模式</string>
+    <string name="dialog_bot_switch_inline">无法打开此机器人的内联模式</string>
     <string name="dialog_instant_view">即时预览</string>
     <string name="dialog_instant_view_open">即时预览</string>
     <string name="dialog_instant_view_back">返回</string>

@@ -8,23 +8,22 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -41,6 +40,36 @@ import androidx.compose.ui.geometry.Rect
  * unmeasured in earlier crashes.
  */
 val LocalNavSharedActive = staticCompositionLocalOf { true }
+
+/**
+ * Length of the chat list <-> chat room morph window. One transition runs
+ * exactly one main animation, the avatar/title morph, so everything that
+ * would otherwise animate inside the chat room during this window (message
+ * stagger, pinned bar, status subtitle) stays static, and the screens
+ * themselves neither slide nor fade. The root keeps the exiting screen
+ * composed, opaque and unmoving, for the same window so the morph overlay
+ * travels over it and the screen swap is a cut after the element lands.
+ */
+const val NAV_MORPH_WINDOW_MILLIS = 550
+
+/**
+ * True while the chat room is inside its opening morph window. Provided by
+ * the dialog screen for [NAV_MORPH_WINDOW_MILLIS] from its first
+ * composition; readers combine it with [LocalNavSharedActive] so the
+ * closing morph is covered too. Dynamic, not static: flipping it must
+ * recompose only the readers, not the whole chat room.
+ */
+val LocalNavMorphWindow = compositionLocalOf { false }
+
+/**
+ * False in the expanded list-detail layout, where the chat pair keeps its
+ * old slide transition and no avatar/title morph runs (both panes stay
+ * active, so the owner guard never pairs the row with the top bar).
+ * Readers gate every morph-window hold on this, so expanded keeps its
+ * exact old behaviour: slide, stagger, pinned bar, subtitle and jump
+ * buttons all animate as before. Compact provides true.
+ */
+val LocalNavChatMorphEnabled = compositionLocalOf { true }
 
 /**
  * Navigation spring: settles in roughly 400ms (inside the 50-600ms budget)
@@ -163,20 +192,42 @@ fun Modifier.navSharedBounds(
         else -> false
     }
     val sharedKey = if (realKey) key else key + "#" + System.identityHashCode(owner)
-    var entered by remember(key) { mutableStateOf(!enterFromShared) }
-    LaunchedEffect(key) { entered = true }
-    val target = when {
-        !entered -> EnterExitState.PreEnter
-        active -> EnterExitState.Visible
-        else -> EnterExitState.PostExit
+    val target = if (active) EnterExitState.Visible else EnterExitState.PostExit
+    // Both halves must flip in the same frame, like AnimatedContent
+    // does: the destination starts at PreEnter and targets Visible in
+    // the very composition where the source targets PostExit. The old
+    // LaunchedEffect flip entered the destination one frame later,
+    // after the source transition (no animation of its own registered
+    // yet, its enter/exit modifier stays disabled until a match is
+    // found) had already settled at PostExit. The pair was never in
+    // flight together, so the bounds animation started at its target
+    // and the avatar/title simply appeared in the top bar while the
+    // screen slid, however slow the bounds spring was made.
+    val transitionState = remember(key) {
+        MutableTransitionState(
+            if (enterFromShared) EnterExitState.PreEnter else target,
+        )
     }
-    val transition = updateTransition(target, label = "navSharedBounds")
+    transitionState.targetState = target
+    val transition = rememberTransition(transitionState, label = "navSharedBounds")
+    val motion = animationsEnabled()
+    // A real child animation keeps this transition in flight for the
+    // whole morph, so currentState lags targetState exactly as it does
+    // under AnimatedVisibility. Without it the transition settles the
+    // instant the target flips and sharedBounds sees neither an
+    // entering nor an exiting element. The value itself is unused;
+    // the visible fade is the enter/exit below.
+    transition.animateFloat(
+        transitionSpec = {
+            if (motion) tween(durationMillis = NAV_MORPH_WINDOW_MILLIS) else snap()
+        },
+        label = "navSharedKeepAlive",
+    ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
     val visibility = remember(transition) {
         object : AnimatedVisibilityScope {
             override val transition = transition
         }
     }
-    val motion = animationsEnabled()
     val spatial: FiniteAnimationSpec<Rect> = when {
         !motion -> snap()
         solidTravel -> spring(dampingRatio = 0.92f, stiffness = 150f)

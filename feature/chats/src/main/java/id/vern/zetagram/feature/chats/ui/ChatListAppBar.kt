@@ -1,10 +1,5 @@
 package id.vern.zetagram.feature.chats.ui
 
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.common.Outcome
@@ -65,7 +59,6 @@ import id.vern.zetagram.feature.chats.R
 import id.vern.zetagram.network.bridge.session.ProxyConnectionStatus
 import id.vern.zetagram.network.http.MediaRepository
 import java.io.File
-import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.components.AppTopBar
 
 /**
@@ -200,36 +193,9 @@ internal fun ChatsTopBar(
 }
 
 /**
- * Title swap as a plain crossfade, the Aplikasi-HD way: its AppTopBar title
- * is static text, so nothing here scales. The old fade-plus-scale ran the
- * scale on the expressive spatial spring (bouncy, overshooting past 1.0)
- * around the centre of a left-aligned title, so the text pulsed and its
- * left edge drifted on every swap, while the slower enter fade ghosted
- * over the faster exit. One symmetric effects spec for both directions,
- * and the size follows on the same non-bouncy effects spec instead of
- * AnimatedContent's default bouncy size spring, so the bar height change
- * when the subtitle line appears stays smooth without a pulse.
- */
-private fun barSwap(
-    fade: FiniteAnimationSpec<Float>,
-    size: FiniteAnimationSpec<IntSize>,
-): ContentTransform =
-    ContentTransform(
-        targetContentEnter = fadeIn(fade),
-        initialContentExit = fadeOut(fade),
-        sizeTransform = SizeTransform(clip = false) { _, _ -> size },
-    )
-
-/** The one title the bar is showing; see [AppBarTitle] for why the text rides in the state. */
-private sealed interface AppBarShownTitle {
-    data class Overlay(val text: String) : AppBarShownTitle
-    data class Top(val text: String, val emojiDocumentId: Long?) : AppBarShownTitle
-    data class Folder(val text: String) : AppBarShownTitle
-}
-
-/**
  * Account name with its status emoji inline and small, immediately after the text; the
- * plain folder title once the list scrolls.
+ * plain folder title once the list scrolls. No title animation: the shown title
+ * swaps instantly, so two titles never overlap in the bar.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -242,86 +208,57 @@ private fun AppBarTitle(
     overlayTitleAction: (() -> Unit)?,
     mediaRepository: MediaRepository?,
 ) {
-    val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val size = MaterialTheme.motionScheme.fastEffectsSpec<IntSize>()
-    // The state carries the text actually on screen. Keying only on
-    // (overlay, atTop) left folder and account-name changes outside the
-    // animation, so those titles popped instantly while a scroll swap
-    // animated; carrying the text also keeps the exiting title showing
-    // its own words instead of recomposing into the new ones.
-    val shownTitle = when {
-        overlayTitle != null -> AppBarShownTitle.Overlay(overlayTitle)
-        atTop -> AppBarShownTitle.Top(topTitle, titleEmojiDocumentId)
-        else -> AppBarShownTitle.Folder(folderTitle)
-    }
-    AppAnimatedContent(
-        targetState = shownTitle,
-        transitionSpec = { barSwap(fade, size) },
-        label = "appBarTitle",
-    ) { shown ->
-        if (shown is AppBarShownTitle.Overlay) {
-            val title = shown.text
-            val onClick = overlayTitleAction?.takeIf { title == overlayTitle }
+    if (overlayTitle != null) {
+        Text(
+            text = overlayTitle,
+            modifier = if (overlayTitleAction == null) Modifier else Modifier.clickable(
+                role = Role.Button, onClick = overlayTitleAction
+            ),
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    } else if (atTop) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
-                text = title,
-                modifier = if (onClick == null) Modifier else Modifier.clickable(
-                    role = Role.Button, onClick = onClick
-                ),
+                text = topTitle,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        } else if (shown is AppBarShownTitle.Top) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = shown.text,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            if (titleEmojiDocumentId != null) {
+                ChatEmojiStatus(
+                    documentId = titleEmojiDocumentId,
+                    mediaRepository = mediaRepository,
                 )
-                if (shown.emojiDocumentId != null) {
-                    ChatEmojiStatus(
-                        documentId = shown.emojiDocumentId,
-                        mediaRepository = mediaRepository,
-                    )
-                }
             }
-        } else {
-            Text(
-                text = (shown as AppBarShownTitle.Folder).text,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
+    } else {
+        Text(
+            text = folderTitle,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 /** Unread line under the folder title; nothing at all while the list is at the top. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppBarSubtitle(text: String?) {
-    val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val size = MaterialTheme.motionScheme.fastEffectsSpec<IntSize>()
-    AppAnimatedContent(
-        targetState = text,
-        transitionSpec = { barSwap(fade, size) },
-        label = "appBarSubtitle",
-    ) { subtitle ->
-        if (!subtitle.isNullOrBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    if (!text.isNullOrBlank()) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

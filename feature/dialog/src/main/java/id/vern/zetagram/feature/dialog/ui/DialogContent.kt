@@ -3,6 +3,7 @@ package id.vern.zetagram.feature.dialog.ui
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,16 +13,41 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.vern.zetagram.core.models.Message
 import id.vern.zetagram.core.models.PeerId
 import id.vern.zetagram.core.ui.components.AppModalSheet
+import id.vern.zetagram.core.ui.components.LocalNavChatMorphEnabled
+import id.vern.zetagram.core.ui.components.LocalNavMorphWindow
+import id.vern.zetagram.core.ui.components.NAV_MORPH_WINDOW_MILLIS
 import id.vern.zetagram.feature.dialog.DialogComponent
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DialogContent(component: DialogComponent, modifier: Modifier = Modifier) {
+fun DialogContent(
+    component: DialogComponent,
+    modifier: Modifier = Modifier,
+    // False in expanded list-detail: no morph pair there, so the opening
+    // window must not hold the stagger/pinned/subtitle static either.
+    morphEnabled: Boolean = true,
+) {
     val state by component.state.collectAsStateWithLifecycle()
     var mediaViewerSeenBy by remember { mutableStateOf<Message?>(null) }
     val receiptHolder = remember { ReadReceiptHolder() }
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    CompositionLocalProvider(LocalMarkupParser provides component.markup, LocalReadReceiptHolder provides receiptHolder) {
+    // Opening morph window: the avatar/title shared-element transform is
+    // the one animation of the open transition, so the message stagger,
+    // pinned bar and status subtitle inside stay static until it lands.
+    // First composition is the open; a retained chat room returning from
+    // under the profile keeps this false and animates normally.
+    var morphWindow by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(NAV_MORPH_WINDOW_MILLIS.toLong())
+        morphWindow = false
+    }
+    CompositionLocalProvider(
+        LocalMarkupParser provides component.markup,
+        LocalReadReceiptHolder provides receiptHolder,
+        LocalNavChatMorphEnabled provides morphEnabled,
+        LocalNavMorphWindow provides (morphWindow && morphEnabled),
+    ) {
         val canReply = state.canSendPlain || state.canSendPhotos
         val onDelete = remember(component) {
             { messages: List<Message>, revoke: Boolean ->

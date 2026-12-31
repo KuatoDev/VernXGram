@@ -1,6 +1,8 @@
 package id.vern.zetagram.root
 
 import android.content.Context
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -84,10 +86,12 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.FaultyDecomposeApi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 import com.arkivanov.decompose.extensions.compose.stack.animation.Direction
+import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.PredictiveBackAnimatable
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimatable
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.predictiveBackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimator
+import com.arkivanov.essenty.backhandler.BackEvent
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.delay
 import id.vern.zetagram.R
@@ -103,6 +107,7 @@ import id.vern.zetagram.core.ui.collectWhenActive
 import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
 import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.LocalNavSharedDepth
+import id.vern.zetagram.core.ui.components.NAV_MORPH_WINDOW_MILLIS
 import id.vern.zetagram.core.ui.components.NavSharedRoot
 import id.vern.zetagram.core.ui.components.navSpringSpec
 import id.vern.zetagram.core.ui.media.LocalPictureInPictureActive
@@ -242,12 +247,12 @@ private fun RootPlaybackContent(
     }
     val dialogState = rememberSaveableStateHolder()
     val dialogContent = remember {
-        movableContentOf<DialogComponent, String> { component, entryKey ->
+        movableContentOf<DialogComponent, String, Boolean> { component, entryKey, morphEnabled ->
             // Two navigation entries for the same conversation can overlap during animation.
             dialogState.SaveableStateProvider(entryKey) {
                 CompositionLocalProvider(
                     id.vern.zetagram.feature.dialog.ui.LocalMessageConversationActive provides (component === activeDialog),
-                ) { DialogContent(component) }
+                ) { DialogContent(component, morphEnabled = morphEnabled) }
             }
         }
     }
@@ -258,6 +263,12 @@ private fun RootPlaybackContent(
     // so a device scale of 0 snapped every screen change and shared-element
     // transform while the toggle showed ON.
     val motion = animationsEnabled()
+    // Expanded is only known inside BoxWithConstraints below, after this
+    // animation is built. The fallback/selector lambdas read this state
+    // when a transition actually starts, and the SideEffect under
+    // BoxWithConstraints has set it before any navigation can run, so
+    // the chat pair check sees the layout the transition runs in.
+    val expandedState = remember { mutableStateOf(false) }
     val gestureDispatcher = remember {
         com.arkivanov.essenty.backhandler.BackDispatcher()
     }
@@ -305,38 +316,90 @@ private fun RootPlaybackContent(
                 },
             )
         }
+        // Chat list <-> chat room has exactly one main animation: the
+        // avatar/title shared-element morph. The screens themselves do
+        // not animate at all, neither the old full-width slide plus
+        // scale/corner/shadow morph nor a full-screen fade: both ran
+        // frame-for-frame with the morph and stacked a second animation
+        // on the one transform. For this pair both screens stay static
+        // and opaque, the chat room covering the retained list on open
+        // and still covering it on close, while the morph overlay
+        // travels over them; the screen swap is a cut once the element
+        // has landed. The animator still runs for the morph window so
+        // the exiting screen (and its top-bar element, the morph
+        // source on close) stays composed until the morph ends;
+        // removing it instantly would kill the return morph and flash
+        // the list under a travelling avatar.
+        val chatStaticSpec: androidx.compose.animation.core.FiniteAnimationSpec<Float> =
+            if (motion) tween(durationMillis = NAV_MORPH_WINDOW_MILLIS) else snap()
+        val chatStatic = stackAnimator(animationSpec = chatStaticSpec) { _, _, content ->
+            content(Modifier)
+        }
         predictiveBackAnimation<RootComponent.Config, RootComponent.Child>(
             backHandler = backHandler,
             // Settings and Proxy use the same opaque morph as every
             // other screen; their old fade+slide dipped to the
             // background on open and close.
-            fallbackAnimation = stackAnimation { _, _, _ -> screenSlide },
-            selector = { event, _, _ ->
-                predictiveBackAnimatable(
-                    initialBackEvent = event,
-                    // Animations off: no finger-following translation; the
-                    // gesture still commits/cancels through the same handler.
-                    exitModifier = { progress, _ ->
-                        if (!motion) {
-                            Modifier
-                        } else {
-                            Modifier.graphicsLayer {
-                                translationX = size.width * progress * direction
-                                val scale = 1f - 0.08f * progress
-                                scaleX = scale
-                                scaleY = scale
-                                shape = RoundedCornerShape((28f * progress).dp)
-                                clip = true
-                                shadowElevation = 24f * progress
+            fallbackAnimation = stackAnimation { from, to, _ ->
+                // Expanded list-detail is out of the morph scope: both
+                // panes stay active there, the row/top-bar pair never
+                // forms, and the pair keeps its old slide exactly.
+                val chatPair = !expandedState.value &&
+                    ((from.instance is RootComponent.Child.Home &&
+                        to.instance is RootComponent.Child.Dialog) ||
+                        (from.instance is RootComponent.Child.Dialog &&
+                            to.instance is RootComponent.Child.Home))
+                if (chatPair) chatStatic else screenSlide
+            },
+            selector = { event, from, to ->
+                // Expanded list-detail is out of the morph scope: both
+                // panes stay active there, the row/top-bar pair never
+                // forms, and the pair keeps its old slide exactly.
+                val chatPair = !expandedState.value &&
+                    ((from.instance is RootComponent.Child.Home &&
+                        to.instance is RootComponent.Child.Dialog) ||
+                        (from.instance is RootComponent.Child.Dialog &&
+                            to.instance is RootComponent.Child.Home))
+                if (chatPair) {
+                    // Translation follows the finger while the gesture is
+                    // undecided, then freezes at commit: the default
+                    // animatable keeps translating the screen out after
+                    // the stack pops, exactly while the avatar/title
+                    // morph back, two movements at once. The chat pair
+                    // animatable below stops the screen and lets the
+                    // morph be the only movement after commit.
+                    ChatPairPredictiveBackAnimatable(
+                        initialBackEvent = event,
+                        direction = direction,
+                        motion = motion,
+                    )
+                } else {
+                    predictiveBackAnimatable(
+                        initialBackEvent = event,
+                        // Animations off: no finger-following translation; the
+                        // gesture still commits/cancels through the same handler.
+                        exitModifier = { progress, _ ->
+                            if (!motion) {
+                                Modifier
+                            } else {
+                                Modifier.graphicsLayer {
+                                    translationX = size.width * progress * direction
+                                    val scale = 1f - 0.08f * progress
+                                    scaleX = scale
+                                    scaleY = scale
+                                    shape = RoundedCornerShape((28f * progress).dp)
+                                    clip = true
+                                    shadowElevation = 24f * progress
+                                }
                             }
-                        }
-                    },
-                    // The revealed screen stays static, opaque and
-                    // full-size under the finger-dragged front screen;
-                    // parallaxing and shrinking it exposed the container
-                    // background around its edges during the gesture.
-                    enterModifier = { _, _ -> Modifier },
-                )
+                        },
+                        // The revealed screen stays static, opaque and
+                        // full-size under the finger-dragged front screen;
+                        // parallaxing and shrinking it exposed the container
+                        // background around its edges during the gesture.
+                        enterModifier = { _, _ -> Modifier },
+                    )
+                }
             },
             onBack = component::onBack,
         )
@@ -415,7 +478,53 @@ private fun RootPlaybackContent(
                 }
             }
             val liveListWidthDp by rememberUpdatedState(listWidthDp)
-            SideEffect { component.setListDetailVisible(expanded) }
+            SideEffect {
+                component.setListDetailVisible(expanded)
+                expandedState.value = expanded
+            }
+            // Both playback bars flip visible exactly on the chat pair
+            // push/pop, so their slide+fade ran frame-for-frame with the
+            // avatar/title morph. Detect the flip synchronously in this
+            // composition (an effect would start after the bars already
+            // took their animated specs for the flipped frame) and hold
+            // their enter/exit static for the morph window; after it the
+            // specs are the old ones again, and a settled bar does not
+            // replay when they return. Expanded never gates: its pair
+            // keeps the old slide, bars included.
+            val activeKind = when (currentStack.active.instance) {
+                is RootComponent.Child.Home -> 0
+                is RootComponent.Child.Dialog -> 1
+                else -> 2
+            }
+            val morphGate = remember { ChatMorphGate() }
+            val gateNow = android.os.SystemClock.uptimeMillis()
+            if (morphGate.activeKind != activeKind) {
+                val previousKind = morphGate.activeKind
+                morphGate.activeKind = activeKind
+                if (!expanded &&
+                    ((previousKind == 0 && activeKind == 1) ||
+                        (previousKind == 1 && activeKind == 0))
+                ) {
+                    morphGate.staticUntilMillis = gateNow + NAV_MORPH_WINDOW_MILLIS
+                }
+            }
+            var playbackStaticHeld by remember { mutableStateOf(false) }
+            val playbackStatic = !expanded &&
+                (playbackStaticHeld || gateNow < morphGate.staticUntilMillis)
+            SideEffect {
+                if (gateNow < morphGate.staticUntilMillis && !playbackStaticHeld) {
+                    playbackStaticHeld = true
+                }
+            }
+            LaunchedEffect(playbackStaticHeld, morphGate.staticUntilMillis) {
+                if (playbackStaticHeld) {
+                    delay(
+                        (morphGate.staticUntilMillis -
+                            android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L),
+                    )
+                    playbackStaticHeld = false
+                }
+            }
             // Compact chat list stays composed under overlays so Coil thumbs don't restart on back.
             val compactHome = !expanded && home != null
             val homeCovered =
@@ -523,19 +632,42 @@ private fun RootPlaybackContent(
                             .fillMaxSize()
                             .then(
                                 if (expanded) {
-                                    Modifier.clip(
-                                        RoundedCornerShape(
-                                            topStart = 32.dp,
-                                            topEnd = 32.dp,
-                                            bottomStart = 32.dp,
-                                            bottomEnd = 32.dp,
-                                        ),
-                                    )
-                                } else {
                                     Modifier
+                                        .clip(
+                                            RoundedCornerShape(
+                                                topStart = 32.dp,
+                                                topEnd = 32.dp,
+                                                bottomStart = 32.dp,
+                                                bottomEnd = 32.dp,
+                                            ),
+                                        )
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceContainer,
+                                        )
+                                } else if (currentStack.active.instance
+                                    is RootComponent.Child.Home
+                                ) {
+                                    // Compact with Home active stays
+                                    // transparent: the retained chat list
+                                    // sits at zIndex -1 inside this box, and
+                                    // an opaque background here hid it
+                                    // behind a blank surface from the frame
+                                    // Children discards the exiting chat
+                                    // room until the list is raised. Through
+                                    // the empty Home box the list itself
+                                    // shows, so no frame is blank whichever
+                                    // of the discard/raise lands first, and
+                                    // the strip beside a predictive-frozen
+                                    // room shows the list it reveals. Every
+                                    // other active screen keeps the opaque
+                                    // background exactly as before.
+                                    Modifier
+                                } else {
+                                    Modifier.background(
+                                        MaterialTheme.colorScheme.surfaceContainer,
+                                    )
                                 },
-                            )
-                            .background(MaterialTheme.colorScheme.surfaceContainer),
+                            ),
                     ) {
                         val coveredEntry = dialogEntry
                         val coveredDialog =
@@ -554,7 +686,7 @@ private fun RootPlaybackContent(
                                 ) {
                                     key(coveredDialog) {
                                         dialogContent(
-                                            coveredDialog, coveredEntry.key
+                                            coveredDialog, coveredEntry.key, !expanded
                                         )
                                     }
                                 }
@@ -606,7 +738,7 @@ private fun RootPlaybackContent(
                                                 ) {
                                                     key(sourceDialog) {
                                                         dialogContent(
-                                                            sourceDialog, sourceEntry.key
+                                                            sourceDialog, sourceEntry.key, !expanded
                                                         )
                                                     }
                                                 }
@@ -677,7 +809,7 @@ private fun RootPlaybackContent(
                                     } else {
                                         key(instance.component) {
                                             dialogContent(
-                                                instance.component, child.key
+                                                instance.component, child.key, !expanded
                                             )
                                         }
                                     }
@@ -721,13 +853,37 @@ private fun RootPlaybackContent(
                             // the exit spring has settled, then raise it
                             // so it receives touches again.
                             var homeRaised by remember { mutableStateOf(!homeCovered) }
+                            // The chat pair exit is static for the whole
+                            // morph window, longer than the 450ms the
+                            // sliding screens need: raising the list at
+                            // 450ms would cover the still-morphing chat
+                            // room and cut the screen swap in mid-morph.
+                            // Raise it exactly when the animator (and the
+                            // predictive finish) discards the exiting
+                            // room at the window end, not after it: the
+                            // old +50ms left the list at zIndex -1 under
+                            // the detail box with the room already gone.
+                            // With Home active the detail box is
+                            // transparent, so the list shows through the
+                            // empty Home
+                            // box even if this raise lands a frame after
+                            // the discard; no blank frame either order.
+                            var coveredByDialog by remember { mutableStateOf(false) }
                             LaunchedEffect(homeCovered, motion) {
                                 if (homeCovered) {
                                     homeRaised = false
+                                    coveredByDialog =
+                                        currentStack.active.instance is RootComponent.Child.Dialog
                                 } else if (!motion) {
                                     homeRaised = true
                                 } else {
-                                    delay(450)
+                                    delay(
+                                        if (coveredByDialog) {
+                                            NAV_MORPH_WINDOW_MILLIS.toLong()
+                                        } else {
+                                            450L
+                                        },
+                                    )
                                     homeRaised = true
                                 }
                             }
@@ -764,6 +920,7 @@ private fun RootPlaybackContent(
                         }
                         PlaybackBar(
                             visible = recipient == null && currentStack.active.instance !is RootComponent.Child.Dialog && !restoreMiniPlayer,
+                            staticTransitions = playbackStatic,
                             onExpand = { restoreMiniPlayer = true },
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
@@ -824,14 +981,22 @@ private fun RootPlaybackContent(
             }
             AppAnimatedVisibility(
                 visible = showMessagePlayback,
-                enter = (slideInVertically(
-                    initialOffsetY = { height -> height },
-                    animationSpec = tween(260, easing = FastOutSlowInEasing),
-                ) + fadeIn(animationSpec = tween(180))).ifAnimations(animationsEnabled()),
-                exit = (slideOutVertically(
-                    targetOffsetY = { height -> height },
-                    animationSpec = tween(220, easing = FastOutSlowInEasing),
-                ) + fadeOut(animationSpec = tween(140))).ifAnimations(animationsEnabled()),
+                enter = if (playbackStatic) {
+                    EnterTransition.None
+                } else {
+                    (slideInVertically(
+                        initialOffsetY = { height -> height },
+                        animationSpec = tween(260, easing = FastOutSlowInEasing),
+                    ) + fadeIn(animationSpec = tween(180))).ifAnimations(animationsEnabled())
+                },
+                exit = if (playbackStatic) {
+                    ExitTransition.None
+                } else {
+                    (slideOutVertically(
+                        targetOffsetY = { height -> height },
+                        animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    ) + fadeOut(animationSpec = tween(140))).ifAnimations(animationsEnabled())
+                },
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 id.vern.zetagram.core.ui.media.MessagePlaybackBar(
@@ -853,6 +1018,61 @@ private fun RootPlaybackContent(
                         .padding(bottom = 56.dp),
                 )
             }
+        }
+    }
+}
+
+/** Last active screen kind and the end of the chat morph window, for the playback bar gate. */
+private class ChatMorphGate {
+    var activeKind: Int = -1
+    var staticUntilMillis: Long = 0L
+}
+
+/**
+ * Predictive back for the chat list <-> chat room pair only. The screen
+ * follows the finger while the gesture is undecided (translation only, no
+ * scale/corner/shadow morph), but [finish] does not continue the
+ * translation after commit: the stack has popped by then and the
+ * avatar/title shared-element morph is running, so a screen still sliding
+ * out would be a second movement stacked on it. The screen freezes where
+ * the finger left it, stays composed for the morph window so the top-bar
+ * element remains the morph source, and is then cut away with the avatar
+ * already landed on its row. Cancel is the one phase with no morph
+ * running, so the screen slides back alone there.
+ */
+@OptIn(ExperimentalDecomposeApi::class)
+private class ChatPairPredictiveBackAnimatable(
+    initialBackEvent: BackEvent,
+    private val direction: Float,
+    private val motion: Boolean,
+) : PredictiveBackAnimatable {
+    private val progress = Animatable(if (motion) initialBackEvent.progress else 0f)
+
+    override val exitModifier: Modifier
+        get() {
+            // Read during composition so progress changes recompose the
+            // animation item with a fresh layer.
+            val current = progress.value
+            return Modifier.graphicsLayer {
+                translationX = size.width * current * direction
+            }
+        }
+
+    override val enterModifier: Modifier = Modifier
+
+    override suspend fun animate(event: BackEvent) {
+        progress.snapTo(if (motion) event.progress else 0f)
+    }
+
+    override suspend fun finish() {
+        if (motion) delay(NAV_MORPH_WINDOW_MILLIS.toLong())
+    }
+
+    override suspend fun cancel() {
+        if (motion) {
+            progress.animateTo(0f, tween(250, easing = FastOutSlowInEasing))
+        } else {
+            progress.snapTo(0f)
         }
     }
 }
@@ -940,6 +1160,10 @@ private fun PlaybackBar(
     visible: Boolean,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
+    // True inside the chat morph window: the bar flips visible on the
+    // same push/pop as the morph, so it cuts instead of sliding/fading
+    // alongside it. Outside the window the old specs run unchanged.
+    staticTransitions: Boolean = false,
 ) {
     val context = LocalContext.current
     val session = remember(context) { MediaPlaybackHolder.session(context) }
@@ -947,16 +1171,24 @@ private fun PlaybackBar(
     val pictureInPicture = LocalPictureInPictureActive.current
     AppAnimatedVisibility(
         visible = visible && session.showsMiniPlayer(pictureInPicture),
-        enter = slideInVertically(MediaMotion.spatial(motion)) { it } + fadeIn(
-            MediaMotion.effects(
-                motion,
-            ),
-        ),
-        exit = slideOutVertically(MediaMotion.spatial(motion)) { it } + fadeOut(
-            MediaMotion.quick(
-                motion,
-            ),
-        ),
+        enter = if (staticTransitions) {
+            EnterTransition.None
+        } else {
+            slideInVertically(MediaMotion.spatial(motion)) { it } + fadeIn(
+                MediaMotion.effects(
+                    motion,
+                ),
+            )
+        },
+        exit = if (staticTransitions) {
+            ExitTransition.None
+        } else {
+            slideOutVertically(MediaMotion.spatial(motion)) { it } + fadeOut(
+                MediaMotion.quick(
+                    motion,
+                ),
+            )
+        },
         modifier = modifier,
     ) {
         MiniPlayerBar(

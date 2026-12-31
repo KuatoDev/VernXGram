@@ -396,7 +396,7 @@
     <string name="dialog_reply_document">Document</string>
     <string name="dialog_bot_ok">OK</string>
     <string name="dialog_bot_callback_password">This button needs your two-step password</string>
-    <string name="dialog_bot_switch_inline">Inline mode isn’t available yet</string>
+    <string name="dialog_bot_switch_inline">Couldn\'t open inline mode for this bot</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Back</string>

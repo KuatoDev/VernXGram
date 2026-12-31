@@ -163,6 +163,7 @@ fun MessageBubble(
     onOpenStickerPack: ((documentId: Long, emojiPack: Boolean) -> Unit)? = null,
     onInstantView: ((id.vern.zetagram.core.models.WebpagePreview) -> Unit)? = null,
     onMarkupButton: ((id.vern.zetagram.core.models.ReplyButton, Int) -> Unit)? = null,
+    markupBusyIndex: Int? = null,
     checklistBusy: Boolean = false,
     onToggleChecklist: ((Int) -> Unit)? = null,
     onRemoveChecklistItem: ((Int) -> Unit)? = null,
@@ -1227,6 +1228,7 @@ fun MessageBubble(
                     onClick = onMarkupButton,
                     modifier = Modifier.padding(top = 4.dp),
                     compact = true,
+                    busyIndex = markupBusyIndex,
                 )
             }
             if (!stickerOnly && onReact != null) {

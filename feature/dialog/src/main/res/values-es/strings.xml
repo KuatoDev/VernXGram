@@ -367,7 +367,7 @@
     <string name="dialog_reply_document">Archivo</string>
     <string name="dialog_bot_ok">OK</string>
     <string name="dialog_bot_callback_password">Este botón necesita tu contraseña de dos pasos</string>
-    <string name="dialog_bot_switch_inline">El modo inline aún no está disponible</string>
+    <string name="dialog_bot_switch_inline">No se pudo abrir el modo inline de este bot</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Atrás</string>

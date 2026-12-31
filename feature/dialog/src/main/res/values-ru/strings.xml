@@ -417,7 +417,7 @@
     <string name="dialog_markdown_editor">Markdown / HTML</string>
     <string name="dialog_bot_ok">ОК</string>
     <string name="dialog_bot_callback_password">Для этой кнопки требуется пароль двухэтапной аутентификации</string>
-    <string name="dialog_bot_switch_inline">Встроенный режим пока недоступен</string>
+    <string name="dialog_bot_switch_inline">Не удалось открыть встроенный режим этого бота</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Назад</string>

@@ -1,9 +1,5 @@
 package id.vern.zetagram.feature.profile.ui
 
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
@@ -21,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import id.vern.zetagram.feature.profile.R
-import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.components.AppTopBar
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -36,30 +31,18 @@ internal fun ProfileTopBar(
     showEditAction: Boolean = false,
     onEdit: () -> Unit = {},
 ) {
-    // Crossfade only, one symmetric effects spec: a scale on the
-    // expressive spatial spring pulses a left-aligned title and drifts
-    // its left edge, the same defect the chat-list title had.
-    val fade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val size = MaterialTheme.motionScheme.fastEffectsSpec<androidx.compose.ui.unit.IntSize>()
+    // No title animation: the title appears instantly once the header
+    // scrolls away, so two titles never overlap in the bar.
     AppTopBar(
         windowInsets = WindowInsets.statusBars,
         title = {
-            AppAnimatedContent(
-                targetState = !atTop && !title.isNullOrBlank(),
-                transitionSpec = {
-                    (fadeIn(fade) togetherWith fadeOut(fade)) using
-                        SizeTransform(clip = false) { _, _ -> size }
-                },
-                label = "profileBarTitle",
-            ) { showTitle ->
-                if (showTitle) {
-                    Text(
-                        text = title.orEmpty(),
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            if (!atTop && !title.isNullOrBlank()) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         },
         navigationIcon = {

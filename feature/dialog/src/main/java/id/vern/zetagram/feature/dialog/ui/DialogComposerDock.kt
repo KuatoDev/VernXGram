@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -262,15 +263,26 @@ internal fun DialogComposerDock(
                 },
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 compact = false,
+                busyIndex = dockState.botBusyButtonIndex.takeIf {
+                    dockState.botBusyMessageId == botKeyboardMessageId
+                },
             )
         }
         dockState.botMenuButtonText?.takeIf { !editing }?.let { menuText ->
+            val menuBusy = dockState.botBusyMessageId == -2
             androidx.compose.material3.Button(
                 onClick = component::onOpenBotMenuWebApp,
+                enabled = !menuBusy,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
+                if (menuBusy) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
                 androidx.compose.material3.Text(menuText)
             }
         }

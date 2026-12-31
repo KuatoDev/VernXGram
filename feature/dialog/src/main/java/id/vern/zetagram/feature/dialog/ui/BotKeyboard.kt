@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +42,7 @@ internal fun BotKeyboardGrid(
     onClick: (ReplyButton, Int) -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = markup.kind == ReplyMarkupKind.Inline,
+    busyIndex: Int? = null,
 ) {
     if (markup.rows.isEmpty()) return
     val minHeight = if (compact) 40.dp else 48.dp
@@ -56,7 +59,10 @@ internal fun BotKeyboardGrid(
             ) {
                 row.forEach { button ->
                     val buttonIndex = flatIndex++
-                    val enabled = button.type != ReplyButtonType.Other && button.type != ReplyButtonType.Disabled
+                    val busy = buttonIndex == busyIndex
+                    // Other stays clickable so the store can name the
+                    // unsupported type; Disabled is the bot's own off state.
+                    val enabled = button.type != ReplyButtonType.Disabled && !busy
                     FilledTonalButton(
                         onClick = { onClick(button, buttonIndex) },
                         enabled = enabled,
@@ -66,6 +72,12 @@ internal fun BotKeyboardGrid(
                             .heightIn(min = minHeight)
                             .semantics { contentDescription = button.text },
                     ) {
+                        if (busy) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        }
                         Text(
                             text = button.text,
                             maxLines = 2,

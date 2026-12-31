@@ -367,7 +367,7 @@
     <string name="dialog_reply_document">Dosya</string>
     <string name="dialog_bot_ok">Tamam</string>
     <string name="dialog_bot_callback_password">Bu düğme iki adımlı şifrenizi ister</string>
-    <string name="dialog_bot_switch_inline">Satır içi mod henüz kullanılamıyor</string>
+    <string name="dialog_bot_switch_inline">Bu botun satır içi modu açılamadı</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Geri</string>

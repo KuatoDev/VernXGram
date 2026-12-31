@@ -758,6 +758,9 @@ interface DialogStore : Store<DialogStore.Intent, DialogStore.State, Nothing> {
         val topicIconEmojiId: Long? = null,
         val botNotice: String? = null,
         val botAlert: Boolean = false,
+        /** Bot button with a request in flight; -2 is the bot menu button. */
+        val botBusyMessageId: Int? = null,
+        val botBusyButtonIndex: Int = -1,
         val botUrl: String? = null,
         val botPayment: BotPaymentConfirmation? = null,
         val botLogin: BotLoginConfirmation? = null,

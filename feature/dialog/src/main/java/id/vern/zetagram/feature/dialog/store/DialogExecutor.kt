@@ -812,16 +812,32 @@ internal class DialogExecutor(
 
             is DialogStore.Intent.SendBotCommand -> {
                 val current = snapshot()
-                if (current.editing == null && current.pendingAttach.isEmpty() &&
-                    intent.command.isNotBlank()
-                ) {
-                    val text = "/" + intent.command
-                    send(
-                        text,
-                        prepared = StyledText(text),
-                        captured = current.copy(replyTo = null, draftReplyId = 0),
-                        consumeDraft = false,
+                when {
+                    current.editing != null || current.pendingAttach.isNotEmpty() ||
+                        intent.command.isBlank() -> dispatch(
+                        Msg.BotNotice(
+                            "FAILED bot-command: finish the current edit or " +
+                                "attachment before sending a bot command",
+                        ),
                     )
+
+                    // send() returns silently on both of these gates, so
+                    // name them here instead of letting the tap do nothing.
+                    !current.canSendComposerContent || !current.canSendPlain -> dispatch(
+                        Msg.BotNotice(
+                            "FAILED bot-command: sending is not allowed in this chat",
+                        ),
+                    )
+
+                    else -> {
+                        val text = "/" + intent.command
+                        send(
+                            text,
+                            prepared = StyledText(text),
+                            captured = current.copy(replyTo = null, draftReplyId = 0),
+                            consumeDraft = false,
+                        )
+                    }
                 }
             }
 

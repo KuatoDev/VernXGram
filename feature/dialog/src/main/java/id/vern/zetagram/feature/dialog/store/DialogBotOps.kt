@@ -25,28 +25,47 @@ internal fun DialogExecutor.loadSendAsPeers() {
     }
 }
 
+internal suspend fun DialogExecutor.withBotButtonBusy(
+    messageId: Int,
+    buttonIndex: Int,
+    block: suspend () -> Unit,
+) {
+    emit(Msg.BotButtonBusy(messageId, buttonIndex))
+    try {
+        block()
+    } finally {
+        if (snapshot().botBusyMessageId == messageId &&
+            snapshot().botBusyButtonIndex == buttonIndex
+        ) {
+            emit(Msg.BotButtonBusy(null))
+        }
+    }
+}
+
 internal fun DialogExecutor.openRequestPeer(
     messageId: Int,
     button: ReplyButton,
     buttonIndex: Int,
 ) {
     work.launch {
-        val spec = when (
-            val result = client.getRequestPeerButton(chatId, messageId, buttonIndex, button.text)
-        ) {
-            is Outcome.Ok -> result.value
-            is Outcome.Err -> {
-                handleError(result.telegramError, false)
-                return@launch
+        withBotButtonBusy(messageId, buttonIndex) {
+            val spec = when (
+                val result = client.getRequestPeerButton(chatId, messageId, buttonIndex, button.text)
+            ) {
+                is Outcome.Ok -> result.value
+                is Outcome.Err -> {
+                    handleError(result.telegramError, false)
+                    return@withBotButtonBusy
+                }
             }
-        }
-        emit(Msg.BotRequestPeer(BotRequestPeerState(messageId, spec)))
-        val botPeerId = snapshot().messages.firstOrNull { it.id.id == messageId }?.senderId
-            ?: chatId
-        val targets = requestPeerTargets(spec, botPeerId)
-        val current = snapshot().botRequestPeer
-        if (current?.messageId == messageId && current.spec == spec) {
-            emit(Msg.BotRequestPeer(current.copy(targets = targets, loading = false)))
+            emit(Msg.BotRequestPeer(BotRequestPeerState(messageId, spec)))
+            val botPeerId = snapshot().messages.firstOrNull { it.id.id == messageId }?.senderId
+                ?: chatId
+            val targets = requestPeerTargets(spec, botPeerId)
+            val current = snapshot().botRequestPeer
+            if (current?.messageId == messageId && current.spec == spec) {
+                emit(Msg.BotRequestPeer(current.copy(targets = targets, loading = false)))
+            }
         }
     }
 }
@@ -163,27 +182,48 @@ internal fun DialogExecutor.loadBotMenuButton(profileRequestAtStart: Int) {
 
 internal fun DialogExecutor.openBotMenuWebApp() {
     val current = snapshot()
-    if (!current.isBot || current.botWebApp != null) return
-    val buttonText = current.botMenuButtonText ?: return
+    if (current.botWebApp != null || current.botBusyMessageId == -2) return
+    val buttonText = current.botMenuButtonText
+    if (!current.isBot || buttonText.isNullOrBlank()) {
+        emit(
+            Msg.BotNotice(
+                "FAILED bot-menu-webapp: this bot has no WebApp menu button",
+            ),
+        )
+        return
+    }
     work.launch {
-        when (
-            val result = client.requestBotWebView(
-                chatId.value, chatId.value, "main", "", "", "", "android",
-            )
-        ) {
-            is Outcome.Ok -> emit(
-                Msg.BotWebApp(
-                    BotWebAppSession(
-                        url = result.value.url,
-                        botId = chatId,
-                        buttonText = buttonText,
-                        queryId = result.value.queryId,
-                        fullsize = result.value.fullsize,
-                    ),
-                ),
-            )
+        withBotButtonBusy(-2, -2) {
+            when (
+                val result = client.requestBotWebView(
+                    chatId.value, chatId.value, "main", "", "", "", "android",
+                )
+            ) {
+                // Same named failure as the inline WebApp button path: an
+                // empty URL must not open a blank WebView dialog.
+                is Outcome.Ok -> if (result.value.url.isBlank()) {
+                    emit(
+                        Msg.BotNotice(
+                            "FAILED webview-url: server returned an empty " +
+                                "WebView URL",
+                        ),
+                    )
+                } else {
+                    emit(
+                        Msg.BotWebApp(
+                            BotWebAppSession(
+                                url = result.value.url,
+                                botId = chatId,
+                                buttonText = buttonText,
+                                queryId = result.value.queryId,
+                                fullsize = result.value.fullsize,
+                            ),
+                        ),
+                    )
+                }
 
-            is Outcome.Err -> handleError(result.telegramError, false)
+                is Outcome.Err -> handleError(result.telegramError, false)
+            }
         }
     }
 }

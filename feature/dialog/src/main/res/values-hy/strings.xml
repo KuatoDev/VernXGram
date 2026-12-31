@@ -367,7 +367,7 @@
     <string name="dialog_reply_document">Փաստաթուղթ</string>
     <string name="dialog_bot_ok">OK</string>
     <string name="dialog_bot_callback_password">Այս կոճակին պետք է երկու քայլով գաղտնաբառ</string>
-    <string name="dialog_bot_switch_inline">Ներտողային ռեժիմը դեռ հասանելի չէ</string>
+    <string name="dialog_bot_switch_inline">Չհաջողվեց բացել այս բոտի ներտողային ռեժիմը</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Հետ</string>

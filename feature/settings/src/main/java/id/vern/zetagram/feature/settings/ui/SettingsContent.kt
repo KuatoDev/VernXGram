@@ -82,8 +82,6 @@ import id.vern.zetagram.core.ui.components.AppSyncStatus
 import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.LocalNavSharedDepth
 import id.vern.zetagram.core.ui.components.SettingsStaggerScope
-import id.vern.zetagram.core.ui.components.navSettingsTitleKey
-import id.vern.zetagram.core.ui.components.navSharedBounds
 import id.vern.zetagram.core.ui.components.navSpringSpec
 import id.vern.zetagram.core.ui.components.rememberAvatarVideoPoster
 import id.vern.zetagram.core.ui.components.verticalFadingEdges
@@ -208,12 +206,6 @@ fun SettingsContent(
             onBack = component::popPage,
         )
     }
-    // Forward pushes morph the tile title into the top-bar title; on back the
-    // exiting title morphs to the tile and the revealed title just appears.
-    val pageDepth = pages.items.size
-    var previousPageDepth by remember { mutableStateOf(pageDepth) }
-    val pageForward = pageDepth >= previousPageDepth
-    SideEffect { previousPageDepth = pageDepth }
     val pageStates = rememberSaveableStateHolder()
     // Page keys that have already staggered in this Settings session.
     // A page revealed by back recomposes from scratch; without this it
@@ -344,58 +336,24 @@ fun SettingsContent(
                 AppTopBar(
                     windowInsets = WindowInsets.statusBars,
                     title = {
-                        AppAnimatedContent(
-                            targetState = Triple(
+                        // No title animation: the page title swaps
+                        // instantly, so the tile title and the top-bar
+                        // title never overlap while a page opens.
+                        if (page == SettingsPage.Home) {
+                            AppBarSyncTitle(
+                                idleTitle = title,
+                                sync = when {
+                                    state.loading && profile == null -> AppSyncStatus.Connecting
+                                    state.loading -> AppSyncStatus.Syncing
+                                    else -> AppSyncStatus.Hidden
+                                },
+                            )
+                        } else {
+                            Text(
                                 title,
-                                page == SettingsPage.Home,
-                                settingsPageKey(page),
-                            ),
-                            // The new title enters opaque, morphing by
-                            // scale on the navigation spring while the
-                            // shared bounds carry it between tile and
-                            // top bar; it never dips invisible. The old
-                            // title fades out fast instead of staying
-                            // opaque under the new one and popping away
-                            // when the spring settles.
-                            transitionSpec = {
-                                if (motion) {
-                                    scaleIn(navSpringSpec(), initialScale = 0.85f) togetherWith
-                                        fadeOut(tween(90)) +
-                                        scaleOut(navSpringSpec(), targetScale = 0.85f)
-                                } else {
-                                    scaleIn(snap(), initialScale = 1f) togetherWith
-                                        scaleOut(snap(), targetScale = 1f)
-                                }
-                            },
-                            label = "settingsTitle",
-                        ) { (barTitle, home, pageKey) ->
-                            if (home) {
-                                AppBarSyncTitle(
-                                    idleTitle = barTitle,
-                                    sync = when {
-                                        state.loading && profile == null -> AppSyncStatus.Connecting
-                                        state.loading -> AppSyncStatus.Syncing
-                                        else -> AppSyncStatus.Hidden
-                                    },
-                                )
-                            } else {
-                                CompositionLocalProvider(
-                                    LocalNavSharedDepth provides 100,
-                                    LocalNavSharedActive provides
-                                        (pageKey == settingsPageKey(page)),
-                                ) {
-                                    Text(
-                                        barTitle,
-                                        style = MaterialTheme.typography.titleLargeEmphasized,
-                                        maxLines = 1,
-                                        modifier = Modifier.navSharedBounds(
-                                            navSettingsTitleKey(pageKey),
-                                            enterFromShared = pageForward,
-                                            crossFade = false,
-                                        ),
-                                    )
-                                }
-                            }
+                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                maxLines = 1,
+                            )
                         }
                     },
                     navigationIcon = {

@@ -375,7 +375,7 @@
     <string name="dialog_reply_document">Dokument</string>
     <string name="dialog_bot_ok">OK</string>
     <string name="dialog_bot_callback_password">Toto tlačidlo vyžaduje heslo overenia v dvoch krokoch</string>
-    <string name="dialog_bot_switch_inline">Inline režim zatiaľ nie je dostupný</string>
+    <string name="dialog_bot_switch_inline">Inline režim tohto bota sa nepodarilo otvoriť</string>
     <string name="dialog_instant_view">Instant View</string>
     <string name="dialog_instant_view_open">Instant View</string>
     <string name="dialog_instant_view_back">Späť</string>

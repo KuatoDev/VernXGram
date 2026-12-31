@@ -460,6 +460,7 @@ internal fun DialogScreen(
         "inline-switch" -> stringResource(R.string.dialog_bot_switch_inline)
         "callback-password" -> stringResource(R.string.dialog_bot_callback_password)
         "requestcontact" -> stringResource(R.string.dialog_bot_request_contact_failed)
+        "copied" -> stringResource(R.string.dialog_code_copied)
         else -> state.botNotice.takeIf { !state.botAlert }
     }
     LaunchedEffect(botToast) {

@@ -363,7 +363,33 @@ internal fun DialogExecutor.pressBotButton(
 ) {
     when (button.type) {
         ReplyButtonType.Text -> {
-            if (!snapshot().canSendPlain) return
+            val current = snapshot()
+            // Gate before applyDraft: send() returns silently while another
+            // send is in flight, which would lose the draft and still
+            // dismiss a single-use keyboard as if the text had gone out.
+            if (current.sending || button.text.isBlank()) {
+                emit(
+                    Msg.BotNotice(
+                        if (current.sending) {
+                            "FAILED bot-button-send: another message is still sending"
+                        } else {
+                            "FAILED bot-button-send: this button carries no text"
+                        },
+                    ),
+                )
+                return
+            }
+            if (!current.canSendPlain || !current.canSendComposerContent ||
+                current.editing != null || current.pendingAttach.isNotEmpty() ||
+                current.forwardMessage != null
+            ) {
+                emit(
+                    Msg.BotNotice(
+                        "FAILED bot-button-send: sending is not allowed in this chat",
+                    ),
+                )
+                return
+            }
             applyDraft(button.text)
             send()
             if (fromKeyboard) {
@@ -374,40 +400,47 @@ internal fun DialogExecutor.pressBotButton(
             }
         }
 
-        ReplyButtonType.Url -> emit(Msg.BotUrl(button.url))
-        ReplyButtonType.Copy -> emit(Msg.CopyText(button.copyText ?: button.text))
+        // Empty URL goes through BotUrl so the screen shows its named
+        // empty-link failure instead of the click doing nothing.
+        ReplyButtonType.Url -> emit(Msg.BotUrl(button.url.orEmpty()))
+        ReplyButtonType.Copy -> {
+            emit(Msg.CopyText(button.copyText ?: button.text))
+            emit(Msg.BotNotice("copied"))
+        }
         ReplyButtonType.SwitchInline -> {
-            if (!button.samePeer) {
-                emit(Msg.BotNotice("inline-switch"))
-                return
-            }
+            // same_peer only picks the chat in official clients; the
+            // composer inline flow works here either way, so fill it
+            // instead of dead-ending non-same-peer buttons.
             val senderId = snapshot().messages.firstOrNull { it.id.id == messageId }?.senderId
             val cachedUsername = senderId?.let { snapshot().senders[it]?.username }
             work.launch {
-                val username = cachedUsername ?: senderId?.let { id ->
-                    when (val profile = client.getProfile(id)) {
-                        is Outcome.Ok -> {
-                            sessionStore?.upsertProfile(profile.value)
-                            profile.value.username
-                        }
+                withBotButtonBusy(messageId, buttonIndex) {
+                    val username = cachedUsername ?: senderId?.let { id ->
+                        when (val profile = client.getProfile(id)) {
+                            is Outcome.Ok -> {
+                                sessionStore?.upsertProfile(profile.value)
+                                profile.value.username
+                            }
 
-                        is Outcome.Err -> null
+                            is Outcome.Err -> null
+                        }
                     }
+                    if (username.isNullOrBlank()) {
+                        emit(Msg.BotNotice("inline-switch"))
+                        return@withBotButtonBusy
+                    }
+                    val query = button.query.orEmpty()
+                    applyDraft("@$username${query.takeIf { it.isNotBlank() }?.let { " $it" } ?: " "}")
                 }
-                if (username.isNullOrBlank()) {
-                    emit(Msg.BotNotice("inline-switch"))
-                    return@launch
-                }
-                val query = button.query.orEmpty()
-                applyDraft("@$username${query.takeIf { it.isNotBlank() }?.let { " $it" } ?: " "}")
             }
         }
 
-        ReplyButtonType.User -> emit(Msg.BotUrl(button.url?.let { "tg://user?id=$it" }
-            ?: button.url))
+        ReplyButtonType.User -> emit(
+            Msg.BotUrl(button.url?.takeIf { it.isNotBlank() }?.let { "tg://user?id=$it" }.orEmpty()),
+        )
 
         ReplyButtonType.Disabled -> Unit
-        ReplyButtonType.RequestContact -> requestOwnContact()
+        ReplyButtonType.RequestContact -> requestOwnContact(messageId, buttonIndex)
         ReplyButtonType.WebApp -> {
             // Inline web_app buttons use messages.requestWebView; keyboard
             // web_app buttons are the simple WebView (no sendData reply
@@ -416,33 +449,35 @@ internal fun DialogExecutor.pressBotButton(
                 ?: chatId.value
             val mode = if (fromKeyboard) "simple" else "webview"
             work.launch {
-                when (val result = client.requestBotWebView(
-                    chatId.value, botId, mode, button.url.orEmpty(), "", "", "android",
-                )) {
-                    is Outcome.Ok -> {
-                        if (result.value.url.isBlank()) {
-                            emit(
-                                Msg.BotNotice(
-                                    "FAILED webview-url: server returned an empty " +
-                                        "WebView URL",
-                                ),
-                            )
-                        } else {
-                            emit(
-                                Msg.BotWebApp(
-                                    id.vern.zetagram.feature.dialog.BotWebAppSession(
-                                        url = result.value.url,
-                                        botId = id.vern.zetagram.core.models.PeerId(botId),
-                                        buttonText = button.text,
-                                        queryId = result.value.queryId,
-                                        fullsize = result.value.fullsize,
+                withBotButtonBusy(messageId, buttonIndex) {
+                    when (val result = client.requestBotWebView(
+                        chatId.value, botId, mode, button.url.orEmpty(), "", "", "android",
+                    )) {
+                        is Outcome.Ok -> {
+                            if (result.value.url.isBlank()) {
+                                emit(
+                                    Msg.BotNotice(
+                                        "FAILED webview-url: server returned an empty " +
+                                            "WebView URL",
                                     ),
-                                ),
-                            )
+                                )
+                            } else {
+                                emit(
+                                    Msg.BotWebApp(
+                                        id.vern.zetagram.feature.dialog.BotWebAppSession(
+                                            url = result.value.url,
+                                            botId = id.vern.zetagram.core.models.PeerId(botId),
+                                            buttonText = button.text,
+                                            queryId = result.value.queryId,
+                                            fullsize = result.value.fullsize,
+                                        ),
+                                    ),
+                                )
+                            }
                         }
-                    }
 
-                    is Outcome.Err -> handleError(result.telegramError, false)
+                        is Outcome.Err -> handleError(result.telegramError, false)
+                    }
                 }
             }
         }
@@ -468,121 +503,127 @@ internal fun DialogExecutor.pressBotButton(
                 return
             }
             work.launch {
-                when (val result = client.requestUrlAuth(
-                    chatId.value, messageId, buttonId, button.url.orEmpty(),
-                )) {
-                    is Outcome.Ok -> {
-                        if (result.value.id == "accepted") {
-                            if (result.value.subtitle.isEmpty()) {
+                withBotButtonBusy(messageId, buttonIndex) {
+                    when (val result = client.requestUrlAuth(
+                        chatId.value, messageId, buttonId, button.url.orEmpty(),
+                    )) {
+                        is Outcome.Ok -> {
+                            if (result.value.id == "accepted") {
+                                if (result.value.subtitle.isEmpty()) {
+                                    emit(
+                                        Msg.BotNotice(
+                                            "FAILED login-url: server accepted the login " +
+                                                "but returned an empty URL",
+                                        ),
+                                    )
+                                } else {
+                                    emit(Msg.BotUrl(result.value.subtitle))
+                                }
+                            } else if (result.value.id == "default") {
+                                // urlAuthResultDefault: no auth needed, just open the URL.
+                                if (button.url.isNullOrEmpty()) {
+                                    emit(
+                                        Msg.BotNotice(
+                                            "FAILED login-url: login button has an empty URL",
+                                        ),
+                                    )
+                                } else {
+                                    emit(Msg.BotUrl(button.url))
+                                }
+                            } else {
                                 emit(
-                                    Msg.BotNotice(
-                                        "FAILED login-url: server accepted the login " +
-                                            "but returned an empty URL",
+                                    Msg.BotLogin(
+                                        BotLoginConfirmation(
+                                            messageId = messageId,
+                                            buttonId = buttonId,
+                                            url = button.url.orEmpty(),
+                                            domain = result.value.title,
+                                            requestWriteAccess =
+                                                result.value.extra.contains("write_access=true"),
+                                            requestPhoneNumber =
+                                                result.value.extra.contains("phone=true"),
+                                            requestWallet =
+                                                result.value.extra.contains("wallet=true"),
+                                        ),
                                     ),
                                 )
-                            } else {
-                                emit(Msg.BotUrl(result.value.subtitle))
                             }
-                        } else if (result.value.id == "default") {
-                            // urlAuthResultDefault: no auth needed, just open the URL.
-                            if (button.url.isNullOrEmpty()) {
-                                emit(
-                                    Msg.BotNotice(
-                                        "FAILED login-url: login button has an empty URL",
-                                    ),
-                                )
-                            } else {
-                                emit(Msg.BotUrl(button.url))
-                            }
-                        } else {
-                            emit(
-                                Msg.BotLogin(
-                                    BotLoginConfirmation(
-                                        messageId = messageId,
-                                        buttonId = buttonId,
-                                        url = button.url.orEmpty(),
-                                        domain = result.value.title,
-                                        requestWriteAccess =
-                                            result.value.extra.contains("write_access=true"),
-                                        requestPhoneNumber =
-                                            result.value.extra.contains("phone=true"),
-                                        requestWallet =
-                                            result.value.extra.contains("wallet=true"),
-                                    ),
-                                ),
-                            )
                         }
-                    }
 
-                    is Outcome.Err -> handleError(result.telegramError, false)
+                        is Outcome.Err -> handleError(result.telegramError, false)
+                    }
                 }
             }
         }
 
         ReplyButtonType.Game -> {
             work.launch {
-                when (val result = client.getGameCallbackUrl(chatId.value, messageId)) {
-                    is Outcome.Ok -> {
-                        if (result.value.subtitle.isNotEmpty()) {
-                            emit(Msg.BotUrl(result.value.subtitle))
-                        } else if (result.value.title.isNotEmpty()) {
-                            emit(Msg.BotNotice(result.value.title))
-                        } else {
-                            emit(
-                                Msg.BotNotice(
-                                    "FAILED game-url: server returned an empty game URL",
-                                ),
-                            )
+                withBotButtonBusy(messageId, buttonIndex) {
+                    when (val result = client.getGameCallbackUrl(chatId.value, messageId)) {
+                        is Outcome.Ok -> {
+                            if (result.value.subtitle.isNotEmpty()) {
+                                emit(Msg.BotUrl(result.value.subtitle))
+                            } else if (result.value.title.isNotEmpty()) {
+                                emit(Msg.BotNotice(result.value.title))
+                            } else {
+                                emit(
+                                    Msg.BotNotice(
+                                        "FAILED game-url: server returned an empty game URL",
+                                    ),
+                                )
+                            }
                         }
-                    }
 
-                    is Outcome.Err -> handleError(result.telegramError, false)
+                        is Outcome.Err -> handleError(result.telegramError, false)
+                    }
                 }
             }
         }
 
         ReplyButtonType.Pay -> {
             work.launch {
-                when (val form = client.getPaymentForm(chatId.value, messageId, "")) {
-                    is Outcome.Ok -> {
-                        val value = form.value
-                        if (value.kind == "star_gift") {
-                            emit(
-                                Msg.BotNotice(
-                                    "FAILED pay-star-gift: a star gift form must not be " +
-                                        "paid as an invoice",
-                                ),
-                            )
-                        } else {
-                            // Stars and provider invoices share one checkout:
-                            // Stars pay with Stars, provider invoices with a
-                            // saved card (2FA SRP) or the provider page.
-                            emit(
-                                Msg.BotPayment(
-                                    BotPaymentConfirmation(
-                                        formId = value.formId,
-                                        messageId = messageId,
-                                        title = value.title,
-                                        total = value.total,
-                                        currency = value.currency,
-                                        kind = value.kind,
-                                        description = value.description,
-                                        prices = value.prices,
-                                        savedCredentials = value.savedCredentials,
-                                        passwordMissing = value.passwordMissing,
-                                        providerUrl = value.url,
-                                        needsName = value.needsName,
-                                        needsPhone = value.needsPhone,
-                                        needsEmail = value.needsEmail,
-                                        needsShipping = value.needsShipping,
-                                        flexible = value.flexible,
+                withBotButtonBusy(messageId, buttonIndex) {
+                    when (val form = client.getPaymentForm(chatId.value, messageId, "")) {
+                        is Outcome.Ok -> {
+                            val value = form.value
+                            if (value.kind == "star_gift") {
+                                emit(
+                                    Msg.BotNotice(
+                                        "FAILED pay-star-gift: a star gift form must not be " +
+                                            "paid as an invoice",
                                     ),
-                                ),
-                            )
+                                )
+                            } else {
+                                // Stars and provider invoices share one checkout:
+                                // Stars pay with Stars, provider invoices with a
+                                // saved card (2FA SRP) or the provider page.
+                                emit(
+                                    Msg.BotPayment(
+                                        BotPaymentConfirmation(
+                                            formId = value.formId,
+                                            messageId = messageId,
+                                            title = value.title,
+                                            total = value.total,
+                                            currency = value.currency,
+                                            kind = value.kind,
+                                            description = value.description,
+                                            prices = value.prices,
+                                            savedCredentials = value.savedCredentials,
+                                            passwordMissing = value.passwordMissing,
+                                            providerUrl = value.url,
+                                            needsName = value.needsName,
+                                            needsPhone = value.needsPhone,
+                                            needsEmail = value.needsEmail,
+                                            needsShipping = value.needsShipping,
+                                            flexible = value.flexible,
+                                        ),
+                                    ),
+                                )
+                            }
                         }
-                    }
 
-                    is Outcome.Err -> handleError(form.telegramError, false)
+                        is Outcome.Err -> handleError(form.telegramError, false)
+                    }
                 }
             }
         }
@@ -601,38 +642,56 @@ internal fun DialogExecutor.pressBotButton(
                 return
             }
             val data = button.dataHex.orEmpty()
-            if (data.isEmpty() || messageId <= 0) return
+            if (data.isEmpty() || messageId <= 0) {
+                emit(
+                    Msg.BotNotice(
+                        "FAILED callback-data: this button carries no callback data",
+                    ),
+                )
+                return
+            }
             work.launch {
-                when (val result = client.getBotCallbackAnswer(chatId, messageId, data)) {
-                    is Outcome.Ok -> {
-                        result.value.url?.let { emit(Msg.BotUrl(it)) }
-                        result.value.message?.let {
-                            emit(Msg.BotNotice(it, alert = result.value.alert))
+                withBotButtonBusy(messageId, buttonIndex) {
+                    when (val result = client.getBotCallbackAnswer(chatId, messageId, data)) {
+                        is Outcome.Ok -> {
+                            result.value.url?.let { emit(Msg.BotUrl(it)) }
+                            result.value.message?.let {
+                                emit(Msg.BotNotice(it, alert = result.value.alert))
+                            }
                         }
-                    }
 
-                    is Outcome.Err -> handleError(result.telegramError, false)
+                        is Outcome.Err -> handleError(result.telegramError, false)
+                    }
                 }
             }
         }
 
-        ReplyButtonType.Other -> Unit
+        ReplyButtonType.Other -> emit(
+            Msg.BotNotice(
+                "FAILED unsupported-button: this bot button type is not supported",
+            ),
+        )
     }
 }
 /** Bot keyboard `request_contact`: resolve the account's own card for a share confirmation. */
-internal fun DialogExecutor.requestOwnContact() {
+internal fun DialogExecutor.requestOwnContact(
+    messageId: Int = -1,
+    buttonIndex: Int = -1,
+) {
     if (!snapshot().canSendPlain) {
         emit(Msg.BotNotice("requestcontact"))
         return
     }
     work.launch {
-        val selfId = sessionStore?.readAuthorizedUserId()
-        val spec = if (selfId == null) null else when (val profile = client.getProfile(selfId)) {
-            is Outcome.Ok -> profile.value.phone?.let { contactSendSpec(profile.value.title, it) }
-            is Outcome.Err -> null
+        withBotButtonBusy(messageId, buttonIndex) {
+            val selfId = sessionStore?.readAuthorizedUserId()
+            val spec = if (selfId == null) null else when (val profile = client.getProfile(selfId)) {
+                is Outcome.Ok -> profile.value.phone?.let { contactSendSpec(profile.value.title, it) }
+                is Outcome.Err -> null
+            }
+            if (spec == null) emit(Msg.BotNotice("requestcontact"))
+            else emit(Msg.ContactRequest(spec))
         }
-        if (spec == null) emit(Msg.BotNotice("requestcontact"))
-        else emit(Msg.ContactRequest(spec))
     }
 }
 

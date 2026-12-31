@@ -2,6 +2,7 @@ package id.vern.zetagram.feature.dialog.ui
 
 import android.content.ClipData
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -109,6 +110,9 @@ import id.vern.zetagram.core.ui.animationsEnabled
 import id.vern.zetagram.core.ui.ifAnimations
 import id.vern.zetagram.core.ui.components.ChatWallpaper
 import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
+import id.vern.zetagram.core.ui.components.LocalNavChatMorphEnabled
+import id.vern.zetagram.core.ui.components.LocalNavMorphWindow
+import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.MediaScrollGate
 import id.vern.zetagram.core.ui.components.MessageListSkeleton
 import id.vern.zetagram.core.ui.components.RegisterBlurOverlayRoot
@@ -278,9 +282,16 @@ internal fun DialogHistoryPane(
     }
     // A bar we already had on the first frame must not slide in again on the next open.
     val pinWasReady = remember { showPinned }
+    // Inside the open/close morph window the avatar/title transform is
+    // the only animation: a pinned bar arriving (or leaving) then, and
+    // the list padding it pushes, change statically instead of sliding
+    // and fading alongside the morph. Inactive covers the closing morph
+    // and the retained pane under the profile.
+    val morphWindow = LocalNavChatMorphEnabled.current &&
+        (LocalNavMorphWindow.current || !LocalNavSharedActive.current)
     val topPadding by appAnimateDpAsState(
         targetValue = if (showPinned) 88.dp else 8.dp,
-        animationSpec = if (pinWasReady) snap() else tween(),
+        animationSpec = if (pinWasReady || morphWindow) snap() else tween(),
         label = "pinned-top-padding",
     )
     Box(
@@ -566,6 +577,8 @@ internal fun DialogHistoryPane(
                             canCreateChecklist = state.canCreateChecklist,
                             checklistMutations = state.checklistMutations,
                             pollVotesInFlight = state.pollVotesInFlight,
+                            botBusyMessageId = state.botBusyMessageId,
+                            botBusyButtonIndex = state.botBusyButtonIndex,
                             showReadStatus = appearance.showReadStatus,
                         )
                     }
@@ -713,13 +726,17 @@ internal fun DialogHistoryPane(
             )
             AppAnimatedVisibility(
                 visible = showPinned,
-                enter = if (pinWasReady) {
+                enter = if (pinWasReady || morphWindow) {
                     EnterTransition.None
                 } else {
                     (fadeIn() + slideInVertically { -it }).ifAnimations(animationsEnabled())
                 },
-                exit = (fadeOut() + slideOutVertically { -it })
-                    .ifAnimations(animationsEnabled()),
+                exit = if (morphWindow) {
+                    ExitTransition.None
+                } else {
+                    (fadeOut() + slideOutVertically { -it })
+                        .ifAnimations(animationsEnabled())
+                },
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = topContentPadding),
             ) {
                 if (pinned != null) {
@@ -854,6 +871,8 @@ private data class HistoryRenderSlice(
     val canCreateChecklist: Boolean,
     val checklistMutations: Set<Int>,
     val pollVotesInFlight: Set<Int>,
+    val botBusyMessageId: Int?,
+    val botBusyButtonIndex: Int,
     val showReadStatus: Boolean,
 ) {
     fun canSummarize(message: Message): Boolean =
@@ -920,6 +939,15 @@ private fun HistoryMessagesLazyList(
     onDeleteIds: (List<Int>) -> Unit,
     onExtraAction: (Message, MessageExtraAction) -> Unit = { _, _ -> },
 ) {
+    // No stagger on the chat room's first appearance: rows fading in
+    // 35ms apart while the avatar/title morph in stacked a second
+    // animation over the whole screen. Appearance and placement stay
+    // off for the morph window (and while this pane is inactive, the
+    // closing morph); the spec returning afterwards does not replay
+    // for rows already placed, and a message arriving later fades and
+    // glides exactly as before.
+    val morphWindow = LocalNavChatMorphEnabled.current &&
+        (LocalNavMorphWindow.current || !LocalNavSharedActive.current)
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -959,7 +987,11 @@ private fun HistoryMessagesLazyList(
                 // stagger runs newest-first and a just-arrived message
                 // leads; rows past the first screenful get no delay, so
                 // scrolling back through history never waits on it.
-                listItemMotion(index = rowIndex),
+                listItemMotion(
+                    index = rowIndex,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ),
             ) {
                 if (newDay) {
                     Box(Modifier.padding(horizontal = 10.dp)) {
@@ -1087,6 +1119,9 @@ private fun HistoryMessagesLazyList(
                                         fromKeyboard = false,
                                         buttonIndex = buttonIndex,
                                     )
+                                },
+                                markupBusyIndex = slice.botBusyButtonIndex.takeIf {
+                                    slice.botBusyMessageId == message.id.id
                                 },
                                 checklistBusy = message.id.id in slice.checklistMutations,
                                 onRemoveChecklistItem = if (slice.canCreateChecklist) {
@@ -1347,6 +1382,11 @@ private fun BoxScope.HistoryScrollFabs(
     val aboveUnread by remember(listState, unreadRow) {
         derivedStateOf { unreadRow != null && listState.firstVisibleItemIndex > unreadRow }
     }
+    // A jump button whose count lands inside the morph window appears
+    // statically; its fade+scale would stack on the avatar/title morph.
+    // Expanded (morph disabled) keeps the old fade+scale.
+    val morphWindow = LocalNavChatMorphEnabled.current &&
+        (LocalNavMorphWindow.current || !LocalNavSharedActive.current)
     // Badges sit on the end corner; the outward offset flips in RTL.
     val badgeOffsetX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) (-8).dp else 8.dp
     Column(
@@ -1357,10 +1397,18 @@ private fun BoxScope.HistoryScrollFabs(
     ) {
         AppAnimatedVisibility(
             visible = unreadReactionsCount > 0,
-            enter = (fadeIn() + scaleIn(initialScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
-            exit = (fadeOut() + scaleOut(targetScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
+            enter = if (morphWindow) {
+                EnterTransition.None
+            } else {
+                (fadeIn() + scaleIn(initialScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
+            exit = if (morphWindow) {
+                ExitTransition.None
+            } else {
+                (fadeOut() + scaleOut(targetScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
         ) {
             Box {
                 SmallFloatingActionButton(
@@ -1388,10 +1436,18 @@ private fun BoxScope.HistoryScrollFabs(
         }
         AppAnimatedVisibility(
             visible = unreadMentionsCount > 0,
-            enter = (fadeIn() + scaleIn(initialScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
-            exit = (fadeOut() + scaleOut(targetScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
+            enter = if (morphWindow) {
+                EnterTransition.None
+            } else {
+                (fadeIn() + scaleIn(initialScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
+            exit = if (morphWindow) {
+                ExitTransition.None
+            } else {
+                (fadeOut() + scaleOut(targetScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
         ) {
             Box {
                 val mentionJump = stringResource(R.string.dialog_jump_mention)
@@ -1423,10 +1479,18 @@ private fun BoxScope.HistoryScrollFabs(
         }
         AppAnimatedVisibility(
             visible = scrolledAway,
-            enter = (fadeIn() + scaleIn(initialScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
-            exit = (fadeOut() + scaleOut(targetScale = 0.82f))
-                .ifAnimations(animationsEnabled()),
+            enter = if (morphWindow) {
+                EnterTransition.None
+            } else {
+                (fadeIn() + scaleIn(initialScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
+            exit = if (morphWindow) {
+                ExitTransition.None
+            } else {
+                (fadeOut() + scaleOut(targetScale = 0.82f))
+                    .ifAnimations(animationsEnabled())
+            },
         ) {
             Box {
                 SmallFloatingActionButton(

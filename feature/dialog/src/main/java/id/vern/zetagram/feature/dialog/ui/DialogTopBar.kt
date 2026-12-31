@@ -70,6 +70,9 @@ import id.vern.zetagram.core.models.displayedChatAction
 import id.vern.zetagram.core.models.peerAvatarCacheKey
 import id.vern.zetagram.core.ui.ForumTopicsViewSettings
 import id.vern.zetagram.core.ui.components.AppSyncStatus
+import id.vern.zetagram.core.ui.components.LocalNavChatMorphEnabled
+import id.vern.zetagram.core.ui.components.LocalNavMorphWindow
+import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.OnlineLeaseExpiry
 import id.vern.zetagram.core.ui.components.PeerAvatar
 import id.vern.zetagram.core.ui.components.PeerPresence
@@ -796,8 +799,19 @@ private fun DialogStatusLine(
             isGroup -> groupLabel
             else -> null
         }
-    val animations = animationsEnabled()
-    val offsetSpec = id.vern.zetagram.core.ui.components.ControlMotion.offset()
+    // A presence change landing inside the open/close morph window
+    // swaps the subtitle statically; its 220/160ms fade (and the typing
+    // slide) would otherwise run alongside the avatar/title morph.
+    val morphWindow = LocalNavChatMorphEnabled.current &&
+        (LocalNavMorphWindow.current || !LocalNavSharedActive.current)
+    val animations = animationsEnabled() && !morphWindow
+    // liveActionTransition only zeroes its fades when disabled; the
+    // slide needs a snap spec of its own inside the window.
+    val offsetSpec = if (morphWindow) {
+        androidx.compose.animation.core.snap()
+    } else {
+        id.vern.zetagram.core.ui.components.ControlMotion.offset()
+    }
     AppAnimatedContent(
         targetState = typing?.action to (typing?.names ?: emptyList()) to fallback,
         transitionSpec = {

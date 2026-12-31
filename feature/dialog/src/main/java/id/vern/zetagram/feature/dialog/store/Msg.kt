@@ -249,6 +249,7 @@ internal sealed interface Msg {
     ) : Msg
 
     data class BotNotice(val text: String?, val alert: Boolean = false) : Msg
+    data class BotButtonBusy(val messageId: Int?, val buttonIndex: Int = -1) : Msg
     data class BotUrl(val value: String?) : Msg
     data class BotPayment(val value: id.vern.zetagram.feature.dialog.BotPaymentConfirmation?) : Msg
     data class BotLogin(val value: id.vern.zetagram.feature.dialog.BotLoginConfirmation?) : Msg

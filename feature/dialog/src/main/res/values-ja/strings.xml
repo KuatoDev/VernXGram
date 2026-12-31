@@ -363,7 +363,7 @@
     <string name="dialog_reply_document">ファイル</string>
     <string name="dialog_bot_ok">OK</string>
     <string name="dialog_bot_callback_password">このボタンには2段階認証のパスワードが必要です</string>
-    <string name="dialog_bot_switch_inline">インラインモードはまだ利用できません</string>
+    <string name="dialog_bot_switch_inline">このボットのインラインモードを開けませんでした</string>
     <string name="dialog_instant_view">インスタントビュー</string>
     <string name="dialog_instant_view_open">インスタントビュー</string>
     <string name="dialog_instant_view_back">戻る</string>

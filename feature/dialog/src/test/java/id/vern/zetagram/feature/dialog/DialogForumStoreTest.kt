@@ -3761,6 +3761,257 @@ class DialogForumStoreTest {
         }
 
     @Test
+    fun botButtonsNeverDeadEndSilently() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val client =
+                FakeClient().apply {
+                    profileUsername = "samplebot"
+                    history = listOf(topicMessage(4).copy(senderId = PeerId(99)))
+                }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup = null,
+                    sessionStore = null,
+                    chatId = PeerId(5),
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            fun press(button: id.vern.zetagram.core.models.ReplyButton) {
+                store.accept(
+                    DialogStore.Intent.BotButton(
+                        messageId = 4,
+                        button = button,
+                        fromKeyboard = false,
+                        buttonIndex = 0,
+                    ),
+                )
+                advanceUntilIdle()
+            }
+            try {
+                // switch_inline without same_peer still fills the composer.
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.SwitchInline,
+                        "Search",
+                        query = "dogs",
+                        samePeer = false,
+                    ),
+                )
+                assertEquals("@samplebot dogs", store.state.draft)
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.Other,
+                        "Mystery",
+                    ),
+                )
+                assertTrue(store.state.botNotice!!.startsWith("FAILED unsupported-button"))
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.Callback,
+                        "Empty",
+                        dataHex = "",
+                    ),
+                )
+                assertTrue(store.state.botNotice!!.startsWith("FAILED callback-data"))
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.Url,
+                        "Open",
+                        url = null,
+                    ),
+                )
+                assertEquals("", store.state.botUrl)
+                press(
+                    id.vern.zetagram.core.models.ReplyButton(
+                        id.vern.zetagram.core.models.ReplyButtonType.Callback,
+                        "Go",
+                        dataHex = "6162",
+                    ),
+                )
+                assertEquals(4 to "6162", client.lastCallback)
+                assertEquals(null, store.state.botBusyMessageId)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
+    fun botTextButtonWhileSendingKeepsDraftAndSingleUseKeyboard() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val keyboard =
+                id.vern.zetagram.core.models.ReplyMarkup(
+                    kind = id.vern.zetagram.core.models.ReplyMarkupKind.Keyboard,
+                    rows =
+                        listOf(
+                            listOf(
+                                id.vern.zetagram.core.models.ReplyButton(
+                                    id.vern.zetagram.core.models.ReplyButtonType.Text,
+                                    "Yes",
+                                ),
+                            ),
+                        ),
+                    singleUse = true,
+                )
+            val client =
+                FakeClient().apply {
+                    profileUsername = "samplebot"
+                    history =
+                        listOf(
+                            topicMessage(4).copy(
+                                senderId = PeerId(99),
+                                replyMarkup = keyboard,
+                            ),
+                        )
+                }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup = null,
+                    sessionStore = null,
+                    chatId = PeerId(5),
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            try {
+                advanceUntilIdle()
+                store.accept(DialogStore.Intent.DraftChanged("keep me"))
+                advanceUntilIdle()
+                store.accept(DialogStore.Intent.Send("first"))
+                assertTrue(store.state.sending)
+                store.accept(
+                    DialogStore.Intent.BotButton(
+                        messageId = 4,
+                        button =
+                            id.vern.zetagram.core.models.ReplyButton(
+                                id.vern.zetagram.core.models.ReplyButtonType.Text,
+                                "Yes",
+                            ),
+                        fromKeyboard = true,
+                        buttonIndex = 0,
+                    ),
+                )
+                assertTrue(
+                    store.state.botNotice!!.startsWith("FAILED bot-button-send"),
+                )
+                assertEquals("keep me", store.state.draft)
+                assertNull(store.state.keyboardDismissedKey)
+                assertTrue(client.sentTexts.isEmpty())
+                advanceUntilIdle()
+                assertEquals(listOf("first"), client.sentTexts)
+            } finally {
+                store.dispose()
+            }
+        }
+
+    @Test
+    fun botCommandAndMenuWebAppFailuresAreNamed() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            // canSendPlain false: the command tap must be named, not silent,
+            // and an empty menu WebApp URL must not open a blank dialog.
+            val client =
+                FakeClient().apply {
+                    profileUsername = "samplebot"
+                    profileAccess =
+                        ChatAccess(
+                            left = false,
+                            canView = true,
+                            canSendPlain = false,
+                            canSendPhotos = false,
+                            canSendPolls = false,
+                            canForward = true,
+                            canDeleteOthers = false,
+                            canManageTopics = false,
+                        )
+                    botMenuButton =
+                        id.vern.zetagram.core.models.CommerceRow(
+                            id = "webapp",
+                            title = "Open",
+                            subtitle = "",
+                            amount = 0,
+                            extra = "",
+                        )
+                    botWebViewUrl = ""
+                }
+            val store =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    client,
+                    warmup = null,
+                    sessionStore = null,
+                    chatId = PeerId(5),
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            try {
+                advanceUntilIdle()
+                assertEquals("Open", store.state.botMenuButtonText)
+                store.accept(DialogStore.Intent.SendBotCommand("start"))
+                advanceUntilIdle()
+                assertTrue(
+                    store.state.botNotice!!.startsWith("FAILED bot-command"),
+                )
+                assertTrue(client.sentTexts.isEmpty())
+                store.accept(DialogStore.Intent.OpenBotMenuWebApp)
+                advanceUntilIdle()
+                assertTrue(
+                    store.state.botNotice!!.startsWith("FAILED webview-url"),
+                )
+                assertNull(store.state.botWebApp)
+                assertNull(store.state.botBusyMessageId)
+            } finally {
+                store.dispose()
+            }
+            // canSendComposerContent false (left the chat) with plain sends
+            // otherwise allowed: same named failure, nothing sent.
+            val leftClient =
+                FakeClient().apply {
+                    profileUsername = "samplebot"
+                    profileAccess =
+                        ChatAccess(
+                            left = true,
+                            canView = true,
+                            canSendPlain = true,
+                            canSendPhotos = true,
+                            canSendPolls = false,
+                            canForward = true,
+                            canDeleteOthers = false,
+                            canManageTopics = false,
+                        )
+                }
+            val leftStore =
+                DialogStoreFactory(
+                    DefaultStoreFactory(),
+                    leftClient,
+                    warmup = null,
+                    sessionStore = null,
+                    chatId = PeerId(5),
+                    seedIsForum = false,
+                    mainContext = dispatcher,
+                    markupContext = dispatcher,
+                ).create()
+            try {
+                advanceUntilIdle()
+                leftStore.accept(DialogStore.Intent.SendBotCommand("start"))
+                advanceUntilIdle()
+                assertTrue(
+                    leftStore.state.botNotice!!.startsWith("FAILED bot-command"),
+                )
+                assertTrue(leftClient.sentTexts.isEmpty())
+            } finally {
+                leftStore.dispose()
+            }
+        }
+
+    @Test
     fun failedOlderPageKeepsPaginationRetryable() =
         runTest {
             val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -9136,6 +9387,26 @@ class DialogForumStoreTest {
         var nextSendId = 200
         var sendGate: CompletableDeferred<Unit>? = null
         var lastCallback: Pair<Int, String>? = null
+        var botMenuButton: id.vern.zetagram.core.models.CommerceRow? = null
+        var botWebViewUrl: String = ""
+
+        override suspend fun getBotMenuButton(
+            botPeerId: Long,
+        ): Outcome<id.vern.zetagram.core.models.CommerceRow> =
+            botMenuButton?.let { Outcome.Ok(it) } ?: Outcome.Err("no menu button")
+
+        override suspend fun requestBotWebView(
+            peerId: Long,
+            botPeerId: Long,
+            mode: String,
+            url: String,
+            startParam: String,
+            appShortName: String,
+            platform: String,
+        ): Outcome<id.vern.zetagram.core.models.BotWebView> =
+            Outcome.Ok(
+                id.vern.zetagram.core.models.BotWebView(botWebViewUrl, null, false),
+            )
         var lastTodoToggle: Triple<Int, List<Int>, List<Int>>? = null
         var history: List<Message> = emptyList()
         var lastUpload: id.vern.zetagram.core.models.UploadItem? = null
