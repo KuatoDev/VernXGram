@@ -41,6 +41,22 @@ internal class MediaApi(
         wallpaper: Wallpaper,
         destPath: String,
     ): Outcome<String> {
+        val first = downloadWallpaperOnce(wallpaper, destPath)
+        // The native lease is tied to the session captured at download start.
+        // If that session rotated mid-download, one fresh attempt captures
+        // the new session instead of leaving the tile in error.
+        return if (first is Outcome.Err && isWallpaperSessionChanged(first.message)) {
+            AppLog.api("wallpaper download", "session changed; retrying")
+            downloadWallpaperOnce(wallpaper, destPath)
+        } else {
+            first
+        }
+    }
+
+    private suspend fun downloadWallpaperOnce(
+        wallpaper: Wallpaper,
+        destPath: String,
+    ): Outcome<String> {
         when (val connected = core.ensureConnected()) {
             is Outcome.Err -> return connected
             is Outcome.Ok -> Unit
@@ -372,3 +388,6 @@ internal class MediaApi(
         }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 }
+
+internal fun isWallpaperSessionChanged(message: String): Boolean =
+    message.contains("session changed", ignoreCase = true)
