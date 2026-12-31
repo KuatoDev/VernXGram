@@ -49,8 +49,10 @@ val LocalNavSharedActive = staticCompositionLocalOf { true }
 /**
  * Length of the chat list <-> chat room morph window. One transition runs
  * exactly one main animation, the avatar/title morph, so everything that
- * would otherwise animate inside the chat room during this window (message
- * stagger, pinned bar, status subtitle) stays static. The screen itself
+ * would otherwise animate inside the chat room (message stagger, pinned
+ * bar, status subtitle) or on the chat list (unread/folder badges, typing
+ * preview, row placement/appearance, folder chips/pill) during this
+ * window stays static. The screen itself
  * slides with the exact same spring as the bounds, so slide and morph are
  * one movement and land together; the root keeps the exiting screen
  * composed for the window so the morph overlay travels over it.
@@ -58,11 +60,13 @@ val LocalNavSharedActive = staticCompositionLocalOf { true }
 const val NAV_MORPH_WINDOW_MILLIS = 550
 
 /**
- * True while the chat room is inside its opening morph window. Provided by
- * the dialog screen for [NAV_MORPH_WINDOW_MILLIS] from its first
- * composition; readers combine it with [LocalNavSharedActive] so the
- * closing morph is covered too. Dynamic, not static: flipping it must
- * recompose only the readers, not the whole chat room.
+ * True while a screen is inside the chat morph window. The dialog screen
+ * provides it for [NAV_MORPH_WINDOW_MILLIS] from its first composition;
+ * the root provides the same window to the compact chat list on both the
+ * Home -> Dialog push and the Dialog -> Home pop. Readers combine it
+ * with [LocalNavSharedActive] so the closing morph is covered too.
+ * Dynamic, not static: flipping it must recompose only the readers, not
+ * the whole screen.
  */
 val LocalNavMorphWindow = compositionLocalOf { false }
 
@@ -75,6 +79,22 @@ val LocalNavMorphWindow = compositionLocalOf { false }
  * buttons all animate as before. Compact provides true.
  */
 val LocalNavChatMorphEnabled = compositionLocalOf { true }
+
+/**
+ * True while the chat room or the chat list sits inside the morph window:
+ * the [NAV_MORPH_WINDOW_MILLIS] the root/dialog provide, or inactive under
+ * the closing morph (the retained list under the chat room, predictive
+ * reveal included, and the retained room under a profile). Animations
+ * that would otherwise run alongside the avatar/title morph read this
+ * and stay static (snap/None) while it holds, then take their old specs
+ * back once it clears; a settled state does not replay when the specs
+ * return. Expanded list-detail never satisfies it: both panes stay
+ * active there and no window is provided, so nothing gates.
+ */
+@Composable
+fun navMorphWindowActive(): Boolean =
+    LocalNavChatMorphEnabled.current &&
+        (LocalNavMorphWindow.current || !LocalNavSharedActive.current)
 
 /**
  * Navigation spring: settles in roughly 400ms (inside the 50-600ms budget)

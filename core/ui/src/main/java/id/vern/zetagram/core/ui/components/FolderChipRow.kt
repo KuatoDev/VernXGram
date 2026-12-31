@@ -1,5 +1,7 @@
 package id.vern.zetagram.core.ui.components
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -125,7 +127,14 @@ fun FolderChipRow(
 ) {
     RecompositionProbe("FolderChipRow")
     val folders = chips.items
-    val animations = animationsEnabled()
+    // Static inside the chat morph window: badge-driven chip widths and
+    // the centering scroll must not move alongside the avatar/title
+    // morph. Animations is an effect key so a centering scroll already
+    // in flight when the morph starts is cancelled into a snap instead
+    // of finishing under it; when the window clears the effect reruns
+    // onto the already-centered chip and does not move it.
+    val morphWindow = navMorphWindowActive()
+    val animations = animationsEnabled() && !morphWindow
     val listState = rememberLazyListState()
     LaunchedEffect(selectedId, folders.size, animations) {
         val index = folders.indexOfFirst { it.id == selectedId }
@@ -161,7 +170,11 @@ fun FolderChipRow(
                 key = { _, folder -> folder.id ?: ALL_CHATS_KEY },
             ) { index, folder ->
                 FolderChip(
-                    modifier = listItemMotion(index = index),
+                    modifier = listItemMotion(
+                        index = index,
+                        animateAppearance = !morphWindow,
+                        animatePlacement = !morphWindow,
+                    ),
                     folder = folder,
                     selected = selectedId == folder.id,
                     onSelect = onSelect,
@@ -171,7 +184,11 @@ fun FolderChipRow(
             if (onManage != null) {
                 item(key = MANAGE_CHIP_KEY) {
                     FilterChip(
-                        modifier = listItemMotion(index = folders.size).semantics {
+                        modifier = listItemMotion(
+                            index = folders.size,
+                            animateAppearance = !morphWindow,
+                            animatePlacement = !morphWindow,
+                        ).semantics {
                             manageContentDescription?.let { contentDescription = it }
                         },
                         selected = false,
@@ -212,7 +229,11 @@ fun FolderFloatingTabBar(
     onLongPress: ((FolderChipItem) -> Unit)? = null,
 ) {
     RecompositionProbe("FolderFloatingTabBar")
-    val animations = animationsEnabled()
+    // Static inside the chat morph window, as on the chip row: the
+    // indicator, the bar size and the centering scroll snap instead of
+    // gliding alongside the avatar/title morph.
+    val morphWindow = navMorphWindowActive()
+    val animations = animationsEnabled() && !morphWindow
     val folders = chips.items
     val barColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val scrollState = rememberScrollState()
@@ -225,7 +246,10 @@ fun FolderFloatingTabBar(
     val indicatorX = remember { Animatable(0f) }
     val indicatorWidth = remember { Animatable(0f) }
     var indicatorPlaced by remember { mutableStateOf(false) }
-    LaunchedEffect(selectedBounds, motionEnabled) {
+    // morphWindow is a key so an indicator glide already in flight when
+    // the morph starts snaps to its bounds instead of finishing under
+    // it; when the window clears it animates to the same bounds.
+    LaunchedEffect(selectedBounds, motionEnabled, morphWindow) {
         val bounds = selectedBounds ?: return@LaunchedEffect
         if (!indicatorPlaced || !animations) {
             indicatorX.snapTo(bounds.x.toFloat())
@@ -244,12 +268,17 @@ fun FolderFloatingTabBar(
         }
     }
     // Keep the selected tab centered, as the chip row did; badge-driven width
-    // changes of an already centered tab do not recenter it.
+    // changes of an already centered tab do not recenter it. Inside the
+    // morph window the guard is bypassed so the snap below lands the tab
+    // centered even when the window cancelled a centering scroll already
+    // in flight; without it the bar stayed frozen off-center.
     var centeredKey by remember { mutableStateOf<Int?>(null) }
     val layoutDirection = LocalLayoutDirection.current
     LaunchedEffect(selectedKey, selectedBounds, viewportWidth, layoutDirection, animations) {
         val bounds = selectedBounds ?: return@LaunchedEffect
-        if (viewportWidth <= 0 || centeredKey == selectedKey) return@LaunchedEffect
+        if (viewportWidth <= 0 || (centeredKey == selectedKey && animations)) {
+            return@LaunchedEffect
+        }
         centeredKey = selectedKey
         val center = bounds.x + bounds.width / 2
         // Scroll values run from the start edge, which is the right edge in RTL.
@@ -396,7 +425,7 @@ private fun FolderTab(
     onBounds: (FolderTabBounds) -> Unit,
 ) {
     RecompositionProbe("FolderTab", folder.id)
-    val animations = animationsEnabled()
+    val animations = animationsEnabled() && !navMorphWindowActive()
     val latestFolder = rememberUpdatedState(folder)
     val latestOnLongPress = rememberUpdatedState(onLongPress)
     val longPress = remember(onLongPress == null) {
@@ -415,7 +444,9 @@ private fun FolderTab(
     Row(
         modifier = Modifier
             .height(44.dp)
-            .animateContentSize(animationSpec = ControlMotion.size())
+            .animateContentSize(
+                animationSpec = if (animations) ControlMotion.size() else snap(),
+            )
             // Bounds are relative to the bar row's content area, inside its
             // padding, so the caller adds barPadding back when drawing the
             // indicator from the wrapping Box's edge.
@@ -463,14 +494,14 @@ private fun FolderTab(
                     spring<IntSize>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
                 )
             } else {
-                fadeIn(snap())
+                EnterTransition.None
             },
             exit = if (animations) {
                 fadeOut(tween(120)) + shrinkHorizontally(
                     spring<IntSize>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
                 )
             } else {
-                fadeOut(snap())
+                ExitTransition.None
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -506,7 +537,7 @@ private fun FolderChip(
     onLongPress: ((FolderChipItem) -> Unit)?,
 ) {
     RecompositionProbe("FolderChip", folder.id)
-    val animations = animationsEnabled()
+    val animations = animationsEnabled() && !navMorphWindowActive()
     val latestFolder = rememberUpdatedState(folder)
     val latestOnLongPress = rememberUpdatedState(onLongPress)
     val longPress = remember(onLongPress == null) {
@@ -528,15 +559,23 @@ private fun FolderChip(
         },
         modifier = modifier
             .controlSelectedScale(selected)
-            .animateContentSize(ControlMotion.size())
+            .animateContentSize(if (animations) ControlMotion.size() else snap())
             .then(longPress),
         leadingIcon = {
             AppAnimatedVisibility(
                 visible = selected,
-                enter = fadeIn(ControlMotion.effects()) +
-                    expandHorizontally(ControlMotion.size()),
-                exit = fadeOut(ControlMotion.effects()) +
-                    shrinkHorizontally(ControlMotion.size()),
+                enter = if (animations) {
+                    fadeIn(ControlMotion.effects()) +
+                        expandHorizontally(ControlMotion.size())
+                } else {
+                    EnterTransition.None
+                },
+                exit = if (animations) {
+                    fadeOut(ControlMotion.effects()) +
+                        shrinkHorizontally(ControlMotion.size())
+                } else {
+                    ExitTransition.None
+                },
             ) {
                 Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
             }

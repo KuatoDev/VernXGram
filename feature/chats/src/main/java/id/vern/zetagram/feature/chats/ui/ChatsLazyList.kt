@@ -54,6 +54,7 @@ import id.vern.zetagram.core.ui.ChatSwipeAction
 import id.vern.zetagram.core.ui.components.MediaScrollGate
 import id.vern.zetagram.core.ui.components.chatListItemMotion
 import id.vern.zetagram.core.ui.components.listItemMotion
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.media.MediaPlaybackHolder
 import id.vern.zetagram.core.ui.media.showsMiniPlayer
 import id.vern.zetagram.core.ui.menu.AppMenuPopup
@@ -186,6 +187,10 @@ internal fun ChatsLazyList(
     onOpenSecretChat: (PeerId) -> Unit = {},
 ) {
     RecompositionProbe("ChatsLazyList")
+    // Chrome/search rows take the same morph gate the chat rows get
+    // inside chatListItemMotion: no placement/appearance animation
+    // alongside the avatar/title morph.
+    val morphWindow = navMorphWindowActive()
     val context = LocalContext.current
     val miniPlayerPad = if (MediaPlaybackHolder.session(context).showsMiniPlayer()) 72.dp else 0.dp
     val paneIds =
@@ -310,7 +315,11 @@ internal fun ChatsLazyList(
                     unmuted = archivedUnmuted,
                     mutedUnread = archivedMuted,
                     onClick = onOpenArchive,
-                    modifier = listItemMotion(index = 0),
+                    modifier = listItemMotion(
+                        index = 0,
+                        animateAppearance = !morphWindow,
+                        animatePlacement = !morphWindow,
+                    ),
                 )
             }
         }
@@ -319,7 +328,11 @@ internal fun ChatsLazyList(
                 LockedChatsRow(
                     sessionUnlocked = lockedSessionUnlocked,
                     onClick = onOpenLockedChats,
-                    modifier = listItemMotion(index = if (showArchiveRow) 1 else 0),
+                    modifier = listItemMotion(
+                        index = if (showArchiveRow) 1 else 0,
+                        animateAppearance = !morphWindow,
+                        animatePlacement = !morphWindow,
+                    ),
                 )
             }
         }
@@ -328,7 +341,13 @@ internal fun ChatsLazyList(
             searchPeople.isNotEmpty() || searchChats.isNotEmpty() || searchMessages.isNotEmpty()
         if (!loading && paneIds.isEmpty() && secretRows.isEmpty() && error == null && !searchBusy && !searchHasRows && (searchError == null || !searching)) {
             item(key = "empty-state", contentType = "chat-chrome") {
-                Box(modifier = listItemMotion(index = 0)) {
+                Box(
+                    modifier = listItemMotion(
+                        index = 0,
+                        animateAppearance = !morphWindow,
+                        animatePlacement = !morphWindow,
+                    ),
+                ) {
                 FolderEmptyState(
                     archive = archive,
                     filtered = homeFolderId != null && !archive,
@@ -450,13 +469,18 @@ internal fun ChatsLazyList(
                     onClick = onLoadMore,
                     enabled = !loadingMore,
                     // Reached by scrolling: no stagger delay.
-                    modifier = listItemMotion(index = 0).fillMaxWidth(),
+                    modifier = listItemMotion(
+                        index = 0,
+                        animateAppearance = !morphWindow,
+                        animatePlacement = !morphWindow,
+                    ).fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.chats_load_more))
                 }
             }
         }
         globalSearchSections(
+            morphWindow = morphWindow,
             query = query,
             localCount = paneIds.size,
             people = searchPeople,

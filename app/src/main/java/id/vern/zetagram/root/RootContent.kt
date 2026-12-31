@@ -110,6 +110,7 @@ import id.vern.zetagram.core.ui.collectWhenActive
 import id.vern.zetagram.core.ui.components.LocalMediaAnimationEnabled
 import id.vern.zetagram.core.ui.components.LocalNavChatPairTransition
 import id.vern.zetagram.core.ui.components.LocalNavChatSlideTranslationPx
+import id.vern.zetagram.core.ui.components.LocalNavMorphWindow
 import id.vern.zetagram.core.ui.components.LocalNavSharedActive
 import id.vern.zetagram.core.ui.components.LocalNavSharedDepth
 import id.vern.zetagram.core.ui.components.NAV_MORPH_WINDOW_MILLIS
@@ -533,13 +534,15 @@ private fun RootPlaybackContent(
             }
             // Both playback bars flip visible exactly on the chat pair
             // push/pop, so their slide+fade ran frame-for-frame with the
-            // avatar/title morph. Detect the flip synchronously in this
-            // composition (an effect would start after the bars already
-            // took their animated specs for the flipped frame) and hold
-            // their enter/exit static for the morph window; after it the
-            // specs are the old ones again, and a settled bar does not
+            // avatar/title morph, and the chat list underneath had no
+            // gate at all: its badges, typing preview, row placement and
+            // folder chips kept animating through the morph. Detect the
+            // flip synchronously in this composition (an effect would
+            // start after they already took their animated specs for the
+            // flipped frame) and hold the window static; after it the
+            // specs are the old ones again, and a settled state does not
             // replay when they return. Expanded never gates: its pair
-            // keeps the old slide, bars included.
+            // keeps the old slide, bars and list included.
             val activeKind = when (currentStack.active.instance) {
                 is RootComponent.Child.Home -> 0
                 is RootComponent.Child.Dialog -> 1
@@ -576,21 +579,21 @@ private fun RootPlaybackContent(
                     morphGate.staticUntilMillis = gateNow + NAV_MORPH_WINDOW_MILLIS
                 }
             }
-            var playbackStaticHeld by remember { mutableStateOf(false) }
-            val playbackStatic = !expanded &&
-                (playbackStaticHeld || gateNow < morphGate.staticUntilMillis)
+            var chatMorphStaticHeld by remember { mutableStateOf(false) }
+            val chatMorphStatic = !expanded &&
+                (chatMorphStaticHeld || gateNow < morphGate.staticUntilMillis)
             SideEffect {
-                if (gateNow < morphGate.staticUntilMillis && !playbackStaticHeld) {
-                    playbackStaticHeld = true
+                if (gateNow < morphGate.staticUntilMillis && !chatMorphStaticHeld) {
+                    chatMorphStaticHeld = true
                 }
             }
-            LaunchedEffect(playbackStaticHeld, morphGate.staticUntilMillis) {
-                if (playbackStaticHeld) {
+            LaunchedEffect(chatMorphStaticHeld, morphGate.staticUntilMillis) {
+                if (chatMorphStaticHeld) {
                     delay(
                         (morphGate.staticUntilMillis -
                             android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L),
                     )
-                    playbackStaticHeld = false
+                    chatMorphStaticHeld = false
                 }
             }
             // Compact chat list stays composed under overlays so Coil thumbs don't restart on back.
@@ -867,7 +870,11 @@ private fun RootPlaybackContent(
                                     } else if (compactHome) {
                                         Box(Modifier.fillMaxSize())
                                     } else {
-                                        homeContent(instance.component, selectedChatId, true)
+                                        CompositionLocalProvider(
+                                            LocalNavMorphWindow provides chatMorphStatic,
+                                        ) {
+                                            homeContent(instance.component, selectedChatId, true)
+                                        }
                                     }
                                 }
 
@@ -956,6 +963,13 @@ private fun RootPlaybackContent(
                                         !homeMediaHeld,
                                     LocalNavSharedDepth provides 0,
                                     LocalNavSharedActive provides !homeCovered,
+                                    // The list's half of the morph gate:
+                                    // static for the window on push and
+                                    // pop; while covered it is inactive,
+                                    // which the readers also treat as
+                                    // static, so the predictive reveal
+                                    // is covered before the pop commits.
+                                    LocalNavMorphWindow provides chatMorphStatic,
                                 ) {
                                     homeContent(home, selectedChatId, !homeCovered)
                                 }
@@ -972,7 +986,7 @@ private fun RootPlaybackContent(
                         }
                         PlaybackBar(
                             visible = recipient == null && currentStack.active.instance !is RootComponent.Child.Dialog && !restoreMiniPlayer,
-                            staticTransitions = playbackStatic,
+                            staticTransitions = chatMorphStatic,
                             onExpand = { restoreMiniPlayer = true },
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
@@ -1033,7 +1047,7 @@ private fun RootPlaybackContent(
             }
             AppAnimatedVisibility(
                 visible = showMessagePlayback,
-                enter = if (playbackStatic) {
+                enter = if (chatMorphStatic) {
                     EnterTransition.None
                 } else {
                     (slideInVertically(
@@ -1041,7 +1055,7 @@ private fun RootPlaybackContent(
                         animationSpec = tween(260, easing = FastOutSlowInEasing),
                     ) + fadeIn(animationSpec = tween(180))).ifAnimations(animationsEnabled())
                 },
-                exit = if (playbackStatic) {
+                exit = if (chatMorphStatic) {
                     ExitTransition.None
                 } else {
                     (slideOutVertically(

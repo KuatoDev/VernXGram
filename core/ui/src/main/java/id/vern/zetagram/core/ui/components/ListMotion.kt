@@ -56,11 +56,14 @@ fun LazyItemScope.listItemMotion(
 
 /**
  * Chat rows: staggered fade-in and spring placement, so a chat jumping to the
- * top on a new message glides instead of teleporting.
+ * top on a new message glides instead of teleporting. Static inside the
+ * chat morph window: a row jumping to the top (or appearing/leaving) on
+ * the push/pop must not glide/fade alongside the avatar/title morph; the
+ * specs return after the window and placed rows do not replay.
  */
 @Composable
 fun LazyItemScope.chatListItemMotion(index: Int = 0): Modifier {
-    val animations = animationsEnabled()
+    val animations = animationsEnabled() && !navMorphWindowActive()
     return Modifier.animateItem(
         fadeInSpec = if (animations) {
             tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))

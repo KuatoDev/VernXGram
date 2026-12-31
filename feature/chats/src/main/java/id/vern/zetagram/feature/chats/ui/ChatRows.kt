@@ -99,6 +99,7 @@ import id.vern.zetagram.core.ui.components.isPeerOnline
 import id.vern.zetagram.core.ui.components.liveActionTransition
 import id.vern.zetagram.core.ui.components.navChatAvatarKey
 import id.vern.zetagram.core.ui.components.navChatTitleKey
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.components.navSharedBounds
 import id.vern.zetagram.core.ui.components.rememberPeerStatusNow
 import id.vern.zetagram.core.ui.components.typingStatusText
@@ -815,8 +816,18 @@ private fun ChatPreviewLine(
         }
         return
     }
-    val animations = animationsEnabled()
-    val offsetSpec = id.vern.zetagram.core.ui.components.ControlMotion.offset()
+    // Static inside the chat morph window: a typing action starting or
+    // ending on the push/pop swaps the preview instantly instead of
+    // sliding/fading alongside the avatar/title morph (the dots park
+    // themselves in TypingDots). liveActionTransition only zeroes its
+    // fades when disabled; the slide needs a snap spec of its own.
+    val morphWindow = navMorphWindowActive()
+    val animations = animationsEnabled() && !morphWindow
+    val offsetSpec = if (morphWindow) {
+        androidx.compose.animation.core.snap()
+    } else {
+        id.vern.zetagram.core.ui.components.ControlMotion.offset()
+    }
     AppAnimatedContent(
         targetState = chat,
         transitionSpec = { liveActionTransition(animations, offsetSpec) },

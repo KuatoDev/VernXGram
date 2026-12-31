@@ -1,5 +1,7 @@
 package id.vern.zetagram.core.ui.components
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
@@ -47,7 +49,11 @@ fun UnreadCountRow(
     unmutedColor: Color? = null,
     mutedColor: Color? = null,
 ) {
-    val animations = animationsEnabled()
+    // Static inside the chat morph window: opening a chat drops its
+    // unread/folder counts in the same frame the avatar/title morph
+    // starts, and a count landing on the pop must not scale/expand
+    // alongside the morph back either.
+    val animations = animationsEnabled() && !navMorphWindowActive()
     val visible = unmuted > 0 || muted > 0
     // Counts drop to zero before the exit runs; keep the last shown pair so
     // the badges fade out with their numbers instead of vanishing first.
@@ -72,7 +78,7 @@ fun UnreadCountRow(
                     spring<IntSize>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
                 )
         } else {
-            fadeIn(snap())
+            EnterTransition.None
         },
         exit = if (animations) {
             fadeOut(tween(120)) + scaleOut(tween(140), targetScale = 0.72f) +
@@ -80,7 +86,7 @@ fun UnreadCountRow(
                     spring<IntSize>(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
                 )
         } else {
-            fadeOut(snap())
+            ExitTransition.None
         },
     ) {
     Row(
@@ -134,7 +140,7 @@ fun UnreadBadge(
     }
     val content = contentColorFor(container).takeIf { it != Color.Unspecified }
         ?: if (muted) scheme.onSurfaceVariant else scheme.onPrimary
-    val animations = animationsEnabled()
+    val animations = animationsEnabled() && !navMorphWindowActive()
     // As in UnreadCountRow: exit runs after count reaches zero, so render
     // the last positive value while leaving instead of rolling down to 0.
     var lastCount by remember { mutableIntStateOf(count) }
@@ -151,10 +157,18 @@ fun UnreadBadge(
                 Modifier.semantics { contentDescription = description }
             },
         ),
-        enter = fadeIn(ControlMotion.effects()) +
-            scaleIn(ControlMotion.morph(), initialScale = 0.72f),
-        exit = fadeOut(ControlMotion.effects()) +
-            scaleOut(ControlMotion.exit(), targetScale = 0.72f),
+        enter = if (animations) {
+            fadeIn(ControlMotion.effects()) +
+                scaleIn(ControlMotion.morph(), initialScale = 0.72f)
+        } else {
+            EnterTransition.None
+        },
+        exit = if (animations) {
+            fadeOut(ControlMotion.effects()) +
+                scaleOut(ControlMotion.exit(), targetScale = 0.72f)
+        } else {
+            ExitTransition.None
+        },
     ) {
         Box(
             modifier = Modifier

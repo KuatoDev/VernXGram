@@ -25,7 +25,8 @@ fun TypingDots(
     spacing: Dp = 2.dp,
 ) {
     val color = if (dotColor == Color.Unspecified) LocalContentColor.current else dotColor
-    val phase: State<Float>? = if (LocalMediaAnimationEnabled.current) {
+    // Static dots inside the chat morph window; they resume after it.
+    val phase: State<Float>? = if (LocalMediaAnimationEnabled.current && !navMorphWindowActive()) {
         rememberInfiniteTransition(label = "TypingDots").animateFloat(
             initialValue = 0f,
             targetValue = 1f,

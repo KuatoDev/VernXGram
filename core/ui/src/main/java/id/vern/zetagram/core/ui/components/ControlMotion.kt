@@ -144,7 +144,8 @@ object ControlMotion {
 fun Modifier.controlSelectedScale(selected: Boolean, selectedScale: Float = 1.04f): Modifier {
     val scale by appAnimateFloatAsState(
         targetValue = if (selected) selectedScale else 1f,
-        animationSpec = ControlMotion.morph(),
+        // Static inside the chat morph window (folder chip, composer send).
+        animationSpec = if (navMorphWindowActive()) snap() else ControlMotion.morph(),
         label = "controlSelectedScale",
     )
     return graphicsLayer {
@@ -199,6 +200,9 @@ fun RollingNumberText(
         else -> 1
     }
     if (previous[0] != value) previous[0] = value
+    // A badge count changing inside the chat morph window lands on its
+    // new digits statically instead of rolling alongside the morph.
+    val morphWindow = navMorphWindowActive()
     val rolling = ControlMotion.rolling<Float>()
     val rollingOffset = ControlMotion.rolling<IntOffset>()
     val size = ControlMotion.size()
@@ -211,11 +215,15 @@ fun RollingNumberText(
                 AppAnimatedContent(
                     targetState = char,
                     transitionSpec = {
-                        (slideInVertically(rollingOffset) { height -> direction * height } +
-                            fadeIn(rolling)) togetherWith
-                            (slideOutVertically(rollingOffset) { height -> -direction * height } +
-                                fadeOut(rolling)) using
-                            SizeTransform(clip = true) { _, _ -> size }
+                        if (morphWindow) {
+                            fadeIn(snap()) togetherWith fadeOut(snap())
+                        } else {
+                            (slideInVertically(rollingOffset) { height -> direction * height } +
+                                fadeIn(rolling)) togetherWith
+                                (slideOutVertically(rollingOffset) { height -> -direction * height } +
+                                    fadeOut(rolling)) using
+                                SizeTransform(clip = true) { _, _ -> size }
+                        }
                     },
                     label = "rollingDigit$index",
                 ) { digit ->

@@ -40,6 +40,8 @@ import id.vern.zetagram.feature.chats.toSearchChat
 import id.vern.zetagram.network.http.MediaRepository
 
 internal fun LazyListScope.globalSearchSections(
+    // Chat morph window: search rows stay static like the chat rows.
+    morphWindow: Boolean,
     query: String,
     localCount: Int,
     people: List<SearchPeer>,
@@ -87,7 +89,11 @@ internal fun LazyListScope.globalSearchSections(
         )
         val listState = rememberLazyListState()
         LazyRow(
-            modifier = listItemMotion(index = 0).fillMaxWidth().horizontalFadingEdges(listState),
+            modifier = listItemMotion(
+                index = 0,
+                animateAppearance = !morphWindow,
+                animatePlacement = !morphWindow,
+            ).fillMaxWidth().horizontalFadingEdges(listState),
             state = listState,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -116,7 +122,11 @@ internal fun LazyListScope.globalSearchSections(
                 peer.toChat().let { if (it.title.isBlank()) it.copy(title = texts.untitled) else it }
             }
             SearchResultRow(
-                modifier = listItemMotion(index = index + 1),
+                modifier = listItemMotion(
+                    index = index + 1,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ),
                 chat = chat,
                 selected = chat.id.value == selectedChatId,
                 selectingRecipient = selectingRecipient,
@@ -149,7 +159,11 @@ internal fun LazyListScope.globalSearchSections(
                 peer.toChat().let { if (it.title.isBlank()) it.copy(title = texts.untitled) else it }
             }
             SearchResultRow(
-                modifier = listItemMotion(index = index + 1),
+                modifier = listItemMotion(
+                    index = index + 1,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ),
                 chat = chat,
                 selected = chat.id.value == selectedChatId,
                 selectingRecipient = selectingRecipient,
@@ -193,7 +207,11 @@ internal fun LazyListScope.globalSearchSections(
                 { _: PeerId -> onOpenMessage(message) }
             }
             SearchResultRow(
-                modifier = listItemMotion(index = index + 1),
+                modifier = listItemMotion(
+                    index = index + 1,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ),
                 chat = chat,
                 selected = false,
                 selectingRecipient = selectingRecipient,
@@ -216,8 +234,11 @@ internal fun LazyListScope.globalSearchSections(
     if (searchLoading && localCount == 0 && people.isEmpty() && foundChats.isEmpty() && messages.isEmpty()) {
         item(key = "search-loading", contentType = "search-status") {
             Box(
-                modifier = listItemMotion(index = 0)
-                    .fillMaxWidth()
+                modifier = listItemMotion(
+                    index = 0,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ).fillMaxWidth()
                     .padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -228,8 +249,11 @@ internal fun LazyListScope.globalSearchSections(
     if (searchLoadingMore) {
         item(key = "search-loading-more", contentType = "search-status") {
             Box(
-                modifier = listItemMotion(index = 0)
-                    .fillMaxWidth()
+                modifier = listItemMotion(
+                    index = 0,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ).fillMaxWidth()
                     .padding(16.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -240,8 +264,11 @@ internal fun LazyListScope.globalSearchSections(
     if (searchError != null && people.isEmpty() && foundChats.isEmpty() && messages.isEmpty() && localCount == 0) {
         item(key = "search-error", contentType = "search-status") {
             Column(
-                modifier = listItemMotion(index = 0)
-                    .fillMaxWidth()
+                modifier = listItemMotion(
+                    index = 0,
+                    animateAppearance = !morphWindow,
+                    animatePlacement = !morphWindow,
+                ).fillMaxWidth()
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

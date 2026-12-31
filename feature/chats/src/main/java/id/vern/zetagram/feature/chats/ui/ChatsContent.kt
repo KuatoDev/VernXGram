@@ -1,5 +1,7 @@
 package id.vern.zetagram.feature.chats.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -157,6 +159,7 @@ import id.vern.zetagram.core.ui.components.FolderFloatingTabBarHeight
 import id.vern.zetagram.core.ui.components.FolderIconPickerSheet
 import id.vern.zetagram.core.ui.components.SearchField
 import id.vern.zetagram.core.ui.components.UnreadCountRow
+import id.vern.zetagram.core.ui.components.navMorphWindowActive
 import id.vern.zetagram.core.ui.components.isPeerOnline
 import id.vern.zetagram.core.ui.components.toUiMessage
 import id.vern.zetagram.core.ui.media.MediaPlaybackHolder
@@ -1459,23 +1462,26 @@ fun ChatsContent(
                             onDismiss = { lockSetupChat = null },
                         )
                     }
+                    // Static inside the chat morph window: the folder
+                    // bar/pill must not fade/scale alongside the morph
+                    // if its visibility flips on the push/pop.
                     AppAnimatedVisibility(
                         visible = foldersAtBottom && !archive && !searchOpen && showFolderChips,
-                        enter = if (animations) {
+                        enter = if (animations && !navMorphWindowActive()) {
                             fadeIn(tween(200)) + scaleIn(
                                 spring(dampingRatio = 0.8f, stiffness = 450f),
                                 initialScale = 0.92f,
                             )
                         } else {
-                            fadeIn(snap())
+                            EnterTransition.None
                         },
-                        exit = if (animations) {
+                        exit = if (animations && !navMorphWindowActive()) {
                             fadeOut(tween(150)) + scaleOut(
                                 spring(dampingRatio = 0.9f, stiffness = 600f),
                                 targetScale = 0.92f,
                             )
                         } else {
-                            fadeOut(snap())
+                            ExitTransition.None
                         },
                         modifier = Modifier.align(Alignment.BottomCenter),
                     ) {
@@ -2160,7 +2166,9 @@ private fun CompactFolderPill(
     onLongClick: (() -> Unit)?,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val animations = animationsEnabled()
+    // Static inside the chat morph window: badge-driven pill width and
+    // the folder label swap snap instead of animating alongside it.
+    val animations = animationsEnabled() && !navMorphWindowActive()
     // Shadow room inside the animateContentSize bounds, as on the tab
     // bar; the caller compensates its outer padding by the same 12.dp.
     Box(
