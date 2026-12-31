@@ -8,6 +8,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -16,6 +18,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /**
  * Fades the top and bottom ends of a vertically scrolling list into
@@ -127,31 +131,60 @@ private fun Modifier.fadingEdges(
         val firstFadeStart = (insetFraction - fraction).coerceAtLeast(0f)
         val firstFadeEnd = (insetFraction + fraction).coerceAtMost(1f - fraction)
             .coerceAtLeast(firstFadeStart)
-        // One brush per combination of faded visual ends, built once per
-        // size; the draw phase picks between them as the ends are reached.
-        val brushes = if (fraction <= 0f) {
+        // One brush per visual end, built once per size. The mask is
+        // opaque everywhere except inside the two fade strips, so the
+        // DstIn blend only ever runs over those strips: blending a
+        // full-screen gradient rect made every scroll frame pay a
+        // full-screen fragment pass for a 24.dp edge effect. The alpha
+        // profile inside each strip is the old full-rect gradient's,
+        // unchanged.
+        val firstBrush = if (fraction <= 0f) {
             null
+        } else if (vertical) {
+            Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to Color.Transparent,
+                    (firstFadeStart / firstFadeEnd).coerceIn(0f, 1f) to Color.Transparent,
+                    1f to Color.Black,
+                ),
+                startY = 0f,
+                endY = firstFadeEnd * extent,
+            )
         } else {
-            Array(4) { combination ->
-                val fadeFirst = combination and 1 != 0
-                val fadeSecond = combination and 2 != 0
-                val stops = arrayOf(
-                    0f to if (fadeFirst) Color.Transparent else Color.Black,
-                    firstFadeStart to if (fadeFirst) Color.Transparent else Color.Black,
-                    firstFadeEnd to Color.Black,
-                    1f - fraction to Color.Black,
-                    1f to if (fadeSecond) Color.Transparent else Color.Black,
-                )
-                if (vertical) {
-                    Brush.verticalGradient(*stops)
-                } else {
-                    Brush.horizontalGradient(*stops)
-                }
-            }
+            Brush.horizontalGradient(
+                colorStops = arrayOf(
+                    0f to Color.Transparent,
+                    (firstFadeStart / firstFadeEnd).coerceIn(0f, 1f) to Color.Transparent,
+                    1f to Color.Black,
+                ),
+                startX = 0f,
+                endX = firstFadeEnd * extent,
+            )
+        }
+        val secondBrush = if (fraction <= 0f) {
+            null
+        } else if (vertical) {
+            Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to Color.Black,
+                    1f to Color.Transparent,
+                ),
+                startY = (1f - fraction) * extent,
+                endY = extent,
+            )
+        } else {
+            Brush.horizontalGradient(
+                colorStops = arrayOf(
+                    0f to Color.Black,
+                    1f to Color.Transparent,
+                ),
+                startX = (1f - fraction) * extent,
+                endX = extent,
+            )
         }
         onDrawWithContent {
             drawContent()
-            if (brushes != null) {
+            if (firstBrush != null && secondBrush != null) {
                 // Backward is toward the start of the content, forward
                 // toward its end; reverse layout and RTL move which
                 // visual edge each of those is.
@@ -170,9 +203,42 @@ private fun Modifier.fadingEdges(
                 } else {
                     state.canScrollBackward
                 }
-                if (fadeFirst || fadeSecond) {
-                    val combination = (if (fadeFirst) 1 else 0) or (if (fadeSecond) 2 else 0)
-                    drawRect(brush = brushes[combination], blendMode = BlendMode.DstIn)
+                // Snap each strip's inner edge to a whole pixel. A
+                // fractional edge antialiases the rect, partially
+                // masking the pixel row where the gradient is already
+                // opaque and leaving a 1px seam. Snapping extends the
+                // strip by under a pixel into the brush's clamped
+                // opaque region, so the fade profile is unchanged.
+                if (fadeFirst) {
+                    val strip = ceil(firstFadeEnd * extent)
+                    drawRect(
+                        brush = firstBrush,
+                        topLeft = Offset.Zero,
+                        size = if (vertical) {
+                            Size(size.width, strip)
+                        } else {
+                            Size(strip, size.height)
+                        },
+                        blendMode = BlendMode.DstIn,
+                    )
+                }
+                if (fadeSecond) {
+                    val start = floor(extent - fraction * extent)
+                    val strip = extent - start
+                    drawRect(
+                        brush = secondBrush,
+                        topLeft = if (vertical) {
+                            Offset(0f, start)
+                        } else {
+                            Offset(start, 0f)
+                        },
+                        size = if (vertical) {
+                            Size(size.width, strip)
+                        } else {
+                            Size(strip, size.height)
+                        },
+                        blendMode = BlendMode.DstIn,
+                    )
                 }
             }
         }

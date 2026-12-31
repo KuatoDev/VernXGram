@@ -44,7 +44,7 @@ import androidx.compose.ui.graphics.graphicsLayer
  * added or removed conditionally, which is what left lookahead delegates
  * unmeasured in earlier crashes.
  */
-val LocalNavSharedActive = staticCompositionLocalOf { true }
+val LocalNavSharedActive = compositionLocalOf { true }
 
 /**
  * Length of the chat list <-> chat room morph window. One transition runs

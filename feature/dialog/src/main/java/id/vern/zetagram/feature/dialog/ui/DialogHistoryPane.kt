@@ -191,8 +191,15 @@ internal fun DialogHistoryPane(
     val state = remember(state, displayMessages) {
         if (displayMessages === state.messages) state else state.copy(messages = displayMessages)
     }
+    // The cache window is composed on the first frame, inside the
+    // open morph: 1000.dp each way meant roughly four viewports of
+    // heavy bubbles (markup, media effects, flows) composing and
+    // recomposing while the screen slid, which dropped frames the
+    // morph alone never would. Ahead still prefetches about half a
+    // screen of older history for scrolling (media lookahead is
+    // 35% of the viewport), behind covers the return direction.
     val listState = rememberLazyListState(
-        cacheWindow = LazyLayoutCacheWindow(ahead = 1000.dp, behind = 1000.dp),
+        cacheWindow = LazyLayoutCacheWindow(ahead = 360.dp, behind = 180.dp),
     )
     var lastScrolledAnchorRequest by rememberSaveable(state.chatId.value) {
         mutableStateOf<String?>(
@@ -335,8 +342,15 @@ internal fun DialogHistoryPane(
             CompositionLocalProvider(
                 LocalDialogMedia provides component.mediaRepository,
                 LocalMessageTimeConfig provides timeConfig,
+                // Looping media (video, gif, animated sticker and
+                // custom emoji) parks during the morph window like
+                // every other in-room animation: starting decoders
+                // and frame loops on the open/close frames stacked
+                // work on the one avatar/title morph. It starts
+                // when the window clears; expanded never gates.
                 LocalMediaAnimationEnabled provides
-                    (LocalMediaAnimationEnabled.current && state.composerPanel != ComposerPanels.EMOJI),
+                    (LocalMediaAnimationEnabled.current && !morphWindow &&
+                        state.composerPanel != ComposerPanels.EMOJI),
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     val listScope = rememberCoroutineScope()

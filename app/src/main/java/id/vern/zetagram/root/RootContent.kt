@@ -1114,15 +1114,11 @@ private class ChatPairPredictiveBackAnimatable(
 ) : PredictiveBackAnimatable {
     private val progress = Animatable(if (motion) initialBackEvent.progress else 0f)
 
-    override val exitModifier: Modifier
-        get() {
-            // Read during composition so progress changes recompose the
-            // animation item with a fresh layer.
-            val current = progress.value
-            return Modifier.graphicsLayer {
-                translationX = size.width * current * direction
-            }
-        }
+    override val exitModifier: Modifier = Modifier.graphicsLayer {
+        // Read inside the layer block so progress changes only
+        // invalidate the layer, never recompose the animation item.
+        translationX = size.width * progress.value * direction
+    }
 
     override val enterModifier: Modifier = Modifier
 

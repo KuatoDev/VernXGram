@@ -60,12 +60,19 @@ fun LazyItemScope.listItemMotion(
  * chat morph window: a row jumping to the top (or appearing/leaving) on
  * the push/pop must not glide/fade alongside the avatar/title morph; the
  * specs return after the window and placed rows do not replay.
+ *
+ * The fade-in belongs to the first screenful only, the same rows the
+ * stagger delay covers. A row past that cap enters because the user
+ * scrolled to it; fading it in over 300ms kept several rows
+ * semi-transparent with an alpha layer each for the whole fling, which
+ * read as stutter against a list whose rows arrive solid. Placement
+ * still springs at any index, so a chat jumping to the top glides.
  */
 @Composable
 fun LazyItemScope.chatListItemMotion(index: Int = 0): Modifier {
     val animations = animationsEnabled() && !navMorphWindowActive()
     return Modifier.animateItem(
-        fadeInSpec = if (animations) {
+        fadeInSpec = if (animations && index in 0..8) {
             tween(durationMillis = 300, delayMillis = listStaggerDelayMillis(index))
         } else {
             null
