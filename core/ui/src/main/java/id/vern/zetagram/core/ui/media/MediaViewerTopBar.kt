@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,11 +36,16 @@ internal fun MediaTopBar(
     counter: String?,
     onClose: () -> Unit,
     hdr: Boolean = false,
+    backdropOrigin: Offset? = null,
+    backdropRevision: Int = 0,
     menu: @Composable () -> Unit = {},
 ) {
     val hasTitle = title.isNotBlank()
     val hasDate = date.isNotBlank()
-    AppTopBarSurface {
+    AppTopBarSurface(
+        backdropOrigin = backdropOrigin,
+        backdropRevision = backdropRevision,
+    ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

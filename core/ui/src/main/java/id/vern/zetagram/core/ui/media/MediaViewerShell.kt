@@ -81,7 +81,7 @@ import id.vern.zetagram.core.ui.components.LocalTopBarBackdropLayer
 /** Chrome auto-hide delay, per the Telegram convention. */
 private const val CHROME_HIDE_MILLIS = 3_000L
 
-/** The bottom bar blurs its backdrop at 16.dp, so a small source is enough. */
+/** The bars blur their backdrop at 16.dp, so a small source is enough. */
 private const val BACKDROP_MAX_PX = 320
 private const val BACKDROP_CAPTURE_ATTEMPTS = 8
 private const val BACKDROP_CAPTURE_RETRY_MILLIS = 500L
@@ -250,15 +250,15 @@ fun MediaViewerShell(
         animationSpec = if (dragging) snap() else MediaMotion.spatial(motion),
         label = "dragSettle",
     )
-    val mediaLayer = rememberGraphicsLayer()
     var mediaPosition by remember { mutableStateOf(Offset.Zero) }
-    // The bottom bar cannot sample the pager recording: the photo page is an
+    // Neither bar can sample a pager recording: the photo page is an
     // ImageView and the video page a SurfaceView, and AndroidView content is
     // not drawn into a GraphicsLayer, so that recording is transparent where
-    // the media is and the bar showed the sharp media through its container
-    // tint. The bottom bar samples its own layer instead: the viewer
-    // background with a real image of the current item fitted exactly where
-    // the media sits, recorded below and blurred by the same AppTopBarSurface.
+    // the media is and a bar over it shows the sharp media through its
+    // container tint, clear instead of frosted. The top and bottom bars
+    // sample their own layer instead: the viewer background with a real
+    // image of the current item fitted exactly where the media sits,
+    // recorded below and blurred by the same AppTopBarSurface.
     // The image comes from the poster when there is one, else from the local
     // media file itself, else from one captured frame of a streamed video;
     // stopping at the poster left every item without one over a flat layer.
@@ -331,7 +331,7 @@ fun MediaViewerShell(
                 alpha = 1f - (settledDrag.absoluteValue / rootHeight * 0.45f).coerceIn(0f, 0.45f)
             },
     ) {
-        // Records the bottom bar's backdrop and paints nothing itself: the
+        // Records both bars' backdrop and paints nothing itself: the
         // viewer background (the letterbox around the media) plus the
         // current item's backdrop image fitted and centered like the media
         // page. Until a source above produces that image the layer is the
@@ -376,13 +376,7 @@ fun MediaViewerShell(
             key = { page -> album.items[page].id },
             modifier = Modifier
                 .fillMaxSize()
-                .onGloballyPositioned { mediaPosition = it.positionInWindow() }
-                .drawWithContent {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        mediaLayer.record { this@drawWithContent.drawContent() }
-                    }
-                    drawContent()
-                },
+                .onGloballyPositioned { mediaPosition = it.positionInWindow() },
         ) { page ->
             val item = album.items.getOrNull(page) ?: return@HorizontalPager
             val active = page == currentIndex
@@ -457,7 +451,7 @@ fun MediaViewerShell(
             exit = fadeOut(chromeEffects) + slideOutVertically(chromeSpatial) { -it / 6 },
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            CompositionLocalProvider(LocalTopBarBackdropLayer provides mediaLayer) {
+            CompositionLocalProvider(LocalTopBarBackdropLayer provides bottomBackdropLayer) {
             MediaTopBar(
                 title = headerTitle ?: current.senderName.orEmpty(),
                 date = current.dateLabel.orEmpty(),
@@ -466,6 +460,8 @@ fun MediaViewerShell(
                 } else null,
                 onClose = dismiss,
                 hdr = current.hdr != MediaHdr.None,
+                backdropOrigin = mediaPosition,
+                backdropRevision = bottomBackdropRevision,
                 menu = {
                     MediaViewerOverflow(
                         item = current, actions = actions, session = session, chatKey = chatKey,
@@ -699,7 +695,7 @@ private fun pageLabel(
 }
 
 /**
- * The bottom bar's blur source from files: the poster when it decodes as an
+ * The bars' blur source from files: the poster when it decodes as an
  * image, else the local media file itself (a photo decoded small, a video
  * frame), else the preview file when that file is the video. Spoiler items
  * only ever produce the 12x12 spoiler blur. Null when no file yields an
