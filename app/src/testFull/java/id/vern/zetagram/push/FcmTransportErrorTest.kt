@@ -93,15 +93,11 @@ class FcmTransportErrorTest {
                     ),
                 ),
                 FcmResetStepFailure(
-                    "refresh Firebase installation auth token",
+                    "delete FCM token",
                     installationsError(
                         FirebaseInstallationsException.Status.TOO_MANY_REQUESTS,
                         "too many requests",
                     ),
-                ),
-                FcmResetStepFailure(
-                    "delete FCM token",
-                    TimeoutException("delete FCM token did not complete within 15000ms"),
                 ),
             )
         assertTrue(FcmTransport.resetFailuresRetryable(failures))
@@ -112,15 +108,10 @@ class FcmTransportErrorTest {
         val status = fcmTokenFailureStatus(combined)
         assertTrue(status.contains("FIS_AUTH_ERROR installation reset failed"))
         assertTrue(status.contains("delete Firebase installation failed"))
-        assertTrue(status.contains("refresh Firebase installation auth token failed"))
         assertTrue(status.contains("delete FCM token failed"))
         assertTrue(status.contains("FirebaseInstallationsException(UNAVAILABLE)"))
         assertTrue(status.contains("FirebaseInstallationsException(TOO_MANY_REQUESTS)"))
-        assertTrue(
-            status.contains(
-                "TimeoutException: delete FCM token did not complete within 15000ms",
-            ),
-        )
+        assertTrue(status.contains("too many requests"))
     }
 
     @Test
@@ -147,15 +138,11 @@ class FcmTransportErrorTest {
                     ),
                 ),
                 FcmResetStepFailure(
-                    "refresh Firebase installation auth token",
+                    "delete FCM token",
                     installationsError(
                         FirebaseInstallationsException.Status.BAD_CONFIG,
                         "bad config",
                     ),
-                ),
-                FcmResetStepFailure(
-                    "delete FCM token",
-                    IOException("FIS_AUTH_ERROR"),
                 ),
             )
         assertFalse(FcmTransport.resetFailuresRetryable(failures))

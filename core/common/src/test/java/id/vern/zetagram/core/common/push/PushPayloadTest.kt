@@ -175,12 +175,12 @@ class PushPayloadTest {
         // never an obfuscated class name.
         val resetFailure = java.io.IOException(
             "FIS_AUTH_ERROR installation reset failed: " +
-                "refresh Firebase installation auth token failed",
+                "delete Firebase installation failed",
             installationsUnavailable,
         )
         assertEquals(
             "fcm token unavailable: IOException: FIS_AUTH_ERROR installation " +
-                "reset failed: refresh Firebase installation auth token failed " +
+                "reset failed: delete Firebase installation failed " +
                 "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
                 "Installations Service is unavailable. Please try again later.",
             fcmTokenFailureStatus(resetFailure),
@@ -252,6 +252,79 @@ class PushPayloadTest {
         assertEquals(
             "push registration failed: IllegalStateException: channels broken",
             pushRegistrationFailureStatus(IllegalStateException("channels broken")),
+        )
+    }
+
+    @Test
+    fun installationDeleteCooldownAndResetStepsNeverRepeatADelete() {
+        val now = 1_700_000_000_000L
+        // No recorded attempt, an elapsed cooldown, and a backwards clock
+        // all allow the delete; inside the cooldown it is refused so a
+        // startup fetch plus manual Retry cannot churn the installation
+        // while Installations answers UNAVAILABLE.
+        assertTrue(fcmInstallationDeleteAllowed(0L, now))
+        assertTrue(
+            fcmInstallationDeleteAllowed(now - FCM_INSTALLATION_DELETE_COOLDOWN_MS, now),
+        )
+        assertTrue(fcmInstallationDeleteAllowed(now + 60_000L, now))
+        assertFalse(fcmInstallationDeleteAllowed(now - 60_000L, now))
+        // A fresh reset runs both steps in order.
+        assertEquals(
+            listOf(FcmResetStep.DeleteInstallation, FcmResetStep.DeleteToken),
+            fcmResetStepsRemaining(
+                installationDeleted = false,
+                tokenDeleted = false,
+                deleteAllowed = true,
+            ),
+        )
+        // The screenshot case: delete succeeded, a later step failed
+        // UNAVAILABLE. The retry must not delete the fresh installation
+        // again; only the unfinished step remains.
+        assertEquals(
+            listOf(FcmResetStep.DeleteToken),
+            fcmResetStepsRemaining(
+                installationDeleted = true,
+                tokenDeleted = false,
+                deleteAllowed = true,
+            ),
+        )
+        assertEquals(
+            listOf(FcmResetStep.DeleteInstallation),
+            fcmResetStepsRemaining(
+                installationDeleted = false,
+                tokenDeleted = true,
+                deleteAllowed = true,
+            ),
+        )
+        assertEquals(
+            emptyList<FcmResetStep>(),
+            fcmResetStepsRemaining(
+                installationDeleted = true,
+                tokenDeleted = true,
+                deleteAllowed = true,
+            ),
+        )
+        // Inside the cooldown only the FCM token clear remains.
+        assertEquals(
+            listOf(FcmResetStep.DeleteToken),
+            fcmResetStepsRemaining(
+                installationDeleted = false,
+                tokenDeleted = false,
+                deleteAllowed = false,
+            ),
+        )
+        assertEquals(
+            "fcm token attempt 1/4 failed: IOException: FIS_AUTH_ERROR; " +
+                "Firebase installation reset was already attempted recently, " +
+                "not deleting it again",
+            fcmTokenResetSkippedStatus(1, 4, java.io.IOException("FIS_AUTH_ERROR")),
+        )
+        val afterRecentReset =
+            fcmAuthErrorAfterRecentReset(java.io.IOException("FIS_AUTH_ERROR"))
+        assertTrue(isFirebaseInstallationsAuthError(afterRecentReset))
+        assertTrue(
+            fcmTokenFailureStatus(afterRecentReset)
+                .contains("already attempted recently; not deleting it again"),
         )
     }
 

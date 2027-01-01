@@ -149,14 +149,62 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
 
 /**
  * Firebase Installations rejected the installation auth token. The caller
- * deletes the installation once per token fetch and retries once; a second
- * FIS_AUTH_ERROR in the same fetch stops with this error named instead of
- * deleting in a loop. The next fetch, including a manual Retry, may reset
- * again: an automatic startup fetch must not spend the only reset.
+ * deletes the installation at most once per token fetch and retries once;
+ * a second FIS_AUTH_ERROR in the same fetch stops with this error named
+ * instead of deleting in a loop. A later fetch may delete again only
+ * after [FCM_INSTALLATION_DELETE_COOLDOWN_MS] since the last delete
+ * attempt, so startup fetches and manual Retry taps cannot churn the
+ * installation while Installations answers UNAVAILABLE.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
+
+/**
+ * Minimum gap between two Firebase installation delete attempts.
+ * Deleting and re-registering an installation is the heaviest
+ * Installations operation; repeating it on every fetch (startup, manual
+ * Retry, one coordinator per account) while the service answers
+ * UNAVAILABLE keeps the installation from ever stabilizing and plausibly
+ * extends the throttling. Inside the gap a FIS_AUTH_ERROR retry clears
+ * only the FCM token and asks Messaging again, which registers against
+ * the installation the recent delete already replaced.
+ */
+const val FCM_INSTALLATION_DELETE_COOLDOWN_MS = 10 * 60_000L
+
+/**
+ * Whether an installation delete may run now, given the last attempt.
+ * Attempts count, not only successes: a delete that keeps failing
+ * UNAVAILABLE across fetches is the same churn, and spacing it out is
+ * what lets the throttling clear. No recorded attempt allows it; a clock
+ * that moved backwards cannot prove the gap elapsed, so it also allows
+ * it instead of blocking resets until wall time catches up.
+ */
+fun fcmInstallationDeleteAllowed(lastDeleteAttemptAtMs: Long, nowMs: Long): Boolean =
+    lastDeleteAttemptAtMs <= 0L ||
+        nowMs < lastDeleteAttemptAtMs ||
+        nowMs - lastDeleteAttemptAtMs >= FCM_INSTALLATION_DELETE_COOLDOWN_MS
+
+/** One step of the FIS_AUTH_ERROR recovery, in execution order. */
+enum class FcmResetStep { DeleteInstallation, DeleteToken }
+
+/**
+ * Reset steps still to run. A step that already succeeded in this fetch
+ * never runs again: re-deleting after a later step failed UNAVAILABLE
+ * destroys the fresh installation the failed step may just have created
+ * server-side, and the next force-refresh then fails the same way. A
+ * delete blocked by the cooldown is likewise left out, leaving only the
+ * FCM token clear.
+ */
+fun fcmResetStepsRemaining(
+    installationDeleted: Boolean,
+    tokenDeleted: Boolean,
+    deleteAllowed: Boolean,
+): List<FcmResetStep> =
+    buildList {
+        if (deleteAllowed && !installationDeleted) add(FcmResetStep.DeleteInstallation)
+        if (!tokenDeleted) add(FcmResetStep.DeleteToken)
+    }
 
 /**
  * One-line error detail naming the deepest cause plus every segment that
@@ -213,6 +261,27 @@ fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): S
 fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
     "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
         "resetting Firebase installation once"
+
+/**
+ * Named status when FIS_AUTH_ERROR recurs inside the delete cooldown: a
+ * delete was already attempted recently, so this fetch clears only the
+ * FCM token and asks Messaging again instead of deleting again.
+ */
+fun fcmTokenResetSkippedStatus(attempt: Int, total: Int, error: Throwable): String =
+    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
+        "Firebase installation reset was already attempted recently, " +
+        "not deleting it again"
+
+/**
+ * Final FIS_AUTH_ERROR after a cooldown-skipped delete, naming why no
+ * second delete ran so the failure does not read as an unattempted reset.
+ */
+fun fcmAuthErrorAfterRecentReset(error: Throwable): java.io.IOException =
+    java.io.IOException(
+        "FIS_AUTH_ERROR (Firebase installation reset already attempted " +
+            "recently; not deleting it again)",
+        error,
+    )
 
 /**
  * Named status for a failed step inside the installation reset. A failed
