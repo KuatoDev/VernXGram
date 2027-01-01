@@ -148,13 +148,16 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
 }
 
 /**
- * Firebase Installations rejected the installation auth token. The caller
- * deletes the installation at most once per token fetch and retries once;
- * a second FIS_AUTH_ERROR in the same fetch stops with this error named
- * instead of deleting in a loop. A later fetch may delete again only
+ * Firebase Installations rejected the installation auth token. Recovery
+ * inside one fetch is bounded by [fcmAuthRecovery]: one installation
+ * reset, then one forced auth-token refresh, then token retries with
+ * backoff inside the attempt budget. A later fetch may delete again only
  * after [FCM_INSTALLATION_DELETE_COOLDOWN_MS] since the last delete
  * attempt, so startup fetches and manual Retry taps cannot churn the
- * installation while Installations answers UNAVAILABLE.
+ * installation while Installations answers UNAVAILABLE; inside that
+ * cooldown the forced refresh is the recovery, because clearing only the
+ * FCM token and asking again reuses the same rejected auth token and
+ * fails identically.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
@@ -166,9 +169,11 @@ fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
  * Installations operation; repeating it on every fetch (startup, manual
  * Retry, one coordinator per account) while the service answers
  * UNAVAILABLE keeps the installation from ever stabilizing and plausibly
- * extends the throttling. Inside the gap a FIS_AUTH_ERROR retry clears
- * only the FCM token and asks Messaging again, which registers against
- * the installation the recent delete already replaced.
+ * extends the throttling. Inside the gap a FIS_AUTH_ERROR retry does not
+ * delete again; it force-refreshes the auth token of the installation
+ * the recent delete already replaced and clears the FCM token, because
+ * asking Messaging again with the same rejected auth token can only fail
+ * the same way.
  */
 const val FCM_INSTALLATION_DELETE_COOLDOWN_MS = 10 * 60_000L
 
@@ -186,23 +191,59 @@ fun fcmInstallationDeleteAllowed(lastDeleteAttemptAtMs: Long, nowMs: Long): Bool
         nowMs - lastDeleteAttemptAtMs >= FCM_INSTALLATION_DELETE_COOLDOWN_MS
 
 /** One step of the FIS_AUTH_ERROR recovery, in execution order. */
-enum class FcmResetStep { DeleteInstallation, DeleteToken }
+enum class FcmResetStep { DeleteInstallation, RefreshAuthToken, DeleteToken }
 
 /**
- * Reset steps still to run. A step that already succeeded in this fetch
- * never runs again: re-deleting after a later step failed UNAVAILABLE
- * destroys the fresh installation the failed step may just have created
- * server-side, and the next force-refresh then fails the same way. A
- * delete blocked by the cooldown is likewise left out, leaving only the
- * FCM token clear.
+ * What one FIS_AUTH_ERROR inside a token fetch does next. The reset runs
+ * first; a FIS_AUTH_ERROR after it means the replacement installation's
+ * cached auth token is the rejected piece, so the auth token is
+ * force-refreshed once instead of deleting again or giving up. A further
+ * FIS_AUTH_ERROR retries the token fetch after backoff, giving the fresh
+ * installation time to settle, until the attempt budget is spent.
+ */
+enum class FcmAuthRecovery {
+    ResetInstallation,
+    RefreshAuthToken,
+    RetryAfterBackoff,
+    GiveUp,
+}
+
+fun fcmAuthRecovery(
+    attempt: Int,
+    totalAttempts: Int,
+    installationResetDone: Boolean,
+    authRefreshDone: Boolean,
+): FcmAuthRecovery =
+    when {
+        attempt >= totalAttempts -> FcmAuthRecovery.GiveUp
+        !installationResetDone -> FcmAuthRecovery.ResetInstallation
+        !authRefreshDone -> FcmAuthRecovery.RefreshAuthToken
+        else -> FcmAuthRecovery.RetryAfterBackoff
+    }
+
+/**
+ * Recovery steps still to run. A step that already succeeded in this
+ * fetch never runs again: re-deleting after a later step failed
+ * UNAVAILABLE destroys the fresh installation the failed step may just
+ * have created server-side, and the next force-refresh then fails the
+ * same way. A delete blocked by the cooldown is likewise left out. The
+ * auth-refresh recovery never deletes the installation; it mints a fresh
+ * auth token for the installation that already replaced the deleted
+ * one, then clears the FCM token so the retry registers against it.
  */
 fun fcmResetStepsRemaining(
     installationDeleted: Boolean,
     tokenDeleted: Boolean,
     deleteAllowed: Boolean,
+    authRefreshPending: Boolean = false,
+    authRefreshed: Boolean = false,
 ): List<FcmResetStep> =
     buildList {
-        if (deleteAllowed && !installationDeleted) add(FcmResetStep.DeleteInstallation)
+        if (authRefreshPending) {
+            if (!authRefreshed) add(FcmResetStep.RefreshAuthToken)
+        } else if (deleteAllowed && !installationDeleted) {
+            add(FcmResetStep.DeleteInstallation)
+        }
         if (!tokenDeleted) add(FcmResetStep.DeleteToken)
     }
 
@@ -271,6 +312,11 @@ fun fcmTokenResetSkippedStatus(attempt: Int, total: Int, error: Throwable): Stri
     "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
         "Firebase installation reset was already attempted recently, " +
         "not deleting it again"
+
+/** Named status while the forced installation auth-token refresh runs. */
+fun fcmTokenAuthRefreshStatus(attempt: Int, total: Int, error: Throwable): String =
+    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
+        "refreshing Firebase installation auth token once"
 
 /**
  * Final FIS_AUTH_ERROR after a cooldown-skipped delete, naming why no

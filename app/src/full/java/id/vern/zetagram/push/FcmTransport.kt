@@ -8,16 +8,19 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.installations.FirebaseInstallationsException
 import com.google.firebase.messaging.FirebaseMessaging
+import id.vern.zetagram.core.common.push.FcmAuthRecovery
 import id.vern.zetagram.core.common.push.FcmInstallationsException
 import id.vern.zetagram.core.common.push.FcmResetStep
 import id.vern.zetagram.core.common.push.FcmTokenResult
 import id.vern.zetagram.core.common.push.acceptsExternalFcmToken
 import id.vern.zetagram.core.common.push.isFcmTokenCurrent
 import id.vern.zetagram.core.common.push.fcmAuthErrorAfterRecentReset
+import id.vern.zetagram.core.common.push.fcmAuthRecovery
 import id.vern.zetagram.core.common.push.fcmInstallationDeleteAllowed
 import id.vern.zetagram.core.common.push.fcmInstallationResetFailureStatus
 import id.vern.zetagram.core.common.push.fcmResetStepsRemaining
 import id.vern.zetagram.core.common.push.fcmTokenAttemptStatus
+import id.vern.zetagram.core.common.push.fcmTokenAuthRefreshStatus
 import id.vern.zetagram.core.common.push.fcmTokenResetSkippedStatus
 import id.vern.zetagram.core.common.push.fcmTokenResetStatus
 import id.vern.zetagram.core.common.push.isFirebaseInstallationsAuthError
@@ -156,7 +159,13 @@ internal object FcmTransport {
      * (UNAVAILABLE, TOO_MANY_REQUESTS) retry with backoff; BAD_CONFIG stops
      * named. FIS_AUTH_ERROR gets one installation reset per fetch, and an
      * installation delete attempt starts a cooldown during which later
-     * fetches clear only the FCM token instead of deleting again. A reset
+     * fetches do not delete again. A FIS_AUTH_ERROR after the reset (the
+     * cooldown case included) force-refreshes the replacement
+     * installation's auth token once and clears the FCM token, because
+     * asking Messaging again with the same rejected auth token fails
+     * identically; a further FIS_AUTH_ERROR retries the token fetch after
+     * backoff inside the attempt budget instead of giving up on the first
+     * post-reset attempt. A reset
      * with any failed step is incomplete: its failures are carried into
      * the attempt status, the token is not asked again until the remaining
      * steps complete (a failed delete token leaves the pre-reset token
@@ -187,6 +196,9 @@ internal object FcmTransport {
         var installationDeleted = false
         var tokenDeleted = false
         var deleteSkippedForCooldown: Boolean? = null
+        var authRefreshPending = false
+        var authRefreshDone = false
+        var authRefreshed = false
 
         // Runs the reset steps that have not succeeded yet in this fetch.
         // Order matters: delete the installation first (deleting the FCM
@@ -203,14 +215,19 @@ internal object FcmTransport {
         // Installations request, and when that request answered
         // UNAVAILABLE the old code refused to ask for the token at all and
         // re-ran the whole reset, deleting the fresh installation the
-        // failed refresh may just have created. A succeeded step therefore
-        // never runs again in this fetch: a failed delete token retries
+        // failed refresh may just have created. The getToken(true) in the
+        // auth-refresh recovery is a different step: it runs only after a
+        // completed reset still answered FIS_AUTH_ERROR, when the cached
+        // auth token itself is the rejected piece. A succeeded step
+        // therefore never runs again in this fetch: a failed delete token retries
         // only the delete token, a failed delete installation only the
         // delete. Every failure is reported through [onStatus] as it
         // happens and returned to the caller; before each step, tasks left
         // running by an earlier timeout must settle, so a late delete
         // cannot remove what this reset just created.
-        suspend fun executeResetSteps(): List<FcmResetStepFailure> {
+        suspend fun executeResetSteps(
+            authRefresh: Boolean = false,
+        ): List<FcmResetStepFailure> {
             if (!resetStarted) {
                 resetStarted = true
                 synchronized(stateLock) {
@@ -230,11 +247,15 @@ internal object FcmTransport {
                         installationDeleted = installationDeleted,
                         tokenDeleted = tokenDeleted,
                         deleteAllowed = deleteSkippedForCooldown != true,
+                        authRefreshPending = authRefresh,
+                        authRefreshed = authRefreshed,
                     )
                 for (step in steps) {
                     val label =
                         when (step) {
                             FcmResetStep.DeleteInstallation -> "delete Firebase installation"
+                            FcmResetStep.RefreshAuthToken ->
+                                "refresh Firebase installation auth token"
                             FcmResetStep.DeleteToken -> "delete FCM token"
                         }
                     if (step == FcmResetStep.DeleteInstallation) {
@@ -250,6 +271,8 @@ internal object FcmTransport {
                                 when (step) {
                                     FcmResetStep.DeleteInstallation ->
                                         awaitTask(installations.delete())
+                                    FcmResetStep.RefreshAuthToken ->
+                                        awaitTask(installations.getToken(true))
                                     FcmResetStep.DeleteToken ->
                                         awaitTask(messaging.deleteToken())
                                 }
@@ -269,6 +292,7 @@ internal object FcmTransport {
                         when (step) {
                             FcmResetStep.DeleteInstallation ->
                                 installationDeleted = true
+                            FcmResetStep.RefreshAuthToken -> authRefreshed = true
                             FcmResetStep.DeleteToken -> tokenDeleted = true
                         }
                     } else {
@@ -303,6 +327,46 @@ internal object FcmTransport {
             return true
         }
 
+        // Runs one auth-refresh pass: force-refresh the replacement
+        // installation's auth token, then clear the FCM token again so the
+        // retry cannot return a token registered with the rejected auth
+        // token. A refresh rejected with FIS_AUTH_ERROR itself proves the
+        // installation the cooldown protected is the bad one, so that one
+        // case deletes it despite the cooldown, once, in this fetch.
+        // Retryable failures keep authRefreshPending for the next attempt;
+        // only the failed steps run again.
+        suspend fun runAuthRefresh() {
+            val failures = executeResetSteps(authRefresh = true)
+            if (failures.isEmpty()) {
+                authRefreshDone = true
+                authRefreshPending = false
+                return
+            }
+            val combined = combineResetFailures(failures)
+            onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS, combined))
+            val refreshRejected =
+                failures.any { failure ->
+                    failure.step == "refresh Firebase installation auth token" &&
+                        isFirebaseInstallationsAuthError(failure.error)
+                }
+            if (refreshRejected &&
+                resetFailuresRetryable(failures) &&
+                deleteSkippedForCooldown == true &&
+                !installationDeleted
+            ) {
+                authRefreshDone = true
+                authRefreshPending = false
+                deleteSkippedForCooldown = false
+                tokenDeleted = false
+                runReset()
+                return
+            }
+            if (!resetFailuresRetryable(failures) || attempt >= TOKEN_ATTEMPTS) {
+                throw combined
+            }
+            delay(TOKEN_RETRY_BACKOFF_MS[attempt - 1])
+        }
+
         while (true) {
             attempt++
             onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS))
@@ -327,6 +391,10 @@ internal object FcmTransport {
                 // already backed off and keeps resetPending for the next
                 // attempt.
                 if (resetPending) continue
+            }
+            if (authRefreshPending) {
+                runAuthRefresh()
+                if (authRefreshPending || resetPending) continue
             }
             val error =
                 try {
@@ -365,28 +433,48 @@ internal object FcmTransport {
                 }
             onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS, error))
             if (isFirebaseInstallationsAuthError(error)) {
-                if (attempt >= TOKEN_ATTEMPTS || installationResetDone) {
-                    throw if (installationResetDone && deleteSkippedForCooldown == true) {
-                        fcmAuthErrorAfterRecentReset(error)
-                    } else {
-                        error
-                    }
-                }
-                if (deleteSkippedForCooldown == null) {
-                    deleteSkippedForCooldown =
-                        !fcmInstallationDeleteAllowed(
-                            lastInstallationDeleteAttemptAt(context),
-                            System.currentTimeMillis(),
+                when (
+                    fcmAuthRecovery(
+                        attempt = attempt,
+                        totalAttempts = TOKEN_ATTEMPTS,
+                        installationResetDone = installationResetDone,
+                        authRefreshDone = authRefreshDone,
+                    )
+                ) {
+                    FcmAuthRecovery.GiveUp ->
+                        throw if (installationResetDone &&
+                            deleteSkippedForCooldown == true
+                        ) {
+                            fcmAuthErrorAfterRecentReset(error)
+                        } else {
+                            error
+                        }
+                    FcmAuthRecovery.ResetInstallation -> {
+                        if (deleteSkippedForCooldown == null) {
+                            deleteSkippedForCooldown =
+                                !fcmInstallationDeleteAllowed(
+                                    lastInstallationDeleteAttemptAt(context),
+                                    System.currentTimeMillis(),
+                                )
+                        }
+                        onStatus(
+                            if (deleteSkippedForCooldown == true) {
+                                fcmTokenResetSkippedStatus(attempt, TOKEN_ATTEMPTS, error)
+                            } else {
+                                fcmTokenResetStatus(attempt, TOKEN_ATTEMPTS, error)
+                            },
                         )
+                        runReset()
+                    }
+                    FcmAuthRecovery.RefreshAuthToken -> {
+                        onStatus(fcmTokenAuthRefreshStatus(attempt, TOKEN_ATTEMPTS, error))
+                        authRefreshPending = true
+                        tokenDeleted = false
+                        runAuthRefresh()
+                    }
+                    FcmAuthRecovery.RetryAfterBackoff ->
+                        delay(TOKEN_RETRY_BACKOFF_MS[attempt - 1])
                 }
-                onStatus(
-                    if (deleteSkippedForCooldown == true) {
-                        fcmTokenResetSkippedStatus(attempt, TOKEN_ATTEMPTS, error)
-                    } else {
-                        fcmTokenResetStatus(attempt, TOKEN_ATTEMPTS, error)
-                    },
-                )
-                runReset()
                 continue
             }
             val staleAfterReset =

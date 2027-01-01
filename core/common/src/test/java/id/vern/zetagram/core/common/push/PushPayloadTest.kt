@@ -329,6 +329,89 @@ class PushPayloadTest {
     }
 
     @Test
+    fun fisAuthRecoveryRefreshesAuthTokenAfterResetInsteadOfGivingUp() {
+        // First FIS_AUTH_ERROR: reset the installation.
+        assertEquals(
+            FcmAuthRecovery.ResetInstallation,
+            fcmAuthRecovery(
+                attempt = 1,
+                totalAttempts = 4,
+                installationResetDone = false,
+                authRefreshDone = false,
+            ),
+        )
+        // FIS_AUTH_ERROR again after the reset, the cooldown screenshot
+        // case included: force-refresh the auth token instead of asking
+        // Messaging again with the same rejected one or giving up.
+        assertEquals(
+            FcmAuthRecovery.RefreshAuthToken,
+            fcmAuthRecovery(
+                attempt = 2,
+                totalAttempts = 4,
+                installationResetDone = true,
+                authRefreshDone = false,
+            ),
+        )
+        // Still rejected after the refresh: retry the token fetch after
+        // backoff while attempts remain, then stop named.
+        assertEquals(
+            FcmAuthRecovery.RetryAfterBackoff,
+            fcmAuthRecovery(
+                attempt = 3,
+                totalAttempts = 4,
+                installationResetDone = true,
+                authRefreshDone = true,
+            ),
+        )
+        assertEquals(
+            FcmAuthRecovery.GiveUp,
+            fcmAuthRecovery(
+                attempt = 4,
+                totalAttempts = 4,
+                installationResetDone = true,
+                authRefreshDone = true,
+            ),
+        )
+        assertEquals(
+            FcmAuthRecovery.GiveUp,
+            fcmAuthRecovery(
+                attempt = 4,
+                totalAttempts = 4,
+                installationResetDone = false,
+                authRefreshDone = false,
+            ),
+        )
+        // The refresh recovery mints a fresh auth token first, then clears
+        // the FCM token; it never deletes the installation, and a step
+        // that already succeeded does not run again on retry.
+        assertEquals(
+            listOf(FcmResetStep.RefreshAuthToken, FcmResetStep.DeleteToken),
+            fcmResetStepsRemaining(
+                installationDeleted = false,
+                tokenDeleted = false,
+                deleteAllowed = false,
+                authRefreshPending = true,
+                authRefreshed = false,
+            ),
+        )
+        assertEquals(
+            listOf(FcmResetStep.DeleteToken),
+            fcmResetStepsRemaining(
+                installationDeleted = true,
+                tokenDeleted = false,
+                deleteAllowed = true,
+                authRefreshPending = true,
+                authRefreshed = true,
+            ),
+        )
+        assertEquals(
+            "fcm token attempt 2/4 failed: IOException: FIS_AUTH_ERROR; " +
+                "refreshing Firebase installation auth token once",
+            fcmTokenAuthRefreshStatus(2, 4, java.io.IOException("FIS_AUTH_ERROR")),
+        )
+    }
+
+    @Test
     fun externalFcmTokenGenerationGuardsRegistration() {
         // First token, no reset yet, currentToken unknown: accepted.
         assertTrue(
