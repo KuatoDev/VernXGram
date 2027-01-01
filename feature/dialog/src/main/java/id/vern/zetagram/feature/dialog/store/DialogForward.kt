@@ -66,7 +66,6 @@ import id.vern.zetagram.feature.dialog.localMediaCacheKey
 import id.vern.zetagram.feature.dialog.localMediaPath
 import id.vern.zetagram.feature.dialog.mergeSenderTags
 import id.vern.zetagram.feature.dialog.nextRetryText
-import id.vern.zetagram.feature.dialog.parseUpdateMessageId
 import id.vern.zetagram.network.bridge.MtprotoClient
 import id.vern.zetagram.network.bridge.MtprotoUpdate
 import kotlin.time.Duration.Companion.milliseconds

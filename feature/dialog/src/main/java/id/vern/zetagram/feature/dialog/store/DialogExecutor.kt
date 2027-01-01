@@ -51,7 +51,6 @@ import id.vern.zetagram.feature.dialog.encodeSenderTags
 import id.vern.zetagram.feature.dialog.forgetEvictedDialogMeta
 import id.vern.zetagram.feature.dialog.historyHasMore
 import id.vern.zetagram.feature.dialog.mergeSenderTags
-import id.vern.zetagram.feature.dialog.parseUpdateMessageId
 import id.vern.zetagram.feature.dialog.pinnedMetaKey
 import id.vern.zetagram.feature.dialog.readOnlyBarAction
 import id.vern.zetagram.feature.dialog.tagsMetaKey
@@ -473,11 +472,11 @@ internal class DialogExecutor(
                         }
                     }
 
+                    is MtprotoUpdate.OutgoingMessageId -> {
+                        bindPendingId(update.randomId, update.messageId)
+                    }
+
                     is MtprotoUpdate.Ignored -> {
-                        parseUpdateMessageId(update.kind)?.let { (randomId, messageId) ->
-                            bindPendingId(randomId, messageId)
-                            return@onEach
-                        }
                         if (state().searchQuery.isBlank() &&
                             (update.kind == "difference_too_long" || update.kind == "channel_difference_too_long:${chatId.value}")
                         ) {

@@ -1,7 +1,6 @@
 package id.vern.zetagram.feature.dialog
 
 import id.vern.zetagram.core.common.telegram.TelegramError
-import id.vern.zetagram.core.models.parseUpdateMessageIdMarker
 import java.io.File
 
 internal const val LOCAL_MEDIA_PREFIX = "local:"
@@ -23,10 +22,6 @@ internal fun releaseAttachCopy(path: String) {
     if (!file.name.startsWith("attach-")) return
     if (file.isFile) file.delete()
 }
-
-/** Native emits `UpdateMessageId:{random_id}:{id}` through the existing Ignored event. */
-internal fun parseUpdateMessageId(kind: String): Pair<Long, Int>? =
-    parseUpdateMessageIdMarker(kind)
 
 /** The row stays pending until `updateMessageID` assigns a positive server id. */
 internal fun staysPendingUntilMessageId(pending: Boolean, messageId: Int): Boolean =

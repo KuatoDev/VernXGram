@@ -8,7 +8,6 @@ import id.vern.zetagram.core.database.SessionMetadataStore
 import id.vern.zetagram.core.database.entity.UpdateCursorEntity
 import id.vern.zetagram.core.models.Chat
 import id.vern.zetagram.core.models.PeerId
-import id.vern.zetagram.core.models.parseUpdateMessageIdMarker
 import id.vern.zetagram.network.bridge.DurableUpdateBatch
 import id.vern.zetagram.network.bridge.DurableUpdateCommit
 import id.vern.zetagram.network.bridge.DurableUpdateSink
@@ -222,11 +221,11 @@ internal class AccountDurableUpdateSink(
                 cache.upsertChats(update.chats)
             }
 
+            is MtprotoUpdate.OutgoingMessageId -> {
+                cache.bindPendingMessageId(update.randomId, update.messageId)
+            }
+
             is MtprotoUpdate.Ignored -> {
-                parseUpdateMessageIdMarker(update.kind)?.let { (randomId, messageId) ->
-                    cache.bindPendingMessageId(randomId, messageId)
-                    return
-                }
                 when {
                     update.kind == "difference_too_long" -> {
                         cache.invalidateCachedHistories()

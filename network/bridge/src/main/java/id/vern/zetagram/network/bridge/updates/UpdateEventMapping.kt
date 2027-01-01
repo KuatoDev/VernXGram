@@ -2,6 +2,7 @@ package id.vern.zetagram.network.bridge.updates
 
 import id.vern.zetagram.core.common.AppLog
 import id.vern.zetagram.core.models.PeerId
+import id.vern.zetagram.core.models.parseUpdateMessageIdMarker
 import id.vern.zetagram.network.bridge.MtprotoUpdate
 import id.vern.zetagram.core.models.SecretIncomingMessage
 import id.vern.zetagram.network.bridge.calls.toModel as toCallModel
@@ -247,8 +248,9 @@ private fun ignoredUpdates(kind: String): List<MtprotoUpdate> {
         }
 
         kind.startsWith("UpdateMessageId:") -> {
-            AppLog.api("updates", "message id mapped")
-            listOf(MtprotoUpdate.Ignored(kind))
+            listOfNotNull(parseUpdateMessageIdMarker(kind)?.let { (randomId, messageId) ->
+                MtprotoUpdate.OutgoingMessageId(randomId, messageId)
+            })
         }
 
         kind.startsWith("unread_mentions_delta:") -> {
