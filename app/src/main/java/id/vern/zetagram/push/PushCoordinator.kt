@@ -48,6 +48,7 @@ import id.vern.zetagram.core.common.push.PushAction
 import id.vern.zetagram.core.common.push.PushChannelKind
 import id.vern.zetagram.core.common.push.PushPayload
 import id.vern.zetagram.core.common.push.PushProviderMode
+import id.vern.zetagram.core.common.push.PushProviderPlan
 import id.vern.zetagram.core.common.push.PushRegistration
 import id.vern.zetagram.core.common.push.PushTransport
 import id.vern.zetagram.core.common.push.PushWakeGate
@@ -806,8 +807,9 @@ class PushCoordinator(
     /** A cancelled or superseded run must not leave a fetching status frozen, nor erase a confirmed one. */
     private fun writeStatusIfInProgress(status: String) {
         val current = store.lastRegister()
-        if (current.isBlank() || current.startsWith("fcm token fetching") ||
-            current.startsWith("fcm token attempt")
+        if (current.isBlank() || current.startsWith("Meminta token FCM") ||
+            current.startsWith("Percobaan token FCM") ||
+            current.startsWith("Pemulihan FCM:")
         ) {
             AppLog.warn("push", status)
             store.setLastRegister(status)
@@ -820,12 +822,15 @@ class PushCoordinator(
             return
         }
         NotificationChannels.ensure(context, folders)
+        val playServices = gmsAvailable()
+        val (firebaseReady, firebaseInitError) = firebaseForPlan(playServices)
         val plan =
             planPushProvider(
                 requested = store.providerMode,
-                playServices = gmsAvailable(),
-                firebaseConfigured = firebaseConfigured(),
+                playServices = playServices,
+                firebaseConfigured = firebaseReady,
                 unifiedPushAvailable = unifiedPushAvailable(),
+                firebaseInitError = firebaseInitError,
             )
         val type = PushTokenType.fromCode(store.tokenType())
         val compatible = when (plan.register) {
@@ -838,6 +843,7 @@ class PushCoordinator(
         try {
             when (plan.register) {
                 PushTransport.Fcm -> {
+                    plan.status?.let { store.setLastRegister(it) }
                     registerFcm(generation, manualRetry)
                 }
 
@@ -870,6 +876,22 @@ class PushCoordinator(
 
     private fun firebaseConfigured(): Boolean = FcmTransport.firebaseConfigured(context)
 
+    /**
+     * Firebase readiness for the provider plan. In Automatic mode with
+     * Play services present, Firebase is actively started before the
+     * plan is decided, not merely checked: a Firebase that was not
+     * started yet must not divert Automatic to UnifiedPush, and a start
+     * that still fails is returned named so the plan can surface it.
+     * Other modes keep their chosen transport untouched.
+     */
+    private fun firebaseForPlan(playServices: Boolean): Pair<Boolean, String?> {
+        if (store.providerMode != PushProviderMode.Auto || !playServices) {
+            return firebaseConfigured() to null
+        }
+        val initError = FcmTransport.tryInitializeFirebase(context)
+        return (initError == null) to initError
+    }
+
     private fun unifiedPushAvailable(): Boolean = runCatching { UnifiedPush.getDistributors(context).isNotEmpty() }.getOrDefault(false)
 
     private suspend fun registerFcm(generation: Long, manualRetry: Boolean = false) {
@@ -881,12 +903,12 @@ class PushCoordinator(
             try {
                 FcmTransport.fetchToken(context, manualRetry) { status ->
                     if (generation != registrationConfirmation.currentGeneration()) return@fetchToken
-                    if (!showFetching && status.startsWith("fcm token fetching")) return@fetchToken
-                    if ("failed" in status) AppLog.warn("push", status)
+                    if (!showFetching && status.startsWith("Meminta token FCM")) return@fetchToken
+                    if ("gagal" in status) AppLog.warn("push", status)
                     store.setLastRegister(status)
                 }
             } catch (cancelled: CancellationException) {
-                writeStatusIfInProgress("fcm token fetch cancelled")
+                writeStatusIfInProgress("Permintaan token FCM dibatalkan")
                 throw cancelled
             } catch (error: Exception) {
                 if (generation != registrationConfirmation.currentGeneration()) {
@@ -1069,13 +1091,17 @@ class PushCoordinator(
 
     private fun acceptsUnifiedPushEndpoint(): Boolean = acceptsUnifiedPushEndpoint(store.providerMode, currentPlan().register)
 
-    private fun currentPlan() =
-        planPushProvider(
+    private fun currentPlan(): PushProviderPlan {
+        val playServices = gmsAvailable()
+        val (firebaseReady, firebaseInitError) = firebaseForPlan(playServices)
+        return planPushProvider(
             requested = store.providerMode,
-            playServices = gmsAvailable(),
-            firebaseConfigured = firebaseConfigured(),
+            playServices = playServices,
+            firebaseConfigured = firebaseReady,
             unifiedPushAvailable = unifiedPushAvailable(),
+            firebaseInitError = firebaseInitError,
         )
+    }
 
     override fun onFcmToken(
         token: String,

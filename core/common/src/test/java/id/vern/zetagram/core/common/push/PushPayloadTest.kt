@@ -190,7 +190,7 @@ class PushPayloadTest {
             installationsUnavailable,
         )
         assertEquals(
-            "fcm token unavailable: IOException: FIS_AUTH_ERROR installation " +
+            "Token FCM belum bisa didapat: IOException: FIS_AUTH_ERROR installation " +
                 "reset failed: delete Firebase installation failed " +
                 "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
                 "Installations Service is unavailable. Please try again later.",
@@ -226,19 +226,20 @@ class PushPayloadTest {
         assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
         assertFalse(isTransientFcmTokenError(IllegalStateException("FirebaseApp is not initialized")))
         assertEquals(
-            "fcm token fetching (attempt 2/4)",
+            "Meminta token FCM (percobaan 2/4)",
             fcmTokenAttemptStatus(2, 4),
         )
         assertEquals(
-            "fcm token attempt 2/4 failed: IOException: SERVICE_NOT_AVAILABLE",
+            "Percobaan token FCM 2/4 gagal: IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenAttemptStatus(2, 4, unavailable),
         )
         assertEquals(
-            "fcm token unavailable: IOException: SERVICE_NOT_AVAILABLE",
+            "Token FCM belum bisa didapat: IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenFailureStatus(unavailable),
         )
         assertEquals(
-            "fcm token unavailable: IOException: FIS_AUTH_ERROR",
+            "Token FCM belum bisa didapat: IOException: FIS_AUTH_ERROR " +
+                "(Firebase tidak memberikan status Installations di belakang FIS_AUTH_ERROR ini)",
             fcmTokenFailureStatus(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))),
         )
         assertTrue(isFirebaseInstallationsAuthError(java.io.IOException("FIS_AUTH_ERROR")))

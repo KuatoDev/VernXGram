@@ -79,9 +79,27 @@ private val TRANSIENT_FCM_TOKEN_MARKERS =
         "INTERNAL_SERVER_ERROR",
     )
 
-/** The Installations Status name in the cause chain, when one was normalized. */
+/**
+ * Every throwable reachable through causes and suppressed errors, each
+ * once. Messaging can park the Installations failure in either place, and
+ * the status behind FIS_AUTH_ERROR must not be lost to that choice.
+ */
+private fun errorChain(error: Throwable): List<Throwable> {
+    val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Throwable, Boolean>())
+    val chain = mutableListOf<Throwable>()
+    fun visit(entry: Throwable) {
+        if (!seen.add(entry)) return
+        chain.add(entry)
+        entry.cause?.let(::visit)
+        entry.suppressed.forEach(::visit)
+    }
+    visit(error)
+    return chain
+}
+
+/** The Installations Status name behind [error], when one was normalized. */
 fun fcmInstallationsStatus(error: Throwable): String? =
-    generateSequence(error) { it.cause }
+    errorChain(error)
         .filterIsInstance<FcmInstallationsException>()
         .firstOrNull()
         ?.status
@@ -91,11 +109,11 @@ fun fcmInstallationsStatus(error: Throwable): String? =
  * FIS_AUTH_ERROR, and a hung token task are worth one plain retry. An
  * Installations status decides exclusively when present: UNAVAILABLE and
  * TOO_MANY_REQUESTS retry, BAD_CONFIG stops named. FIS_AUTH_ERROR retries
- * the token request itself and nothing else: the Installations SDK clears
- * a rejected installation on its own and registers a fresh one on the
- * next request, so deleting the installation or force-refreshing its
- * auth token only adds Installations requests. A plain IOException
- * proves nothing transient and stops named.
+ * the plain token request once; only a manual Retry that still ends in
+ * FIS_AUTH_ERROR after that plain retry may run the one bounded
+ * Installations recovery in app/full. Automatic fetches never
+ * force-refresh or delete. A plain IOException proves nothing transient
+ * and stops named.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
     // The Installations status decides first and exclusively: a
@@ -106,7 +124,7 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
     }
     if (error is java.util.concurrent.TimeoutException) return true
     if (isFirebaseInstallationsAuthError(error)) return true
-    val text = generateSequence(error) { it.cause }
+    val text = errorChain(error)
         .joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
     return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
 }
@@ -115,12 +133,13 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
  * Firebase Installations could not supply an auth token for the token
  * request. The marker alone does not prove the installation auth token
  * was rejected: Messaging surfaces it for Installations failures in
- * general, including UNAVAILABLE. It must never trigger deleting the
- * installation or force-refreshing its auth token; both turn one failed
- * token request into a burst of Installations requests.
+ * general, including UNAVAILABLE. On its own it never triggers recovery:
+ * only a manual Retry whose last plain retry still ends in this marker
+ * may force-refresh once, and delete once if the token still answers
+ * with this marker after that.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
-    generateSequence(error) { it.cause }
+    errorChain(error)
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
 
 /**
@@ -154,7 +173,7 @@ fun fcmTokenFetchBlockedForMs(lastFailureAtMs: Long, nowMs: Long): Long =
  * Installations failure with its Status.
  */
 private fun causeDetail(error: Throwable): String {
-    val chain = generateSequence(error) { it.cause }.toList()
+    val chain = errorChain(error)
     val deepest = chain.lastOrNull { !it.message.isNullOrBlank() } ?: error
     val segments = LinkedHashSet<Throwable>()
     chain.forEach { entry ->
@@ -165,11 +184,6 @@ private fun causeDetail(error: Throwable): String {
         ) {
             segments.add(entry)
         }
-    }
-    val suppressed = chain.flatMap { it.suppressed.toList() }
-    suppressed.filterIsInstance<FcmInstallationsException>().forEach { segments.add(it) }
-    suppressed.forEach { entry ->
-        if (!entry.message.isNullOrBlank()) segments.add(entry)
     }
     return segments
         .joinToString(" <- ") { entry ->
@@ -184,17 +198,38 @@ private fun causeDetail(error: Throwable): String {
         .take(640)
 }
 
-/** Honest one-line status for the Notifications Retry tile: cause chain, named. */
-fun fcmTokenFailureStatus(error: Throwable): String =
-    "fcm token unavailable: ${causeDetail(error)}"
+/**
+ * Final status for the Notifications Retry tile, in plain words. A
+ * FIS_AUTH_ERROR never stands alone: the Installations status behind it
+ * is named when Firebase gave one, and its absence is named when it did
+ * not, so the reader can tell a rejected installation from a service
+ * that simply did not answer.
+ */
+fun fcmTokenFailureStatus(error: Throwable): String {
+    val detail = causeDetail(error)
+    val installationsStatus = fcmInstallationsStatus(error)
+    return when {
+        isFirebaseInstallationsAuthError(error) && installationsStatus != null &&
+            "FirebaseInstallationsException($installationsStatus)" !in detail ->
+            "Token FCM belum bisa didapat: $detail " +
+                "(status Firebase Installations di belakangnya: $installationsStatus)"
+        isFirebaseInstallationsAuthError(error) && installationsStatus == null ->
+            "Token FCM belum bisa didapat: $detail " +
+                "(Firebase tidak memberikan status Installations di belakang FIS_AUTH_ERROR ini)"
+        else -> "Token FCM belum bisa didapat: $detail"
+    }
+}
 
 /** Per-attempt status written as each attempt starts or fails, never only at the end. */
 fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): String =
     if (error == null) {
-        "fcm token fetching (attempt $attempt/$total)"
+        "Meminta token FCM (percobaan $attempt/$total)"
     } else {
-        "fcm token attempt $attempt/$total failed: ${causeDetail(error)}"
+        "Percobaan token FCM $attempt/$total gagal: ${causeDetail(error)}"
     }
+
+/** Plain-words detail of [error] with its named statuses kept, for step statuses. */
+fun fcmErrorDetail(error: Throwable): String = causeDetail(error)
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =
@@ -225,15 +260,21 @@ private fun jsonStringField(json: String, name: String): String {
 }
 
 /**
- * Auto uses FCM only when Play services and Firebase are both configured.
- * Force FCM without Play services falls back to Auto and explains why.
- * Force UnifiedPush never selects FCM. Off registers nothing.
+ * Auto uses FCM when Play services is present. The caller tries to start
+ * Firebase before asking for this plan; when that start failed it passes
+ * [firebaseInitError] and the plan stays on FCM with the failure named,
+ * instead of quietly diverting to UnifiedPush and hiding an FCM error
+ * behind a working fallback. Without Play services Auto may still use
+ * UnifiedPush. Force FCM without Play services falls back to Auto and
+ * explains why. Force UnifiedPush never selects FCM. Off registers
+ * nothing.
  */
 fun planPushProvider(
     requested: PushProviderMode,
     playServices: Boolean,
     firebaseConfigured: Boolean,
     unifiedPushAvailable: Boolean,
+    firebaseInitError: String? = null,
 ): PushProviderPlan {
     if (requested == PushProviderMode.Off) {
         return PushProviderPlan(mode = PushProviderMode.Off, status = "push off")
@@ -249,6 +290,11 @@ fun planPushProvider(
         )
         PushProviderMode.Auto -> when {
             playServices && firebaseConfigured -> PushProviderPlan(mode = mode, register = PushTransport.Fcm)
+            playServices && firebaseInitError != null -> PushProviderPlan(
+                mode = mode,
+                register = PushTransport.Fcm,
+                status = firebaseInitError,
+            )
             unifiedPushAvailable -> PushProviderPlan(
                 mode = mode,
                 register = PushTransport.UnifiedPush,

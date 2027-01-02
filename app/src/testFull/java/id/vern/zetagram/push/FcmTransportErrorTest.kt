@@ -98,12 +98,37 @@ class FcmTransportErrorTest {
     }
 
     @Test
+    fun fisStatusNeverStandsAlone() {
+        // No Installations status behind the marker: the final status
+        // says so in plain words instead of stopping at FIS_AUTH_ERROR.
+        val bare = fcmTokenFailureStatus(IOException("FIS_AUTH_ERROR"))
+        assertTrue(bare.contains("FIS_AUTH_ERROR"))
+        assertTrue(bare.contains("tidak memberikan status Installations"))
+
+        // The Installations failure parked as suppressed is still found
+        // and named behind the marker.
+        val parked = IOException("FIS_AUTH_ERROR").apply {
+            addSuppressed(
+                FirebaseInstallationsException(
+                    "Firebase Installations Service is unavailable. Please try again later.",
+                    FirebaseInstallationsException.Status.UNAVAILABLE,
+                ),
+            )
+        }
+        val normalized = FcmTransport.normalizeError(parked)
+        assertEquals("UNAVAILABLE", fcmInstallationsStatus(normalized))
+        val status = fcmTokenFailureStatus(normalized)
+        assertTrue(status.contains("FIS_AUTH_ERROR"))
+        assertTrue(status.contains("FirebaseInstallationsException(UNAVAILABLE)"))
+    }
+
+    @Test
     fun settleWaitsForPendingTaskAndTimesOutNamed() {
         val pending = TaskCompletionSource<Void>()
         val error = assertThrows(TimeoutException::class.java) {
             runBlocking { FcmTransport.settleTasks(listOf(pending.task), 50) }
         }
-        assertTrue(error.message!!.contains("did not settle"))
+        assertTrue(error.message!!.contains("belum selesai"))
         // The task itself was not cancelled: completing it settles at once.
         pending.setResult(null)
         runBlocking { FcmTransport.settleTasks(listOf(pending.task), 50) }
