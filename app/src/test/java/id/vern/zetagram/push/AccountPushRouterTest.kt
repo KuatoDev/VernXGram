@@ -104,7 +104,6 @@ class AccountPushRouterTest {
 
         override fun onFcmToken(
             token: String,
-            tokenGeneration: Long?,
             onComplete: (() -> Unit)?,
         ) {
             onComplete?.invoke()

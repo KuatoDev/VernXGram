@@ -5,18 +5,12 @@ import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
-import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.installations.FirebaseInstallationsException
 import com.google.firebase.messaging.FirebaseMessaging
 import id.vern.zetagram.core.common.push.FcmInstallationsException
-import id.vern.zetagram.core.common.push.FcmTokenDiagnosticFailure
-import id.vern.zetagram.core.common.push.FcmTokenResult
-import id.vern.zetagram.core.common.push.acceptsExternalFcmToken
-import id.vern.zetagram.core.common.push.fcmInstallationsDiagnosticStatus
 import id.vern.zetagram.core.common.push.fcmInstallationsStatus
 import id.vern.zetagram.core.common.push.fcmTokenAttemptStatus
 import id.vern.zetagram.core.common.push.fcmTokenFetchBlockedForMs
-import id.vern.zetagram.core.common.push.isFcmTokenCurrent
 import id.vern.zetagram.core.common.push.isFirebaseInstallationsAuthError
 import id.vern.zetagram.core.common.push.isTransientFcmTokenError
 import kotlinx.coroutines.CancellationException
@@ -62,61 +56,47 @@ internal object FcmTransport {
     // Held only around field access, never across a suspension.
     private val stateLock = Any()
 
-    // Kept for the token-generation API shared with the coordinators. No
-    // code path resets the installation any more, so the generation stays
-    // at its initial value and external tokens are judged against the
-    // known current token and an in-flight fetch only.
-    @Volatile
-    private var resetGeneration = 0L
-
     @Volatile
     private var currentToken: String? = null
 
     @Volatile
     private var fetchInProgress = false
 
-    /**
-     * Binds a token delivered outside [fetchToken] (onNewToken / auto-init)
-     * at the moment Firebase delivers it, returning its generation, or null
-     * while a fetch runs: the fetch result is authoritative then, and the
-     * coordinator re-runs its fetch for a refused token.
-     */
-    fun captureExternalToken(context: Context, token: String): Long? =
-        synchronized(stateLock) {
-            if (
-                !acceptsExternalFcmToken(
-                    token = token,
-                    staleToken = null,
-                    currentToken = currentToken,
-                    resetGeneration = resetGeneration,
-                    resetInProgress = false,
-                    fetchInProgress = fetchInProgress,
-                )
-            ) {
-                null
-            } else {
-                currentToken = token
-                // A token Firebase just delivered proves Installations
-                // answers again, so the failure pause opens here and in
-                // preferences: clearing memory alone would let the
-                // recorded failure revive the pause after process death.
-                clearInstallationsFailure(context)
-                resetGeneration
-            }
-        }
+    // A token Firebase delivered while a fetch runs is newer than the
+    // fetch result, so the fetch returns it instead of overwriting it.
+    @Volatile
+    private var externalTokenDuringFetch = false
 
-    /** Re-validates a generation-bound token right before and after registration. */
-    fun isTokenCurrent(token: String, generation: Long): Boolean =
+    /**
+     * Stores a token delivered outside [fetchToken] (onNewToken /
+     * auto-init) the moment Firebase delivers it, including while a
+     * fetch runs, so the coordinator registers it instead of dropping
+     * it. Returns false only for a blank token.
+     */
+    fun captureExternalToken(context: Context, token: String): Boolean {
+        if (token.isBlank()) return false
         synchronized(stateLock) {
-            isFcmTokenCurrent(
-                token = token,
-                capturedGeneration = generation,
-                resetGeneration = resetGeneration,
-                resetInProgress = false,
-                currentToken = currentToken,
-                staleToken = null,
-            )
+            currentToken = token
+            if (fetchInProgress) externalTokenDuringFetch = true
         }
+        // A token Firebase just delivered proves Installations answers
+        // again, so the failure pause opens here and in preferences:
+        // clearing memory alone would let the recorded failure revive
+        // the pause after process death.
+        clearInstallationsFailure(context)
+        return true
+    }
+
+    /** Whether [token] is still the newest token Firebase delivered. */
+    fun isTokenCurrent(token: String): Boolean =
+        token.isNotBlank() && token == currentToken
+
+    /** Milliseconds an automatic fetch must still wait out the pause. */
+    fun installationsCooldownRemainingMs(context: Context): Long =
+        fcmTokenFetchBlockedForMs(
+            lastInstallationsFailureAt(context),
+            System.currentTimeMillis(),
+        )
 
     // Tasks that outlived their attempt timeout. A GMS Task cannot be
     // cancelled, so a timed-out token task keeps running; the next fetch
@@ -143,23 +123,27 @@ internal object FcmTransport {
      * in UNAVAILABLE without the token ever being asked for again.
      *
      * One plain retry covers the SDK clearing a rejected installation.
-     * A second Installations failure records a persisted pause: later
-     * fetches (startup, hourly renew, another account, manual Retry)
-     * fail named without touching Firebase until the pause elapses, so
-     * the installation is left alone long enough to stabilize. A token
-     * delivered by auto-init during the pause still registers through
-     * [captureExternalToken]. A final Installations failure carries one
-     * diagnostic (the FirebaseOptions applicationId/projectId actually
-     * in use and one installations.id result) in its status; the
-     * diagnostic is taken once, after the last attempt, with no retry,
-     * and never during the pause or after a hung token task, so it
-     * cannot stack another request on the installation.
+     * A final Installations failure records a persisted pause: later
+     * automatic fetches (startup, hourly renew, another account) fail
+     * named without touching Firebase until the pause elapses, so the
+     * installation is left alone long enough to stabilize, and the
+     * coordinator asks again once it elapses. A manual Retry
+     * ([manualRetry]) may ask once inside the pause. A token delivered
+     * by auto-init during the pause or during the fetch still registers
+     * through [captureExternalToken].
      */
-    suspend fun fetchToken(context: Context, onStatus: (String) -> Unit = {}): FcmTokenResult =
+    suspend fun fetchToken(
+        context: Context,
+        manualRetry: Boolean = false,
+        onStatus: (String) -> Unit = {},
+    ): String =
         fetchMutex.withLock {
-            synchronized(stateLock) { fetchInProgress = true }
+            synchronized(stateLock) {
+                fetchInProgress = true
+                externalTokenDuringFetch = false
+            }
             try {
-                fetchTokenLocked(context, onStatus)
+                fetchTokenLocked(context, manualRetry, onStatus)
             } finally {
                 synchronized(stateLock) { fetchInProgress = false }
             }
@@ -167,14 +151,11 @@ internal object FcmTransport {
 
     private suspend fun fetchTokenLocked(
         context: Context,
+        manualRetry: Boolean,
         onStatus: (String) -> Unit,
-    ): FcmTokenResult {
-        val blockedForMs =
-            fcmTokenFetchBlockedForMs(
-                lastInstallationsFailureAt(context),
-                System.currentTimeMillis(),
-            )
-        if (blockedForMs > 0L) {
+    ): String {
+        val blockedForMs = installationsCooldownRemainingMs(context)
+        if (blockedForMs > 0L && !manualRetry) {
             throw IOException(
                 "Firebase Installations retry paused for " +
                     "${(blockedForMs + 999L) / 1_000L}s after " +
@@ -199,8 +180,13 @@ internal object FcmTransport {
                     if (token.isNullOrBlank()) throw IOException("FCM returned an empty token")
                     clearInstallationsFailure(context)
                     return synchronized(stateLock) {
-                        currentToken = token
-                        FcmTokenResult(token, resetGeneration)
+                        val external = currentToken
+                        if (externalTokenDuringFetch && !external.isNullOrBlank()) {
+                            external
+                        } else {
+                            currentToken = token
+                            token
+                        }
                     }
                 } catch (timeout: TimeoutCancellationException) {
                     currentCoroutineContext().ensureActive()
@@ -213,12 +199,15 @@ internal object FcmTransport {
                     normalizeError(failure)
                 }
             onStatus(fcmTokenAttemptStatus(attempt, TOKEN_ATTEMPTS, error))
+            // Firebase delivered a valid token while this fetch ran:
+            // register that token instead of retrying or failing.
+            synchronized(stateLock) {
+                val external = currentToken
+                if (externalTokenDuringFetch && !external.isNullOrBlank()) return external
+            }
             if (attempt >= TOKEN_ATTEMPTS || !isTransientFcmTokenError(error)) {
                 if (isInstallationsFailure(error)) {
                     recordInstallationsFailure(context, error)
-                    val diagnostic = finalFailureDiagnostic()
-                    onStatus(diagnostic)
-                    throw FcmTokenDiagnosticFailure(diagnostic, error)
                 }
                 throw error
             }
@@ -229,59 +218,9 @@ internal object FcmTransport {
     private fun isInstallationsFailure(error: Exception): Boolean =
         isFirebaseInstallationsAuthError(error) || fcmInstallationsStatus(error) != null
 
-    /**
-     * One-shot diagnostic for a final Installations failure: the
-     * applicationId/projectId of the FirebaseOptions this APK actually
-     * initialized with, plus the result of exactly one installations.id
-     * request. No retry, no delete, no auth-token refresh. A diagnostic
-     * request that hangs stays in [pendingTasks], so the next fetch
-     * waits for it to settle instead of stacking another request.
-     */
-    private suspend fun finalFailureDiagnostic(): String {
-        val app = runCatching { FirebaseApp.getInstance() }.getOrNull()
-        val options = app?.options
-        val installationIdResult =
-            try {
-                val installations =
-                    if (app != null) {
-                        FirebaseInstallations.getInstance(app)
-                    } else {
-                        FirebaseInstallations.getInstance()
-                    }
-                val id =
-                    withTimeoutOrNull(TOKEN_ATTEMPT_TIMEOUT_MS) {
-                        awaitTask(installations.id)
-                    }
-                when {
-                    id == null ->
-                        "failed TimeoutException: installations.id did not " +
-                            "complete within ${TOKEN_ATTEMPT_TIMEOUT_MS}ms"
-                    id.isBlank() -> "failed empty installations.id"
-                    else -> id
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                val normalized = normalizeError(failure)
-                val status = fcmInstallationsStatus(normalized)
-                if (status != null) {
-                    "failed FirebaseInstallationsException($status): " +
-                        normalized.message.orEmpty().take(200)
-                } else {
-                    "failed ${normalized.javaClass.simpleName}: " +
-                        normalized.message.orEmpty().take(200)
-                }
-            }
-        return fcmInstallationsDiagnosticStatus(
-            applicationId = options?.applicationId,
-            projectId = options?.projectId,
-            installationIdResult = installationIdResult,
-        )
-    }
-
     // Last Installations failure, mirrored in preferences so the pause
-    // survives process death: a restart plus a manual Retry must not
-    // restart the request burst. The in-memory copy covers a preferences
+    // survives process death: a restart must not restart the request
+    // burst for automatic fetches. The in-memory copy covers a preferences
     // read/write failure within this process; a successful fetch and a
     // token delivered by auto-init both clear memory and preferences.
     @Volatile

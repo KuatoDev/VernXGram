@@ -10,14 +10,13 @@ import java.util.concurrent.TimeUnit
 
 class MonogramFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
-        // Bind the token to the reset generation at receipt, before any
-        // blocking below: a reset starting while this waits must not let
-        // the token register as belonging to the new installation.
-        val tokenGeneration = FcmTransport.captureExternalToken(applicationContext, token)
+        // Store the token at receipt, before any blocking below, so a
+        // token delivered while a fetch runs is registered, not dropped.
+        if (!FcmTransport.captureExternalToken(applicationContext, token)) return
         val app = application as? MonogramApp ?: return
         if (!app.awaitPushReadyBlocking()) return
         val latch = CountDownLatch(1)
-        app.pushRouter.onFcmToken(token, tokenGeneration) { latch.countDown() }
+        app.pushRouter.onFcmToken(token) { latch.countDown() }
         latch.await(20, TimeUnit.SECONDS)
     }
 

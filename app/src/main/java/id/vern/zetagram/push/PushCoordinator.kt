@@ -238,6 +238,15 @@ class PushCoordinator(
     // Retry taps join the one running fetch instead of queueing more.
     private val reregisterRunner = CoalescingRunner(scope) { runReregister() }
     private var wakeJob: Job? = null
+    private var cooldownRetryJob: Job? = null
+
+    // Manual Retry state, guarded by [reregisterLock]: a tap while an
+    // automatic run is active queues one follow-up run that may ask
+    // inside the FCM pause; a tap while a manual run is active joins it.
+    private val reregisterLock = Any()
+    private var reregisterActive = false
+    private var activeManualRetry = false
+    private var pendingManualRetry = false
 
     @Volatile
     private var notifySettingsLoaded = false
@@ -303,6 +312,7 @@ class PushCoordinator(
     override fun stop() {
         registrationConfirmation.invalidate(stop = true)
         wakeJob?.cancel()
+        cooldownRetryJob?.cancel()
         notifySettingsJob?.cancel()
         repeatJob?.cancel()
         refreshJob?.cancel()
@@ -745,9 +755,33 @@ class PushCoordinator(
         reregisterRunner.request().await()
     }
 
+    override suspend fun retryRegistration() {
+        val followUp =
+            synchronized(reregisterLock) {
+                if (!reregisterActive) {
+                    pendingManualRetry = true
+                    false
+                } else if (!activeManualRetry) {
+                    pendingManualRetry = true
+                    true
+                } else {
+                    false
+                }
+            }
+        if (followUp) reregisterRunner.requestAgain()
+        reregisterRunner.request().await()
+    }
+
     private suspend fun runReregister() {
+        val manualRetry =
+            synchronized(reregisterLock) {
+                reregisterActive = true
+                activeManualRetry = pendingManualRetry
+                pendingManualRetry = false
+                activeManualRetry
+            }
         try {
-            reregisterLocked()
+            reregisterLocked(manualRetry)
         } catch (cancelled: CancellationException) {
             writeStatusIfInProgress("push registration cancelled")
             throw cancelled
@@ -755,6 +789,17 @@ class PushCoordinator(
             val status = pushRegistrationFailureStatus(error)
             AppLog.warn("push", status)
             store.setLastRegister(status)
+        } finally {
+            val manualQueued =
+                synchronized(reregisterLock) {
+                    reregisterActive = false
+                    activeManualRetry = false
+                    pendingManualRetry
+                }
+            // A manual tap that landed as this run ended still gets
+            // its one follow-up run instead of waiting for an
+            // automatic attempt to consume it.
+            if (manualQueued) reregisterRunner.requestAgain()
         }
     }
 
@@ -769,7 +814,7 @@ class PushCoordinator(
         }
     }
 
-    private suspend fun reregisterLocked() {
+    private suspend fun reregisterLocked(manualRetry: Boolean = false) {
         if (accountUserId <= 0L) {
             store.setLastRegister("push registration skipped: no signed-in account")
             return
@@ -793,7 +838,7 @@ class PushCoordinator(
         try {
             when (plan.register) {
                 PushTransport.Fcm -> {
-                    registerFcm(generation)
+                    registerFcm(generation, manualRetry)
                 }
 
                 PushTransport.UnifiedPush -> {
@@ -827,14 +872,14 @@ class PushCoordinator(
 
     private fun unifiedPushAvailable(): Boolean = runCatching { UnifiedPush.getDistributors(context).isNotEmpty() }.getOrDefault(false)
 
-    private suspend fun registerFcm(generation: Long) {
+    private suspend fun registerFcm(generation: Long, manualRetry: Boolean = false) {
         // Resume re-runs this while the previous registration is still
         // confirmed; a fetching status then would erase "fcm ok" only to
         // restore it. Attempt failures still show at once either way.
         val showFetching = !registrationConfirmation.hasFreshConfirmation(generation, elapsedRealtime())
         val fetched =
             try {
-                FcmTransport.fetchToken(context) { status ->
+                FcmTransport.fetchToken(context, manualRetry) { status ->
                     if (generation != registrationConfirmation.currentGeneration()) return@fetchToken
                     if (!showFetching && status.startsWith("fcm token fetching")) return@fetchToken
                     if ("failed" in status) AppLog.warn("push", status)
@@ -855,15 +900,33 @@ class PushCoordinator(
                 registrationConfirmation.providerFailed(generation) {
                     store.setLastRegister(status)
                 }
+                scheduleCooldownRetry()
                 return
             }
+        cooldownRetryJob?.cancel()
         if (generation != registrationConfirmation.currentGeneration()) {
             reregisterRunner.requestAgain()
             return
         }
-        registerToken(PushTokenType.Fcm, fetched.token, generation) {
-            FcmTransport.isTokenCurrent(fetched.token, fetched.resetGeneration)
+        registerToken(PushTokenType.Fcm, fetched, generation) {
+            FcmTransport.isTokenCurrent(fetched)
         }
+    }
+
+    /**
+     * One automatic attempt when the Installations pause elapses, so a
+     * failed fetch recovers without waiting for startup or the hourly
+     * renew. A newer failure replaces the wait with its own pause.
+     */
+    private fun scheduleCooldownRetry() {
+        val remainingMs = FcmTransport.installationsCooldownRemainingMs(context)
+        if (remainingMs <= 0L) return
+        cooldownRetryJob?.cancel()
+        cooldownRetryJob =
+            scope.launch {
+                delay(remainingMs)
+                requestReregister()
+            }
     }
 
     private fun registerUnifiedPush(generation: Long) {
@@ -1016,7 +1079,6 @@ class PushCoordinator(
 
     override fun onFcmToken(
         token: String,
-        tokenGeneration: Long?,
         onComplete: (() -> Unit)?,
     ) {
         val generation = registrationConfirmation.currentGeneration()
@@ -1026,26 +1088,16 @@ class PushCoordinator(
                     AppLog.warn("push", "fcm token ignored: provider plan is not FCM")
                     return@launch
                 }
-                // tokenGeneration was bound when Firebase delivered the
-                // token, before this coroutine ran. A token delivered by
-                // onNewToken/auto-init may predate an installation reset
-                // and belong to the deleted installation; only a token
-                // still in the current reset generation registers directly,
-                // anything else re-runs the fetch, which registers the
-                // authoritative token.
-                if (tokenGeneration == null ||
-                    !FcmTransport.isTokenCurrent(token, tokenGeneration)
-                ) {
-                    AppLog.warn(
-                        "push",
-                        "fcm token from before/during installation reset not " +
-                            "registered directly; fetching current token",
-                    )
-                    reregisterRunner.requestAgain()
+                if (token.isBlank()) {
+                    AppLog.warn("push", "fcm token ignored: empty token")
                     return@launch
                 }
+                // The token was stored when Firebase delivered it, even
+                // while a fetch ran. Register it directly; if a newer
+                // token arrives during registration, stillCurrent fails
+                // and the follow-up fetch registers the newest token.
                 registerTokenOrReport(PushTokenType.Fcm, token, generation) {
-                    FcmTransport.isTokenCurrent(token, tokenGeneration)
+                    FcmTransport.isTokenCurrent(token)
                 }
             }.invokeOnCompletion { onComplete?.invoke() }
     }
@@ -1081,8 +1133,8 @@ class PushCoordinator(
             return
         }
         registrationMutex.withLock {
-            // Re-checked under the mutex: a reset that started while this
-            // registration waited must not let a pre-reset token register.
+            // Re-checked under the mutex: a newer token delivered while
+            // this registration waited must not let the older one register.
             if (!stillCurrent()) {
                 reregisterRunner.requestAgain()
                 return
@@ -1163,9 +1215,9 @@ class PushCoordinator(
                     reregisterRunner.requestAgain()
                     return
                 }
-                // A reset that started during registerDevice invalidates
-                // this token: no fcm ok for it, fetch and register the
-                // current token instead.
+                // A newer token delivered during registerDevice
+                // invalidates this one: no fcm ok for it, fetch and
+                // register the current token instead.
                 if (!stillCurrent()) {
                     registrationConfirmation.invalidate()
                     reregisterRunner.requestAgain()

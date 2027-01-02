@@ -515,6 +515,12 @@ class NotificationLocalStore(
 interface PushRegistration {
     fun debugState(): PushDebugState
     suspend fun reregister()
+
+    /** Manual Retry: one registration attempt that may ask inside the FCM pause. */
+    suspend fun retryRegistration() {
+        reregister()
+    }
+
     fun simulate(locKey: String)
     fun requestPermission()
     fun applyChannels()

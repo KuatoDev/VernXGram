@@ -69,49 +69,6 @@ class FcmInstallationsException(
     message: String,
 ) : Exception(message)
 
-/** A fetched FCM token bound to the installation-reset generation it was fetched in. */
-data class FcmTokenResult(val token: String, val resetGeneration: Long)
-
-/**
- * Whether a token delivered outside a fetch (onNewToken/auto-init) may
- * register directly, decided at the moment Firebase delivers it. Refused
- * while a fetch or reset runs, when it is the known pre-reset token, and
- * after a reset until a fetch has confirmed the current token
- * ([currentToken] null with [resetGeneration] > 0): an unknown token then
- * cannot be told apart from a pre-reset one, so the fetch decides.
- */
-fun acceptsExternalFcmToken(
-    token: String,
-    staleToken: String?,
-    currentToken: String?,
-    resetGeneration: Long,
-    resetInProgress: Boolean,
-    fetchInProgress: Boolean,
-): Boolean =
-    token.isNotBlank() &&
-        !resetInProgress &&
-        !fetchInProgress &&
-        token != staleToken &&
-        !(resetGeneration > 0 && currentToken == null)
-
-/**
- * Whether a token bound to [capturedGeneration] is still the current token:
- * no reset since capture, none running, and still the known current token.
- * Checked again after registerDevice, before any fcm ok status is written.
- */
-fun isFcmTokenCurrent(
-    token: String,
-    capturedGeneration: Long,
-    resetGeneration: Long,
-    resetInProgress: Boolean,
-    currentToken: String?,
-    staleToken: String?,
-): Boolean =
-    capturedGeneration == resetGeneration &&
-        !resetInProgress &&
-        token == currentToken &&
-        token != staleToken
-
 private val TRANSIENT_FCM_INSTALLATIONS_STATUSES = setOf("UNAVAILABLE", "TOO_MANY_REQUESTS")
 
 private val TRANSIENT_FCM_TOKEN_MARKERS =
@@ -167,13 +124,14 @@ fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
 
 /**
- * Minimum silence between two token fetches after an Installations
- * failure. Startup, the hourly renew, one coordinator per account, and
- * manual Retry taps otherwise each re-ask Firebase within seconds, and
- * every ask is another Installations request against an installation
- * that just answered UNAVAILABLE. Inside the pause a fetch fails named
- * without touching Firebase; a token auto-init delivers meanwhile still
- * registers.
+ * Minimum silence between automatic token fetches after an
+ * Installations failure. Startup, the hourly renew, and one coordinator
+ * per account otherwise each re-ask Firebase within seconds, and every
+ * ask is another Installations request against an installation that
+ * just answered UNAVAILABLE. Inside the pause an automatic fetch fails
+ * named without touching Firebase and the coordinator retries once the
+ * pause elapses; a manual Retry may ask once inside the pause, and a
+ * token auto-init delivers meanwhile still registers.
  */
 const val FCM_TOKEN_FETCH_COOLDOWN_MS = 10 * 60_000L
 
@@ -203,7 +161,6 @@ private fun causeDetail(error: Throwable): String {
         if (
             entry === deepest ||
             entry is FcmInstallationsException ||
-            entry is FcmTokenDiagnosticFailure ||
             "FIS_AUTH_ERROR" in entry.message.orEmpty()
         ) {
             segments.add(entry)
@@ -218,8 +175,6 @@ private fun causeDetail(error: Throwable): String {
         .joinToString(" <- ") { entry ->
             if (entry is FcmInstallationsException) {
                 "FirebaseInstallationsException(${entry.status}): ${entry.message.orEmpty()}"
-            } else if (entry is FcmTokenDiagnosticFailure) {
-                entry.diagnostic
             } else {
                 "${entry.javaClass.simpleName}: ${entry.message.orEmpty()}"
             }
@@ -227,34 +182,6 @@ private fun causeDetail(error: Throwable): String {
         .replace(Regex("\\s+"), " ")
         .trim()
         .take(640)
-}
-
-/**
- * A final token failure carrying the one-shot diagnostic taken when the
- * fetch gave up: the applicationId/projectId of the FirebaseOptions the
- * APK actually used and the result of one installations.id request. The
- * diagnostic rides the thrown failure so the final status and log keep
- * it; it is never a retry and never replaces the real cause.
- */
-class FcmTokenDiagnosticFailure(
-    val diagnostic: String,
-    cause: Throwable,
-) : Exception(diagnostic, cause)
-
-/**
- * One-line final-failure diagnostic. Values come from the live
- * FirebaseOptions and the installations.id result; a value Firebase did
- * not supply is named missing, never invented or left blank.
- */
-fun fcmInstallationsDiagnosticStatus(
-    applicationId: String?,
-    projectId: String?,
-    installationIdResult: String?,
-): String {
-    fun value(raw: String?): String =
-        raw?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: "missing"
-    return "fcm diagnostic applicationId=${value(applicationId)} " +
-        "projectId=${value(projectId)} installations.id=${value(installationIdResult)}"
 }
 
 /** Honest one-line status for the Notifications Retry tile: cause chain, named. */

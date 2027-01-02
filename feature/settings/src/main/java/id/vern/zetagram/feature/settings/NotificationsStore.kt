@@ -291,7 +291,7 @@ internal class NotificationsStoreFactory(
                     }
                     refresh()
                 }
-                NotificationsStore.Intent.Reregister -> reregisterObserving()
+                NotificationsStore.Intent.Reregister -> reregisterObserving(manualRetry = true)
                 is NotificationsStore.Intent.Simulate -> {
                     push?.simulate(intent.locKey)
                     dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
@@ -333,9 +333,12 @@ internal class NotificationsStoreFactory(
          * each attempt and its exact error as it happens. Leaving the screen
          * stops the mirroring, not the registration.
          */
-        private fun reregisterObserving() {
+        private fun reregisterObserving(manualRetry: Boolean = false) {
             scope.launch {
-                val registration = async { push?.reregister() }
+                val registration =
+                    async {
+                        if (manualRetry) push?.retryRegistration() else push?.reregister()
+                    }
                 while (registration.isActive) {
                     dispatch(Msg.Debug(push?.debugState() ?: PushDebugState()))
                     delay(400L)

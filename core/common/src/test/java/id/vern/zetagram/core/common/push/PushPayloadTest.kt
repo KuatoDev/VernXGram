@@ -255,56 +255,6 @@ class PushPayloadTest {
     }
 
     @Test
-    fun finalFailureDiagnosticNamesOptionsAndInstallationId() {
-        assertEquals(
-            "fcm diagnostic applicationId=1:123:android:abc " +
-                "projectId=zetagram installations.id=fid-123",
-            fcmInstallationsDiagnosticStatus(
-                applicationId = "1:123:android:abc",
-                projectId = "zetagram",
-                installationIdResult = "fid-123",
-            ),
-        )
-        // Values Firebase did not supply are named missing, never blank
-        // or invented, and a failed installations.id stays named.
-        assertEquals(
-            "fcm diagnostic applicationId=missing projectId=missing " +
-                "installations.id=failed FirebaseInstallationsException(UNAVAILABLE): later",
-            fcmInstallationsDiagnosticStatus(
-                applicationId = null,
-                projectId = " ",
-                installationIdResult =
-                    "failed FirebaseInstallationsException(UNAVAILABLE): later",
-            ),
-        )
-        // The diagnostic rides the final failure status as its own
-        // segment, ahead of the FIS_AUTH_ERROR wrapper and the
-        // Installations status, so the tile and log keep all three.
-        val diagnostic = fcmInstallationsDiagnosticStatus(
-            applicationId = "1:123:android:abc",
-            projectId = "zetagram",
-            installationIdResult = "fid-123",
-        )
-        val finalFailure = FcmTokenDiagnosticFailure(
-            diagnostic,
-            java.io.IOException(
-                "FIS_AUTH_ERROR",
-                FcmInstallationsException(
-                    "UNAVAILABLE",
-                    "Firebase Installations Service is unavailable. Please try again later.",
-                ),
-            ),
-        )
-        assertEquals(
-            "fcm token unavailable: $diagnostic " +
-                "<- IOException: FIS_AUTH_ERROR " +
-                "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
-                "Installations Service is unavailable. Please try again later.",
-            fcmTokenFailureStatus(finalFailure),
-        )
-    }
-
-    @Test
     fun installationsFailurePausesLaterTokenFetches() {
         val now = 1_700_000_000_000L
         // No recorded failure, an elapsed pause, and a backwards clock all
@@ -320,67 +270,6 @@ class PushPayloadTest {
             FCM_TOKEN_FETCH_COOLDOWN_MS - 60_000L,
             fcmTokenFetchBlockedForMs(now - 60_000L, now),
         )
-    }
-
-    @Test
-    fun externalFcmTokenGenerationGuardsRegistration() {
-        // First token, no reset yet, currentToken unknown: accepted.
-        assertTrue(
-            acceptsExternalFcmToken(
-                token = "token-a",
-                staleToken = null,
-                currentToken = null,
-                resetGeneration = 0,
-                resetInProgress = false,
-                fetchInProgress = false,
-            ),
-        )
-        // After a reset with no fetch-confirmed current token, an unknown
-        // token cannot register directly.
-        assertFalse(
-            acceptsExternalFcmToken(
-                token = "token-b",
-                staleToken = "token-a",
-                currentToken = null,
-                resetGeneration = 1,
-                resetInProgress = false,
-                fetchInProgress = false,
-            ),
-        )
-        // During reset or fetch, and the known pre-reset token: refused.
-        assertFalse(
-            acceptsExternalFcmToken("token-b", "token-a", "token-b", 1, true, false),
-        )
-        assertFalse(
-            acceptsExternalFcmToken("token-b", "token-a", "token-b", 1, false, true),
-        )
-        assertFalse(
-            acceptsExternalFcmToken("token-a", "token-a", "token-b", 1, false, false),
-        )
-        // Captured in generation 0, reset to 1 before processing: no
-        // longer current, including after registerDevice.
-        assertTrue(isFcmTokenCurrent("token-a", 0, 0, false, "token-a", null))
-        assertFalse(isFcmTokenCurrent("token-a", 0, 1, false, null, "token-a"))
-        assertFalse(isFcmTokenCurrent("token-a", 0, 1, true, null, "token-a"))
-        // Fetched token of the new generation stays current until a reset.
-        assertTrue(isFcmTokenCurrent("token-b", 1, 1, false, "token-b", "token-a"))
-        assertFalse(isFcmTokenCurrent("token-b", 1, 2, false, null, "token-b"))
-        // Sequence: token-a reset, fetch fails (currentToken null), a
-        // second reset keeps token-a as the stale token instead of
-        // forgetting it, fetch then succeeds with token-b. Token-a
-        // delivered afterwards is still refused.
-        assertFalse(
-            acceptsExternalFcmToken(
-                token = "token-a",
-                staleToken = "token-a",
-                currentToken = "token-b",
-                resetGeneration = 2,
-                resetInProgress = false,
-                fetchInProgress = false,
-            ),
-        )
-        assertFalse(isFcmTokenCurrent("token-a", 0, 2, false, "token-b", "token-a"))
-        assertTrue(isFcmTokenCurrent("token-b", 2, 2, false, "token-b", "token-a"))
     }
 
     @Test
