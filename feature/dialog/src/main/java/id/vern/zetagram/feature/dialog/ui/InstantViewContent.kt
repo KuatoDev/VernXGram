@@ -271,7 +271,8 @@ internal fun InstantViewScreen(
     val density = LocalDensity.current
     val viewportWidthPx = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
     val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
-    val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val canBlur = appearance.blurEnabled &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val bleed = !showSearch && page?.blocks?.firstOrNull().let {
         it is InstantViewBlock.Cover || it is InstantViewBlock.Photo

@@ -195,6 +195,8 @@
     <string name="settings_save">Kaydet</string>
     <string name="settings_faq">Telegram SSS</string>
     <string name="settings_ask">Soru sor</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_blur">Bulanıklık</string>
     <string name="settings_theme">Renk teması</string>
     <string name="settings_accent">Vurgu rengi</string>
     <string name="settings_accent_monogram">Zetagram</string>

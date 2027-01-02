@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.EmojiEmotions
@@ -220,9 +221,21 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
-    item(key = "settings-folders") {
+    item(key = "settings-appearance-menu") {
         SettingsTile(
             modifier = listItemMotion(animateAppearance = false, index = 8 + accountCount),
+            icon = Icons.Outlined.ColorLens,
+            title = stringResource(R.string.settings_appearance),
+            iconColor = MaterialTheme.colorScheme.secondary,
+            position = ItemPosition.MIDDLE,
+            onClick = { onOpen(SettingsPage.AppearanceMenu) },
+            sharedKey = navSettingsTitleKey("appearance-menu"),
+            trailingContent = { Chevron() },
+        )
+    }
+    item(key = "settings-folders") {
+        SettingsTile(
+            modifier = listItemMotion(animateAppearance = false, index = 9 + accountCount),
             icon = Icons.Outlined.Folder,
             title = stringResource(R.string.settings_folders),
             iconColor = MaterialTheme.colorScheme.tertiary,
@@ -234,7 +247,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-archive") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 9 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 10 + accountCount),
             icon = Icons.Outlined.Inventory2,
             title = stringResource(R.string.settings_archive),
             iconColor = MaterialTheme.colorScheme.secondary,
@@ -246,7 +259,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-stickers-gifs") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 10 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 11 + accountCount),
             icon = Icons.Outlined.EmojiEmotions,
             title = stringResource(R.string.settings_stickers_gifs),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -258,7 +271,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-privacy") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 11 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 12 + accountCount),
             icon = Icons.Outlined.Lock,
             title = stringResource(R.string.settings_privacy),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -270,7 +283,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-notifications") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 12 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 13 + accountCount),
             icon = Icons.Outlined.Notifications,
             title = stringResource(R.string.settings_notifications),
             iconColor = MaterialTheme.colorScheme.secondary,
@@ -282,7 +295,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-proxy") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 13 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 14 + accountCount),
             icon = Icons.Outlined.VpnKey,
             title = stringResource(R.string.settings_proxy),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -294,7 +307,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-devices") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 14 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 15 + accountCount),
             icon = Icons.Outlined.Devices,
             title = stringResource(R.string.settings_devices),
             subtitle = devicesSubtitle?.let { count ->
@@ -309,7 +322,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-contacts") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 15 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 16 + accountCount),
             icon = Icons.Outlined.Contacts,
             title = stringResource(R.string.settings_contacts),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -321,7 +334,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-data") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 16 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 17 + accountCount),
             icon = Icons.Outlined.Storage,
             title = stringResource(R.string.settings_data),
             iconColor = MaterialTheme.colorScheme.tertiary,
@@ -333,7 +346,7 @@ internal fun LazyListScope.homeItems(
     }
     item(key = "settings-account") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 17 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 18 + accountCount),
             icon = Icons.Outlined.ManageAccounts,
             title = stringResource(R.string.settings_account),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -343,11 +356,11 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
-    item(key = "settings-section-help") { SectionHeader(stringResource(R.string.settings_section_help), modifier = listItemMotion(animateAppearance = false, index = 18 + accountCount)) }
+    item(key = "settings-section-help") { SectionHeader(stringResource(R.string.settings_section_help), modifier = listItemMotion(animateAppearance = false, index = 19 + accountCount)) }
     item(key = "settings-faq") {
         val uri = LocalUriHandler.current
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 19 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 20 + accountCount),
             icon = Icons.AutoMirrored.Outlined.Help,
             title = stringResource(R.string.settings_faq),
             iconColor = MaterialTheme.colorScheme.secondary,
@@ -359,7 +372,7 @@ internal fun LazyListScope.homeItems(
     item(key = "settings-ask") {
         val uri = LocalUriHandler.current
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 20 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 21 + accountCount),
             icon = Icons.AutoMirrored.Outlined.Chat,
             title = stringResource(R.string.settings_ask),
             iconColor = MaterialTheme.colorScheme.primary,
@@ -368,10 +381,10 @@ internal fun LazyListScope.homeItems(
             trailingContent = { Chevron() },
         )
     }
-    item(key = "settings-section-session") { SectionHeader(stringResource(R.string.settings_section_session), modifier = listItemMotion(animateAppearance = false, index = 21 + accountCount)) }
+    item(key = "settings-section-session") { SectionHeader(stringResource(R.string.settings_section_session), modifier = listItemMotion(animateAppearance = false, index = 22 + accountCount)) }
     item(key = "settings-logout") {
         SettingsTile(
-            modifier = listItemMotion(animateAppearance = false, index = 22 + accountCount),
+            modifier = listItemMotion(animateAppearance = false, index = 23 + accountCount),
             icon = Icons.AutoMirrored.Outlined.Logout,
             title = stringResource(R.string.settings_logout),
             iconColor = MaterialTheme.colorScheme.error,

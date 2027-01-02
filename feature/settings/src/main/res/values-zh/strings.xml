@@ -195,6 +195,8 @@
     <string name="settings_save">保存</string>
     <string name="settings_faq">Telegram 常见问题</string>
     <string name="settings_ask">提问</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_blur">模糊</string>
     <string name="settings_theme">颜色主题</string>
     <string name="settings_accent">强调色</string>
     <string name="settings_accent_monogram">Zetagram</string>

@@ -195,6 +195,8 @@
     <string name="settings_save">Guardar</string>
     <string name="settings_faq">Preguntas frecuentes de Telegram</string>
     <string name="settings_ask">Hacer una pregunta</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_blur">Desenfoque</string>
     <string name="settings_theme">Tema de color</string>
     <string name="settings_accent">Color de acento</string>
     <string name="settings_accent_monogram">Zetagram</string>

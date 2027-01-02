@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.Check
@@ -108,7 +109,6 @@ import id.vern.zetagram.core.ui.AppAnimatedContent
 import id.vern.zetagram.core.ui.appAnimateColorAsState
 
 internal fun LazyListScope.appearanceItems(
-    component: SettingsComponent,
     appearance: AppearanceState,
     activeAccountUserId: Long?,
     onOpenWallpaper: () -> Unit,
@@ -148,51 +148,6 @@ internal fun LazyListScope.appearanceItems(
             )
             SettingsCardDivider()
             MessageTextSizeRow(appearance)
-        }
-    }
-
-    item { SectionHeader(stringResource(R.string.settings_theme)) }
-    item {
-        SettingsCard(position = ItemPosition.STANDALONE) {
-            SettingsChoiceGroup(
-                options = ThemePreference.entries.map { preference ->
-                    SettingsChoice(
-                        label = themeLabel(preference),
-                        icon = when (preference) {
-                            ThemePreference.System -> Icons.Outlined.BrightnessAuto
-                            ThemePreference.Light -> Icons.Outlined.LightMode
-                            ThemePreference.Dark -> Icons.Outlined.DarkMode
-                        },
-                    )
-                },
-                selectedIndex = ThemePreference.entries.indexOf(appearance.theme),
-                onSelect = { index -> AppearanceSettings.setTheme(ThemePreference.entries[index]) },
-            )
-            SettingsCardDivider()
-            DynamicColorRow(appearance)
-            ColorThemeMenuRows(component)
-        }
-    }
-    item(key = "chats-menu-message") { ChatMenuMessage(component) }
-
-    item { SectionHeader(stringResource(R.string.settings_accent)) }
-    item {
-        val dynamicSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
-        val effectiveDynamic = appearance.dynamicColor && dynamicSupported
-        SettingsCard(position = ItemPosition.STANDALONE) {
-            AccentPicker(
-                preset = appearance.accentPreset,
-                dynamic = effectiveDynamic,
-                onSelect = AppearanceSettings::setAccentPreset,
-            )
-        }
-        AppAnimatedVisibility(visible = effectiveDynamic) {
-            Text(
-                text = stringResource(R.string.settings_dynamic_color_on),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-            )
         }
     }
 
@@ -354,6 +309,68 @@ internal fun LazyListScope.appearanceItems(
         SectionHeader(stringResource(R.string.settings_chat))
     }
     item(key = "chats-appearance-menu") { AppearanceMenuCard() }
+}
+
+internal fun LazyListScope.appearanceMenuItems(
+    component: SettingsComponent,
+    appearance: AppearanceState,
+) {
+    item {
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            SwitchRow(
+                icon = Icons.Outlined.BlurOn,
+                iconColor = MaterialTheme.colorScheme.primary,
+                title = stringResource(R.string.settings_blur),
+                checked = appearance.blurEnabled,
+                onCheckedChange = AppearanceSettings::setBlurEnabled,
+            )
+        }
+    }
+
+    item { SectionHeader(stringResource(R.string.settings_theme)) }
+    item {
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            SettingsChoiceGroup(
+                options = ThemePreference.entries.map { preference ->
+                    SettingsChoice(
+                        label = themeLabel(preference),
+                        icon = when (preference) {
+                            ThemePreference.System -> Icons.Outlined.BrightnessAuto
+                            ThemePreference.Light -> Icons.Outlined.LightMode
+                            ThemePreference.Dark -> Icons.Outlined.DarkMode
+                        },
+                    )
+                },
+                selectedIndex = ThemePreference.entries.indexOf(appearance.theme),
+                onSelect = { index -> AppearanceSettings.setTheme(ThemePreference.entries[index]) },
+            )
+            SettingsCardDivider()
+            DynamicColorRow(appearance)
+            ColorThemeMenuRows(component)
+        }
+    }
+    item(key = "chats-menu-message") { ChatMenuMessage(component) }
+
+    item { SectionHeader(stringResource(R.string.settings_accent)) }
+    item {
+        val dynamicSupported = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+        val effectiveDynamic = appearance.dynamicColor && dynamicSupported
+        SettingsCard(position = ItemPosition.STANDALONE) {
+            AccentPicker(
+                preset = appearance.accentPreset,
+                dynamic = effectiveDynamic,
+                onSelect = AppearanceSettings::setAccentPreset,
+            )
+        }
+        AppAnimatedVisibility(visible = effectiveDynamic) {
+            Text(
+                text = stringResource(R.string.settings_dynamic_color_on),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            )
+        }
+    }
 }
 
 @Composable

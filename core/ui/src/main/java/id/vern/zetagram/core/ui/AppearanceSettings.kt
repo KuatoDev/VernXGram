@@ -69,6 +69,8 @@ internal fun restoreGeneratedWallpaperStyle(raw: String?): GeneratedWallpaperSty
 data class AppearanceState(
     val theme: ThemePreference = ThemePreference.System,
     val dynamicColor: Boolean = true,
+    /** Frosted blur on the top bar and other blurred surfaces. */
+    val blurEnabled: Boolean = true,
     val accentPreset: AccentPreset = AccentPreset.Monogram,
     val showMutedCounter: Boolean = false,
     val foldersAtBottom: Boolean = false,
@@ -141,6 +143,7 @@ object AppearanceSettings {
     private const val PREFS = "monogram_appearance"
     private const val KEY_THEME = "theme"
     private const val KEY_DYNAMIC = "dynamic_color"
+    private const val KEY_BLUR = "blur_enabled"
     private const val KEY_MUTED_COUNTER = "show_muted_counter"
     private const val KEY_FOLDERS_AT_BOTTOM = "folders_at_bottom"
     private const val KEY_SHOW_ALL_CHATS = "show_all_chats"
@@ -192,6 +195,7 @@ object AppearanceSettings {
         mutable.value = AppearanceState(
             theme = parseTheme(prefs.getString(KEY_THEME, null)),
             dynamicColor = prefs.getBoolean(KEY_DYNAMIC, true),
+            blurEnabled = prefs.getBoolean(KEY_BLUR, true),
             accentPreset = parseAccent(prefs.getString("accent_preset", null)),
             showMutedCounter = prefs.getBoolean(KEY_MUTED_COUNTER, false),
             foldersAtBottom = prefs.getBoolean(KEY_FOLDERS_AT_BOTTOM, false),
@@ -284,6 +288,11 @@ object AppearanceSettings {
 
     fun setDynamicColor(enabled: Boolean) {
         mutable.update { it.copy(dynamicColor = enabled) }
+        persist()
+    }
+
+    fun setBlurEnabled(enabled: Boolean) {
+        mutable.update { it.copy(blurEnabled = enabled) }
         persist()
     }
 
@@ -428,6 +437,7 @@ object AppearanceSettings {
         prefs.edit {
             putString(KEY_THEME, current.theme.name)
                 .putBoolean(KEY_DYNAMIC, current.dynamicColor)
+                .putBoolean(KEY_BLUR, current.blurEnabled)
                 .putString("accent_preset", current.accentPreset.name)
                 .putBoolean(KEY_MUTED_COUNTER, current.showMutedCounter)
                 .putBoolean(KEY_FOLDERS_AT_BOTTOM, current.foldersAtBottom)

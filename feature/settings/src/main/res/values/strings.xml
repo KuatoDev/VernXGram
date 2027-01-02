@@ -195,6 +195,8 @@
     <string name="settings_save">Save</string>
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_ask">Ask a question</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_blur">Blur</string>
     <string name="settings_theme">Color theme</string>
     <string name="settings_accent">Color accent</string>
     <string name="settings_accent_monogram">Zetagram</string>

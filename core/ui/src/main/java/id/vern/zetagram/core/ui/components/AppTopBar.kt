@@ -24,6 +24,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import id.vern.zetagram.core.ui.AppearanceSettings
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -325,7 +328,9 @@ fun AppTopBarSurface(
     // scaffold's state but must not publish or sample its strip bounds;
     // only the scaffold's own layer owns that state.
     val scaffoldBackdropState = backdropState?.takeIf { backdropLayer === it.layer }
-    val canBlur = backdropLayer != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val appearance by AppearanceSettings.state.collectAsState()
+    val canBlur = appearance.blurEnabled && backdropLayer != null &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val density = LocalDensity.current
     val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
     val refractionHeightPx = with(density) {
@@ -547,7 +552,9 @@ fun AppScaffold(
 ) {
     val contentLayer = rememberGraphicsLayer()
     val backdropState = remember(contentLayer) { TopBarBackdropState(contentLayer) }
-    val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val appearance by AppearanceSettings.state.collectAsState()
+    val canBlur = appearance.blurEnabled &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     CompositionLocalProvider(
         LocalTopBarBackdropLayer provides contentLayer,
         LocalTopBarBackdropState provides backdropState,

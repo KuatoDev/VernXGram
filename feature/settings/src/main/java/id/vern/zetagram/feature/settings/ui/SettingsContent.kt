@@ -267,6 +267,10 @@ fun SettingsContent(
             stringResource(R.string.settings_storage_chats)
         }
 
+        SettingsPage.AppearanceMenu -> {
+            stringResource(R.string.settings_appearance)
+        }
+
         SettingsPage.TextTools -> {
             stringResource(R.string.settings_text_tools)
         }
@@ -704,11 +708,20 @@ fun SettingsContent(
                             val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
                             SettingsPageList(innerPadding) {
                                 appearanceItems(
-                                    component = component,
                                     appearance = appearance,
                                     activeAccountUserId = component.activeAccountUserId,
                                     onOpenWallpaper = { component.openPage(SettingsPage.Wallpaper) },
                                     onOpenTextTools = { component.openPage(SettingsPage.TextTools) },
+                                )
+                            }
+                        }
+
+                        SettingsPage.AppearanceMenu -> {
+                            val appearance by AppearanceSettings.state.collectAsStateWithLifecycle()
+                            SettingsPageList(innerPadding) {
+                                appearanceMenuItems(
+                                    component = component,
+                                    appearance = appearance,
                                 )
                             }
                         }
@@ -1011,6 +1024,7 @@ internal fun settingsPageKey(page: SettingsPage): String = when (page) {
     SettingsPage.Logs -> "logs"
     is SettingsPage.AutoDownload -> "autodownload:${page.network}"
     SettingsPage.Appearance -> "appearance"
+    SettingsPage.AppearanceMenu -> "appearance-menu"
     SettingsPage.TextTools -> "text-tools"
     SettingsPage.Premium -> "premium"
     SettingsPage.Commerce -> "commerce"

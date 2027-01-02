@@ -35,6 +35,7 @@ internal fun settingsSearchIndex(
 ): List<SettingsSearchEntry> {
     val home = listOf(R.string.settings_title)
     val appearance = home + R.string.settings_storage_chats
+    val appearanceMenu = home + R.string.settings_appearance
     val textTools = appearance + R.string.settings_text_tools
     val wallpaper = appearance + R.string.settings_wallpaper
     val premium = home + R.string.settings_premium
@@ -146,7 +147,19 @@ internal fun settingsSearchIndex(
         add(
             SettingsSearchEntry(
                 R.string.settings_storage_chats, null,
-                home, SettingsPage.Appearance, "appearance theme look chats customize",
+                home, SettingsPage.Appearance, "look chats customize",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_appearance, null,
+                home, SettingsPage.AppearanceMenu, "appearance theme accent blur color",
+            ),
+        )
+        add(
+            SettingsSearchEntry(
+                R.string.settings_blur, null,
+                appearanceMenu, SettingsPage.AppearanceMenu, "blur frosted top bar",
             ),
         )
         add(
@@ -176,19 +189,19 @@ internal fun settingsSearchIndex(
         add(
             SettingsSearchEntry(
                 R.string.settings_theme, null,
-                appearance, SettingsPage.Appearance, "theme dark light system color mode night",
+                appearanceMenu, SettingsPage.AppearanceMenu, "theme dark light system color mode night",
             ),
         )
         add(
             SettingsSearchEntry(
                 R.string.settings_dynamic_color, R.string.settings_dynamic_color_sub,
-                appearance, SettingsPage.Appearance, "dynamic color material you wallpaper colors",
+                appearanceMenu, SettingsPage.AppearanceMenu, "dynamic color material you wallpaper colors",
             ),
         )
         add(
             SettingsSearchEntry(
                 R.string.settings_accent, null,
-                appearance, SettingsPage.Appearance, "accent color",
+                appearanceMenu, SettingsPage.AppearanceMenu, "accent color",
             ),
         )
         add(
@@ -275,13 +288,13 @@ internal fun settingsSearchIndex(
         add(
             SettingsSearchEntry(
                 R.string.settings_chat_theme, R.string.settings_chat_theme_sub,
-                appearance, SettingsPage.Appearance, "chat theme wallpaper per chat",
+                appearanceMenu, SettingsPage.AppearanceMenu, "chat theme wallpaper per chat",
             ),
         )
         add(
             SettingsSearchEntry(
                 R.string.settings_night_schedule, null,
-                appearance, SettingsPage.Appearance, "auto night mode dark schedule",
+                appearanceMenu, SettingsPage.AppearanceMenu, "auto night mode dark schedule",
             ),
         )
         add(

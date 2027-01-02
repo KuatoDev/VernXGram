@@ -195,6 +195,8 @@
     <string name="settings_save">Uložiť</string>
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_ask">Položiť otázku</string>
+    <string name="settings_appearance">Vzhľad</string>
+    <string name="settings_blur">Rozmazanie</string>
     <string name="settings_theme">Farebný motív</string>
     <string name="settings_accent">Farebný akcent</string>
     <string name="settings_accent_monogram">Zetagram</string>

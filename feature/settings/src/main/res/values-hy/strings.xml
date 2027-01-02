@@ -195,6 +195,8 @@
     <string name="settings_save">Պահպանել</string>
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_ask">Հարց տալ</string>
+    <string name="settings_appearance">Տեսք</string>
+    <string name="settings_blur">Լղոզում</string>
     <string name="settings_theme">Գունային թեմա</string>
     <string name="settings_accent">Ընդգծող գույն</string>
     <string name="settings_accent_monogram">Zetagram</string>

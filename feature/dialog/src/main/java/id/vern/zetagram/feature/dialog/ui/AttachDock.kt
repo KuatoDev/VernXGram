@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Constraints
+import id.vern.zetagram.core.ui.AppearanceSettings
 import id.vern.zetagram.core.ui.components.AppTopBarDefaults
 import id.vern.zetagram.core.ui.components.frostedBarRenderEffect
 import id.vern.zetagram.core.ui.components.rememberAppTopBarLensShader
@@ -304,7 +306,9 @@ internal fun FrostedBarBackdrop(
     } else {
         AppTopBarDefaults.ContainerLight
     }
-    val canBlur = backdropLayer != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val appearance by AppearanceSettings.state.collectAsState()
+    val canBlur = appearance.blurEnabled && backdropLayer != null &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val density = LocalDensity.current
     val blurRadiusPx = with(density) { AppTopBarDefaults.BlurRadius.toPx() }
     val refractionHeightPx = with(density) {

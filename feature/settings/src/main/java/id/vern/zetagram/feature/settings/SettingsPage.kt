@@ -47,6 +47,9 @@ sealed interface SettingsPage {
     data object Appearance : SettingsPage
 
     @Serializable
+    data object AppearanceMenu : SettingsPage
+
+    @Serializable
     data object Wallpaper : SettingsPage
 
     @Serializable

@@ -44,6 +44,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +76,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import id.vern.zetagram.core.ui.AppearanceSettings
 import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -214,11 +216,16 @@ private fun drawViewSnapshot(view: View, width: Int, height: Int, scale: Int): B
 @Composable
 private fun rememberBlurredBackdropBitmap(
     underlays: List<BlurOverlayEntry>,
+    enabled: Boolean,
 ): Bitmap? {
     val context = LocalContext.current
     val density = LocalDensity.current
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(enabled) {
+        if (!enabled) {
+            bitmap = null
+            return@LaunchedEffect
+        }
         if (bitmap != null) return@LaunchedEffect
         val activity = context.findActivity() ?: return@LaunchedEffect
         val decor = activity.window.decorView
@@ -355,12 +362,38 @@ fun AppBlurBackdrop(
     // Snapshot the registry before this overlay registers itself, so the
     // capture holds only the overlays below this backdrop.
     val underlays = remember { BlurOverlayRegistry.entries.toList() }
+    val appearance by AppearanceSettings.state.collectAsState()
+    val blurEnabled = appearance.blurEnabled
+    // applyPopupBlur is captured by long-lived effects (progress collector,
+    // attach listener) from the first composition; reading through this
+    // state keeps those captures on the current switch value.
+    val currentBlurEnabled = rememberUpdatedState(blurEnabled)
     val native = remember(context) { crossWindowBlurAvailable(context) }
-    val bitmap = rememberBlurredBackdropBitmap(underlays = underlays)
+    val bitmap = rememberBlurredBackdropBitmap(underlays = underlays, enabled = blurEnabled)
     val radiusPx = with(density) { AppDialogBlurDefaults.Radius.toPx() }
     val appliedRadius = remember { intArrayOf(-1) }
 
+    fun clearPopupBlur() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val root = view.rootView
+        val params = root.layoutParams as? WindowManager.LayoutParams ?: return
+        if (params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND == 0 &&
+            params.blurBehindRadius == 0
+        ) {
+            return
+        }
+        params.flags = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+        params.blurBehindRadius = 0
+        appliedRadius[0] = -1
+        val windowManager = context.getSystemService(WindowManager::class.java) ?: return
+        runCatching { windowManager.updateViewLayout(root, params) }
+    }
+
     fun applyPopupBlur(value: Float) {
+        if (!currentBlurEnabled.value) {
+            clearPopupBlur()
+            return
+        }
         if (!native || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val root = view.rootView
         val params = root.layoutParams as? WindowManager.LayoutParams ?: return
@@ -397,21 +430,7 @@ fun AppBlurBackdrop(
         onDispose { view.removeOnAttachStateChangeListener(attachListener) }
     }
     DisposableEffect(Unit) {
-        onDispose {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val root = view.rootView
-                val params = root.layoutParams as? WindowManager.LayoutParams
-                if (params != null) {
-                    params.flags = params.flags and
-                        WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
-                    params.blurBehindRadius = 0
-                    val windowManager = context.getSystemService(WindowManager::class.java)
-                    if (windowManager != null) {
-                        runCatching { windowManager.updateViewLayout(root, params) }
-                    }
-                }
-            }
-        }
+        onDispose { clearPopupBlur() }
     }
     Box(
         modifier = modifier
@@ -429,7 +448,7 @@ fun AppBlurBackdrop(
                 },
             ),
     ) {
-        if (bitmap != null) {
+        if (blurEnabled && bitmap != null) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = null,

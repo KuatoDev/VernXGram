@@ -195,6 +195,8 @@
     <string name="settings_save">保存</string>
     <string name="settings_faq">Telegram よくある質問</string>
     <string name="settings_ask">質問する</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_blur">ぼかし</string>
     <string name="settings_theme">カラーテーマ</string>
     <string name="settings_accent">アクセントカラー</string>
     <string name="settings_accent_monogram">Zetagram</string>
