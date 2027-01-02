@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">カスタムサーバー</string>
     <string name="settings_notifications_gateway_sub">通知が届く場合は空のまま</string>
     <string name="settings_notifications_retry">再試行</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">バッテリーを節約</string>
     <string name="settings_notifications_nomuted_sub">ミュート中のチャットのバックグラウンド動作を減らします</string>
     <string name="settings_notifications_bubbles">バブル</string>

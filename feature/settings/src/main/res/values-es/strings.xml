@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Servidor personalizado</string>
     <string name="settings_notifications_gateway_sub">Déjalo vacío si los avisos llegan</string>
     <string name="settings_notifications_retry">Reintentar</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Ahorrar batería</string>
     <string name="settings_notifications_nomuted_sub">Reducir la actividad en segundo plano de los chats silenciados</string>
     <string name="settings_notifications_bubbles">Burbujas</string>

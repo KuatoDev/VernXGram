@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Սեփական սերվեր</string>
     <string name="settings_notifications_gateway_sub">Թողեք դատարկ, եթե ծանուցումները հասնում են</string>
     <string name="settings_notifications_retry">Կրկնել</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Խնայել մարտկոցը</string>
     <string name="settings_notifications_nomuted_sub">Նվազեցնել խլացված զրույցների ֆոնային ակտիվությունը</string>
     <string name="settings_notifications_bubbles">Լողացող զրույցներ</string>

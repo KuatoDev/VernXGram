@@ -1,6 +1,7 @@
 package id.vern.zetagram.feature.settings.ui
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
@@ -21,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -28,6 +30,8 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -36,11 +40,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import id.vern.zetagram.core.common.push.PeerNotificationMode
 import id.vern.zetagram.core.common.push.PushProviderMode
 import id.vern.zetagram.core.common.push.showsUnifiedPushSettings
@@ -97,14 +106,74 @@ private fun LazyListScope.notificationDeliveryItems(
     }
     if (needsRetry) {
         item {
+            val log = state.debug.lastRegister
+            val fcmError = log.startsWith("Token FCM belum bisa didapat") ||
+                log.startsWith("Permintaan token FCM gagal") ||
+                (log.startsWith("Percobaan token FCM") && " gagal" in log)
+            var showLog by remember { mutableStateOf(false) }
+            val clipboard = LocalClipboard.current
+            val scope = rememberCoroutineScope()
             SettingsTile(
                 icon = Icons.Outlined.Refresh,
                 title = stringResource(R.string.settings_notifications_retry),
-                subtitle = state.debug.lastRegister,
+                subtitle = if (fcmError) {
+                    stringResource(R.string.settings_notifications_fcm_error)
+                } else {
+                    log
+                },
                 iconColor = MaterialTheme.colorScheme.error,
                 position = ItemPosition.MIDDLE,
-                onClick = { component.onNotification(NotificationsStore.Intent.Reregister) },
+                onClick = {
+                    if (fcmError) {
+                        showLog = true
+                    } else {
+                        component.onNotification(NotificationsStore.Intent.Reregister)
+                    }
+                },
             )
+            if (showLog) {
+                AppAlertDialog(
+                    onDismissRequest = { showLog = false },
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.settings_notifications_fcm_error),
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(
+                                onClick = {
+                                    scope.launch {
+                                        clipboard.setClipEntry(
+                                            ClipEntry(ClipData.newPlainText("", log)),
+                                        )
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    Icons.Outlined.ContentCopy,
+                                    stringResource(R.string.settings_notifications_copy_log_error),
+                                )
+                            }
+                        }
+                    },
+                    text = {
+                        Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
+                            Text(log)
+                        }
+                    },
+                    confirmButton = {
+                        SettingsSecondaryButton(onClick = {
+                            showLog = false
+                            component.onNotification(NotificationsStore.Intent.Reregister)
+                        }) { Text(stringResource(R.string.settings_notifications_retry)) }
+                    },
+                    dismissButton = {
+                        SettingsSecondaryButton(onClick = { showLog = false }) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    },
+                )
+            }
         }
     }
     if (showUnifiedPush) {

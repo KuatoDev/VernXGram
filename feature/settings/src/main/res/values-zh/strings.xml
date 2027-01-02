@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">自定义服务器</string>
     <string name="settings_notifications_gateway_sub">能收到通知时请留空</string>
     <string name="settings_notifications_retry">重试</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">节省电量</string>
     <string name="settings_notifications_nomuted_sub">减少已静音聊天的后台活动</string>
     <string name="settings_notifications_bubbles">气泡</string>

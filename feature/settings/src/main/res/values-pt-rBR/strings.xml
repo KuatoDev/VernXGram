@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Servidor personalizado</string>
     <string name="settings_notifications_gateway_sub">Deixe vazio se os alertas chegarem</string>
     <string name="settings_notifications_retry">Tentar de novo</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Economizar bateria</string>
     <string name="settings_notifications_nomuted_sub">Reduzir a atividade em segundo plano das conversas silenciadas</string>
     <string name="settings_notifications_bubbles">Balões</string>

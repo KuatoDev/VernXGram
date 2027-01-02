@@ -417,8 +417,9 @@ class NotificationLocalStore(
     fun lastRegister(): String = prefs.getString(LAST_REGISTER, "").orEmpty()
 
     fun setLastRegister(result: String) {
-        // Attempt statuses carry the exact error; 120 chars cut the name off.
-        prefs.edit { putString(LAST_REGISTER, result.take(260)) }
+        // The full FCM error log is shown from the Retry tile; the old
+        // 260-char cap cut it mid-word, so keep the whole status.
+        prefs.edit { putString(LAST_REGISTER, result.take(1024)) }
     }
 
     fun recordPayload(payload: PushPayload) {

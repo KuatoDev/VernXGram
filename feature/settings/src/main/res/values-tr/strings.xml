@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Özel sunucu</string>
     <string name="settings_notifications_gateway_sub">Bildirimler geliyorsa boş bırakın</string>
     <string name="settings_notifications_retry">Yeniden dene</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Pil tasarrufu</string>
     <string name="settings_notifications_nomuted_sub">Sessize alınan sohbetlerde arka plan etkinliğini azalt</string>
     <string name="settings_notifications_bubbles">Balonlar</string>

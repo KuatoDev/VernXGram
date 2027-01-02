@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Vlastný server</string>
     <string name="settings_notifications_gateway_sub">Nechajte prázdne, ak upozornenia prichádzajú</string>
     <string name="settings_notifications_retry">Znova</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Šetriť batériu</string>
     <string name="settings_notifications_nomuted_sub">Obmedziť aktivitu stlmených chatov na pozadí</string>
     <string name="settings_notifications_bubbles">Bubliny</string>

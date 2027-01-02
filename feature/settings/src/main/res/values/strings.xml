@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Custom server</string>
     <string name="settings_notifications_gateway_sub">Leave empty unless alerts never arrive</string>
     <string name="settings_notifications_retry">Retry</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Save battery</string>
     <string name="settings_notifications_nomuted_sub">Reduce background activity for muted chats</string>
     <string name="settings_notifications_bubbles">Bubbles</string>

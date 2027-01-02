@@ -114,6 +114,8 @@
     <string name="settings_notifications_gateway">Свой сервер</string>
     <string name="settings_notifications_gateway_sub">Оставьте пустым, если уведомления приходят</string>
     <string name="settings_notifications_retry">Повторить</string>
+    <string name="settings_notifications_fcm_error">FCM ERROR</string>
+    <string name="settings_notifications_copy_log_error">Copy Log Error</string>
     <string name="settings_notifications_nomuted">Экономия заряда</string>
     <string name="settings_notifications_nomuted_sub">Меньше фоновой активности в чатах без звука</string>
     <string name="settings_notifications_bubbles">Всплывающие чаты</string>
