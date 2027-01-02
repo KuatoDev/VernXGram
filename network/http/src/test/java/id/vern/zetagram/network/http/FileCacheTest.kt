@@ -51,6 +51,47 @@ class FileCacheTest {
     }
 
     @Test
+    fun explicitDownloadPublicationBypassesCacheCapacity() {
+        val cache = FileCache(tmp.newFolder("explicit-admission"), maxBytes = 4)
+        cache.put("photo:visible", ByteArray(4))
+        val visible = checkNotNull(cache.acquire("photo:visible"))
+        val source = tmp.newFile("explicit-source").apply { writeBytes(ByteArray(8)) }
+        val refused = org.junit.Assert.assertThrows(FileCache.AdmissionException::class.java) {
+            cache.putFile("doc:large", source)
+        }
+        assertEquals(FileCache.AdmissionFailure.Capacity, refused.reason)
+        val published = cache.putFile("doc:large", source, explicitDownload = true)
+        cache.trimIfNeeded()
+        assertTrue(published.isFile)
+        assertEquals(8L, published.length())
+        assertTrue(visible.file.exists())
+        visible.close()
+    }
+
+    @Test
+    fun smallExplicitDownloadBypassesSaturatedProtectedCacheWithoutPinning() {
+        val cache = FileCache(tmp.newFolder("explicit-small"), maxBytes = 4)
+        cache.put("photo:visible", ByteArray(4))
+        val visible = checkNotNull(cache.acquire("photo:visible"))
+        val source = tmp.newFile("explicit-small-source").apply { writeBytes(ByteArray(1)) }
+        val refused = org.junit.Assert.assertThrows(FileCache.AdmissionException::class.java) {
+            cache.putFile("doc:small", source)
+        }
+        assertEquals(FileCache.AdmissionFailure.Capacity, refused.reason)
+        val published = cache.putFile(
+            "doc:small",
+            source,
+            explicitDownload = true,
+            pinnedDownload = false,
+        )
+        assertTrue(published.isFile)
+        assertEquals(1L, published.length())
+        assertFalse(cache.records().single { it.key == "doc:small" }.pinned)
+        assertTrue(visible.file.exists())
+        visible.close()
+    }
+
+    @Test
     fun leasedPublicationOverProtectedBudgetIsTemporary() {
         val cache = FileCache(tmp.newFolder("protected-budget"), maxBytes = 6)
         cache.put("photo:visible", ByteArray(4))

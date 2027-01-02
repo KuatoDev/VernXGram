@@ -216,6 +216,94 @@ class MediaRepositoryAdmissionTest {
             }
         }
 
+    @Test
+    fun retainedDocumentLargerThanCacheLimitDownloads() =
+        runBlocking {
+            val repo =
+                MediaRepository(
+                    cacheRoot = tmp.newFolder("cache"),
+                    telegramFetcher =
+                        TelegramMediaFetcher { _, _, destPath, _, _ ->
+                            File(destPath).writeBytes(ByteArray(8))
+                            Outcome.Ok(destPath)
+                        },
+                    cacheLimitBytes = 4,
+                )
+            try {
+                val document =
+                    photo(PeerId(4), 1, "doc:large").copy(
+                        mediaKind = "document",
+                        fileName = "large.zip",
+                        fileSize = 8,
+                    )
+                val refused = repo.ensureLocalMessageMedia(document, MediaPriority.USER)
+                assertTrue(refused is Outcome.Err)
+                val retained =
+                    repo.ensureLocalMessageMedia(document, MediaPriority.USER, retain = true)
+                assertTrue(retained is Outcome.Ok)
+                assertEquals(8L, (retained as Outcome.Ok).value.length())
+            } finally {
+                repo.shutdown()
+            }
+        }
+
+    @Test
+    fun smallDocumentDownloadsWhenProtectedCacheIsSaturated() =
+        runBlocking {
+            val cacheRoot = tmp.newFolder("cache")
+            val repo =
+                MediaRepository(
+                    cacheRoot = cacheRoot,
+                    telegramFetcher =
+                        TelegramMediaFetcher { _, messageId, destPath, _, _ ->
+                            File(destPath).writeBytes(ByteArray(if (messageId == 1) 8 else 2))
+                            Outcome.Ok(destPath)
+                        },
+                    cacheLimitBytes = 8,
+                )
+            try {
+                val pinned =
+                    photo(PeerId(4), 1, "doc:pinned").copy(
+                        mediaKind = "document",
+                        fileName = "pinned.zip",
+                        fileSize = 8,
+                    )
+                assertTrue(
+                    repo.ensureLocalMessageMedia(pinned, MediaPriority.USER, retain = true)
+                        is Outcome.Ok,
+                )
+                val small =
+                    photo(PeerId(4), 2, "doc:small").copy(
+                        mediaKind = "document",
+                        fileName = "rollback.zip",
+                        fileSize = 2,
+                    )
+                assertTrue(repo.ensureLocalMessageMedia(small, MediaPriority.USER) is Outcome.Err)
+                val explicit =
+                    repo.ensureLocalMessageMedia(
+                        small,
+                        MediaPriority.USER,
+                        explicitDownload = true,
+                    )
+                assertTrue(explicit is Outcome.Ok)
+                assertEquals(2L, (explicit as Outcome.Ok).value.length())
+                assertEquals(cacheRoot, explicit.value.parentFile)
+                val tapped =
+                    photo(PeerId(4), 3, "doc:tapped").copy(
+                        mediaKind = "document",
+                        fileName = "tapped.zip",
+                        fileSize = 2,
+                    )
+                val retained =
+                    repo.ensureLocalMessageMedia(tapped, MediaPriority.USER, retain = true)
+                assertTrue(retained is Outcome.Ok)
+                assertEquals(2L, (retained as Outcome.Ok).value.length())
+                assertEquals("downloads", retained.value.parentFile?.name)
+            } finally {
+                repo.shutdown()
+            }
+        }
+
     private fun photo(
         chat: PeerId,
         id: Int,

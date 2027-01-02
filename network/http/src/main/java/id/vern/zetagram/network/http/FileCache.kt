@@ -460,9 +460,27 @@ class FileCache(
         source: File,
         chatId: Long? = null,
         kind: String? = null,
+        explicitDownload: Boolean = false,
+        pinnedDownload: Boolean = explicitDownload,
     ): File =
-        withFilePublication(key, source, temporary = false) { staging, target, _ ->
-            publishFileLocked(key, staging, target, chatId, kind)
+        withFilePublication(key, source, temporary = explicitDownload) { staging, target, _ ->
+            if (!explicitDownload) {
+                publishFileLocked(key, staging, target, chatId, kind)
+            } else {
+                val owner = "publication:${java.util.UUID.randomUUID()}"
+                protectedKeys[owner] = setOf(key)
+                try {
+                    publishFileLocked(key, staging, target, chatId, kind).also {
+                        if (pinnedDownload) {
+                            records[key]?.let { record ->
+                                records[key] = record.copy(pinned = true)
+                            }
+                        }
+                    }
+                } finally {
+                    protectedKeys.remove(owner)
+                }
+            }
         }
 
     private fun <T> withFilePublication(

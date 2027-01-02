@@ -275,7 +275,13 @@ internal fun ProfileMediaViewer(
         }
         loading = true
         failed = false
-        when (val result = repo.ensureLocalMessageMedia(message, MediaPriority.USER)) {
+        when (
+            val result = repo.ensureLocalMessageMedia(
+                message,
+                MediaPriority.USER,
+                explicitDownload = message.mediaKind == "document",
+            )
+        ) {
             is Outcome.Ok -> fullFile = result.value
             else -> failed = true
         }

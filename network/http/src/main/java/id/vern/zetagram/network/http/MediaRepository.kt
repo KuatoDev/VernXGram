@@ -560,7 +560,9 @@ class MediaRepository(
         message: Message,
         priority: Int = MediaPriority.DEFAULT,
         retain: Boolean = false,
-    ): Outcome<File> = ensureMessageMedia(message, priority, retain, scheduled = false)
+        explicitDownload: Boolean = false,
+    ): Outcome<File> =
+        ensureMessageMedia(message, priority, retain, explicitDownload, scheduled = false)
 
     suspend fun ensureLocalScheduledMessageMedia(
         scheduled: ScheduledMessage,
@@ -570,6 +572,7 @@ class MediaRepository(
             scheduled.message.copy(id = scheduled.mediaMessageId),
             priority,
             retain = false,
+            explicitDownload = false,
             scheduled = true,
         )
 
@@ -577,6 +580,7 @@ class MediaRepository(
         message: Message,
         priority: Int,
         retain: Boolean,
+        explicitDownload: Boolean,
         scheduled: Boolean,
     ): Outcome<File> {
         val key = message.mediaCacheKey ?: return Outcome.Err("message has no media key")
@@ -593,6 +597,7 @@ class MediaRepository(
                 name = message.fileName,
                 totalBytes = message.fileSize,
                 retain = retain,
+                explicitDownload = explicitDownload,
             )
         // Save to gallery / Download folder apply to incoming downloads.
         // Outgoing media is exported at send time instead, so it is not
@@ -1156,6 +1161,7 @@ class MediaRepository(
         name: String? = null,
         totalBytes: Long? = null,
         retain: Boolean = false,
+        explicitDownload: Boolean = false,
         consumer: MediaConsumer? = null,
         scheduled: Boolean = false,
         legacyDisplayKey: String? = null,
@@ -1265,6 +1271,8 @@ class MediaRepository(
                                 source = file,
                                 chatId = storedChatId,
                                 mediaKind = mediaKind,
+                                retain = retain,
+                                explicitDownload = explicitDownload,
                             )
                         }
                     }
@@ -1776,6 +1784,8 @@ class MediaRepository(
         source: File,
         chatId: Long?,
         mediaKind: String?,
+        retain: Boolean,
+        explicitDownload: Boolean,
     ): Outcome<File> =
         runCatching {
             cache.putFile(
@@ -1783,6 +1793,8 @@ class MediaRepository(
                 source,
                 chatId = chatId,
                 kind = FileCache.inferKind(key, mediaKind),
+                explicitDownload = retain || explicitDownload,
+                pinnedDownload = retain,
             )
         }.fold(
             onSuccess = {

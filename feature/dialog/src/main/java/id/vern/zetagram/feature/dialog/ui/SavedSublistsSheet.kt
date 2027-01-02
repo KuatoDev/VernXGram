@@ -508,6 +508,8 @@ private fun SavedHistorySheet(
                                                 repo.ensureLocalMessageMedia(
                                                     message,
                                                     MediaPriority.USER,
+                                                    explicitDownload =
+                                                        message.mediaKind == "document",
                                                 )
                                             } else {
                                                 val dest = File(
