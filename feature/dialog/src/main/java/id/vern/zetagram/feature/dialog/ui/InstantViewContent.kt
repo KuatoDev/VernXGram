@@ -274,7 +274,9 @@ internal fun InstantViewScreen(
     val canBlur = appearance.blurEnabled &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    val bleed = !showSearch && page?.blocks?.firstOrNull().let {
+    // The cover runs under the bar only while blur is on. With blur off
+    // the bar is solid and the page starts below it.
+    val bleed = appearance.blurEnabled && !showSearch && page?.blocks?.firstOrNull().let {
         it is InstantViewBlock.Cover || it is InstantViewBlock.Photo
     }
     val blockEstimates = remember(page?.url, viewportWidthPx, scale, density.density) {
@@ -329,7 +331,9 @@ internal fun InstantViewScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .drawWithContent {
-                            contentLayer.record { this@drawWithContent.drawContent() }
+                            if (appearance.blurEnabled) {
+                                contentLayer.record { this@drawWithContent.drawContent() }
+                            }
                             drawContent()
                         },
                 ) {
@@ -355,7 +359,11 @@ internal fun InstantViewScreen(
                                     state = listState,
                                     modifier = Modifier.fillMaxSize().verticalFadingEdges(listState, topInset = barInset),
                                     contentPadding = PaddingValues(
-                                        top = if (showSearch || bleed) 0.dp else barInset,
+                                        top = if (bleed || (showSearch && appearance.blurEnabled)) {
+                                            0.dp
+                                        } else {
+                                            barInset
+                                        },
                                         bottom = 96.dp,
                                     ),
                                     verticalArrangement = Arrangement.spacedBy(IvSpacing.BlockGap),
@@ -441,6 +449,7 @@ internal fun InstantViewScreen(
                 InstantViewFrostedBackdrop(
                     barInset = barInset,
                     contentLayer = contentLayer,
+                    blurEnabled = appearance.blurEnabled,
                     canBlur = canBlur,
                     blurRadiusPx = blurRadiusPx,
                     scrimmed = bleed,
@@ -678,6 +687,7 @@ private fun InstantViewScrollToTop(
 private fun InstantViewFrostedBackdrop(
     barInset: Dp,
     contentLayer: GraphicsLayer,
+    blurEnabled: Boolean,
     canBlur: Boolean,
     blurRadiusPx: Float,
     scrimmed: Boolean,
@@ -688,17 +698,19 @@ private fun InstantViewFrostedBackdrop(
             .height(barInset)
             .clipToBounds(),
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    if (canBlur) {
-                        renderEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
-                        compositingStrategy = CompositingStrategy.Offscreen
+        if (blurEnabled) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .graphicsLayer {
+                        if (canBlur) {
+                            renderEffect = AppTopBarDefaults.blurRenderEffect(blurRadiusPx)
+                            compositingStrategy = CompositingStrategy.Offscreen
+                        }
                     }
-                }
-                .drawWithContent { drawLayer(contentLayer) },
-        )
+                    .drawWithContent { drawLayer(contentLayer) },
+            )
+        }
         val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         val container = if (isDark) {
             AppTopBarDefaults.ContainerDark
@@ -709,16 +721,26 @@ private fun InstantViewFrostedBackdrop(
             modifier = Modifier
                 .matchParentSize()
                 .background(
-                    Brush.verticalGradient(
-                        if (canBlur) {
-                            listOf(container, container)
-                        } else {
+                    if (!blurEnabled) {
+                        // Blur off means a solid bar, with the page below it.
+                        Brush.verticalGradient(
                             listOf(
-                                container.copy(alpha = if (isDark) 0.60f else 0.65f),
-                                container.copy(alpha = if (isDark) 0.40f else 0.45f),
-                            )
-                        },
-                    ),
+                                MaterialTheme.colorScheme.surface,
+                                MaterialTheme.colorScheme.surface,
+                            ),
+                        )
+                    } else {
+                        Brush.verticalGradient(
+                            if (canBlur) {
+                                listOf(container, container)
+                            } else {
+                                listOf(
+                                    container.copy(alpha = if (isDark) 0.60f else 0.65f),
+                                    container.copy(alpha = if (isDark) 0.40f else 0.45f),
+                                )
+                            },
+                        )
+                    },
                 ),
         )
         if (scrimmed) {

@@ -23,6 +23,7 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -105,6 +106,14 @@ internal class TopBarBackdropState(val layer: GraphicsLayer) {
      * bar with a backdrop is positioned.
      */
     val sampledBounds = mutableStateOf<Rect?>(null)
+
+    /**
+     * Exact window bounds of the bar itself, without the effect padding.
+     * With blur off the scaffold clips its content at this bar's bottom
+     * edge, so content sits below the solid bar instead of scrolling
+     * behind it. Null until a bar with a backdrop is positioned.
+     */
+    val barBounds = mutableStateOf<Rect?>(null)
 }
 
 internal val LocalTopBarBackdropState =
@@ -357,6 +366,20 @@ fun AppTopBarSurface(
     val blurPaddingPx = effectPaddingPx.toInt()
     val surfacePosition = remember { mutableStateOf(Offset.Zero) }
     val effectCache = remember { TopBarEffectCache() }
+    // A screen can drop its top bar (the proxy page, the device
+    // scanner). Clear the bounds this bar published when it leaves, so
+    // the scaffold does not keep clipping content for a bar that is
+    // gone. A replacement bar that already published its own bounds
+    // keeps them.
+    val publishedBarBounds = remember { mutableStateOf<Rect?>(null) }
+    DisposableEffect(scaffoldBackdropState) {
+        onDispose {
+            val state = scaffoldBackdropState ?: return@onDispose
+            if (state.barBounds.value == publishedBarBounds.value) {
+                state.barBounds.value = null
+            }
+        }
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -365,6 +388,14 @@ fun AppTopBarSurface(
                 val position = coordinates.positionInWindow()
                 surfacePosition.value = position
                 if (scaffoldBackdropState != null) {
+                    val bounds = Rect(
+                        left = position.x,
+                        top = position.y,
+                        right = position.x + coordinates.size.width,
+                        bottom = position.y + coordinates.size.height,
+                    )
+                    publishedBarBounds.value = bounds
+                    scaffoldBackdropState.barBounds.value = bounds
                     scaffoldBackdropState.sampledBounds.value = Rect(
                         left = floor(position.x - effectPaddingPx),
                         top = floor(position.y - effectPaddingPx),
@@ -463,6 +494,14 @@ fun AppTopBarSurface(
                 modifier = Modifier
                     .matchParentSize()
                     .background(containerColor),
+            )
+        } else if (!appearance.blurEnabled) {
+            // Blur off means a solid bar: nothing behind it shows
+            // through, and the scaffold keeps content below the bar.
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.surface),
             )
         } else {
             Box(
@@ -625,7 +664,32 @@ fun AppScaffold(
                             }
                             backdropState.generation.intValue++
                         }
-                        drawContent()
+                        val barBottom = if (!appearance.blurEnabled) {
+                            backdropState.barBounds.value?.bottom
+                                ?.minus(backdropState.contentPosition.value.y)
+                                ?.coerceIn(0f, size.height)
+                        } else {
+                            null
+                        }
+                        if (barBottom != null && barBottom > 0f) {
+                            // Blur off: content ends at the bar's bottom
+                            // edge. Layout and resting padding stay as
+                            // they are, so nothing shifts or doubles;
+                            // scrolled content is cut at the bar instead
+                            // of passing behind it.
+                            withTransform({
+                                clipRect(
+                                    left = 0f,
+                                    top = barBottom,
+                                    right = size.width,
+                                    bottom = size.height,
+                                )
+                            }) {
+                                drawContent()
+                            }
+                        } else {
+                            drawContent()
+                        }
                     },
             ) {
                 content(padding)

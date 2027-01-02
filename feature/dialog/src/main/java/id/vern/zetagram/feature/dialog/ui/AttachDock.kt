@@ -401,6 +401,14 @@ internal fun FrostedBarBackdrop(
                     .matchParentSize()
                     .background(containerColor),
             )
+        } else if (!appearance.blurEnabled) {
+            // Blur off means a solid bar: the content scrolling under
+            // this bar does not show through it.
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(MaterialTheme.colorScheme.surface),
+            )
         } else {
             Box(
                 modifier = Modifier
