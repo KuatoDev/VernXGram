@@ -685,7 +685,7 @@ fun AppScaffold(
                                     bottom = size.height,
                                 )
                             }) {
-                                drawContent()
+                                this@drawWithContent.drawContent()
                             }
                         } else {
                             drawContent()
