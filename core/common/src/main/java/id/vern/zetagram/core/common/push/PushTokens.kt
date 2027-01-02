@@ -234,68 +234,129 @@ fun fcmTokenFetchBlockedForMs(
     }
 
 /**
- * One-line error detail naming the deepest cause plus every segment that
- * carries the diagnosis: an FIS_AUTH_ERROR wrapper and each normalized
- * Installations failure with its Status.
+ * Pure error log: the throwable chain exactly as it is, every entry in
+ * order, joined with " <- ". No sentence is added around it. An entry
+ * with no message shows its class name alone. A normalized
+ * Installations failure shows the original class name with its real
+ * Status, because the normalized class is this app's own carrier.
+ * A lone IOException whose message is itself a pure error log is the
+ * recorded failure rethrown while the pause runs; it shows that log
+ * exactly, without a second wrapper around it.
  */
 private fun causeDetail(error: Throwable): String {
     val chain = errorChain(error)
-    val deepest = chain.lastOrNull { !it.message.isNullOrBlank() } ?: error
-    val segments = LinkedHashSet<Throwable>()
-    chain.forEach { entry ->
-        if (
-            entry === deepest ||
-            entry is FcmInstallationsException ||
-            "FIS_AUTH_ERROR" in entry.message.orEmpty()
-        ) {
-            segments.add(entry)
+    if (chain.size == 1 && error is java.io.IOException) {
+        error.message?.trim()?.takeIf { isFcmErrorLog(it) }?.let { return it }
+    }
+    return chain.joinToString(" <- ") { entry ->
+        val message = entry.message?.trim().orEmpty()
+        when {
+            entry is FcmInstallationsException && message.isEmpty() ->
+                "FirebaseInstallationsException(${entry.status})"
+            entry is FcmInstallationsException ->
+                "FirebaseInstallationsException(${entry.status}): $message"
+            message.isEmpty() -> entry.javaClass.simpleName
+            else -> "${entry.javaClass.simpleName}: $message"
         }
     }
-    return segments
-        .joinToString(" <- ") { entry ->
-            if (entry is FcmInstallationsException) {
-                "FirebaseInstallationsException(${entry.status}): ${entry.message.orEmpty()}"
-            } else {
-                "${entry.javaClass.simpleName}: ${entry.message.orEmpty()}"
-            }
-        }
-        .replace(Regex("\\s+"), " ")
-        .trim()
-        .take(640)
 }
 
+private val FCM_ERROR_LOG_REGEX =
+    Regex(
+        "^[A-Z][A-Za-z0-9_.]*(Exception|Error)" +
+            "(\\([A-Z][A-Z0-9_]*\\))?(: .*)?$",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
+/** Whether [log] is a pure FCM error log: a throwable chain, nothing else. */
+fun isFcmErrorLog(log: String): Boolean = FCM_ERROR_LOG_REGEX.matches(log.trim())
+
+// Sentences a status recorded before the pure log added around the
+// throwable chain. Each one is stripped exactly as it was written, so
+// the chain recorded inside survives whole and verbatim; nothing is
+// synthesized in its place.
+private val LEGACY_FCM_SUFFIX_REGEX =
+    Regex(
+        " \\((status Firebase Installations di belakangnya: " +
+            "[A-Z][A-Z0-9_]*|Firebase tidak memberikan status " +
+            "Installations di belakang FIS_AUTH_ERROR ini)\\)$",
+    )
+private val LEGACY_FCM_PAUSE_REGEX =
+    Regex("Firebase Installations sedang jeda \\d+ menit lagi sesudah ")
+private val LEGACY_FCM_PAUSE_ADVICE_SUFFIXES =
+    listOf(
+        "; Retry tidak meminta lagi selama jeda supaya penolakan " +
+            "Firebase tidak makin lama, permintaan berikutnya jalan " +
+            "otomatis sesudah jeda selesai",
+        "; belum meminta lagi ke Firebase",
+    )
+private val LEGACY_FCM_ABANDON_PREFIXES =
+    listOf(
+        "IOException: FIS_AUTH_ERROR: catatan installation Firebase " +
+            "lama di HP sudah ditinggalkan sekali; token FCM diminta " +
+            "lagi sesudah jeda dan SDK mendaftar seperti pertama kali <- ",
+        "IOException: FIS_AUTH_ERROR: meninggalkan catatan " +
+            "installation Firebase lama di HP gagal; token FCM diminta " +
+            "lagi sesudah jeda <- ",
+    )
+private val LEGACY_FCM_CHAIN_START_REGEX =
+    Regex(
+        "[A-Z][A-Za-z0-9_.]*(Exception|Error)" +
+            "(\\([A-Z][A-Z0-9_]*\\))?(: | <- |$)",
+    )
+
 /**
- * Final status for the Notifications Retry tile, in plain words. A
- * FIS_AUTH_ERROR never stands alone: the Installations status behind it
- * is named when Firebase gave one, and its absence is named when it did
- * not, so the reader can tell a rejected installation from a service
- * that simply did not answer.
+ * The pure error log to show for [log], or null when [log] is not an
+ * FCM error status. A status recorded before the pure log carries
+ * added sentences around the chain; only those sentences are removed
+ * and the throwable chain recorded inside it is shown whole, exactly
+ * as recorded, wrapper entries included.
  */
-fun fcmTokenFailureStatus(error: Throwable): String {
-    val detail = causeDetail(error)
-    val installationsStatus = fcmInstallationsStatus(error)
-    return when {
-        isFirebaseInstallationsAuthError(error) && installationsStatus != null &&
-            "FirebaseInstallationsException($installationsStatus)" !in detail ->
-            "Token FCM belum bisa didapat: $detail " +
-                "(status Firebase Installations di belakangnya: $installationsStatus)"
-        isFirebaseInstallationsAuthError(error) && installationsStatus == null ->
-            "Token FCM belum bisa didapat: $detail " +
-                "(Firebase tidak memberikan status Installations di belakang FIS_AUTH_ERROR ini)"
-        else -> "Token FCM belum bisa didapat: $detail"
+fun fcmErrorLog(log: String): String? {
+    var text = LEGACY_FCM_SUFFIX_REGEX.replace(log.trim(), "")
+    // A pause status recorded the earlier failure inside its own
+    // sentence; that recorded failure is the real log. Its detail
+    // can carry the parenthetical before the advice, and the pause
+    // status itself can carry one after it, so the suffix strip
+    // runs on both sides of the pause unwrap.
+    LEGACY_FCM_PAUSE_REGEX.find(text)?.let { pause ->
+        text = text.substring(pause.range.last + 1)
+        LEGACY_FCM_PAUSE_ADVICE_SUFFIXES.forEach { advice ->
+            text = text.removeSuffix(advice)
+        }
     }
+    text = LEGACY_FCM_SUFFIX_REGEX.replace(text, "")
+    val legacy =
+        text.startsWith("Token FCM") ||
+            text.startsWith("Permintaan token FCM") ||
+            text.startsWith("Percobaan token FCM")
+    var chain =
+        if (legacy) {
+            val start =
+                LEGACY_FCM_CHAIN_START_REGEX.find(text) ?: return null
+            text.substring(start.range.first)
+        } else {
+            text
+        }
+    LEGACY_FCM_ABANDON_PREFIXES.forEach { prefix ->
+        chain = chain.removePrefix(prefix)
+    }
+    return chain.takeIf { isFcmErrorLog(it) }
 }
+
+/** Final status for the Notifications Retry tile: the pure error log. */
+fun fcmTokenFailureStatus(error: Throwable): String = causeDetail(error)
 
 /**
  * Attempt status written as the attempt starts or fails, never only at
  * the end. A fetch is one attempt, so a total of one carries no count.
+ * A failed attempt shows the pure error log.
  */
 fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): String =
     when {
         error == null && total <= 1 -> "Meminta token FCM"
         error == null -> "Meminta token FCM (percobaan $attempt/$total)"
-        total <= 1 -> "Permintaan token FCM gagal: ${causeDetail(error)}"
-        else -> "Percobaan token FCM $attempt/$total gagal: ${causeDetail(error)}"
+        else -> causeDetail(error)
     }
 
 /** Named status for a registration failure outside token fetch; never silent. */

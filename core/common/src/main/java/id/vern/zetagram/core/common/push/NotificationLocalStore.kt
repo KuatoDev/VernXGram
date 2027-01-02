@@ -417,9 +417,11 @@ class NotificationLocalStore(
     fun lastRegister(): String = prefs.getString(LAST_REGISTER, "").orEmpty()
 
     fun setLastRegister(result: String) {
-        // The full FCM error log is shown from the Retry tile; the old
-        // 260-char cap cut it mid-word, so keep the whole status.
-        prefs.edit { putString(LAST_REGISTER, result.take(1024)) }
+        // The full FCM error log is shown from the Retry tile, so the
+        // status is stored whole with no length cap: any cap cuts a
+        // long throwable chain and the log shown is no longer full.
+        // This is one overwritten string, never a growing list.
+        prefs.edit { putString(LAST_REGISTER, result) }
     }
 
     fun recordPayload(payload: PushPayload) {

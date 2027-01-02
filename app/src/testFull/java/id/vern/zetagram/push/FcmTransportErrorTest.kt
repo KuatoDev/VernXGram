@@ -98,12 +98,11 @@ class FcmTransportErrorTest {
     }
 
     @Test
-    fun fisStatusNeverStandsAlone() {
+    fun fisStatusIsPureErrorLog() {
         // No Installations status behind the marker: the final status
-        // says so in plain words instead of stopping at FIS_AUTH_ERROR.
+        // is the throwable chain exactly, no sentence added.
         val bare = fcmTokenFailureStatus(IOException("FIS_AUTH_ERROR"))
-        assertTrue(bare.contains("FIS_AUTH_ERROR"))
-        assertTrue(bare.contains("tidak memberikan status Installations"))
+        assertEquals("IOException: FIS_AUTH_ERROR", bare)
 
         // The Installations failure parked as suppressed is still found
         // and named behind the marker.
@@ -123,12 +122,12 @@ class FcmTransportErrorTest {
     }
 
     @Test
-    fun settleWaitsForPendingTaskAndTimesOutNamed() {
+    fun settleWaitsForPendingTaskAndTimesOut() {
         val pending = TaskCompletionSource<Void>()
         val error = assertThrows(TimeoutException::class.java) {
             runBlocking { FcmTransport.settleTasks(listOf(pending.task), 50) }
         }
-        assertTrue(error.message!!.contains("belum selesai"))
+        assertTrue(error.message.isNullOrEmpty())
         // The task itself was not cancelled: completing it settles at once.
         pending.setResult(null)
         runBlocking { FcmTransport.settleTasks(listOf(pending.task), 50) }

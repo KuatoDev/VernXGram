@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import id.vern.zetagram.core.common.push.PeerNotificationMode
 import id.vern.zetagram.core.common.push.PushProviderMode
+import id.vern.zetagram.core.common.push.fcmErrorLog
 import id.vern.zetagram.core.common.push.showsUnifiedPushSettings
 import id.vern.zetagram.core.ui.R as CoreR
 import id.vern.zetagram.core.ui.components.AppAlertDialog
@@ -107,9 +108,8 @@ private fun LazyListScope.notificationDeliveryItems(
     if (needsRetry) {
         item {
             val log = state.debug.lastRegister
-            val fcmError = log.startsWith("Token FCM belum bisa didapat") ||
-                log.startsWith("Permintaan token FCM gagal") ||
-                (log.startsWith("Percobaan token FCM") && " gagal" in log)
+            val pureLog = fcmErrorLog(log)
+            val fcmError = pureLog != null
             var showLog by remember { mutableStateOf(false) }
             val clipboard = LocalClipboard.current
             val scope = rememberCoroutineScope()
@@ -144,7 +144,9 @@ private fun LazyListScope.notificationDeliveryItems(
                                 onClick = {
                                     scope.launch {
                                         clipboard.setClipEntry(
-                                            ClipEntry(ClipData.newPlainText("", log)),
+                                            ClipEntry(
+                                                ClipData.newPlainText("", pureLog ?: log),
+                                            ),
                                         )
                                     }
                                 },
@@ -158,7 +160,7 @@ private fun LazyListScope.notificationDeliveryItems(
                     },
                     text = {
                         Column(modifier = Modifier.verticalScrollWithFadingEdges()) {
-                            Text(log)
+                            Text(pureLog ?: log)
                         }
                     },
                     confirmButton = {

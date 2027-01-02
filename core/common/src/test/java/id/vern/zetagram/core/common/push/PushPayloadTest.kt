@@ -183,15 +183,15 @@ class PushPayloadTest {
                 java.io.IOException("FIS_AUTH_ERROR", installationsUnavailable),
             ),
         )
-        // Final status names the status and the FIS_AUTH_ERROR wrapper,
-        // never an obfuscated class name.
+        // Final status is the pure error log: the whole throwable chain
+        // exactly, never an obfuscated class name, no sentence added.
         val resetFailure = java.io.IOException(
             "FIS_AUTH_ERROR installation reset failed: " +
                 "delete Firebase installation failed",
             installationsUnavailable,
         )
         assertEquals(
-            "Token FCM belum bisa didapat: IOException: FIS_AUTH_ERROR installation " +
+            "IOException: FIS_AUTH_ERROR installation " +
                 "reset failed: delete Firebase installation failed " +
                 "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
                 "Installations Service is unavailable. Please try again later.",
@@ -232,17 +232,143 @@ class PushPayloadTest {
             fcmTokenAttemptStatus(2, 4),
         )
         assertEquals(
-            "Percobaan token FCM 2/4 gagal: IOException: SERVICE_NOT_AVAILABLE",
+            "IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenAttemptStatus(2, 4, unavailable),
         )
         assertEquals(
-            "Token FCM belum bisa didapat: IOException: SERVICE_NOT_AVAILABLE",
+            "IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenFailureStatus(unavailable),
         )
+        // The whole chain exactly, wrapper included, nothing added.
         assertEquals(
-            "Token FCM belum bisa didapat: IOException: FIS_AUTH_ERROR " +
-                "(Firebase tidak memberikan status Installations di belakang FIS_AUTH_ERROR ini)",
+            "RuntimeException: wrap <- IOException: FIS_AUTH_ERROR",
             fcmTokenFailureStatus(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))),
+        )
+        // The chain Firebase actually throws for a rejected installation,
+        // exactly as thrown.
+        val fisChain = java.util.concurrent.ExecutionException(
+            java.io.IOException("FIS_AUTH_ERROR"),
+        )
+        assertEquals(
+            "ExecutionException: java.io.IOException: FIS_AUTH_ERROR " +
+                "<- IOException: FIS_AUTH_ERROR",
+            fcmTokenFailureStatus(fisChain),
+        )
+        // The recorded pure log rethrown inside the pause shows itself
+        // exactly, without a second wrapper.
+        assertEquals(
+            fcmTokenFailureStatus(fisChain),
+            fcmTokenFailureStatus(
+                java.io.IOException(fcmTokenFailureStatus(fisChain)),
+            ),
+        )
+        assertTrue(isFcmErrorLog(fcmTokenFailureStatus(fisChain)))
+        assertFalse(isFcmErrorLog("Meminta token FCM"))
+        assertFalse(isFcmErrorLog("push registration failed: IOException: x"))
+        assertEquals(
+            fcmTokenFailureStatus(fisChain),
+            fcmErrorLog(fcmTokenFailureStatus(fisChain)),
+        )
+        // A status recorded before the pure log shows the whole chain
+        // recorded inside it, wrapper included, with only the added
+        // sentences around it removed; nothing is synthesized.
+        val fisLog = fcmTokenFailureStatus(fisChain)
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: $fisLog " +
+                    "(Firebase tidak memberikan status Installations " +
+                    "di belakang FIS_AUTH_ERROR ini)",
+            ),
+        )
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: $fisLog " +
+                    "(status Firebase Installations di belakangnya: " +
+                    "UNAVAILABLE)",
+            ),
+        )
+        assertEquals(
+            fisLog,
+            fcmErrorLog("Permintaan token FCM gagal: $fisLog"),
+        )
+        assertEquals(
+            fisLog,
+            fcmErrorLog("Percobaan token FCM 1/1 gagal: $fisLog"),
+        )
+        // The recorded failure detail without the status prefix, as
+        // the pause path stored it, keeps its whole chain too.
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "$fisLog (Firebase tidak memberikan status " +
+                    "Installations di belakang FIS_AUTH_ERROR ini)",
+            ),
+        )
+        // A pause status recorded the earlier failure inside its own
+        // sentence; that recorded chain is shown whole.
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: IOException: Firebase " +
+                    "Installations sedang jeda 30 menit lagi sesudah " +
+                    "$fisLog; belum meminta lagi ke Firebase",
+            ),
+        )
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "IOException: Firebase Installations sedang jeda 30 " +
+                    "menit lagi sesudah $fisLog; Retry tidak meminta " +
+                    "lagi selama jeda supaya penolakan Firebase tidak " +
+                    "makin lama, permintaan berikutnya jalan otomatis " +
+                    "sesudah jeda selesai",
+            ),
+        )
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: IOException: Firebase " +
+                    "Installations sedang jeda 30 menit lagi sesudah " +
+                    "$fisLog (Firebase tidak memberikan status " +
+                    "Installations di belakang FIS_AUTH_ERROR ini); " +
+                    "belum meminta lagi ke Firebase (Firebase tidak " +
+                    "memberikan status Installations di belakang " +
+                    "FIS_AUTH_ERROR ini)",
+            ),
+        )
+        // The abandoned-installation wrapper sentence is removed and
+        // the original chain behind it survives whole.
+        assertEquals(
+            fisLog,
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: IOException: " +
+                    "FIS_AUTH_ERROR: catatan installation Firebase " +
+                    "lama di HP sudah ditinggalkan sekali; token FCM " +
+                    "diminta lagi sesudah jeda dan SDK mendaftar " +
+                    "seperti pertama kali <- $fisLog",
+            ),
+        )
+        assertEquals(
+            "IOException: SERVICE_NOT_AVAILABLE",
+            fcmErrorLog(
+                "Token FCM belum bisa didapat: " +
+                    "IOException: SERVICE_NOT_AVAILABLE",
+            ),
+        )
+        // A chain longer than the old 1024-char store cap is shown
+        // whole, never cut.
+        val longLog = "IOException: " + "x".repeat(2048)
+        assertEquals(
+            longLog,
+            fcmErrorLog("Token FCM belum bisa didapat: $longLog"),
+        )
+        assertEquals(longLog, fcmErrorLog(longLog))
+        assertEquals(null, fcmErrorLog("Meminta token FCM"))
+        assertEquals(
+            null,
+            fcmErrorLog("push registration failed: IOException: x"),
         )
         assertTrue(isFirebaseInstallationsAuthError(java.io.IOException("FIS_AUTH_ERROR")))
         assertTrue(

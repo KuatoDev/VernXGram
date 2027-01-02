@@ -9,6 +9,7 @@ import com.google.firebase.installations.FirebaseInstallationsException
 import com.google.firebase.messaging.FirebaseMessaging
 import id.vern.zetagram.core.common.push.FcmInstallationsException
 import id.vern.zetagram.core.common.push.FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS
+import id.vern.zetagram.core.common.push.fcmErrorLog
 import id.vern.zetagram.core.common.push.fcmInstallationsStatus
 import id.vern.zetagram.core.common.push.fcmLocalInstallationEntryFileName
 import id.vern.zetagram.core.common.push.fcmTokenAttemptStatus
@@ -47,6 +48,13 @@ private const val TOKEN_CACHE_MS = 60 * 60_000L
 private const val PREFS_NAME = "fcm_transport"
 private const val KEY_LAST_INSTALLATIONS_FAILURE_MS = "last_installations_failure_ms"
 private const val KEY_LAST_INSTALLATIONS_FAILURE = "last_installations_failure"
+
+// Set only when the recorded failure detail is a pure error log. A
+// detail recorded before that carries added sentences around the
+// chain; only those sentences are removed and the chain recorded
+// inside it is shown whole.
+private const val KEY_LAST_INSTALLATIONS_FAILURE_PURE_LOG =
+    "last_installations_failure_pure_log"
 private const val KEY_INSTALLATIONS_FAILURE_COUNT = "installations_failure_count"
 
 // Written by the removed bounded recovery before it deleted the
@@ -83,7 +91,7 @@ internal object FcmTransport {
     /**
      * Tries to start Firebase now, instead of only checking whether some
      * provider already started it. Returns null when Firebase is running,
-     * or a plain-language sentence naming why the start failed. The
+     * or the pure error log of why the start failed. The
      * Automatic plan is decided from this result, so a Firebase that was
      * merely not started yet no longer diverts the plan to UnifiedPush.
      */
@@ -92,9 +100,7 @@ internal object FcmTransport {
             ensureFirebaseInitialized(context)
             null
         } catch (failure: Exception) {
-            val reason = failure.message?.takeIf { it.isNotBlank() }
-                ?: failure.javaClass.simpleName
-            "Firebase gagal dimulai: $reason"
+            fcmTokenFailureStatus(failure)
         }
 
     // One Firebase installation and one FCM token serve every account, but
@@ -172,7 +178,7 @@ internal object FcmTransport {
     /**
      * Returns the FCM registration token or throws the real failure,
      * reporting the attempt through [onStatus] as it starts and as it
-     * fails, in plain words.
+     * fails; a failure status is the pure error log.
      *
      * One fetch is at most one token request, plus at most one local
      * abandonment of the SDK's installation entry when that request
@@ -229,21 +235,10 @@ internal object FcmTransport {
         cachedToken()?.let { return it }
         val blockedForMs = installationsCooldownRemainingMs(context)
         if (blockedForMs > 0L) {
-            val waitMinutes = (blockedForMs + 59_999L) / 60_000L
-            val advice =
-                if (manualRetry) {
-                    "Retry tidak meminta lagi selama jeda supaya " +
-                        "penolakan Firebase tidak makin lama, " +
-                        "permintaan berikutnya jalan otomatis " +
-                        "sesudah jeda selesai"
-                } else {
-                    "belum meminta lagi ke Firebase"
-                }
-            throw IOException(
-                "Firebase Installations sedang jeda $waitMinutes menit lagi " +
-                    "sesudah " + lastInstallationsFailure(context) +
-                    "; " + advice,
-            )
+            // Inside the pause nothing is asked again, manual Retry
+            // included. The failure shown is the recorded pure error
+            // log itself, with no sentence added around it.
+            throw IOException(lastInstallationsFailure(context))
         }
         ensureFirebaseInitialized(context)
         val messaging = FirebaseMessaging.getInstance()
@@ -282,8 +277,8 @@ internal object FcmTransport {
     /** One plain token request: settle old tasks, ask once, never blank. */
     private suspend fun requestTokenOnce(messaging: FirebaseMessaging): String {
         settlePendingTasks()
-        val token = awaitStep("meminta token FCM") { messaging.token }
-        if (token.isNullOrBlank()) throw IOException("FCM mengembalikan token kosong")
+        val token = awaitStep { messaging.token }
+        if (token.isNullOrBlank()) throw IOException()
         return token
     }
 
@@ -293,7 +288,7 @@ internal object FcmTransport {
      * [failure] opens the gate in
      * [shouldAbandonLocalFcmInstallationAfterFailure], the SDK's local
      * entry is written back in the NOT_GENERATED state and the
-     * returned failure names the outcome; the caller then records the
+     * original failure returns unchanged; the caller then records the
      * pause and stops, so the token is asked again only on the next
      * fetch after the pause and the SDK registers like the first time
      * then. Only the Firebase installation entry file is touched,
@@ -315,28 +310,13 @@ internal object FcmTransport {
             return failure
         }
         recordLocalInstallationResetAttempt(context)
-        onStatus(
-            "Catatan installation Firebase lama di HP ditinggalkan " +
-                "sekali; berhenti sampai jeda selesai, lalu daftar " +
-                "seperti pertama kali",
-        )
+        onStatus(fcmTokenFailureStatus(failure))
         return try {
             writeLocalInstallationEntryNotGenerated(context)
             recordLocalInstallationResetDone(context)
-            IOException(
-                "FIS_AUTH_ERROR: catatan installation Firebase lama " +
-                    "di HP sudah ditinggalkan sekali; token FCM " +
-                    "diminta lagi sesudah jeda dan SDK mendaftar " +
-                    "seperti pertama kali",
-                failure,
-            )
+            failure
         } catch (resetFailure: Exception) {
-            IOException(
-                "FIS_AUTH_ERROR: meninggalkan catatan installation " +
-                    "Firebase lama di HP gagal; token FCM diminta " +
-                    "lagi sesudah jeda",
-                failure,
-            ).apply { addSuppressed(resetFailure) }
+            failure.apply { addSuppressed(resetFailure) }
         }
     }
 
@@ -352,8 +332,7 @@ internal object FcmTransport {
      * this state. The write is verified by reading the status back.
      */
     private fun writeLocalInstallationEntryNotGenerated(context: Context) {
-        val noBackupDir = context.noBackupFilesDir
-            ?: throw IOException("folder no-backup aplikasi tidak tersedia")
+        val noBackupDir = context.noBackupFilesDir ?: throw IOException()
         val fileName =
             fcmLocalInstallationEntryFileName(FirebaseApp.getInstance().persistenceKey)
         val target = File(noBackupDir, fileName)
@@ -363,11 +342,7 @@ internal object FcmTransport {
         val tmp = File.createTempFile("PersistedInstallation", "tmp", noBackupDir)
         try {
             tmp.writeText(entry)
-            if (!tmp.renameTo(target)) {
-                throw IOException(
-                    "catatan installation Firebase lokal tidak bisa diganti",
-                )
-            }
+            if (!tmp.renameTo(target)) throw IOException()
         } finally {
             if (tmp.exists()) tmp.delete()
         }
@@ -379,10 +354,7 @@ internal object FcmTransport {
             JSONObject(target.readText()).optInt("Status", -1)
         }.getOrDefault(-1)
         if (writtenStatus != FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS) {
-            throw IOException(
-                "catatan installation Firebase lokal tidak terbukti " +
-                    "berstatus NOT_GENERATED sesudah ditulis",
-            )
+            throw IOException()
         }
     }
 
@@ -416,31 +388,17 @@ internal object FcmTransport {
      * A timed-out task keeps running and stays tracked, so the next
      * step settles it before asking Firebase anything else.
      */
-    private suspend fun <T> awaitStep(stepName: String, start: () -> Task<T>): T? =
+    private suspend fun <T> awaitStep(start: () -> Task<T>): T? =
         try {
             withTimeout(TOKEN_ATTEMPT_TIMEOUT_MS) { awaitTask(start()) }
         } catch (timeout: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
-            throw TimeoutException(
-                "langkah $stepName tidak selesai dalam " +
-                    "${TOKEN_ATTEMPT_TIMEOUT_MS / 1_000L} detik",
-            )
+            throw TimeoutException()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
             throw normalizeError(failure)
         }
-
-    /**
-     * The detail behind an Installations failure exactly as the final
-     * status shows it, minus that status's own opening words: the
-     * FIS_AUTH_ERROR marker, the Installations status behind it, and
-     * Firebase's original message, or the plain statement that Firebase
-     * gave no status. The pause status reuses this, so waiting out the
-     * pause never hides the reason.
-     */
-    private fun installationsFailureDetail(error: Exception): String =
-        fcmTokenFailureStatus(error).removePrefix("Token FCM belum bisa didapat: ")
 
     private fun isInstallationsFailure(error: Exception): Boolean =
         isFirebaseInstallationsAuthError(error) || fcmInstallationsStatus(error) != null
@@ -489,14 +447,28 @@ internal object FcmTransport {
         return if (gateClearedAtMs >= last) 0L else last
     }
 
-    private fun lastInstallationsFailure(context: Context): String =
-        runCatching {
-            context
-                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_LAST_INSTALLATIONS_FAILURE, null)
-        }.getOrNull()?.takeIf { it.isNotBlank() }
-            ?: lastInstallationsFailureDetail?.takeIf { it.isNotBlank() }
-            ?: "kegagalan Firebase Installations"
+    /**
+     * The recorded failure as a pure error log. The in-memory detail is
+     * only ever written by this code, so it is pure as recorded. A
+     * persisted detail recorded as a pure error log is shown as
+     * recorded; an older detail carries added sentences around the
+     * chain, so only those sentences are removed and the chain
+     * recorded inside it is shown whole. A detail with no chain
+     * recorded in it shows nothing.
+     */
+    private fun lastInstallationsFailure(context: Context): String {
+        lastInstallationsFailureDetail?.takeIf { it.isNotBlank() }?.let { return it }
+        val prefs = runCatching {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        }.getOrNull() ?: return ""
+        val stored = runCatching {
+            prefs.getString(KEY_LAST_INSTALLATIONS_FAILURE, null)
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: return ""
+        val pureLog = runCatching {
+            prefs.getBoolean(KEY_LAST_INSTALLATIONS_FAILURE_PURE_LOG, false)
+        }.getOrDefault(false)
+        return if (pureLog) stored else fcmErrorLog(stored).orEmpty()
+    }
 
     /** Consecutive Installations failures recorded so far; 0 when clear. */
     private fun installationsFailureCount(context: Context): Int {
@@ -523,7 +495,7 @@ internal object FcmTransport {
             }
         lastInstallationsFailureAtMs = now
         installationsFailureRun = count
-        val detail = installationsFailureDetail(error)
+        val detail = fcmTokenFailureStatus(error)
         lastInstallationsFailureDetail = detail
         runCatching {
             context
@@ -531,6 +503,7 @@ internal object FcmTransport {
                 .edit()
                 .putLong(KEY_LAST_INSTALLATIONS_FAILURE_MS, now)
                 .putString(KEY_LAST_INSTALLATIONS_FAILURE, detail)
+                .putBoolean(KEY_LAST_INSTALLATIONS_FAILURE_PURE_LOG, true)
                 .putInt(KEY_INSTALLATIONS_FAILURE_COUNT, count)
                 // commit, not apply: the pause and its reason must both
                 // survive the process dying right after this failure.
@@ -591,6 +564,7 @@ internal object FcmTransport {
                 .edit()
                 .remove(KEY_LAST_INSTALLATIONS_FAILURE_MS)
                 .remove(KEY_LAST_INSTALLATIONS_FAILURE)
+                .remove(KEY_LAST_INSTALLATIONS_FAILURE_PURE_LOG)
                 .remove(KEY_LAST_INSTALLATIONS_DELETE_MS)
                 .remove(KEY_INSTALLATIONS_FAILURE_COUNT)
                 .remove(KEY_LAST_LOCAL_INSTALLATION_RESET_MS)
@@ -633,19 +607,7 @@ internal object FcmTransport {
                 }
                 true
             }
-        if (settled == null) {
-            val waited = if (timeoutMs >= 1_000L) {
-                "${timeoutMs / 1_000L} detik"
-            } else {
-                "$timeoutMs milidetik"
-            }
-            throw TimeoutException(
-                "tugas Firebase lama belum selesai dalam " +
-                    "$waited; langkah berikutnya tidak " +
-                    "dimulai selagi tugas itu masih bisa selesai di " +
-                    "installation yang sama",
-            )
-        }
+        if (settled == null) throw TimeoutException()
     }
 
     private fun ensureFirebaseInitialized(context: Context) {
@@ -657,11 +619,7 @@ internal object FcmTransport {
         // Installations read the default app, so only its presence counts
         // as started, before and after the attempt.
         FirebaseApp.initializeApp(context.applicationContext)
-        if (!hasDefaultFirebaseApp(context)) {
-            throw IllegalStateException(
-                "konfigurasi google-services tidak ada atau tidak valid",
-            )
-        }
+        if (!hasDefaultFirebaseApp(context)) throw IllegalStateException()
     }
 
     private suspend fun <T> awaitTask(task: Task<T>): T? {
@@ -673,8 +631,7 @@ internal object FcmTransport {
                     cont.resume(completed.result)
                 } else {
                     cont.resumeWithException(
-                        completed.exception
-                            ?: IOException("tugas Firebase gagal tanpa keterangan"),
+                        completed.exception ?: IOException(),
                     )
                 }
             }
@@ -706,8 +663,7 @@ internal object FcmTransport {
         val normalized =
             FcmInstallationsException(
                 status = status,
-                message = installationsError.message
-                    ?: "Firebase Installations gagal ($status)",
+                message = installationsError.message.orEmpty(),
             )
         // An FIS_AUTH_ERROR marker elsewhere in the chain (for example
         // IOException("FIS_AUTH_ERROR", installationsError)) must survive

@@ -17,10 +17,10 @@ class PushTokensTest {
             playServices = true,
             firebaseConfigured = false,
             unifiedPushAvailable = true,
-            firebaseInitError = "Firebase gagal dimulai: konfigurasi tidak valid",
+            firebaseInitError = "IllegalStateException",
         )
         assertEquals(PushTransport.Fcm, plan.register)
-        assertTrue(plan.status!!.contains("Firebase gagal dimulai"))
+        assertEquals("IllegalStateException", plan.status)
     }
 
     @Test
@@ -61,9 +61,12 @@ class PushTokensTest {
     }
 
     @Test
-    fun fisFinalStatusNamesMissingInstallationsStatus() {
-        val status = fcmTokenFailureStatus(IOException("FIS_AUTH_ERROR"))
-        assertTrue(status.contains("FIS_AUTH_ERROR"))
-        assertTrue(status.contains("tidak memberikan status Installations"))
+    fun fisFinalStatusIsPureErrorLog() {
+        // No Installations status behind the marker: the log is the
+        // throwable chain exactly, no sentence added about the absence.
+        assertEquals(
+            "IOException: FIS_AUTH_ERROR",
+            fcmTokenFailureStatus(IOException("FIS_AUTH_ERROR")),
+        )
     }
 }

@@ -807,10 +807,7 @@ class PushCoordinator(
     /** A cancelled or superseded run must not leave a fetching status frozen, nor erase a confirmed one. */
     private fun writeStatusIfInProgress(status: String) {
         val current = store.lastRegister()
-        if (current.isBlank() || current.startsWith("Meminta token FCM") ||
-            current.startsWith("Percobaan token FCM") ||
-            current.startsWith("Pemulihan FCM:")
-        ) {
+        if (current.isBlank() || current.startsWith("Meminta token FCM")) {
             AppLog.warn("push", status)
             store.setLastRegister(status)
         }
@@ -904,7 +901,9 @@ class PushCoordinator(
                 FcmTransport.fetchToken(context, manualRetry) { status ->
                     if (generation != registrationConfirmation.currentGeneration()) return@fetchToken
                     if (!showFetching && status.startsWith("Meminta token FCM")) return@fetchToken
-                    if ("gagal" in status) AppLog.warn("push", status)
+                    if (!status.startsWith("Meminta token FCM")) {
+                        AppLog.warn("push", status)
+                    }
                     store.setLastRegister(status)
                 }
             } catch (cancelled: CancellationException) {

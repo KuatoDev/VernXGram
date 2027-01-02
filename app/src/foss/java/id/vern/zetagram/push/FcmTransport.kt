@@ -14,7 +14,7 @@ internal object FcmTransport {
 
     /** Firebase is not linked in this flavor, so starting it always fails named. */
     fun tryInitializeFirebase(context: Context): String? =
-        "Firebase gagal dimulai: FCM tidak termasuk dalam flavor foss"
+        "IllegalStateException: FCM is not included in the foss flavor"
 
     /** No FCM token exists in this flavor, so none is ever accepted. */
     fun captureExternalToken(context: Context, token: String): Boolean = false
