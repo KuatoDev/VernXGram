@@ -19,7 +19,7 @@ import java.util.concurrent.TimeoutException
 /**
  * Real FirebaseInstallationsException chains per Status, normalized at the
  * Firebase boundary: classification must follow the Status enum, and the
- * final status must name wrapper, step, and status.
+ * final status must name the wrapper and the status.
  */
 class FcmTransportErrorTest {
     private fun installationsError(
@@ -60,8 +60,8 @@ class FcmTransportErrorTest {
 
     @Test
     fun fisAuthMarkerSurvivesNormalizationWithInstallationsCause() {
-        // IOException("FIS_AUTH_ERROR", FIE UNAVAILABLE): the marker is the
-        // reset trigger and must not be dropped by normalization, while
+        // IOException("FIS_AUTH_ERROR", FIE UNAVAILABLE): the marker must
+        // not be dropped by normalization, while
         // classification still follows the Installations status.
         val normalized =
             FcmTransport.normalizeError(
@@ -79,39 +79,22 @@ class FcmTransportErrorTest {
         val status = fcmTokenFailureStatus(normalized)
         assertTrue(status.contains("FIS_AUTH_ERROR"))
         assertTrue(status.contains("FirebaseInstallationsException(UNAVAILABLE)"))
-    }
 
-    @Test
-    fun everyResetStepFailureIsCarriedIntoTheFinalStatus() {
-        val failures =
-            listOf(
-                FcmResetStepFailure(
-                    "delete Firebase installation",
-                    installationsError(
-                        FirebaseInstallationsException.Status.UNAVAILABLE,
-                        "Firebase Installations Service is unavailable. Please try again later.",
-                    ),
-                ),
-                FcmResetStepFailure(
-                    "delete FCM token",
-                    installationsError(
-                        FirebaseInstallationsException.Status.TOO_MANY_REQUESTS,
-                        "too many requests",
+        // Same marker around BAD_CONFIG: the Installations status is
+        // checked first, so this stops named instead of retrying.
+        val badConfig =
+            FcmTransport.normalizeError(
+                IOException(
+                    "FIS_AUTH_ERROR",
+                    FirebaseInstallationsException(
+                        "bad config",
+                        FirebaseInstallationsException.Status.BAD_CONFIG,
                     ),
                 ),
             )
-        assertTrue(FcmTransport.resetFailuresRetryable(failures))
-        val combined = FcmTransport.combineResetFailures(failures)
-        // Wrapper cause is the first step's normalized Installations error.
-        assertTrue(combined.cause is FcmInstallationsException)
-        assertEquals("UNAVAILABLE", (combined.cause as FcmInstallationsException).status)
-        val status = fcmTokenFailureStatus(combined)
-        assertTrue(status.contains("FIS_AUTH_ERROR installation reset failed"))
-        assertTrue(status.contains("delete Firebase installation failed"))
-        assertTrue(status.contains("delete FCM token failed"))
-        assertTrue(status.contains("FirebaseInstallationsException(UNAVAILABLE)"))
-        assertTrue(status.contains("FirebaseInstallationsException(TOO_MANY_REQUESTS)"))
-        assertTrue(status.contains("too many requests"))
+        assertTrue(isFirebaseInstallationsAuthError(badConfig))
+        assertEquals("BAD_CONFIG", fcmInstallationsStatus(badConfig))
+        assertFalse(isTransientFcmTokenError(badConfig))
     }
 
     @Test
@@ -126,27 +109,4 @@ class FcmTransportErrorTest {
         runBlocking { FcmTransport.settleTasks(listOf(pending.task), 50) }
     }
 
-    @Test
-    fun oneBadConfigStepMakesTheResetTerminal() {
-        val failures =
-            listOf(
-                FcmResetStepFailure(
-                    "delete Firebase installation",
-                    installationsError(
-                        FirebaseInstallationsException.Status.UNAVAILABLE,
-                        "Firebase Installations Service is unavailable. Please try again later.",
-                    ),
-                ),
-                FcmResetStepFailure(
-                    "delete FCM token",
-                    installationsError(
-                        FirebaseInstallationsException.Status.BAD_CONFIG,
-                        "bad config",
-                    ),
-                ),
-            )
-        assertFalse(FcmTransport.resetFailuresRetryable(failures))
-        val status = fcmTokenFailureStatus(FcmTransport.combineResetFailures(failures))
-        assertTrue(status.contains("FirebaseInstallationsException(BAD_CONFIG)"))
-    }
 }

@@ -14,7 +14,7 @@ internal object FcmTransport {
     fun firebaseConfigured(context: Context): Boolean = false
 
     /** No FCM token exists in this flavor, so none is ever accepted. */
-    fun captureExternalToken(token: String): Long? = null
+    fun captureExternalToken(context: Context, token: String): Long? = null
 
     fun isTokenCurrent(token: String, generation: Long): Boolean = false
 

@@ -13,7 +13,7 @@ class MonogramFirebaseMessagingService : FirebaseMessagingService() {
         // Bind the token to the reset generation at receipt, before any
         // blocking below: a reset starting while this waits must not let
         // the token register as belonging to the new installation.
-        val tokenGeneration = FcmTransport.captureExternalToken(token)
+        val tokenGeneration = FcmTransport.captureExternalToken(applicationContext, token)
         val app = application as? MonogramApp ?: return
         if (!app.awaitPushReadyBlocking()) return
         val latch = CountDownLatch(1)

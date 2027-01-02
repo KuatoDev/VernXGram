@@ -171,6 +171,17 @@ class PushPayloadTest {
         )
         assertFalse(isTransientFcmTokenError(badConfig))
         assertEquals("BAD_CONFIG", fcmInstallationsStatus(badConfig))
+        // The Installations status is checked before the FIS_AUTH_ERROR
+        // marker: BAD_CONFIG wrapped in the marker still stops named,
+        // while UNAVAILABLE wrapped in it still retries once.
+        assertFalse(
+            isTransientFcmTokenError(java.io.IOException("FIS_AUTH_ERROR", badConfig)),
+        )
+        assertTrue(
+            isTransientFcmTokenError(
+                java.io.IOException("FIS_AUTH_ERROR", installationsUnavailable),
+            ),
+        )
         // Final status names the status and the FIS_AUTH_ERROR wrapper,
         // never an obfuscated class name.
         val resetFailure = java.io.IOException(
@@ -207,9 +218,10 @@ class PushPayloadTest {
                 "TimeoutException: delete FCM token did not complete within 15000ms",
             ),
         )
-        // FIS_AUTH_ERROR gets one installation reset, not transient retries,
-        // and a plain IOException proves nothing transient.
-        assertFalse(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
+        // FIS_AUTH_ERROR gets one plain token retry and no installation
+        // reset or auth-token refresh; a plain IOException proves nothing
+        // transient.
+        assertTrue(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
         assertFalse(isTransientFcmTokenError(java.io.IOException("FCM returned an empty token")))
         assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
         assertFalse(isTransientFcmTokenError(IllegalStateException("FirebaseApp is not initialized")))
@@ -220,19 +232,6 @@ class PushPayloadTest {
         assertEquals(
             "fcm token attempt 2/4 failed: IOException: SERVICE_NOT_AVAILABLE",
             fcmTokenAttemptStatus(2, 4, unavailable),
-        )
-        assertEquals(
-            "fcm token attempt 1/4 failed: IOException: FIS_AUTH_ERROR; " +
-                "resetting Firebase installation once",
-            fcmTokenResetStatus(1, 4, java.io.IOException("FIS_AUTH_ERROR")),
-        )
-        assertEquals(
-            "fcm installation reset: delete Firebase installation failed: " +
-                "IOException: FIS_AUTH_ERROR",
-            fcmInstallationResetFailureStatus(
-                "delete Firebase installation",
-                java.io.IOException("FIS_AUTH_ERROR"),
-            ),
         )
         assertEquals(
             "fcm token unavailable: IOException: SERVICE_NOT_AVAILABLE",
@@ -256,158 +255,70 @@ class PushPayloadTest {
     }
 
     @Test
-    fun installationDeleteCooldownAndResetStepsNeverRepeatADelete() {
-        val now = 1_700_000_000_000L
-        // No recorded attempt, an elapsed cooldown, and a backwards clock
-        // all allow the delete; inside the cooldown it is refused so a
-        // startup fetch plus manual Retry cannot churn the installation
-        // while Installations answers UNAVAILABLE.
-        assertTrue(fcmInstallationDeleteAllowed(0L, now))
-        assertTrue(
-            fcmInstallationDeleteAllowed(now - FCM_INSTALLATION_DELETE_COOLDOWN_MS, now),
-        )
-        assertTrue(fcmInstallationDeleteAllowed(now + 60_000L, now))
-        assertFalse(fcmInstallationDeleteAllowed(now - 60_000L, now))
-        // A fresh reset runs both steps in order.
+    fun finalFailureDiagnosticNamesOptionsAndInstallationId() {
         assertEquals(
-            listOf(FcmResetStep.DeleteInstallation, FcmResetStep.DeleteToken),
-            fcmResetStepsRemaining(
-                installationDeleted = false,
-                tokenDeleted = false,
-                deleteAllowed = true,
+            "fcm diagnostic applicationId=1:123:android:abc " +
+                "projectId=zetagram installations.id=fid-123",
+            fcmInstallationsDiagnosticStatus(
+                applicationId = "1:123:android:abc",
+                projectId = "zetagram",
+                installationIdResult = "fid-123",
             ),
         )
-        // The screenshot case: delete succeeded, a later step failed
-        // UNAVAILABLE. The retry must not delete the fresh installation
-        // again; only the unfinished step remains.
+        // Values Firebase did not supply are named missing, never blank
+        // or invented, and a failed installations.id stays named.
         assertEquals(
-            listOf(FcmResetStep.DeleteToken),
-            fcmResetStepsRemaining(
-                installationDeleted = true,
-                tokenDeleted = false,
-                deleteAllowed = true,
+            "fcm diagnostic applicationId=missing projectId=missing " +
+                "installations.id=failed FirebaseInstallationsException(UNAVAILABLE): later",
+            fcmInstallationsDiagnosticStatus(
+                applicationId = null,
+                projectId = " ",
+                installationIdResult =
+                    "failed FirebaseInstallationsException(UNAVAILABLE): later",
             ),
         )
-        assertEquals(
-            listOf(FcmResetStep.DeleteInstallation),
-            fcmResetStepsRemaining(
-                installationDeleted = false,
-                tokenDeleted = true,
-                deleteAllowed = true,
-            ),
+        // The diagnostic rides the final failure status as its own
+        // segment, ahead of the FIS_AUTH_ERROR wrapper and the
+        // Installations status, so the tile and log keep all three.
+        val diagnostic = fcmInstallationsDiagnosticStatus(
+            applicationId = "1:123:android:abc",
+            projectId = "zetagram",
+            installationIdResult = "fid-123",
         )
-        assertEquals(
-            emptyList<FcmResetStep>(),
-            fcmResetStepsRemaining(
-                installationDeleted = true,
-                tokenDeleted = true,
-                deleteAllowed = true,
-            ),
-        )
-        // Inside the cooldown only the FCM token clear remains.
-        assertEquals(
-            listOf(FcmResetStep.DeleteToken),
-            fcmResetStepsRemaining(
-                installationDeleted = false,
-                tokenDeleted = false,
-                deleteAllowed = false,
+        val finalFailure = FcmTokenDiagnosticFailure(
+            diagnostic,
+            java.io.IOException(
+                "FIS_AUTH_ERROR",
+                FcmInstallationsException(
+                    "UNAVAILABLE",
+                    "Firebase Installations Service is unavailable. Please try again later.",
+                ),
             ),
         )
         assertEquals(
-            "fcm token attempt 1/4 failed: IOException: FIS_AUTH_ERROR; " +
-                "Firebase installation reset was already attempted recently, " +
-                "not deleting it again",
-            fcmTokenResetSkippedStatus(1, 4, java.io.IOException("FIS_AUTH_ERROR")),
-        )
-        val afterRecentReset =
-            fcmAuthErrorAfterRecentReset(java.io.IOException("FIS_AUTH_ERROR"))
-        assertTrue(isFirebaseInstallationsAuthError(afterRecentReset))
-        assertTrue(
-            fcmTokenFailureStatus(afterRecentReset)
-                .contains("already attempted recently; not deleting it again"),
+            "fcm token unavailable: $diagnostic " +
+                "<- IOException: FIS_AUTH_ERROR " +
+                "<- FirebaseInstallationsException(UNAVAILABLE): Firebase " +
+                "Installations Service is unavailable. Please try again later.",
+            fcmTokenFailureStatus(finalFailure),
         )
     }
 
     @Test
-    fun fisAuthRecoveryRefreshesAuthTokenAfterResetInsteadOfGivingUp() {
-        // First FIS_AUTH_ERROR: reset the installation.
+    fun installationsFailurePausesLaterTokenFetches() {
+        val now = 1_700_000_000_000L
+        // No recorded failure, an elapsed pause, and a backwards clock all
+        // allow the fetch; inside the pause the remaining wait is named
+        // instead of asking Firebase again.
+        assertEquals(0L, fcmTokenFetchBlockedForMs(0L, now))
         assertEquals(
-            FcmAuthRecovery.ResetInstallation,
-            fcmAuthRecovery(
-                attempt = 1,
-                totalAttempts = 4,
-                installationResetDone = false,
-                authRefreshDone = false,
-            ),
+            0L,
+            fcmTokenFetchBlockedForMs(now - FCM_TOKEN_FETCH_COOLDOWN_MS, now),
         )
-        // FIS_AUTH_ERROR again after the reset, the cooldown screenshot
-        // case included: force-refresh the auth token instead of asking
-        // Messaging again with the same rejected one or giving up.
+        assertEquals(0L, fcmTokenFetchBlockedForMs(now + 60_000L, now))
         assertEquals(
-            FcmAuthRecovery.RefreshAuthToken,
-            fcmAuthRecovery(
-                attempt = 2,
-                totalAttempts = 4,
-                installationResetDone = true,
-                authRefreshDone = false,
-            ),
-        )
-        // Still rejected after the refresh: retry the token fetch after
-        // backoff while attempts remain, then stop named.
-        assertEquals(
-            FcmAuthRecovery.RetryAfterBackoff,
-            fcmAuthRecovery(
-                attempt = 3,
-                totalAttempts = 4,
-                installationResetDone = true,
-                authRefreshDone = true,
-            ),
-        )
-        assertEquals(
-            FcmAuthRecovery.GiveUp,
-            fcmAuthRecovery(
-                attempt = 4,
-                totalAttempts = 4,
-                installationResetDone = true,
-                authRefreshDone = true,
-            ),
-        )
-        assertEquals(
-            FcmAuthRecovery.GiveUp,
-            fcmAuthRecovery(
-                attempt = 4,
-                totalAttempts = 4,
-                installationResetDone = false,
-                authRefreshDone = false,
-            ),
-        )
-        // The refresh recovery mints a fresh auth token first, then clears
-        // the FCM token; it never deletes the installation, and a step
-        // that already succeeded does not run again on retry.
-        assertEquals(
-            listOf(FcmResetStep.RefreshAuthToken, FcmResetStep.DeleteToken),
-            fcmResetStepsRemaining(
-                installationDeleted = false,
-                tokenDeleted = false,
-                deleteAllowed = false,
-                authRefreshPending = true,
-                authRefreshed = false,
-            ),
-        )
-        assertEquals(
-            listOf(FcmResetStep.DeleteToken),
-            fcmResetStepsRemaining(
-                installationDeleted = true,
-                tokenDeleted = false,
-                deleteAllowed = true,
-                authRefreshPending = true,
-                authRefreshed = true,
-            ),
-        )
-        assertEquals(
-            "fcm token attempt 2/4 failed: IOException: FIS_AUTH_ERROR; " +
-                "refreshing Firebase installation auth token once",
-            fcmTokenAuthRefreshStatus(2, 4, java.io.IOException("FIS_AUTH_ERROR")),
+            FCM_TOKEN_FETCH_COOLDOWN_MS - 60_000L,
+            fcmTokenFetchBlockedForMs(now - 60_000L, now),
         )
     }
 

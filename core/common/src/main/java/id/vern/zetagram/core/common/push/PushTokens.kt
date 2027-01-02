@@ -130,130 +130,70 @@ fun fcmInstallationsStatus(error: Throwable): String? =
         ?.status
 
 /**
- * Only named Play services failures, transient Installations statuses, and
- * a hung token task are worth retrying. An Installations status decides
- * exclusively when present: UNAVAILABLE and TOO_MANY_REQUESTS retry,
- * BAD_CONFIG stops named. FIS_AUTH_ERROR is handled separately with an
- * installation reset, and a plain IOException proves nothing transient, so
- * both stop and surface.
+ * Only named Play services failures, transient Installations statuses,
+ * FIS_AUTH_ERROR, and a hung token task are worth one plain retry. An
+ * Installations status decides exclusively when present: UNAVAILABLE and
+ * TOO_MANY_REQUESTS retry, BAD_CONFIG stops named. FIS_AUTH_ERROR retries
+ * the token request itself and nothing else: the Installations SDK clears
+ * a rejected installation on its own and registers a fresh one on the
+ * next request, so deleting the installation or force-refreshing its
+ * auth token only adds Installations requests. A plain IOException
+ * proves nothing transient and stops named.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
-    if (error is java.util.concurrent.TimeoutException) return true
+    // The Installations status decides first and exclusively: a
+    // BAD_CONFIG wrapped in an FIS_AUTH_ERROR marker stops named instead
+    // of retrying on the marker, exactly as the contract above states.
     fcmInstallationsStatus(error)?.let { status ->
         return status in TRANSIENT_FCM_INSTALLATIONS_STATUSES
     }
+    if (error is java.util.concurrent.TimeoutException) return true
+    if (isFirebaseInstallationsAuthError(error)) return true
     val text = generateSequence(error) { it.cause }
         .joinToString(" ") { "${it.javaClass.simpleName} ${it.message.orEmpty()}" }
     return TRANSIENT_FCM_TOKEN_MARKERS.any { it in text }
 }
 
 /**
- * Firebase Installations rejected the installation auth token. Recovery
- * inside one fetch is bounded by [fcmAuthRecovery]: one installation
- * reset, then one forced auth-token refresh, then token retries with
- * backoff inside the attempt budget. A later fetch may delete again only
- * after [FCM_INSTALLATION_DELETE_COOLDOWN_MS] since the last delete
- * attempt, so startup fetches and manual Retry taps cannot churn the
- * installation while Installations answers UNAVAILABLE; inside that
- * cooldown the forced refresh is the recovery, because clearing only the
- * FCM token and asking again reuses the same rejected auth token and
- * fails identically.
+ * Firebase Installations could not supply an auth token for the token
+ * request. The marker alone does not prove the installation auth token
+ * was rejected: Messaging surfaces it for Installations failures in
+ * general, including UNAVAILABLE. It must never trigger deleting the
+ * installation or force-refreshing its auth token; both turn one failed
+ * token request into a burst of Installations requests.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     generateSequence(error) { it.cause }
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
 
 /**
- * Minimum gap between two Firebase installation delete attempts.
- * Deleting and re-registering an installation is the heaviest
- * Installations operation; repeating it on every fetch (startup, manual
- * Retry, one coordinator per account) while the service answers
- * UNAVAILABLE keeps the installation from ever stabilizing and plausibly
- * extends the throttling. Inside the gap a FIS_AUTH_ERROR retry does not
- * delete again; it force-refreshes the auth token of the installation
- * the recent delete already replaced and clears the FCM token, because
- * asking Messaging again with the same rejected auth token can only fail
- * the same way.
+ * Minimum silence between two token fetches after an Installations
+ * failure. Startup, the hourly renew, one coordinator per account, and
+ * manual Retry taps otherwise each re-ask Firebase within seconds, and
+ * every ask is another Installations request against an installation
+ * that just answered UNAVAILABLE. Inside the pause a fetch fails named
+ * without touching Firebase; a token auto-init delivers meanwhile still
+ * registers.
  */
-const val FCM_INSTALLATION_DELETE_COOLDOWN_MS = 10 * 60_000L
+const val FCM_TOKEN_FETCH_COOLDOWN_MS = 10 * 60_000L
 
 /**
- * Whether an installation delete may run now, given the last attempt.
- * Attempts count, not only successes: a delete that keeps failing
- * UNAVAILABLE across fetches is the same churn, and spacing it out is
- * what lets the throttling clear. No recorded attempt allows it; a clock
- * that moved backwards cannot prove the gap elapsed, so it also allows
- * it instead of blocking resets until wall time catches up.
+ * Milliseconds a token fetch must still wait, given the last
+ * Installations failure. No recorded failure allows the fetch; a clock
+ * that moved backwards cannot prove the pause elapsed, so it also
+ * allows it instead of blocking fetches until wall time catches up.
  */
-fun fcmInstallationDeleteAllowed(lastDeleteAttemptAtMs: Long, nowMs: Long): Boolean =
-    lastDeleteAttemptAtMs <= 0L ||
-        nowMs < lastDeleteAttemptAtMs ||
-        nowMs - lastDeleteAttemptAtMs >= FCM_INSTALLATION_DELETE_COOLDOWN_MS
-
-/** One step of the FIS_AUTH_ERROR recovery, in execution order. */
-enum class FcmResetStep { DeleteInstallation, RefreshAuthToken, DeleteToken }
-
-/**
- * What one FIS_AUTH_ERROR inside a token fetch does next. The reset runs
- * first; a FIS_AUTH_ERROR after it means the replacement installation's
- * cached auth token is the rejected piece, so the auth token is
- * force-refreshed once instead of deleting again or giving up. A further
- * FIS_AUTH_ERROR retries the token fetch after backoff, giving the fresh
- * installation time to settle, until the attempt budget is spent.
- */
-enum class FcmAuthRecovery {
-    ResetInstallation,
-    RefreshAuthToken,
-    RetryAfterBackoff,
-    GiveUp,
-}
-
-fun fcmAuthRecovery(
-    attempt: Int,
-    totalAttempts: Int,
-    installationResetDone: Boolean,
-    authRefreshDone: Boolean,
-): FcmAuthRecovery =
-    when {
-        attempt >= totalAttempts -> FcmAuthRecovery.GiveUp
-        !installationResetDone -> FcmAuthRecovery.ResetInstallation
-        !authRefreshDone -> FcmAuthRecovery.RefreshAuthToken
-        else -> FcmAuthRecovery.RetryAfterBackoff
-    }
-
-/**
- * Recovery steps still to run. A step that already succeeded in this
- * fetch never runs again: re-deleting after a later step failed
- * UNAVAILABLE destroys the fresh installation the failed step may just
- * have created server-side, and the next force-refresh then fails the
- * same way. A delete blocked by the cooldown is likewise left out. The
- * auth-refresh recovery never deletes the installation; it mints a fresh
- * auth token for the installation that already replaced the deleted
- * one, then clears the FCM token so the retry registers against it.
- */
-fun fcmResetStepsRemaining(
-    installationDeleted: Boolean,
-    tokenDeleted: Boolean,
-    deleteAllowed: Boolean,
-    authRefreshPending: Boolean = false,
-    authRefreshed: Boolean = false,
-): List<FcmResetStep> =
-    buildList {
-        if (authRefreshPending) {
-            if (!authRefreshed) add(FcmResetStep.RefreshAuthToken)
-        } else if (deleteAllowed && !installationDeleted) {
-            add(FcmResetStep.DeleteInstallation)
-        }
-        if (!tokenDeleted) add(FcmResetStep.DeleteToken)
+fun fcmTokenFetchBlockedForMs(lastFailureAtMs: Long, nowMs: Long): Long =
+    if (lastFailureAtMs <= 0L || nowMs < lastFailureAtMs) {
+        0L
+    } else {
+        (FCM_TOKEN_FETCH_COOLDOWN_MS - (nowMs - lastFailureAtMs)).coerceAtLeast(0L)
     }
 
 /**
  * One-line error detail naming the deepest cause plus every segment that
- * carries the diagnosis: an FIS_AUTH_ERROR wrapper, each normalized
- * Installations failure with its Status, and every suppressed reset-step
- * failure, Installations or not. Installations segments come right after
- * the wrapper and the cap leaves room for all three reset steps, so no
- * step or status is truncated out of the final status.
+ * carries the diagnosis: an FIS_AUTH_ERROR wrapper and each normalized
+ * Installations failure with its Status.
  */
 private fun causeDetail(error: Throwable): String {
     val chain = generateSequence(error) { it.cause }.toList()
@@ -263,6 +203,7 @@ private fun causeDetail(error: Throwable): String {
         if (
             entry === deepest ||
             entry is FcmInstallationsException ||
+            entry is FcmTokenDiagnosticFailure ||
             "FIS_AUTH_ERROR" in entry.message.orEmpty()
         ) {
             segments.add(entry)
@@ -277,6 +218,8 @@ private fun causeDetail(error: Throwable): String {
         .joinToString(" <- ") { entry ->
             if (entry is FcmInstallationsException) {
                 "FirebaseInstallationsException(${entry.status}): ${entry.message.orEmpty()}"
+            } else if (entry is FcmTokenDiagnosticFailure) {
+                entry.diagnostic
             } else {
                 "${entry.javaClass.simpleName}: ${entry.message.orEmpty()}"
             }
@@ -284,6 +227,34 @@ private fun causeDetail(error: Throwable): String {
         .replace(Regex("\\s+"), " ")
         .trim()
         .take(640)
+}
+
+/**
+ * A final token failure carrying the one-shot diagnostic taken when the
+ * fetch gave up: the applicationId/projectId of the FirebaseOptions the
+ * APK actually used and the result of one installations.id request. The
+ * diagnostic rides the thrown failure so the final status and log keep
+ * it; it is never a retry and never replaces the real cause.
+ */
+class FcmTokenDiagnosticFailure(
+    val diagnostic: String,
+    cause: Throwable,
+) : Exception(diagnostic, cause)
+
+/**
+ * One-line final-failure diagnostic. Values come from the live
+ * FirebaseOptions and the installations.id result; a value Firebase did
+ * not supply is named missing, never invented or left blank.
+ */
+fun fcmInstallationsDiagnosticStatus(
+    applicationId: String?,
+    projectId: String?,
+    installationIdResult: String?,
+): String {
+    fun value(raw: String?): String =
+        raw?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } ?: "missing"
+    return "fcm diagnostic applicationId=${value(applicationId)} " +
+        "projectId=${value(projectId)} installations.id=${value(installationIdResult)}"
 }
 
 /** Honest one-line status for the Notifications Retry tile: cause chain, named. */
@@ -297,45 +268,6 @@ fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): S
     } else {
         "fcm token attempt $attempt/$total failed: ${causeDetail(error)}"
     }
-
-/** Named status while the one allowed Firebase installation reset runs. */
-fun fcmTokenResetStatus(attempt: Int, total: Int, error: Throwable): String =
-    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
-        "resetting Firebase installation once"
-
-/**
- * Named status when FIS_AUTH_ERROR recurs inside the delete cooldown: a
- * delete was already attempted recently, so this fetch clears only the
- * FCM token and asks Messaging again instead of deleting again.
- */
-fun fcmTokenResetSkippedStatus(attempt: Int, total: Int, error: Throwable): String =
-    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
-        "Firebase installation reset was already attempted recently, " +
-        "not deleting it again"
-
-/** Named status while the forced installation auth-token refresh runs. */
-fun fcmTokenAuthRefreshStatus(attempt: Int, total: Int, error: Throwable): String =
-    "fcm token attempt $attempt/$total failed: ${causeDetail(error)}; " +
-        "refreshing Firebase installation auth token once"
-
-/**
- * Final FIS_AUTH_ERROR after a cooldown-skipped delete, naming why no
- * second delete ran so the failure does not read as an unattempted reset.
- */
-fun fcmAuthErrorAfterRecentReset(error: Throwable): java.io.IOException =
-    java.io.IOException(
-        "FIS_AUTH_ERROR (Firebase installation reset already attempted " +
-            "recently; not deleting it again)",
-        error,
-    )
-
-/**
- * Named status for a failed step inside the installation reset. A failed
- * delete leaves the stored installation untouched, so it must surface
- * instead of letting every retry fail identically in silence.
- */
-fun fcmInstallationResetFailureStatus(step: String, error: Throwable): String =
-    "fcm installation reset: $step failed: ${causeDetail(error)}"
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =
