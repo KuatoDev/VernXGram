@@ -148,8 +148,9 @@ class PushPayloadTest {
         val unavailable = java.io.IOException("SERVICE_NOT_AVAILABLE")
         assertTrue(isTransientFcmTokenError(unavailable))
         // Installations classification uses the normalized Status enum
-        // name, not message text: UNAVAILABLE and TOO_MANY_REQUESTS retry,
-        // BAD_CONFIG stops named even when its message sounds transient.
+        // name, not message text: UNAVAILABLE and TOO_MANY_REQUESTS are
+        // the refusals silence can clear, BAD_CONFIG is not, even when
+        // its message sounds transient.
         val installationsUnavailable = FcmInstallationsException(
             "UNAVAILABLE",
             "Firebase Installations Service is unavailable. Please try again later.",
@@ -172,8 +173,8 @@ class PushPayloadTest {
         assertFalse(isTransientFcmTokenError(badConfig))
         assertEquals("BAD_CONFIG", fcmInstallationsStatus(badConfig))
         // The Installations status is checked before the FIS_AUTH_ERROR
-        // marker: BAD_CONFIG wrapped in the marker still stops named,
-        // while UNAVAILABLE wrapped in it still retries once.
+        // marker: BAD_CONFIG wrapped in the marker is not transient,
+        // while UNAVAILABLE wrapped in it is.
         assertFalse(
             isTransientFcmTokenError(java.io.IOException("FIS_AUTH_ERROR", badConfig)),
         )
@@ -218,9 +219,9 @@ class PushPayloadTest {
                 "TimeoutException: delete FCM token did not complete within 15000ms",
             ),
         )
-        // FIS_AUTH_ERROR gets one plain token retry and no installation
-        // reset or auth-token refresh; a plain IOException proves nothing
-        // transient.
+        // FIS_AUTH_ERROR is transient for the pause and triggers no
+        // installation reset or auth-token refresh; a plain IOException
+        // proves nothing transient.
         assertTrue(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
         assertFalse(isTransientFcmTokenError(java.io.IOException("FCM returned an empty token")))
         assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
@@ -270,6 +271,23 @@ class PushPayloadTest {
         assertEquals(
             FCM_TOKEN_FETCH_COOLDOWN_MS - 60_000L,
             fcmTokenFetchBlockedForMs(now - 60_000L, now),
+        )
+        // The pause doubles per consecutive failure and caps at six
+        // hours, so a refusal that lasts is asked about less and less
+        // often instead of every ten minutes.
+        assertEquals(30 * 60_000L, fcmInstallationsPauseMs(1))
+        assertEquals(60 * 60_000L, fcmInstallationsPauseMs(2))
+        assertEquals(2 * 60 * 60_000L, fcmInstallationsPauseMs(3))
+        assertEquals(4 * 60 * 60_000L, fcmInstallationsPauseMs(4))
+        assertEquals(FCM_TOKEN_FETCH_COOLDOWN_MAX_MS, fcmInstallationsPauseMs(5))
+        assertEquals(FCM_TOKEN_FETCH_COOLDOWN_MAX_MS, fcmInstallationsPauseMs(50))
+        assertEquals(
+            60 * 60_000L - 60_000L,
+            fcmTokenFetchBlockedForMs(now - 60_000L, now, consecutiveFailures = 2),
+        )
+        assertEquals(
+            "Meminta token FCM",
+            fcmTokenAttemptStatus(1, 1),
         )
     }
 

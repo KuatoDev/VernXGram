@@ -105,15 +105,14 @@ fun fcmInstallationsStatus(error: Throwable): String? =
         ?.status
 
 /**
- * Only named Play services failures, transient Installations statuses,
- * FIS_AUTH_ERROR, and a hung token task are worth one plain retry. An
- * Installations status decides exclusively when present: UNAVAILABLE and
- * TOO_MANY_REQUESTS retry, BAD_CONFIG stops named. FIS_AUTH_ERROR retries
- * the plain token request once; only a manual Retry that still ends in
- * FIS_AUTH_ERROR after that plain retry may run the one bounded
- * Installations recovery in app/full. Automatic fetches never
- * force-refresh or delete. A plain IOException proves nothing transient
- * and stops named.
+ * Whether a token failure is the kind that can clear by leaving Firebase
+ * Installations alone for a while: UNAVAILABLE, TOO_MANY_REQUESTS, an
+ * FIS_AUTH_ERROR marker, a named Play services failure, or a hung token
+ * task. An Installations status decides exclusively when present, so
+ * BAD_CONFIG wrapped in FIS_AUTH_ERROR is not transient. This only
+ * classifies the failure for the escalating pause in app/full; it never
+ * authorizes an immediate retry, a force-refresh, or a delete. A plain
+ * IOException proves nothing transient.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
     // The Installations status decides first and exclusively: a
@@ -133,38 +132,56 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
  * Firebase Installations could not supply an auth token for the token
  * request. The marker alone does not prove the installation auth token
  * was rejected: Messaging surfaces it for Installations failures in
- * general, including UNAVAILABLE. On its own it never triggers recovery:
- * only a manual Retry whose last plain retry still ends in this marker
- * may force-refresh once, and delete once if the token still answers
- * with this marker after that.
+ * general, including UNAVAILABLE, where the service is refusing requests
+ * rather than rejecting this installation. It therefore never triggers
+ * a force-refresh or a delete; the only response is the pause below.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     errorChain(error)
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
 
 /**
- * Minimum silence between automatic token fetches after an
- * Installations failure. Startup, the hourly renew, and one coordinator
- * per account otherwise each re-ask Firebase within seconds, and every
- * ask is another Installations request against an installation that
- * just answered UNAVAILABLE. Inside the pause an automatic fetch fails
- * named without touching Firebase and the coordinator retries once the
- * pause elapses; a manual Retry may ask once inside the pause, and a
- * token auto-init delivers meanwhile still registers.
+ * Silence after an Installations failure before the next token request,
+ * doubling per consecutive failure: 30 minutes, 1, 2, then 4 hours,
+ * capped at 6 hours. UNAVAILABLE and TOO_MANY_REQUESTS mean the service
+ * is refusing requests, and every extra ask (a plain retry seconds
+ * later, a manual Retry inside a short pause, one fetch per account at
+ * startup or on resume) is another request against the same
+ * installation that can keep the refusal alive. One request per pause,
+ * with the pause growing while the refusal lasts, is what lets it
+ * clear. The pause binds manual Retry exactly like automatic fetches;
+ * the coordinator schedules one automatic attempt when it elapses, and
+ * a token auto-init delivers meanwhile still registers and clears it.
  */
-const val FCM_TOKEN_FETCH_COOLDOWN_MS = 10 * 60_000L
+const val FCM_TOKEN_FETCH_COOLDOWN_MS = 30 * 60_000L
+const val FCM_TOKEN_FETCH_COOLDOWN_MAX_MS = 6 * 60 * 60_000L
+
+/** Pause length for the [consecutiveFailures]-th failure in a row. */
+fun fcmInstallationsPauseMs(consecutiveFailures: Int): Long {
+    var pauseMs = FCM_TOKEN_FETCH_COOLDOWN_MS
+    repeat((consecutiveFailures - 1).coerceIn(0, 10)) {
+        pauseMs = (pauseMs * 2).coerceAtMost(FCM_TOKEN_FETCH_COOLDOWN_MAX_MS)
+    }
+    return pauseMs
+}
 
 /**
  * Milliseconds a token fetch must still wait, given the last
- * Installations failure. No recorded failure allows the fetch; a clock
- * that moved backwards cannot prove the pause elapsed, so it also
- * allows it instead of blocking fetches until wall time catches up.
+ * Installations failure and how many failures ran in a row. No recorded
+ * failure allows the fetch; a clock that moved backwards cannot prove
+ * the pause elapsed, so it also allows it instead of blocking fetches
+ * until wall time catches up.
  */
-fun fcmTokenFetchBlockedForMs(lastFailureAtMs: Long, nowMs: Long): Long =
+fun fcmTokenFetchBlockedForMs(
+    lastFailureAtMs: Long,
+    nowMs: Long,
+    consecutiveFailures: Int = 1,
+): Long =
     if (lastFailureAtMs <= 0L || nowMs < lastFailureAtMs) {
         0L
     } else {
-        (FCM_TOKEN_FETCH_COOLDOWN_MS - (nowMs - lastFailureAtMs)).coerceAtLeast(0L)
+        (fcmInstallationsPauseMs(consecutiveFailures) - (nowMs - lastFailureAtMs))
+            .coerceAtLeast(0L)
     }
 
 /**
@@ -220,16 +237,17 @@ fun fcmTokenFailureStatus(error: Throwable): String {
     }
 }
 
-/** Per-attempt status written as each attempt starts or fails, never only at the end. */
+/**
+ * Attempt status written as the attempt starts or fails, never only at
+ * the end. A fetch is one attempt, so a total of one carries no count.
+ */
 fun fcmTokenAttemptStatus(attempt: Int, total: Int, error: Throwable? = null): String =
-    if (error == null) {
-        "Meminta token FCM (percobaan $attempt/$total)"
-    } else {
-        "Percobaan token FCM $attempt/$total gagal: ${causeDetail(error)}"
+    when {
+        error == null && total <= 1 -> "Meminta token FCM"
+        error == null -> "Meminta token FCM (percobaan $attempt/$total)"
+        total <= 1 -> "Permintaan token FCM gagal: ${causeDetail(error)}"
+        else -> "Percobaan token FCM $attempt/$total gagal: ${causeDetail(error)}"
     }
-
-/** Plain-words detail of [error] with its named statuses kept, for step statuses. */
-fun fcmErrorDetail(error: Throwable): String = causeDetail(error)
 
 /** Named status for a registration failure outside token fetch; never silent. */
 fun pushRegistrationFailureStatus(error: Throwable): String =
