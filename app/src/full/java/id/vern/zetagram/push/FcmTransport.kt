@@ -405,7 +405,7 @@ internal object FcmTransport {
     ): Exception {
         if (detail == null || fcmInstallationsStatus(error) != null) return error
         val status = fcmInstallationsStatus(detail) ?: return error
-        val detailMessage = generateSequence(detail) { it.cause }
+        val detailMessage = generateSequence<Throwable>(detail) { it.cause }
             .filterIsInstance<FcmInstallationsException>()
             .firstOrNull()
             ?.message
