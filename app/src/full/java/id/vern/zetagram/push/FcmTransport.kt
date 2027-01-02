@@ -8,12 +8,15 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.installations.FirebaseInstallationsException
 import com.google.firebase.messaging.FirebaseMessaging
 import id.vern.zetagram.core.common.push.FcmInstallationsException
+import id.vern.zetagram.core.common.push.FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS
 import id.vern.zetagram.core.common.push.fcmInstallationsStatus
+import id.vern.zetagram.core.common.push.fcmLocalInstallationEntryFileName
 import id.vern.zetagram.core.common.push.fcmTokenAttemptStatus
 import id.vern.zetagram.core.common.push.fcmTokenFailureStatus
 import id.vern.zetagram.core.common.push.fcmTokenFetchBlockedForMs
 import id.vern.zetagram.core.common.push.isFirebaseInstallationsAuthError
 import id.vern.zetagram.core.common.push.isTransientFcmTokenError
+import id.vern.zetagram.core.common.push.shouldAbandonLocalFcmInstallationAfterFailure
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -23,6 +26,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.util.Collections
 import java.util.concurrent.TimeoutException
@@ -45,9 +50,20 @@ private const val KEY_LAST_INSTALLATIONS_FAILURE = "last_installations_failure"
 private const val KEY_INSTALLATIONS_FAILURE_COUNT = "installations_failure_count"
 
 // Written by the removed bounded recovery before it deleted the
-// installation. Nothing deletes anymore, but an upgraded install can
-// still carry the record, and its pause must still be honored.
+// installation on the server. Nothing deletes on the server anymore,
+// but an upgraded install can still carry the record, and its pause
+// must still be honored.
 private const val KEY_LAST_INSTALLATIONS_DELETE_MS = "last_installations_delete_ms"
+
+// Written before the local installation entry is abandoned once, so
+// the pause runs from that moment even if the process dies during it,
+// and set once the entry has been abandoned in this run of failures
+// so it is never abandoned a second time. Both clear with the failure
+// pause when a token arrives.
+private const val KEY_LAST_LOCAL_INSTALLATION_RESET_MS =
+    "last_local_installation_reset_ms"
+private const val KEY_LOCAL_INSTALLATION_RESET_DONE =
+    "local_installation_reset_done"
 
 /** FCM access for the full flavor; the foss flavor ships a stub with the same API. */
 internal object FcmTransport {
@@ -131,8 +147,9 @@ internal object FcmTransport {
 
     /**
      * Milliseconds a fetch must still wait out the pause. The pause runs
-     * from the later of the last recorded Installations failure and any
-     * delete the removed recovery recorded before an upgrade, and grows
+     * from the later of the last recorded Installations failure, the
+     * local entry abandonment, and any delete the removed recovery
+     * recorded before an upgrade, and grows
      * with the recorded run of consecutive failures. It binds manual
      * Retry exactly like automatic fetches: asking inside the pause is
      * one more request against an installation the service is already
@@ -157,16 +174,26 @@ internal object FcmTransport {
      * reporting the attempt through [onStatus] as it starts and as it
      * fails, in plain words.
      *
-     * One fetch is at most one token request. There is no plain retry,
-     * no Installations force-refresh, and no installation delete, for
-     * automatic fetches or manual Retry alike: UNAVAILABLE and
-     * TOO_MANY_REQUESTS mean the service is refusing requests, and the
-     * old flow answered one manual Retry with up to six Firebase tasks
-     * (token, token, force-refresh, token, delete, token) because the
-     * FIS_AUTH_ERROR marker that also wraps UNAVAILABLE opened the
-     * recovery. Every extra request can keep the refusal alive.
+     * One fetch is at most one token request, plus at most one local
+     * abandonment of the SDK's installation entry when that request
+     * fails with FIS_AUTH_ERROR (see
+     * [shouldAbandonLocalFcmInstallationAfterFailure]). The server
+     * installation is never deleted here: that delete authenticates
+     * with the stored refresh token of the very entry being rejected
+     * and has already failed repeatedly. Abandoning the local entry
+     * needs no permission from it; the fetch then stops either way,
+     * and the token is asked once more only on the next fetch after
+     * the pause, when the SDK generates a fresh FID and registers
+     * like the first time, never immediately behind the abandonment.
+     * There is no plain retry and no Installations force-refresh, for
+     * automatic fetches or manual Retry alike: the old flow answered
+     * one manual Retry with up to six Firebase tasks (token, token,
+     * force-refresh, token, delete, token) because the FIS_AUTH_ERROR
+     * marker that also wraps UNAVAILABLE opened the recovery. Here
+     * the local entry is abandoned at most once per run of failures,
+     * so no Retry becomes a chain of requests.
      *
-     * Instead, an Installations failure records a persisted pause that
+     * An Installations failure records a persisted pause that
      * doubles per consecutive failure (30 minutes up to 6 hours, see
      * [fcmTokenFetchBlockedForMs]). Inside the pause every fetch, manual
      * Retry included, fails named without touching Firebase, and the
@@ -231,10 +258,12 @@ internal object FcmTransport {
         } catch (failure: Exception) {
             onStatus(fcmTokenAttemptStatus(1, 1, failure))
             externalToken()?.let { return it }
-            if (isInstallationsFailure(failure)) {
-                recordInstallationsFailure(context, failure)
+            val failureToThrow =
+                abandonLocalInstallationOnce(context, failure, onStatus)
+            if (isInstallationsFailure(failureToThrow)) {
+                recordInstallationsFailure(context, failureToThrow)
             }
-            throw failure
+            throw failureToThrow
         }
     }
 
@@ -256,6 +285,105 @@ internal object FcmTransport {
         val token = awaitStep("meminta token FCM") { messaging.token }
         if (token.isNullOrBlank()) throw IOException("FCM mengembalikan token kosong")
         return token
+    }
+
+    /**
+     * The one controlled recovery for a rejected old installation:
+     * abandon its local entry, never delete it on the server. When
+     * [failure] opens the gate in
+     * [shouldAbandonLocalFcmInstallationAfterFailure], the SDK's local
+     * entry is written back in the NOT_GENERATED state and the
+     * returned failure names the outcome; the caller then records the
+     * pause and stops, so the token is asked again only on the next
+     * fetch after the pause and the SDK registers like the first time
+     * then. Only the Firebase installation entry file is touched,
+     * never the login or app data, and its old contents are
+     * overwritten without being read. When the gate stays shut,
+     * [failure] returns unchanged and nothing is touched.
+     */
+    private fun abandonLocalInstallationOnce(
+        context: Context,
+        failure: Exception,
+        onStatus: (String) -> Unit,
+    ): Exception {
+        if (
+            !shouldAbandonLocalFcmInstallationAfterFailure(
+                failure,
+                localInstallationResetDone(context),
+            )
+        ) {
+            return failure
+        }
+        recordLocalInstallationResetAttempt(context)
+        onStatus(
+            "Catatan installation Firebase lama di HP ditinggalkan " +
+                "sekali; berhenti sampai jeda selesai, lalu daftar " +
+                "seperti pertama kali",
+        )
+        return try {
+            writeLocalInstallationEntryNotGenerated(context)
+            recordLocalInstallationResetDone(context)
+            IOException(
+                "FIS_AUTH_ERROR: catatan installation Firebase lama " +
+                    "di HP sudah ditinggalkan sekali; token FCM " +
+                    "diminta lagi sesudah jeda dan SDK mendaftar " +
+                    "seperti pertama kali",
+                failure,
+            )
+        } catch (resetFailure: Exception) {
+            IOException(
+                "FIS_AUTH_ERROR: meninggalkan catatan installation " +
+                    "Firebase lama di HP gagal; token FCM diminta " +
+                    "lagi sesudah jeda",
+                failure,
+            ).apply { addSuppressed(resetFailure) }
+        }
+    }
+
+    /**
+     * Writes the SDK's local installation entry back as NOT_GENERATED,
+     * the state the SDK itself persists after a server delete or an
+     * auth error, so the next token request generates a fresh FID and
+     * creates a fresh installation instead of reusing the rejected
+     * entry or attempting the legacy IID migration a missing entry
+     * would trigger. The entry lives in the no-backup files directory
+     * under [fcmLocalInstallationEntryFileName]; a legacy copy in the
+     * files directory is removed so it can never be moved back over
+     * this state. The write is verified by reading the status back.
+     */
+    private fun writeLocalInstallationEntryNotGenerated(context: Context) {
+        val noBackupDir = context.noBackupFilesDir
+            ?: throw IOException("folder no-backup aplikasi tidak tersedia")
+        val fileName =
+            fcmLocalInstallationEntryFileName(FirebaseApp.getInstance().persistenceKey)
+        val target = File(noBackupDir, fileName)
+        val entry = JSONObject()
+            .put("Status", FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS)
+            .toString()
+        val tmp = File.createTempFile("PersistedInstallation", "tmp", noBackupDir)
+        try {
+            tmp.writeText(entry)
+            if (!tmp.renameTo(target)) {
+                throw IOException(
+                    "catatan installation Firebase lokal tidak bisa diganti",
+                )
+            }
+        } finally {
+            if (tmp.exists()) tmp.delete()
+        }
+        // The SDK reads the no-backup entry first, so a legacy copy
+        // left behind cannot override this state; remove it anyway so
+        // it can never be moved back if the entry is later cleared.
+        File(context.filesDir, fileName).delete()
+        val writtenStatus = runCatching {
+            JSONObject(target.readText()).optInt("Status", -1)
+        }.getOrDefault(-1)
+        if (writtenStatus != FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS) {
+            throw IOException(
+                "catatan installation Firebase lokal tidak terbukti " +
+                    "berstatus NOT_GENERATED sesudah ditulis",
+            )
+        }
     }
 
     /**
@@ -324,8 +452,8 @@ internal object FcmTransport {
     // pauses fetches. The in-memory copies cover a preferences
     // read/write failure within this process; a successful fetch and a
     // token delivered by auto-init both clear memory and preferences,
-    // delete record included, so a proven token never leaves a stale
-    // pause behind after a restart.
+    // delete and local-reset records included, so a proven token
+    // never leaves a stale pause behind after a restart.
     @Volatile
     private var lastInstallationsFailureAtMs = 0L
 
@@ -338,7 +466,15 @@ internal object FcmTransport {
     @Volatile
     private var gateClearedAtMs = 0L
 
-    /** Later of the recorded failure and delete moments; 0 when cleared. */
+    // In-memory mirror of the persisted local-reset record, for a
+    // preferences read/write failure within this process.
+    @Volatile
+    private var localInstallationResetDoneRun = false
+
+    /**
+     * Later of the recorded failure, local-reset, and delete moments;
+     * 0 when cleared.
+     */
     private fun lastInstallationsPauseAt(context: Context): Long {
         val stored =
             runCatching {
@@ -346,6 +482,7 @@ internal object FcmTransport {
                 maxOf(
                     prefs.getLong(KEY_LAST_INSTALLATIONS_FAILURE_MS, 0L),
                     prefs.getLong(KEY_LAST_INSTALLATIONS_DELETE_MS, 0L),
+                    prefs.getLong(KEY_LAST_LOCAL_INSTALLATION_RESET_MS, 0L),
                 )
             }.getOrDefault(0L)
         val last = maxOf(stored, lastInstallationsFailureAtMs)
@@ -401,11 +538,53 @@ internal object FcmTransport {
         }
     }
 
+    /** Whether the local entry was already abandoned in this failure run. */
+    private fun localInstallationResetDone(context: Context): Boolean {
+        if (localInstallationResetDoneRun) return true
+        // A reset recorded before the last clear belongs to a run a
+        // token already ended, even if its record survived in prefs.
+        if (lastInstallationsPauseAt(context) <= 0L) return false
+        return runCatching {
+            context
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_LOCAL_INSTALLATION_RESET_DONE, false)
+        }.getOrDefault(false)
+    }
+
+    private fun recordLocalInstallationResetAttempt(context: Context) {
+        runCatching {
+            context
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putLong(
+                    KEY_LAST_LOCAL_INSTALLATION_RESET_MS,
+                    System.currentTimeMillis(),
+                )
+                // commit, not apply: the pause must run from the
+                // abandonment even if the process dies during it.
+                .commit()
+        }
+    }
+
+    private fun recordLocalInstallationResetDone(context: Context) {
+        localInstallationResetDoneRun = true
+        runCatching {
+            context
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_LOCAL_INSTALLATION_RESET_DONE, true)
+                // commit, not apply: a restart must not abandon the
+                // fresh local entry a second time in this run.
+                .commit()
+        }
+    }
+
     private fun clearInstallationsFailure(context: Context) {
         gateClearedAtMs = System.currentTimeMillis()
         lastInstallationsFailureAtMs = 0L
         installationsFailureRun = 0
         lastInstallationsFailureDetail = null
+        localInstallationResetDoneRun = false
         runCatching {
             context
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -414,6 +593,8 @@ internal object FcmTransport {
                 .remove(KEY_LAST_INSTALLATIONS_FAILURE)
                 .remove(KEY_LAST_INSTALLATIONS_DELETE_MS)
                 .remove(KEY_INSTALLATIONS_FAILURE_COUNT)
+                .remove(KEY_LAST_LOCAL_INSTALLATION_RESET_MS)
+                .remove(KEY_LOCAL_INSTALLATION_RESET_DONE)
                 // commit, not apply: the pause must stay open even if
                 // the process dies right after the token arrives.
                 .commit()

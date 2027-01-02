@@ -220,8 +220,9 @@ class PushPayloadTest {
             ),
         )
         // FIS_AUTH_ERROR is transient for the pause and triggers no
-        // installation reset or auth-token refresh; a plain IOException
-        // proves nothing transient.
+        // auth-token refresh; abandoning the local entry has its own
+        // gate, tested below. A plain IOException proves nothing
+        // transient.
         assertTrue(isTransientFcmTokenError(RuntimeException("wrap", java.io.IOException("FIS_AUTH_ERROR"))))
         assertFalse(isTransientFcmTokenError(java.io.IOException("FCM returned an empty token")))
         assertTrue(isTransientFcmTokenError(java.util.concurrent.TimeoutException("hung")))
@@ -289,6 +290,74 @@ class PushPayloadTest {
             "Meminta token FCM",
             fcmTokenAttemptStatus(1, 1),
         )
+    }
+
+    @Test
+    fun localInstallationEntryAbandonedOnceOnlyAfterFisAuthError() {
+        // The rejected old entry is abandoned locally, never deleted
+        // on the server: that delete needs the old entry's own
+        // refresh token. Bare FIS_AUTH_ERROR and FIS_AUTH_ERROR over
+        // UNAVAILABLE open the gate exactly once per failure run.
+        assertTrue(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException("FIS_AUTH_ERROR"),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        assertTrue(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException(
+                    "FIS_AUTH_ERROR",
+                    FcmInstallationsException("UNAVAILABLE", "unavailable"),
+                ),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        assertFalse(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException("FIS_AUTH_ERROR"),
+                localEntryAlreadyAbandoned = true,
+            ),
+        )
+        // Silence and config rejections never open it, and neither
+        // does a failure without the FIS_AUTH_ERROR marker.
+        assertFalse(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException(
+                    "FIS_AUTH_ERROR",
+                    FcmInstallationsException("TOO_MANY_REQUESTS", "too many"),
+                ),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        assertFalse(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException(
+                    "FIS_AUTH_ERROR",
+                    FcmInstallationsException("BAD_CONFIG", "bad config"),
+                ),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        assertFalse(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                FcmInstallationsException("UNAVAILABLE", "unavailable"),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        assertFalse(
+            shouldAbandonLocalFcmInstallationAfterFailure(
+                java.io.IOException("SERVICE_NOT_AVAILABLE"),
+                localEntryAlreadyAbandoned = false,
+            ),
+        )
+        // The local entry file and its NOT_GENERATED status are the
+        // SDK's own persisted format.
+        assertEquals(
+            "PersistedInstallation.KEY.json",
+            fcmLocalInstallationEntryFileName("KEY"),
+        )
+        assertEquals(1, FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS)
     }
 
     @Test

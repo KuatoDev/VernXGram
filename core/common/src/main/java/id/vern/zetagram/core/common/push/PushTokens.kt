@@ -111,7 +111,8 @@ fun fcmInstallationsStatus(error: Throwable): String? =
  * task. An Installations status decides exclusively when present, so
  * BAD_CONFIG wrapped in FIS_AUTH_ERROR is not transient. This only
  * classifies the failure for the escalating pause in app/full; it never
- * authorizes an immediate retry, a force-refresh, or a delete. A plain
+ * authorizes an immediate retry or a force-refresh. Abandoning the
+ * local installation entry has its own narrower gate below. A plain
  * IOException proves nothing transient.
  */
 fun isTransientFcmTokenError(error: Throwable): Boolean {
@@ -134,11 +135,59 @@ fun isTransientFcmTokenError(error: Throwable): Boolean {
  * was rejected: Messaging surfaces it for Installations failures in
  * general, including UNAVAILABLE, where the service is refusing requests
  * rather than rejecting this installation. It therefore never triggers
- * a force-refresh or a delete; the only response is the pause below.
+ * a force-refresh, and it opens abandoning the local installation
+ * entry only through the narrower gate below.
  */
 fun isFirebaseInstallationsAuthError(error: Throwable): Boolean =
     errorChain(error)
         .any { "FIS_AUTH_ERROR" in it.message.orEmpty() }
+
+/**
+ * Whether the local Firebase installation entry may be abandoned once
+ * after this token failure, so the SDK registers like the first time
+ * on the next fetch after the pause. Deleting the installation on the
+ * server is not this recovery: that delete authenticates with the
+ * stored refresh token of the very entry being rejected, and it has
+ * already failed repeatedly on the affected phone. The local entry is
+ * the SDK's own JSON record; writing it back in the NOT_GENERATED
+ * state the SDK itself writes after a delete or an auth error makes
+ * the next token request generate a fresh FID and create a fresh
+ * installation, a request that needs no permission from the old
+ * entry. The gate opens only for FIS_AUTH_ERROR with no Installations
+ * status, or with UNAVAILABLE, where the cached auth token can be the
+ * rejected piece the token request keeps reusing. TOO_MANY_REQUESTS
+ * is the service explicitly asking for silence and BAD_CONFIG is a
+ * config rejection a fresh entry cannot fix, so neither opens it, and
+ * a failure without the FIS_AUTH_ERROR marker never does. Once the
+ * local entry has been abandoned in this run of failures it is never
+ * abandoned again; a token arriving ends the run and clears the mark.
+ */
+fun shouldAbandonLocalFcmInstallationAfterFailure(
+    error: Throwable,
+    localEntryAlreadyAbandoned: Boolean,
+): Boolean {
+    if (localEntryAlreadyAbandoned) return false
+    if (!isFirebaseInstallationsAuthError(error)) return false
+    val status = fcmInstallationsStatus(error)
+    return status == null || status == "UNAVAILABLE"
+}
+
+/**
+ * The SDK's local installation entry file name for a FirebaseApp
+ * persistence key, as written by the Android SDK's
+ * PersistedInstallation in the no-backup files directory.
+ */
+fun fcmLocalInstallationEntryFileName(persistenceKey: String): String =
+    "PersistedInstallation.$persistenceKey.json"
+
+/**
+ * RegistrationStatus ordinal the SDK persists for NOT_GENERATED. The
+ * SDK notes the ordinals are written to local storage and must never
+ * change; from this state the next request generates a fresh FID
+ * instead of attempting the legacy IID migration a missing entry
+ * would trigger.
+ */
+const val FCM_LOCAL_INSTALLATION_NOT_GENERATED_STATUS = 1
 
 /**
  * Silence after an Installations failure before the next token request,
